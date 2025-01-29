@@ -1,6 +1,7 @@
 package fr.uge.jee.entity;
 
 import javax.persistence.*;
+import java.util.List;
 
 @Entity
 public class User {
@@ -13,6 +14,12 @@ public class User {
     private String password;
     private String username;
     
-    @OneToOne(optional = false, cascade = CascadeType.ALL)
+    @OneToOne(optional = false, cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Address address;
+
+    @OneToMany(mappedBy = "borrower", cascade = CascadeType.ALL)
+    private List<Borrow> borrows;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    private List<Waiting> waiting;
 }

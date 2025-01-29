@@ -10,4 +10,7 @@ public class Address {
     private String street_number;
     private String zipcode;
     private String country;
+
+    @OneToOne(optional = false, cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private User user;
 }
