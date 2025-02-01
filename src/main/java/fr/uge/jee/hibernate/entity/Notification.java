@@ -1,6 +1,5 @@
-package fr.uge.jee.entity;
+package fr.uge.jee.hibernate.entity;
 import javax.persistence.*;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity

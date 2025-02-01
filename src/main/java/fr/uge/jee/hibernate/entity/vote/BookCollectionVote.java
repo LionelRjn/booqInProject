@@ -1,0 +1,34 @@
+package fr.uge.jee.hibernate.entity.vote;
+
+import fr.uge.jee.hibernate.entity.BookCollection;
+import fr.uge.jee.hibernate.entity.User;
+
+import javax.persistence.*;
+import java.util.Objects;
+
+@Entity
+@IdClass(VoteKey.class)
+public class BookCollectionVote {
+
+    @Id
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+    @Id
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "collection_id")
+    private BookCollection entity;
+
+    private VoteType voteType;
+
+    public BookCollectionVote() {
+
+    }
+
+    public BookCollectionVote(User user, BookCollection collection, VoteType type) {
+        this.user = Objects.requireNonNull(user);
+        this.entity = Objects.requireNonNull(collection);
+        this.voteType = Objects.requireNonNull(type);
+    }
+
+}
