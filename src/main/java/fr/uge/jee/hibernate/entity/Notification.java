@@ -20,6 +20,8 @@ public class Notification {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
+
+    // TODO: Ajouter l'entité concerné par la notification (user, book, collection, etc)
     
     private NotificationType type;
     private String content;
