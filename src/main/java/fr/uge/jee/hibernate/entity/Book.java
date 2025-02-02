@@ -1,10 +1,14 @@
 package fr.uge.jee.hibernate.entity;
 
 import fr.uge.jee.hibernate.entity.comment.BookComment;
+import fr.uge.jee.hibernate.entity.follow.BookFollow;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 
 @Entity
 @Table(name = "Books")
@@ -25,19 +29,27 @@ public class Book {
     private byte[] image;
     @OneToMany(mappedBy = "book", cascade = CascadeType.ALL)
     private List<BookComment> comments;
+    @ManyToMany
+    private Set<Category> categories;
+    @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
+    @OrderBy("joinedAt ASC")
+    private List<WaitingListEntry> entries = new ArrayList<>();
+    @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
+    private List<BookFollow> followers = new ArrayList<>();
 
     public Book() {
 
     }
 
-    public Book(String name, String author, String description, String isbn, String edition, LocalDateTime publicationDate, byte[] image) {
-        this.name = name;
-        this.author = author;
+    public Book(String name, String author, String description, String isbn, String edition, LocalDateTime publicationDate, byte[] image, Set<Category> categories) {
+        this.name = Objects.requireNonNull(name);
+        this.author = Objects.requireNonNull(author);
         this.description = description;
         this.isbn = isbn;
         this.edition = edition;
         this.publicationDate = publicationDate;
         this.insertionDate = LocalDateTime.now();
         this.image = image;
+        this.categories = Objects.requireNonNull(categories);
     }
 }

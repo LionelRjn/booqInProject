@@ -1,9 +1,11 @@
 package fr.uge.jee.hibernate.entity;
 
 import fr.uge.jee.hibernate.entity.comment.BookCollectionComment;
+import fr.uge.jee.hibernate.entity.follow.CollectionFollow;
 
 import javax.persistence.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -20,7 +22,9 @@ public class BookCollection {
     private LocalDate createdAt;
     private LocalDate lastUpdated;
     @OneToMany(mappedBy = "collection", cascade = CascadeType.ALL)
-    private List<BookCollectionComment> comments;
+    private List<BookCollectionComment> comments = new ArrayList<>();
+    @OneToMany(mappedBy = "collection", cascade = CascadeType.ALL)
+    private List<CollectionFollow> followers = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn

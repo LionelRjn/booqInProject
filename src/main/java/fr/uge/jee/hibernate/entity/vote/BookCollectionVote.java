@@ -2,12 +2,13 @@ package fr.uge.jee.hibernate.entity.vote;
 
 import fr.uge.jee.hibernate.entity.BookCollection;
 import fr.uge.jee.hibernate.entity.User;
+import fr.uge.jee.hibernate.entity.CompositeKeyUser;
 
 import javax.persistence.*;
 import java.util.Objects;
 
 @Entity
-@IdClass(VoteKey.class)
+@IdClass(CompositeKeyUser.class)
 public class BookCollectionVote {
 
     @Id
