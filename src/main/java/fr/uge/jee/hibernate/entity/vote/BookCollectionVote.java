@@ -1,7 +1,7 @@
 package fr.uge.jee.hibernate.entity.vote;
 
-import fr.uge.jee.hibernate.entity.BookCollection;
-import fr.uge.jee.hibernate.entity.User;
+import fr.uge.jee.hibernate.entity.collection.BookCollection;
+import fr.uge.jee.hibernate.entity.user.User;
 import fr.uge.jee.hibernate.entity.CompositeKeyUser;
 
 import javax.persistence.*;

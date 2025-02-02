@@ -1,6 +1,6 @@
 package fr.uge.jee.hibernate.entity.comment;
 
-import fr.uge.jee.hibernate.entity.User;
+import fr.uge.jee.hibernate.entity.user.User;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;

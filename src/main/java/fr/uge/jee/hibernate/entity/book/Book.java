@@ -1,4 +1,4 @@
-package fr.uge.jee.hibernate.entity;
+package fr.uge.jee.hibernate.entity.book;
 
 import fr.uge.jee.hibernate.entity.comment.BookComment;
 import fr.uge.jee.hibernate.entity.follow.BookFollow;

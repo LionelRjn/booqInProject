@@ -1,5 +1,7 @@
-package fr.uge.jee.hibernate.entity;
+package fr.uge.jee.hibernate.entity.user;
 
+import fr.uge.jee.hibernate.entity.collection.BookCollection;
+import fr.uge.jee.hibernate.entity.book.Loan;
 import fr.uge.jee.hibernate.entity.follow.UserFollow;
 
 import javax.persistence.*;

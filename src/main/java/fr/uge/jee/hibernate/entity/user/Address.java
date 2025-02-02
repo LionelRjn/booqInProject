@@ -1,4 +1,4 @@
-package fr.uge.jee.hibernate.entity;
+package fr.uge.jee.hibernate.entity.user;
 import javax.persistence.*;
 import java.util.Objects;
 

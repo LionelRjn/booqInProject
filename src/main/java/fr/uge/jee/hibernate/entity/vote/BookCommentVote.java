@@ -1,6 +1,6 @@
 package fr.uge.jee.hibernate.entity.vote;
 
-import fr.uge.jee.hibernate.entity.User;
+import fr.uge.jee.hibernate.entity.user.User;
 import fr.uge.jee.hibernate.entity.CompositeKeyUser;
 import fr.uge.jee.hibernate.entity.comment.BookComment;
 

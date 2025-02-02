@@ -1,7 +1,9 @@
-package fr.uge.jee.hibernate.entity;
+package fr.uge.jee.hibernate.entity.collection;
 
+import fr.uge.jee.hibernate.entity.book.Book;
 import fr.uge.jee.hibernate.entity.comment.BookCollectionComment;
 import fr.uge.jee.hibernate.entity.follow.CollectionFollow;
+import fr.uge.jee.hibernate.entity.user.User;
 
 import javax.persistence.*;
 import java.time.LocalDate;

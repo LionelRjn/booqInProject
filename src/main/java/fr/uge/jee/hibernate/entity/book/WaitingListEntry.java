@@ -1,4 +1,7 @@
-package fr.uge.jee.hibernate.entity;
+package fr.uge.jee.hibernate.entity.book;
+import fr.uge.jee.hibernate.entity.CompositeKeyUser;
+import fr.uge.jee.hibernate.entity.user.User;
+
 import javax.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Objects;
