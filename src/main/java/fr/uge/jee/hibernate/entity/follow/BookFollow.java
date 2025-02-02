@@ -17,7 +17,8 @@ public class BookFollow {
 
     @Id
     @ManyToOne(fetch = FetchType.LAZY)
-    private Book entity; // book
+    @JoinColumn(name = "book_id")
+    private Book entity;
 
     private LocalDateTime followedAt;
 

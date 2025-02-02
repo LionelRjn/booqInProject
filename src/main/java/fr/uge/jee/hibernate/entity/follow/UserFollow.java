@@ -15,6 +15,7 @@ public class UserFollow {
     @ManyToOne(fetch = FetchType.LAZY)
     private User user; // follower
 
+    @Id
     @ManyToOne(fetch = FetchType.LAZY)
     private User entity; // followed
 

@@ -15,6 +15,7 @@ public class CollectionFollow {
     @ManyToOne(fetch = FetchType.LAZY)
     private User user; // follower
 
+    @Id
     @ManyToOne(fetch = FetchType.LAZY)
     private BookCollection entity; // collection
 

@@ -23,11 +23,11 @@ public class BookCollection {
     private LocalDate lastUpdated;
     @OneToMany(mappedBy = "collection", cascade = CascadeType.ALL)
     private List<BookCollectionComment> comments = new ArrayList<>();
-    @OneToMany(mappedBy = "collection", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<CollectionFollow> followers = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn
+    @JoinColumn(name = "user_id")
     private User user;
     
     @ManyToMany
