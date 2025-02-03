@@ -43,8 +43,8 @@ public class Notification {
 
     public Notification(User user, Long resourceId, ResourceType resourceType,  NotificationType type, String content) {
         this.user = Objects.requireNonNull(user);
-        this.resourceId = Objects.requireNonNull(resourceId);
-        this.resourceType = Objects.requireNonNull(resourceType);
+        this.resourceId = resourceId;
+        this.resourceType = resourceType;
         this.type = Objects.requireNonNull(type);
         this.content = Objects.requireNonNull(content);
         this.createdAt = LocalDateTime.now();
