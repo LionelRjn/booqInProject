@@ -4,11 +4,17 @@ import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.hibernate.entity.CompositeKeyUser;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.Objects;
 
 @Entity
 @IdClass(CompositeKeyUser.class)
+@Getter
+@Setter
+@NoArgsConstructor
 public class BookCollectionVote {
 
     @Id
@@ -21,10 +27,6 @@ public class BookCollectionVote {
     private BookCollection entity;
 
     private VoteType voteType;
-
-    public BookCollectionVote() {
-
-    }
 
     public BookCollectionVote(User user, BookCollection collection, VoteType type) {
         this.user = Objects.requireNonNull(user);

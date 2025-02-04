@@ -5,12 +5,19 @@ import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.follow.UserFollow;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 @Entity
 @Table(name = "Users")
+@Getter
+@Setter
+@NoArgsConstructor
 public class User {
     @Id
     private String username;
@@ -36,10 +43,6 @@ public class User {
 
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<UserFollow> followers = new ArrayList<>();
-
-    public User() {
-
-    }
 
     public User(String username, String firstname, String lastname, String email, String password, Address address) {
         this.username = Objects.requireNonNull(username);

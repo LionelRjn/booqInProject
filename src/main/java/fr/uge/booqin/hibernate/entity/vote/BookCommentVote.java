@@ -5,10 +5,17 @@ import fr.uge.booqin.hibernate.entity.CompositeKeyUser;
 import fr.uge.booqin.hibernate.entity.comment.BookComment;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.util.Objects;
 
 @Entity
 @IdClass(CompositeKeyUser.class)
+@Getter
+@Setter
+@NoArgsConstructor
 public class BookCommentVote {
 
     @Id
@@ -21,10 +28,6 @@ public class BookCommentVote {
     private BookComment entity;
 
     private VoteType voteType;
-
-    public BookCommentVote() {
-
-    }
 
     public BookCommentVote(User user, BookComment comment, VoteType type) {
         this.user = Objects.requireNonNull(user);

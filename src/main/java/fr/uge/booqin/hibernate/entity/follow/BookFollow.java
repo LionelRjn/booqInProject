@@ -5,11 +5,18 @@ import fr.uge.booqin.hibernate.entity.CompositeKeyUser;
 import fr.uge.booqin.hibernate.entity.user.User;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "book_follows")
 @IdClass(CompositeKeyUser.class)
+@Getter
+@Setter
+@NoArgsConstructor
 public class BookFollow {
     @Id
     @ManyToOne(fetch = FetchType.LAZY)
@@ -21,10 +28,6 @@ public class BookFollow {
     private Book entity;
 
     private LocalDateTime followedAt;
-
-    public BookFollow() {
-
-    }
 
     public BookFollow(User user, Book book) {
         this.user = user;

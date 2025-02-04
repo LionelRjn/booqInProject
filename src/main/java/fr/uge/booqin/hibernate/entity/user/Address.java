@@ -1,10 +1,17 @@
 package fr.uge.booqin.hibernate.entity.user;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.util.Objects;
 
 @Entity
 @Table(name = "Addresses")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Address {
     public enum Country {
         FRANCE, SPAIN, GERMANY, USA, UK
@@ -18,10 +25,6 @@ public class Address {
     private int streetNumber;
     private int zipCode;
     private Country country;
-
-    public Address() {
-
-    }
 
     public Address(int streetNumber, String streetName, int zipCode, String city, Country country) {
         if (streetNumber < 0) {

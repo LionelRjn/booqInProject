@@ -3,10 +3,18 @@ package fr.uge.booqin.hibernate.entity.book;
 import fr.uge.booqin.hibernate.entity.user.User;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Entity
+@Table(name = "Loans")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Loan {
     private static final int MAX_LOAN_WEEK = 4;
 
@@ -38,11 +46,6 @@ public class Loan {
     private PaymentType paymentType;
     private LocalDateTime startDate;
     private LocalDateTime endDate;
-
-
-    public Loan() {
-
-    }
 
     public Loan(User owner, User borrower, Book book, LocalDateTime startDate, PaymentType paymentType) {
         this.owner = Objects.requireNonNull(owner);

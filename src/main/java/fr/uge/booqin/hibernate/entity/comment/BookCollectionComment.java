@@ -4,11 +4,18 @@ import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.User;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 @Entity
+@Getter
+@Setter
+@NoArgsConstructor
 public class BookCollectionComment extends AbstractComment {
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -21,10 +28,6 @@ public class BookCollectionComment extends AbstractComment {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_comment_id")
     private BookCollectionComment parentComment;
-
-    public BookCollectionComment() {
-
-    }
 
     public BookCollectionComment(User user, String content, BookCollection collection, BookCollectionComment parentComment) {
         super(user, content);

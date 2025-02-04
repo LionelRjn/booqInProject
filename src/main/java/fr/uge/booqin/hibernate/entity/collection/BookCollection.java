@@ -6,6 +6,10 @@ import fr.uge.booqin.hibernate.entity.follow.CollectionFollow;
 import fr.uge.booqin.hibernate.entity.user.User;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +18,9 @@ import java.util.Set;
 
 @Entity
 @Table(name = "Collections")
+@Getter
+@Setter
+@NoArgsConstructor
 public class BookCollection {
 
     @Id
@@ -35,10 +42,6 @@ public class BookCollection {
     
     @ManyToMany
     private Set<Book> books;
-
-    public BookCollection() {
-
-    }
 
     public BookCollection(String name, boolean visibility, String description, Set<Book> books) {
         this.name = Objects.requireNonNull(name);

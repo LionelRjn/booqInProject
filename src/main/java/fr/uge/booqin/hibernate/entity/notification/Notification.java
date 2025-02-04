@@ -3,11 +3,18 @@ package fr.uge.booqin.hibernate.entity.notification;
 import fr.uge.booqin.hibernate.entity.user.User;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Entity
 @Table(name = "Notifications")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Notification {
     public enum NotificationType {
         COMMENT_RESPONSE,
@@ -37,10 +44,6 @@ public class Notification {
     private NotificationType type;
     private String content;
     private LocalDateTime createdAt;
-
-    public Notification() {
-
-    }
 
     public Notification(User user, Long resourceId, ResourceType resourceType,  NotificationType type, String content) {
         this.user = Objects.requireNonNull(user);

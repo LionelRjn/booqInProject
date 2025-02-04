@@ -3,10 +3,15 @@ package fr.uge.booqin.hibernate.entity.comment;
 import fr.uge.booqin.hibernate.entity.user.User;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 import java.util.Objects;
 
 @MappedSuperclass
+@Getter
+@Setter
 abstract class AbstractComment {
     @Id
     @GeneratedValue

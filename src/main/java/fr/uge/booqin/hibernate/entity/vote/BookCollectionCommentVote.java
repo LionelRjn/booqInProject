@@ -5,10 +5,17 @@ import fr.uge.booqin.hibernate.entity.CompositeKeyUser;
 import fr.uge.booqin.hibernate.entity.comment.BookCollectionComment;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.util.Objects;
 
 @Entity
 @IdClass(CompositeKeyUser.class)
+@Getter
+@Setter
+@NoArgsConstructor
 public class BookCollectionCommentVote {
     @Id
     @ManyToOne(fetch = FetchType.LAZY)
@@ -20,10 +27,6 @@ public class BookCollectionCommentVote {
     private BookCollectionComment entity;
 
     private VoteType voteType;
-
-    public BookCollectionCommentVote() {
-
-    }
 
     public BookCollectionCommentVote(User user, BookCollectionComment comment, VoteType type) {
         this.user = Objects.requireNonNull(user);
