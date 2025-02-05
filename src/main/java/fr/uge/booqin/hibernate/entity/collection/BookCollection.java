@@ -27,7 +27,7 @@ public class BookCollection {
     @GeneratedValue
     private Long id;
     private String name;
-    private boolean visibility; // true = public, false = private
+    private boolean visible;
     private String description;
     private LocalDate createdAt;
     private LocalDate lastUpdated;
@@ -43,9 +43,9 @@ public class BookCollection {
     @ManyToMany
     private Set<Book> books;
 
-    public BookCollection(String name, boolean visibility, String description, Set<Book> books) {
+    public BookCollection(String name, boolean visible, String description, Set<Book> books) {
         this.name = Objects.requireNonNull(name);
-        this.visibility = visibility;
+        this.visible = visible;
         this.description = description; // can be null
         this.createdAt = LocalDate.now();
         this.lastUpdated = LocalDate.now();

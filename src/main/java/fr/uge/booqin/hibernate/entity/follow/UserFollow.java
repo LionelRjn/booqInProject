@@ -19,11 +19,13 @@ import java.time.LocalDateTime;
 public class UserFollow {
     @Id
     @ManyToOne(fetch = FetchType.LAZY)
-    private User user; // follower
+    @JoinColumn(name = "follower_id")
+    private User user;
 
     @Id
     @ManyToOne(fetch = FetchType.LAZY)
-    private User entity; // followed
+    @JoinColumn(name = "followed_id")
+    private User entity;
 
     private LocalDateTime followedAt;
 

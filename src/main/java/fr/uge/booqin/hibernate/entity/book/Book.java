@@ -9,10 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 @Entity
 @Table(name = "Books")
@@ -35,11 +32,11 @@ public class Book {
     private LocalDateTime insertionDate;
     private byte[] image;
     @OneToMany(mappedBy = "book", cascade = CascadeType.ALL)
-    private List<BookComment> comments;
-    @ManyToMany
-    private Set<Category> categories;
+    private List<BookComment> comments = new ArrayList<>();
+    @ManyToMany(mappedBy = "books")
+    private Set<Category> categories = new HashSet<>();
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
-    @OrderBy("joinedAt ASC")
+    @OrderBy("entity, joinedAt")
     private List<WaitingListEntry> entries = new ArrayList<>();
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<BookFollow> followers = new ArrayList<>();
@@ -54,5 +51,24 @@ public class Book {
         this.insertionDate = LocalDateTime.now();
         this.image = image;
         this.categories = Objects.requireNonNull(categories);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Book book)) {
+            return false;
+        }
+        if (id == null) {
+            return false;
+        }
+        return id.equals(book.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id != null ? id.hashCode() : super.hashCode();
     }
 }

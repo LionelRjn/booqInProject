@@ -20,7 +20,8 @@ import java.time.LocalDateTime;
 public class BookFollow {
     @Id
     @ManyToOne(fetch = FetchType.LAZY)
-    private User user; // follower
+    @JoinColumn(name = "follower_id")
+    private User user;
 
     @Id
     @ManyToOne(fetch = FetchType.LAZY)

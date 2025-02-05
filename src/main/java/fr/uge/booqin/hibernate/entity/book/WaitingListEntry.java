@@ -24,6 +24,7 @@ public class WaitingListEntry {
 
     @Id
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "book_id")
     private Book entity;
     
     private LocalDateTime joinedAt;
