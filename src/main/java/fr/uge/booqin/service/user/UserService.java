@@ -1,0 +1,39 @@
+package fr.uge.booqin.service.user;
+
+import fr.uge.booqin.hibernate.entity.user.User;
+
+import fr.uge.booqin.repository.user.UserRepository;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.Optional;
+
+@Service
+public class UserService {
+    private final UserRepository userRepository;
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+    public UserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+
+    public void registerUser(User user) {
+        user.setPassword(passwordEncoder.encode("LePetitSelEnPlus" + user.getPassword()));
+        userRepository.save(user);
+    }
+
+    public boolean authenticate(String username, String password) {
+        return userRepository.findById(username)
+                .map(user -> passwordEncoder.matches("LePetitSelEnPlus" + password, user.getPassword()))
+                .orElse(false);
+    }
+
+    public Optional<User> findByUsername(String username) {
+        return userRepository.findById(username);
+    }
+
+    public Optional<User> findByMail(String email) {
+        return userRepository.findByEmail(email);
+    }
+}

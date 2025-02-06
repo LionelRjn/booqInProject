@@ -5,6 +5,10 @@ import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.follow.UserFollow;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -20,10 +24,22 @@ import java.util.Objects;
 @NoArgsConstructor
 public class User {
     @Id
+    @NotBlank(message = "Le nom d'utilisateur est obligatoire.")
+    @Pattern(regexp = "^[a-zA-Z0-9]+$", message = "Le nom d'utilisateur ne doit contenir que des lettres et chiffres.")
     private String username;
+
+    @NotBlank(message = "Le prénom est obligatoire.")
     private String firstname;
+
+    @NotBlank(message = "Le nom est obligatoire.")
     private String lastname;
+
+    @NotBlank(message = "L'email est obligatoire.")
+    @Email(message = "L'email doit être valide.")
     private String email;
+
+    @NotBlank(message = "Le mot de passe est obligatoire.")
+    @Size(min = 6, message = "Le mot de passe doit contenir au moins 6 caractères.")
     private String password;
     
     @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
