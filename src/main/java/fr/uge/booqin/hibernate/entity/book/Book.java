@@ -21,15 +21,16 @@ public class Book {
     @GeneratedValue
     private Long id;
     private String name;
-    private String author;
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST})
+    private Author author;
     @Column(length = 13)
-    private String isbn; // contains only numbers (10 or 13)
+    private String isbn; // contains only numbers (ISBN-10, ISBN-13), possibly '0' in front
     private String description;
-    private String edition;
-    @Column(name = "published")
-    private LocalDateTime publicationDate;
+    private String publisher;
+    private int publishedYear;
     @Column(name = "insertion")
     private LocalDateTime insertionDate;
+    @Lob
     private byte[] image;
     @OneToMany(mappedBy = "book", cascade = CascadeType.ALL)
     private List<BookComment> comments = new ArrayList<>();
@@ -41,16 +42,16 @@ public class Book {
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<BookFollow> followers = new ArrayList<>();
 
-    public Book(String name, String author, String description, String isbn, String edition, LocalDateTime publicationDate, byte[] image, Set<Category> categories) {
+    public Book(String name, Author author, String description, String isbn, String publisher, int publishedYear, byte[] image, Set<Category> categories) {
         this.name = Objects.requireNonNull(name);
-        this.author = Objects.requireNonNull(author);
+        this.author = author;
         this.description = description;
         this.isbn = isbn;
-        this.edition = edition;
-        this.publicationDate = publicationDate;
+        this.publisher = publisher;
+        this.publishedYear = publishedYear;
         this.insertionDate = LocalDateTime.now();
         this.image = image;
-        this.categories = Objects.requireNonNull(categories);
+        this.categories = Set.copyOf(Objects.requireNonNull(categories));
     }
 
     @Override
