@@ -19,8 +19,8 @@ public class Application {
 
 
     @Bean
-    DataSource getDataSource(){
-        DataSourceBuilder dataSourceBuilder = DataSourceBuilder.create();
+    DataSource getDataSource() {
+        var dataSourceBuilder = DataSourceBuilder.create();
         dataSourceBuilder.driverClassName("com.p6spy.engine.spy.P6SpyDriver");
         dataSourceBuilder.url("jdbc:p6spy:h2:tcp://localhost/~/h2DB");
         dataSourceBuilder.username("sa");
@@ -30,9 +30,7 @@ public class Application {
 
     @Bean
     public MessageSource messageSource() {
-        ReloadableResourceBundleMessageSource messageSource
-                = new ReloadableResourceBundleMessageSource();
-
+        var messageSource = new ReloadableResourceBundleMessageSource();
         messageSource.setBasename("classpath:messages");
         messageSource.setDefaultEncoding("UTF-8");
         return messageSource;
@@ -40,7 +38,7 @@ public class Application {
 
     @Bean
     public LocalValidatorFactoryBean getValidator() {
-        LocalValidatorFactoryBean bean = new LocalValidatorFactoryBean();
+        var bean = new LocalValidatorFactoryBean();
         bean.setValidationMessageSource(messageSource());
         return bean;
     }
