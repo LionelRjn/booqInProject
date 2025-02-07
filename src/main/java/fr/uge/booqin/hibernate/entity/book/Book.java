@@ -31,10 +31,10 @@ public class Book {
     @Column(name = "insertion")
     private LocalDateTime insertionDate;
     @Lob
-    private byte[] image;
+    private byte[] cover;
     @OneToMany(mappedBy = "book", cascade = CascadeType.ALL)
     private List<BookComment> comments = new ArrayList<>();
-    @ManyToMany(mappedBy = "books")
+    @ManyToMany(mappedBy = "books", cascade = {CascadeType.PERSIST})
     private Set<Category> categories = new HashSet<>();
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     @OrderBy("entity, joinedAt")
@@ -42,7 +42,7 @@ public class Book {
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<BookFollow> followers = new ArrayList<>();
 
-    public Book(String name, Author author, String description, String isbn, String publisher, int publishedYear, byte[] image, Set<Category> categories) {
+    public Book(String name, Author author, String description, String isbn, String publisher, int publishedYear, byte[] cover, Set<Category> categories) {
         this.name = Objects.requireNonNull(name);
         this.author = author;
         this.description = description;
@@ -50,7 +50,7 @@ public class Book {
         this.publisher = publisher;
         this.publishedYear = publishedYear;
         this.insertionDate = LocalDateTime.now();
-        this.image = image;
+        this.cover = cover;
         this.categories = Set.copyOf(Objects.requireNonNull(categories));
     }
 
