@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{book.form.title}">Register a book</title>
+    <style>
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .tag {
+            background-color: #007bff;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .tag button {
+            background: none;
+            border: none;
+            color: white;
+            font-weight: bold;
+            margin-left: 8px;
+            cursor: pointer;
+        }
+        .tag button:hover {
+            color: #ff4d4d;
+        }
+        input {
+            padding: 8px;
+            width: 200px;
+        }
+    </style>
+</head>
+<body>
+
+<form action="#" th:action="@{/register-book-form}" th:object="${bookInfos}" method="post">
+    <h2 th:text="#{book.form.title}">Find a book to register</h2>
+    <table>
+        <tr>
+            <td th:text="#{book.form.name}">Book name:</td>
+            <td><input id="name" type="text" th:field="*{name}" name="name"/></td>
+            <td th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Book name Error</td>
+        </tr>
+        <tr>
+            <td th:text="#{book.form.authorFirstName}">Author first name:</td>
+            <td><input id="authorFirstName" type="text" th:field="*{authorFirstName}" name="author"/></td>
+            <td th:if="${#fields.hasErrors('authorFirstName')}" th:errors="*{authorFirstName}">Author first name Error</td>
+        </tr>
+        <tr>
+            <td th:text="#{book.form.authorLastName}">Author last name:</td>
+            <td><input id="authorLastName" type="text" th:field="*{authorLastName}" name="author"/></td>
+            <td th:if="${#fields.hasErrors('authorLastName')}" th:errors="*{authorLastName}">Author last name Error</td>
+        </tr>
+        <tr>
+            <td th:text="#{book.form.publisher}">Publisher:</td>
+            <td><input id="publisher" type="text" th:field="*{publisher}" name="publisher"/></td>
+            <td th:if="${#fields.hasErrors('publisher')}" th:errors="*{publisher}">Publisher Error</td>
+        </tr>
+        <tr>
+            <td th:text="#{book.form.publishedYear}">Published year:</td>
+            <td><input id="publishedYear" type="number" th:field="*{publishedYear}" name="publishedYear"/></td>
+            <td th:if="${#fields.hasErrors('publishedYear')}" th:errors="*{publishedYear}">Published year Error</td>
+        </tr>
+        <tr>
+            <td th:text="#{book.form.isbn}">ISBN:</td>
+            <td><input id="isbn" type="text" th:field="*{isbn}" name="isbn"/></td>
+            <td th:if="${#fields.hasErrors('isbn')}" th:errors="*{isbn}">ISBN Error</td>
+        </tr>
+        <tr>
+            <td th:text="#{book.form.description}">Description:</td>
+            <td>
+                <textarea id="description" th:field="*{description}" name="description" rows="4" cols="50"></textarea>
+            </td>
+            <td th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Description Error</td>
+        </tr>
+        <tr>
+            <td th:text="#{book.form.cover}">Cover:</td>
+            <td>
+                <input type="file" name="file" accept="image/*" id="cover-input" onchange="previewImage(this)">
+                <div id="preview-container" style="display:none;">
+                    <img id="preview-image" src="" alt="Preview" style="max-width: 100px; max-height: 100px;">
+                    <button type="button" th:text="#{book.form.register.cover.delete}" onclick="removeImage()">Remove</button>
+                </div>
+            </td>
+            <td th:if="${#fields.hasErrors('cover')}" th:errors="*{cover}">Cover Error</td>
+        </tr>
+        <tr>
+            <td th:text="#{book.form.categories}">Categories:</td>
+            <td>
+                <input type="text" id="category-input" th:placeholder="#{book.form.addCategory.placeHolder}">
+                <button type="button" onclick="addCategory()" th:text="#{book.form.addCategory}">Add</button>
+                <div class="tag-container" id="category-list"></div>
+
+                <!-- Champ caché pour envoyer les catégories au serveur -->
+                <input type="hidden" th:field="*{categories}" id="categories-hidden">
+            </td>
+        </tr>
+
+        <tr>
+            <td><button type="submit" th:text="#{book.form.register.submit}">Add</button></td>
+            <!--<td><button type="reset" th:text="#{book.form.register.reset}">Reset</button></td>-->
+        </tr>
+    </table>
+</form>
+
+<div th:if="${addedBook != null}" th:text="'Your addedBook : ' + ${addedBook}">
+</div>
+
+<script>
+    function previewImage(input) {
+        const file = input.files[0]; // Récupère le fichier sélectionné
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('preview-image').src = e.target.result;
+                document.getElementById('preview-container').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function removeImage() {
+        document.getElementById('cover-input').value = ""; // Réinitialise le champ file
+        document.getElementById('preview-container').style.display = 'none'; // Cache l'aperçu
+    }
+
+    let categories = [];
+
+    function addCategory() {
+        let input = document.getElementById("category-input");
+        let category = input.value.trim();
+
+        if (category !== "" && !categories.includes(category)) {
+            categories.push(category);
+            updateCategoryList();
+            input.value = ""; // Effacer l'input après l'ajout
+        }
+    }
+
+    function removeCategory(category) {
+        categories = categories.filter(cat => cat !== category);
+        updateCategoryList();
+    }
+
+    function updateCategoryList() {
+        let categoryList = document.getElementById("category-list");
+        categoryList.innerHTML = ""; // Effacer l'affichage avant de le mettre à jour
+
+        categories.forEach(category => {
+            let tag = document.createElement("div");
+            tag.className = "tag";
+            tag.innerHTML = `${category} <button type="button" onclick="removeCategory('${category}')">x</button>`;
+            categoryList.appendChild(tag);
+        });
+
+        // Mettre à jour le champ caché pour soumission du formulaire
+        document.getElementById("categories-hidden").value = categories.join(",");
+    }
+</script>
+
+</body>
+</html>
