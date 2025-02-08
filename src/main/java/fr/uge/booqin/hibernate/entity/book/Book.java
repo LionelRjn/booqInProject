@@ -27,7 +27,7 @@ public class Book {
     private String isbn; // contains only numbers (ISBN-10, ISBN-13), possibly '0' in front
     private String description;
     private String publisher;
-    private int publishedYear;
+    private Integer publishedYear;
     @Column(name = "insertion")
     private LocalDateTime insertionDate;
     @Lob
@@ -42,7 +42,7 @@ public class Book {
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<BookFollow> followers = new ArrayList<>();
 
-    public Book(String name, Author author, String description, String isbn, String publisher, int publishedYear, byte[] cover, Set<Category> categories) {
+    public Book(String name, Author author, String description, String isbn, String publisher, Integer publishedYear, byte[] cover, Set<Category> categories) {
         this.name = Objects.requireNonNull(name);
         this.author = author;
         this.description = description;
