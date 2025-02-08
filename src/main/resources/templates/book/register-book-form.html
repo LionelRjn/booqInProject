@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title th:text="#{book.form.title}">Register a book</title>
+    <title th:text="#{book.form.register.title}">Register a book</title>
     <style>
         .tag-container {
             display: flex;
@@ -38,7 +38,7 @@
 <body>
 
 <form action="#" th:action="@{/register-book-form}" th:object="${bookInfos}" method="post" enctype="multipart/form-data">
-    <h2 th:text="#{book.form.title}">Find a book to register</h2>
+    <h2 th:text="#{book.form.register.title}">Find a book to register</h2>
     <table>
         <tr>
             <td th:text="#{book.form.name}">Book name:</td>

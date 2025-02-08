@@ -2,11 +2,14 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Search a book to register</title>
+    <title th:text="#{book.form.search.title}">Search a book to register</title>
 </head>
 <body>
+<p th:text="#{book.form.search.manualFormText}">Don't find what your looking for ?</p>
+<a th:href="@{/register-book-form}" th:text="#{book.form.search.manualFormLink}">Add a book manually</a>
+
 <form action="#" th:action="@{/register-book-search}" th:object="${criteria}" method="post">
-    <h2>Search a book to register</h2>
+    <h2 th:text="#{book.form.search.title}">Search a book to register</h2>
     <table>
         <tr>
             <td th:text="#{book.form.name}">Book name:</td>
@@ -34,7 +37,7 @@
             <td th:if="${#fields.hasErrors('isbn')}" th:errors="*{isbn}">ISBN Error</td>
         </tr>
         <tr>
-            <td><button type="submit" th:text="#{book.form.research.submit}">Find</button></td>
+            <td><button type="submit" th:text="#{book.form.search.submit}">Find</button></td>
         </tr>
     </table>
 </form>
