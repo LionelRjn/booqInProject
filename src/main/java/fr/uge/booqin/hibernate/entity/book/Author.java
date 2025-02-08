@@ -17,13 +17,11 @@ import java.util.Set;
 public class Author {
     @Id
     private Long id;
-    private String firstName;
-    private String lastName;
+    private String name;
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "author")
     private Set<Book> books = new HashSet<>();
 
-    public Author(String firstName, String lastName) {
-        this.firstName = Objects.requireNonNull(firstName);
-        this.lastName = Objects.requireNonNull(lastName);
+    public Author(String name) {
+        this.name = Objects.requireNonNull(name);
     }
 }
