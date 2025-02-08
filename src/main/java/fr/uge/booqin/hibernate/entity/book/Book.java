@@ -1,5 +1,6 @@
 package fr.uge.booqin.hibernate.entity.book;
 
+import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.comment.BookComment;
 import fr.uge.booqin.hibernate.entity.follow.BookFollow;
 
@@ -10,6 +11,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "Books")
@@ -27,7 +29,7 @@ public class Book {
     private String isbn; // contains only numbers (ISBN-10, ISBN-13), possibly '0' in front
     private String description;
     private String publisher;
-    private Integer publishedYear;
+    private int publishedYear;
     @Column(name = "insertion")
     private LocalDateTime insertionDate;
     @Lob
@@ -42,16 +44,16 @@ public class Book {
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<BookFollow> followers = new ArrayList<>();
 
-    public Book(String name, Author author, String description, String isbn, String publisher, Integer publishedYear, byte[] cover, Set<Category> categories) {
-        this.name = Objects.requireNonNull(name);
-        this.author = author;
-        this.description = description;
-        this.isbn = isbn;
-        this.publisher = publisher;
-        this.publishedYear = publishedYear;
+    public Book(BookInfos bookInfos) {
+        this.name = bookInfos.name();
+        this.author = new Author(bookInfos.author());
+        this.description = bookInfos.description();
+        this.isbn = bookInfos.isbn();
+        this.publisher = bookInfos.publisher();
+        this.publishedYear = bookInfos.publishedYear();
         this.insertionDate = LocalDateTime.now();
-        this.cover = cover;
-        this.categories = Set.copyOf(Objects.requireNonNull(categories));
+        this.cover = bookInfos.cover();
+        this.categories = bookInfos.categories().stream().map(Category::new).collect(Collectors.toSet());
     }
 
     @Override
