@@ -18,7 +18,7 @@ public class Category {
     @Id
     @GeneratedValue
     private Long id;
-    @Column(nullable = false, unique = true)
+    @Column(unique = true)
     private String category;
     @ManyToMany
     private Set<Book> books;
