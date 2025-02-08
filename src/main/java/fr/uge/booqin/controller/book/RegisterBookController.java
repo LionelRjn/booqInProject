@@ -54,17 +54,13 @@ public class RegisterBookController {
     public String processRegisterForm(@Valid @ModelAttribute BookInfos bookInfos,
                                       BindingResult result,
                                       @RequestParam("file") MultipartFile file,
-                                      Model model) {
+                                      Model model) throws IOException {
         if (result.hasErrors()) {
             return "book/register-book-form";
         }
         byte[] cover = null;
         if (!file.isEmpty()) {
-            try {
-                cover = file.getBytes();
-            } catch (IOException e) {
-                throw new AssertionError(e);
-            }
+            cover = file.getBytes();
         }
         model.addAttribute("bookInfos", EMPTY_BOOK_INFOS);
         model.addAttribute("addedBook", bookInfos);
