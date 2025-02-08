@@ -37,7 +37,7 @@
 </head>
 <body>
 
-<form action="#" th:action="@{/register-book-form}" th:object="${bookInfos}" method="post">
+<form action="#" th:action="@{/register-book-form}" th:object="${bookInfos}" method="post" enctype="multipart/form-data">
     <h2 th:text="#{book.form.title}">Find a book to register</h2>
     <table>
         <tr>
@@ -46,14 +46,9 @@
             <td th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Book name Error</td>
         </tr>
         <tr>
-            <td th:text="#{book.form.authorFirstName}">Author first name:</td>
-            <td><input id="authorFirstName" type="text" th:field="*{authorFirstName}" name="author"/></td>
-            <td th:if="${#fields.hasErrors('authorFirstName')}" th:errors="*{authorFirstName}">Author first name Error</td>
-        </tr>
-        <tr>
-            <td th:text="#{book.form.authorLastName}">Author last name:</td>
-            <td><input id="authorLastName" type="text" th:field="*{authorLastName}" name="author"/></td>
-            <td th:if="${#fields.hasErrors('authorLastName')}" th:errors="*{authorLastName}">Author last name Error</td>
+            <td th:text="#{book.form.authorName}">Author:</td>
+            <td><input id="authorFirstName" type="text" th:field="*{author}" name="author"/></td>
+            <td th:if="${#fields.hasErrors('author')}" th:errors="*{author}">Author Error</td>
         </tr>
         <tr>
             <td th:text="#{book.form.publisher}">Publisher:</td>
@@ -95,9 +90,15 @@
                 <button type="button" onclick="addCategory()" th:text="#{book.form.addCategory}">Add</button>
                 <div class="tag-container" id="category-list"></div>
 
-                <!-- Champ caché pour envoyer les catégories au serveur -->
-                <input type="hidden" th:field="*{categories}" id="categories-hidden">
+                <!-- Conteneur où seront générés les inputs cachés dynamiquement -->
+                <div id="hidden-category-inputs">
+                    <!-- Thymeleaf génère les inputs cachés pour chaque catégorie enregistrée -->
+                    <th:block th:each="category : *{categories}">
+                        <input type="hidden" th:field="*{categories}" th:value="${category}">
+                    </th:block>
+                </div>
             </td>
+            <td th:if="${#fields.hasErrors('categories')}" th:errors="*{categories}">Category Error</td>
         </tr>
 
         <tr>
@@ -110,25 +111,26 @@
 <div th:if="${addedBook != null}" th:text="'Your addedBook : ' + ${addedBook}">
 </div>
 
-<script>
-    function previewImage(input) {
-        const file = input.files[0]; // Récupère le fichier sélectionné
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                document.getElementById('preview-image').src = e.target.result;
-                document.getElementById('preview-container').style.display = 'block';
-            };
-            reader.readAsDataURL(file);
+<div th:if="${addedBook != null && addedBook.categories() != null}" th:text="'NB Categories : ' + ${addedBook.categories().size()}">
+</div>
+
+<img th:if="${image != null}" th:src="${image}">
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    let categories = /*[[${bookInfos.categories}]]*/ [];
+    categories  = categories ?? [];
+    if (categories && categories.length > 0) {
+        updateCategoryList();
+    }
+    /*]]>*/
+
+    // Exécuter updateCategoryList() après le chargement de la page
+    document.addEventListener("DOMContentLoaded", function () {
+        if (categories && categories.length > 0) {
+            updateCategoryList();
         }
-    }
-
-    function removeImage() {
-        document.getElementById('cover-input').value = ""; // Réinitialise le champ file
-        document.getElementById('preview-container').style.display = 'none'; // Cache l'aperçu
-    }
-
-    let categories = [];
+    });
 
     function addCategory() {
         let input = document.getElementById("category-input");
@@ -148,17 +150,42 @@
 
     function updateCategoryList() {
         let categoryList = document.getElementById("category-list");
-        categoryList.innerHTML = ""; // Effacer l'affichage avant de le mettre à jour
+        categoryList.innerHTML = "";
+
+        let hiddenInputsContainer = document.getElementById("hidden-category-inputs");
+        hiddenInputsContainer.innerHTML = ""; // Supprimer les anciens inputs cachés
 
         categories.forEach(category => {
+            // Création des "tags" affichés
             let tag = document.createElement("div");
             tag.className = "tag";
             tag.innerHTML = `${category} <button type="button" onclick="removeCategory('${category}')">x</button>`;
             categoryList.appendChild(tag);
-        });
 
-        // Mettre à jour le champ caché pour soumission du formulaire
-        document.getElementById("categories-hidden").value = categories.join(",");
+            // Création des inputs cachés pour l'envoi du formulaire
+            let hiddenInput = document.createElement("input");
+            hiddenInput.type = "hidden";
+            hiddenInput.name = "categories"; // Même nom pour être envoyé sous forme de liste
+            hiddenInput.value = category;
+            hiddenInputsContainer.appendChild(hiddenInput);
+        });
+    }
+
+    function previewImage(input) {
+        const file = input.files[0]; // Récupère le fichier sélectionné
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('preview-image').src = e.target.result;
+                document.getElementById('preview-container').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function removeImage() {
+        document.getElementById('cover-input').value = ""; // Réinitialise le champ file
+        document.getElementById('preview-container').style.display = 'none'; // Cache l'aperçu
     }
 </script>
 
