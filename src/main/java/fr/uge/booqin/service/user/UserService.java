@@ -3,24 +3,25 @@ package fr.uge.booqin.service.user;
 import fr.uge.booqin.hibernate.entity.user.User;
 
 import fr.uge.booqin.repository.user.UserRepository;
+import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
+@AllArgsConstructor
 @Service
 public class UserService {
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final UserValidationService userValidationService;
 
-    public UserService(UserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
 
 
     public void registerUser(User user) {
         user.setPassword(passwordEncoder.encode("LePetitSelEnPlus" + user.getPassword()));
-        userRepository.save(user);
+        user = userRepository.save(user);
+        userValidationService.registerValidation(user);
     }
 
     public boolean authenticate(String username, String password) {
