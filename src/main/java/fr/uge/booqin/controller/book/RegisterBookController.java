@@ -76,12 +76,13 @@ public class RegisterBookController {
     }
 
     @PostMapping("/register-book-form")
-    public String processRegisterForm(@Valid @ModelAttribute BookInfos bookInfos,
+    public String processRegisterForm(@Valid BookInfos bookInfos,
                                       BindingResult result,
                                       @RequestParam("file") MultipartFile file,
                                       Model model) {
         var cover = validateAndExtractImage(file, result);
         if (result.hasErrors()) {
+            model.addAttribute("bookInfos", bookInfos);
             return "book/register-book-form";
         }
         model.addAttribute("bookInfos", EMPTY_BOOK_INFOS);
