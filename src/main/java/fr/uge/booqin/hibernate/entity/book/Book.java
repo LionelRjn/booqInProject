@@ -30,6 +30,7 @@ public class Book {
     private String description;
     private String publisher;
     private int publishedYear;
+    private int pagesCount;
     @Column(name = "insertion")
     private LocalDateTime insertionDate;
     @Lob
@@ -51,6 +52,7 @@ public class Book {
         this.isbn = bookInfos.isbn();
         this.publisher = bookInfos.publisher();
         this.publishedYear = bookInfos.publishedYear();
+        this.pagesCount = bookInfos.pagesCount();
         this.insertionDate = LocalDateTime.now();
         this.cover = bookInfos.cover();
         this.categories = bookInfos.categories().stream().map(Category::new).collect(Collectors.toSet());

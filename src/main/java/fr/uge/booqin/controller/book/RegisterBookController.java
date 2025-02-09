@@ -18,7 +18,7 @@ import java.util.Set;
 
 @Controller
 public class RegisterBookController {
-    private static final BookInfos EMPTY_BOOK_INFOS = new BookInfos("", "", "", null, "", "", null, Set.of());
+    private static final BookInfos EMPTY_BOOK_INFOS = new BookInfos("", "", "", null, null, "", "", null, Set.of());
 
     public record BookCriteria(
             String name,

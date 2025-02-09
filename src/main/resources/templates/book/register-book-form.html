@@ -61,6 +61,11 @@
             <td th:if="${#fields.hasErrors('publishedYear')}" th:errors="*{publishedYear}">Published year Error</td>
         </tr>
         <tr>
+            <td th:text="#{book.form.pagesCount}">Pages count:</td>
+            <td><input id="pagesCount" type="number" th:field="*{pagesCount}" name="pagesCount"/></td>
+            <td th:if="${#fields.hasErrors('pagesCount')}" th:errors="*{pagesCount}">Pages count Error</td>
+        </tr>
+        <tr>
             <td th:text="#{book.form.isbn}">ISBN:</td>
             <td><input id="isbn" type="text" th:field="*{isbn}" name="isbn"/></td>
             <td th:if="${#fields.hasErrors('isbn')}" th:errors="*{isbn}">ISBN Error</td>

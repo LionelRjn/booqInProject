@@ -19,11 +19,11 @@ public class Category {
     @GeneratedValue
     private Long id;
     @Column(unique = true)
-    private String category;
+    private String name;
     @ManyToMany
     private Set<Book> books;
 
-    public Category(String category) {
-        this.category = Objects.requireNonNull(category);
+    public Category(String name) {
+        this.name = Objects.requireNonNull(name);
     }
 }
