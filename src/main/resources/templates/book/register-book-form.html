@@ -87,6 +87,7 @@
                 </div>
             </td>
             <td th:if="${#fields.hasErrors('cover')}" th:errors="*{cover}">Cover Error</td>
+            <td th:if="${fileSizeError}" th:text="${fileSizeError}"></td>
         </tr>
         <tr>
             <td th:text="#{book.form.categories}">Categories:</td>

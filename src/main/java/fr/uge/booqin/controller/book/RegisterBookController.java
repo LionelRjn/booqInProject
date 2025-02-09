@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.imageio.ImageIO;
 import java.io.IOException;
 import java.util.Base64;
 import java.util.Set;
@@ -50,17 +51,38 @@ public class RegisterBookController {
         return "book/register-book-form";
     }
 
+    private static boolean isImage(MultipartFile file) {
+        try {
+            return ImageIO.read(file.getInputStream()) != null;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private byte[] validateAndExtractImage(MultipartFile file, BindingResult result) {
+        if (file.isEmpty()) {
+            return null;
+        }
+        if (!isImage(file)) {
+            result.rejectValue("cover", "book.form.register.cover.error.format");
+            return null;
+        }
+        try {
+            return file.getBytes();
+        } catch (IOException e) {
+            result.rejectValue("cover", "book.form.register.cover.error.open");
+            return null;
+        }
+    }
+
     @PostMapping("/register-book-form")
     public String processRegisterForm(@Valid @ModelAttribute BookInfos bookInfos,
                                       BindingResult result,
                                       @RequestParam("file") MultipartFile file,
-                                      Model model) throws IOException {
+                                      Model model) {
+        var cover = validateAndExtractImage(file, result);
         if (result.hasErrors()) {
             return "book/register-book-form";
-        }
-        byte[] cover = null;
-        if (!file.isEmpty()) {
-            cover = file.getBytes();
         }
         model.addAttribute("bookInfos", EMPTY_BOOK_INFOS);
         model.addAttribute("addedBook", bookInfos);
