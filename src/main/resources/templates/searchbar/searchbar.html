@@ -1,0 +1,19 @@
+<!DOCTYPE html >
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Searchbar</title>
+</head>
+<body>
+<form action="#" th:action="@{/searchbar-result}" method="post" th:object="${search}">
+    <h2>Searchbar</h2>
+    <div>
+        <input id="content" type="text" name="content" th:field="*{content}">
+        <p th:if="${#fields.hasErrors('content')}" th:errors="*{content}">Content Error</p>
+    </div>
+
+    <div><button type="submit">Search</button></div>
+</form>
+
+</body>
+</html>
