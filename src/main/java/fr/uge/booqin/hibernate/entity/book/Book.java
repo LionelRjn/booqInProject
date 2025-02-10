@@ -46,6 +46,7 @@ public class Book {
     private List<BookFollow> followers = new ArrayList<>();
 
     public Book(BookInfos bookInfos) {
+        Objects.requireNonNull(bookInfos);
         this.name = bookInfos.name();
         this.author = new Author(bookInfos.author());
         this.description = bookInfos.description();
