@@ -4,7 +4,6 @@ import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.comment.BookCollectionComment;
 import fr.uge.booqin.hibernate.entity.follow.CollectionFollow;
 import fr.uge.booqin.hibernate.entity.user.User;
-
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

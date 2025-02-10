@@ -2,6 +2,7 @@ package fr.uge.booqin.controller.book;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
+
 import java.util.Set;
 
 public class EachSizeValidator implements ConstraintValidator<EachSize, Set<String>> {
