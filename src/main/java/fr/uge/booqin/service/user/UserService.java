@@ -2,11 +2,14 @@ package fr.uge.booqin.service.user;
 
 import fr.uge.booqin.hibernate.entity.user.User;
 
+import fr.uge.booqin.hibernate.entity.user.UserValidation;
 import fr.uge.booqin.repository.user.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
 
 @AllArgsConstructor
@@ -36,5 +39,18 @@ public class UserService {
 
     public Optional<User> findByMail(String email) {
         return userRepository.findByEmail(email);
+    }
+
+    public boolean userValidations(String validationCode) {
+        var validation = userValidationService.findByCode(validationCode);
+        if (validation == null || Instant.now().isAfter(validation.getExpiration())) {
+            return false;
+        }
+
+        var userToValid = userRepository.findById(validation.getUser().getUsername()).orElseThrow(() -> new RuntimeException("Username introuvable"));
+        System.out.println(userToValid.getUsername());
+        userToValid.setActivated(true);
+        userRepository.save(userToValid);
+        return true;
     }
 }

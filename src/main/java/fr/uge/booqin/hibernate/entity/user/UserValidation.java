@@ -1,6 +1,7 @@
 package fr.uge.booqin.hibernate.entity.user;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,6 +23,7 @@ public class UserValidation {
     private Instant creation;
     private Instant expiration;
     private Instant activation;
+    @Pattern(regexp = "^[0-9]+$", message = "Le code ne peut contenir que des chiffres.")
     private String code;
     @OneToOne(cascade = CascadeType.ALL)
     private User user;

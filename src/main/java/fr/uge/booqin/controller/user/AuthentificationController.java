@@ -1,20 +1,25 @@
 package fr.uge.booqin.controller.user;
 
 import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.hibernate.entity.user.UserValidation;
 import fr.uge.booqin.service.user.UserService;
+import fr.uge.booqin.service.user.UserValidationService;
 import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
+@AllArgsConstructor
 @Controller
 public class AuthentificationController {
     private final UserService userService;
+    private final UserValidationService userValidationService;
 
-    public AuthentificationController(UserService userService) {
-        this.userService = userService;
-    }
+
 
     @GetMapping("/login")
     public String login(Model model) {
@@ -54,7 +59,7 @@ public class AuthentificationController {
         }
 
         userService.registerUser(user);
-        return "redirect:/login";
+        return "redirect:/validation";
     }
 
     @GetMapping("/home")
@@ -65,5 +70,24 @@ public class AuthentificationController {
     @GetMapping("/logout")
     public String logout() {
         return "redirect:/login";
+    }
+
+    @PostMapping("/validation")
+    public String validationUser(@Valid @ModelAttribute("userValidation") UserValidation userValidation,BindingResult bindingResult, Model model) {
+        if (bindingResult.hasErrors()) {
+            return "validation";
+        }
+        if (!userService.userValidations(userValidation.getCode())) {
+            model.addAttribute("error", "Code invalid ou expiré");
+            return "validation";
+        }
+        return "redirect:/login";
+    }
+
+
+    @GetMapping("/validation")
+    public String validation(Model model) {
+        model.addAttribute("userValidation", new UserValidation());
+        return "validation";
     }
 }

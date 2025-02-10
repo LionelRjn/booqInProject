@@ -60,6 +60,8 @@ public class User {
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<UserFollow> followers = new ArrayList<>();
 
+    private boolean activated = false;
+
     public User(String username, String firstname, String lastname, String email, String password, Address address) {
         this.username = Objects.requireNonNull(username);
         this.firstname = Objects.requireNonNull(firstname);
