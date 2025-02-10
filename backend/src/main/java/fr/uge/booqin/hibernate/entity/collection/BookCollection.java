@@ -6,6 +6,7 @@ import fr.uge.booqin.hibernate.entity.follow.CollectionFollow;
 import fr.uge.booqin.hibernate.entity.user.User;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -26,7 +27,8 @@ public class BookCollection {
     @Id
     @GeneratedValue
     private Long id;
-    private String name;
+    @NotBlank(message = "Titre obligatoire")
+    private String title;
     private boolean visible;
     private String description;
     private LocalDate createdAt;
@@ -43,8 +45,8 @@ public class BookCollection {
     @ManyToMany
     private Set<Book> books;
 
-    public BookCollection(String name, boolean visible, String description, Set<Book> books) {
-        this.name = Objects.requireNonNull(name);
+    public BookCollection(String title, boolean visible, String description, Set<Book> books) {
+        this.title = Objects.requireNonNull(title);
         this.visible = visible;
         this.description = description; // can be null
         this.createdAt = LocalDate.now();
