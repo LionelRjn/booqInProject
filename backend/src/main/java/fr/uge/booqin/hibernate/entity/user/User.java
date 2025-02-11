@@ -1,9 +1,8 @@
 package fr.uge.booqin.hibernate.entity.user;
 
-import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.book.Loan;
+import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.follow.UserFollow;
-
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

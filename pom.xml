@@ -14,7 +14,7 @@
     <artifactId>booqin-mokeddem</artifactId>
     <version>1.0-SNAPSHOT</version>
     <name>BooqIn</name>
-    <description>Back-end project using Spring Boot</description>
+    <description>A back-end project using Spring Boot</description>
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
@@ -83,7 +83,7 @@
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-            <version>1.4.200</version>
+            <version>2.3.232</version>
             <scope>runtime</scope>
         </dependency>
 
@@ -96,17 +96,11 @@
         <dependency>
             <groupId>org.springframework.retry</groupId>
             <artifactId>spring-retry</artifactId>
-
         </dependency>
 
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-aspects</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-graphql</artifactId>
         </dependency>
 
         <dependency>
@@ -212,7 +206,7 @@
                         <configuration>
                             <transformers>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>fr.uge.booqin.Main</mainClass>
+                                    <mainClass>fr.uge.booqin.Application</mainClass>
                                 </transformer>
                             </transformers>
                             <filters>

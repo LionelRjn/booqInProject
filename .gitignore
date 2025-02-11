@@ -22,7 +22,6 @@ backend/src/main/resources/static/*
 .springBeans
 .sts4-cache
 
-
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/
@@ -38,3 +37,6 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Custom ###
+spy.log

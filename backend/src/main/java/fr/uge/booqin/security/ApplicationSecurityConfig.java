@@ -26,7 +26,7 @@ public class ApplicationSecurityConfig {
                         .csrf(AbstractHttpConfigurer::disable)
                         .authorizeHttpRequests(
                                 authorize ->
-                                        authorize.requestMatchers("/register", "/login", "/validation").permitAll()
+                                        authorize.requestMatchers("/register*", "/login", "/validation").permitAll()
                                                 .requestMatchers("/home").authenticated()
                                                 .anyRequest().authenticated()
                         )

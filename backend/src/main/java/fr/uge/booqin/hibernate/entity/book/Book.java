@@ -1,8 +1,8 @@
 package fr.uge.booqin.hibernate.entity.book;
 
+import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.comment.BookComment;
 import fr.uge.booqin.hibernate.entity.follow.BookFollow;
-
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,6 +10,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "Books")
@@ -21,19 +22,21 @@ public class Book {
     @GeneratedValue
     private Long id;
     private String name;
-    private String author;
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST})
+    private Author author;
     @Column(length = 13)
-    private String isbn; // contains only numbers (10 or 13)
+    private String isbn; // contains only numbers (ISBN-10, ISBN-13), possibly '0' in front
     private String description;
-    private String edition;
-    @Column(name = "published")
-    private LocalDateTime publicationDate;
+    private String publisher;
+    private int publishedYear;
+    private int pagesCount;
     @Column(name = "insertion")
     private LocalDateTime insertionDate;
-    private byte[] image;
+    @Lob
+    private byte[] cover;
     @OneToMany(mappedBy = "book", cascade = CascadeType.ALL)
     private List<BookComment> comments = new ArrayList<>();
-    @ManyToMany(mappedBy = "books")
+    @ManyToMany(mappedBy = "books", cascade = {CascadeType.PERSIST})
     private Set<Category> categories = new HashSet<>();
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     @OrderBy("entity, joinedAt")
@@ -41,16 +44,18 @@ public class Book {
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<BookFollow> followers = new ArrayList<>();
 
-    public Book(String name, String author, String description, String isbn, String edition, LocalDateTime publicationDate, byte[] image, Set<Category> categories) {
-        this.name = Objects.requireNonNull(name);
-        this.author = Objects.requireNonNull(author);
-        this.description = description;
-        this.isbn = isbn;
-        this.edition = edition;
-        this.publicationDate = publicationDate;
+    public Book(BookInfos bookInfos) {
+        Objects.requireNonNull(bookInfos);
+        this.name = bookInfos.name();
+        this.author = new Author(bookInfos.author());
+        this.description = bookInfos.description();
+        this.isbn = bookInfos.isbn();
+        this.publisher = bookInfos.publisher();
+        this.publishedYear = bookInfos.publishedYear();
+        this.pagesCount = bookInfos.pagesCount();
         this.insertionDate = LocalDateTime.now();
-        this.image = image;
-        this.categories = Objects.requireNonNull(categories);
+        this.cover = bookInfos.cover();
+        this.categories = bookInfos.categories().stream().map(Category::new).collect(Collectors.toSet());
     }
 
     @Override

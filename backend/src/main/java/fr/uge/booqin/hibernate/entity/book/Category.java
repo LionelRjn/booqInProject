@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
@@ -18,12 +17,12 @@ public class Category {
     @Id
     @GeneratedValue
     private Long id;
-    @Column(nullable = false, unique = true)
-    private String category;
+    @Column(unique = true)
+    private String name;
     @ManyToMany
     private Set<Book> books;
 
-    public Category(String category) {
-        this.category = Objects.requireNonNull(category);
+    public Category(String name) {
+        this.name = Objects.requireNonNull(name);
     }
 }

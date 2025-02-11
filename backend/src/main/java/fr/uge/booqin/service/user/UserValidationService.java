@@ -3,9 +3,9 @@ package fr.uge.booqin.service.user;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.hibernate.entity.user.UserValidation;
 import fr.uge.booqin.repository.user.UserValidationRepository;
-import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -18,7 +18,6 @@ public class UserValidationService {
     private UserValidationRepository userValidationRepository;
 
     private MailerService mailerService;
-
     @Transactional
      public void registerValidation(User user) {
         var creation = Instant.now();

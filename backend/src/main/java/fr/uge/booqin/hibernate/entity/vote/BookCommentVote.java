@@ -1,9 +1,8 @@
 package fr.uge.booqin.hibernate.entity.vote;
 
-import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.hibernate.entity.CompositeKeyUser;
 import fr.uge.booqin.hibernate.entity.comment.BookComment;
-
+import fr.uge.booqin.hibernate.entity.user.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
