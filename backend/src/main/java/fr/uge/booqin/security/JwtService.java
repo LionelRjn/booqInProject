@@ -16,16 +16,19 @@ import org.springframework.stereotype.Service;
 import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 
 
 @Service
-@AllArgsConstructor
 public class JwtService {
-
-    //@Value("${jwt.secret}")
-    private final String encryptionKey = "887e59285ec3e157c44bbb50b52e184a1624cfae028c3e79d392df2526cf88af";
+    private final String encryptionKey;
     private final UserService userService;
+
+    public JwtService(@Value("${JWT_SECRET}") String encryptionKey, UserService userService) {
+        this.encryptionKey = Objects.requireNonNull(encryptionKey);
+        this.userService = Objects.requireNonNull(userService);
+    }
 
     public String generateJwt(String username) {
         var user = userService.findByUsername(username).orElse(null);
