@@ -7,6 +7,10 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -17,11 +21,14 @@ import java.util.function.Function;
 
 @Service
 @AllArgsConstructor
+@Getter
+@Setter
+@NoArgsConstructor
 public class JwtService {
 
-    //@Value("${jwt.secret}")
-    private final String encryptionKey = "887e59285ec3e157c44bbb50b52e184a1624cfae028c3e79d392df2526cf88af";
-    private final UserService userService;
+    @Value("${jwt.secret}")
+    private  String encryptionKey;
+    private  UserService userService;
 
     public String generateJwt(String username) {
         var user = userService.findByUsername(username).orElse(null);

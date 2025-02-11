@@ -16,8 +16,12 @@ import lombok.Setter;
 public class Authority {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private  int id;
+    private  Long id;
     private AuthorityLevel authorityLevel;
+
+    public Authority(AuthorityLevel authorityLevel) {
+        this.authorityLevel = authorityLevel;
+    }
 
     public enum AuthorityLevel {
         ADMIN,

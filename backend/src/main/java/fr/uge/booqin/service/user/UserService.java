@@ -22,7 +22,7 @@ public class UserService {
 
     public void registerUser(User user) {
         user.setPassword(passwordEncoder.encode("LePetitSelEnPlus" + user.getPassword()));
-        user.setAuthority(new Authority(0, Authority.AuthorityLevel.USER));
+        user.setAuthority(new Authority(Authority.AuthorityLevel.USER));
         user = userRepository.save(user);
         userValidationService.registerValidation(user);
     }
