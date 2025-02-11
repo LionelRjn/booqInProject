@@ -5,6 +5,7 @@ import fr.uge.booqin.hibernate.entity.user.UserValidation;
 import fr.uge.booqin.repository.user.UserValidationRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -17,7 +18,7 @@ public class UserValidationService {
     private UserValidationRepository userValidationRepository;
 
     private MailerService mailerService;
-
+    @Transactional
      public void registerValidation(User user) {
         var creation = Instant.now();
         var expiration = creation.plus(20, ChronoUnit.MINUTES);
