@@ -1,0 +1,127 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Mes Collections</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2em;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 1em;
+            list-style: none;
+            padding: 0;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab-item {
+            margin-right: 1em;
+            cursor: pointer;
+            padding: 0.5em 1em;
+        }
+
+        .tab-item.active {
+            border-bottom: 2px solid #007bff;
+            font-weight: bold;
+        }
+
+        .collection-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1em;
+        }
+
+        .collection-card {
+            padding: 1em;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+            text-align: center;
+        }
+
+        .public {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+
+        .private {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+
+        .add-button {
+            background-color: #6c757d;
+            color: white;
+            font-size: 1em;
+            padding: 0.5em 1em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 1em 0;
+        }
+
+        .add-button:hover {
+            background-color: #5a6268;
+        }
+    </style>
+    <script>
+        function switchTab(tabId) {
+            const tabs = document.querySelectorAll('.tab-item');
+            const collectionsSections = document.querySelectorAll('.collections-section');
+
+            tabs.forEach(tab => tab.classList.remove('active'));
+            collectionsSections.forEach(section => section.style.display = 'none');
+
+            document.getElementById(tabId).style.display = 'block';
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+        }
+    </script>
+</head>
+<body>
+
+<h1>Mes Collections</h1>
+
+<!-- un bouton pour créer une nouvelle collection vide -->
+<a th:href="@{/create-empty-collection}" class="add-button">+ Nouvelle Collection</a>
+
+<!-- 3 onglets (all, publique, privée) -->
+<ul class="tabs">
+    <li class="tab-item active" data-tab="all-collections" onclick="switchTab('all-collections')">Tous</li>
+    <li class="tab-item" data-tab="public-collections" onclick="switchTab('public-collections')">Collection publique</li>
+    <li class="tab-item" data-tab="private-collections" onclick="switchTab('private-collections')">Collection privée</li>
+</ul>
+
+
+<div id="all-collections" class="collections-section" style="display: block;">
+    <div class="collection-container">
+        <div th:each="collection : ${collections}" th:classappend="${collection.visible} ? 'public' : 'private'" class="collection-card">
+            <h2 th:text="${collection.title}">Titre de la collection</h2>
+            <p th:text="${collection.description}">Description de la collection</p>
+            <span th:text="${collection.visible} ? 'Publique' : 'Privée'"></span>
+        </div>
+    </div>
+</div>
+
+<div id="public-collections" class="collections-section" style="display: none;">
+    <div class="collection-container">
+        <div th:each="collection : ${collections}" th:if="${collection.visible}" class="collection-card public">
+            <h2 th:text="${collection.title}">Titre de la collection</h2>
+            <p th:text="${collection.description}">Description de la collection</p>
+        </div>
+    </div>
+</div>
+
+<div id="private-collections" class="collections-section" style="display: none;">
+    <div class="collection-container">
+        <div th:each="collection : ${collections}" th:if="${!collection.visible}" class="collection-card private">
+            <h2 th:text="${collection.title}">Titre de la collection</h2>
+            <p th:text="${collection.description}">Description de la collection</p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
