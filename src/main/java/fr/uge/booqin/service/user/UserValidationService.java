@@ -3,13 +3,11 @@ package fr.uge.booqin.service.user;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.hibernate.entity.user.UserValidation;
 import fr.uge.booqin.repository.user.UserValidationRepository;
-import jakarta.validation.Validation;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Map;
 import java.util.Random;
 
 @AllArgsConstructor

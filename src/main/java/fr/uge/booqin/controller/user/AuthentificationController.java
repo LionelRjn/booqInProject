@@ -2,8 +2,11 @@ package fr.uge.booqin.controller.user;
 
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.hibernate.entity.user.UserValidation;
+import fr.uge.booqin.security.JwtService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.user.UserValidationService;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -18,7 +21,7 @@ import java.util.Map;
 public class AuthentificationController {
     private final UserService userService;
     private final UserValidationService userValidationService;
-
+    private final JwtService jwtService;
 
 
     @GetMapping("/login")
@@ -27,8 +30,14 @@ public class AuthentificationController {
     }
 
     @PostMapping("/login")
-    public String loginUser(@RequestParam String username, @RequestParam String password, Model model) {
+    public String loginUser(@RequestParam String username, @RequestParam String password, Model model, HttpServletResponse response) {
         if (userService.authenticate(username, password)) {
+            var jwt = jwtService.generateJwt(username);
+            Cookie cookie = new Cookie("JWT", jwt);
+            cookie.setHttpOnly(true);  // Empêche l'accès au cookie via JavaScript
+            cookie.setSecure(true);    // Assure que le cookie est envoyé uniquement sur HTTPS
+            cookie.setPath("/");       // Le cookie est disponible pour tout le site
+            response.addCookie(cookie);
             return "redirect:/home";
         }
         model.addAttribute("error", "Nom d'utilisateur ou mot de passe incorrect.");
@@ -83,6 +92,8 @@ public class AuthentificationController {
         }
         return "redirect:/login";
     }
+
+
 
 
     @GetMapping("/validation")

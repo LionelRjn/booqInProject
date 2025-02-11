@@ -12,17 +12,18 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 @Entity
 @Table(name = "Users")
 @Getter
 @Setter
 @NoArgsConstructor
-public class User {
+public class User implements UserDetails {
     @Id
     @NotBlank(message = "Le nom d'utilisateur est obligatoire.")
     @Pattern(regexp = "^[a-zA-Z0-9]+$", message = "Le nom d'utilisateur ne doit contenir que des lettres et chiffres.")
@@ -60,14 +61,45 @@ public class User {
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<UserFollow> followers = new ArrayList<>();
 
-    private boolean activated = false;
+    private boolean active = false;
 
-    public User(String username, String firstname, String lastname, String email, String password, Address address) {
+    @OneToOne(cascade = CascadeType.ALL)
+    private Authority authority;
+
+    public User(String username, String firstname, String lastname, String email, String password, Address address,Authority authority) {
         this.username = Objects.requireNonNull(username);
         this.firstname = Objects.requireNonNull(firstname);
         this.lastname = Objects.requireNonNull(lastname);
         this.email = Objects.requireNonNull(email);
         this.password = Objects.requireNonNull(password);
         this.address = Objects.requireNonNull(address);
+        this.authority = authority;
+    }
+
+
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return Collections.singletonList(new SimpleGrantedAuthority("AUTHORITY_" + authority.getAuthorityLevel()));
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return active;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return active;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return active;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return active;
     }
 }

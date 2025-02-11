@@ -1,15 +1,14 @@
 package fr.uge.booqin.service.user;
 
+import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
 
-import fr.uge.booqin.hibernate.entity.user.UserValidation;
 import fr.uge.booqin.repository.user.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.util.Map;
 import java.util.Optional;
 
 @AllArgsConstructor
@@ -23,6 +22,7 @@ public class UserService {
 
     public void registerUser(User user) {
         user.setPassword(passwordEncoder.encode("LePetitSelEnPlus" + user.getPassword()));
+        user.setAuthority(new Authority(0, Authority.AuthorityLevel.USER));
         user = userRepository.save(user);
         userValidationService.registerValidation(user);
     }
@@ -47,9 +47,12 @@ public class UserService {
             return false;
         }
 
-        var userToValid = userRepository.findById(validation.getUser().getUsername()).orElseThrow(() -> new RuntimeException("Username introuvable"));
-        System.out.println(userToValid.getUsername());
-        userToValid.setActivated(true);
+        var userToValid = userRepository.findById(validation.getUser().getUsername()).orElse(null);
+        if (userToValid == null ) {
+            return false;
+        }
+        //System.out.println(userToValid.getUsername());
+        userToValid.setActive(true);
         userRepository.save(userToValid);
         return true;
     }
