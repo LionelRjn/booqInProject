@@ -4,6 +4,7 @@ import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
 
 import fr.uge.booqin.repository.user.UserRepository;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,7 @@ public class UserService {
 
 
 
+    @Transactional
     public void registerUser(User user) {
         user.setPassword(passwordEncoder.encode("LePetitSelEnPlus" + user.getPassword()));
         user.setAuthority(new Authority(Authority.AuthorityLevel.USER));

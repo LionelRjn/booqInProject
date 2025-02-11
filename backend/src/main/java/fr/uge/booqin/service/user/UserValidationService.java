@@ -3,6 +3,7 @@ package fr.uge.booqin.service.user;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.hibernate.entity.user.UserValidation;
 import fr.uge.booqin.repository.user.UserValidationRepository;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +19,7 @@ public class UserValidationService {
 
     private MailerService mailerService;
 
+    @Transactional
      public void registerValidation(User user) {
         var creation = Instant.now();
         var expiration = creation.plus(20, ChronoUnit.MINUTES);
