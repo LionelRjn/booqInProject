@@ -13,6 +13,7 @@ public class SearchBarController {
 
     @GetMapping("/searchbar")
     public String searchBar(@ModelAttribute("search") Search search, Model model) {
+        System.out.println("ENTREEEEE");
         return "searchbar/searchbar";
     }
 
