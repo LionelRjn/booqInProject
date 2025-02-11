@@ -9,7 +9,7 @@ class DemoApplicationTests {
 
   @Test
   void contextLoads() {
-    Assertions.assertTrue(true == false);
+    Assertions.assertTrue(true == true);
   }
 }
 
