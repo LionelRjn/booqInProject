@@ -1,6 +1,6 @@
-package fr.uge.booqin.controller;
+package fr.uge.booqin.controller.searchbar;
 
-import fr.uge.booqin.model.Search;
+import fr.uge.booqin.model.searchbar.Search;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
