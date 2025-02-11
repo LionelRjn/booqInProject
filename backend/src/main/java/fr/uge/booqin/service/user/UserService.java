@@ -7,6 +7,7 @@ import fr.uge.booqin.repository.user.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -20,6 +21,7 @@ public class UserService {
 
 
 
+    @Transactional
     public void registerUser(User user) {
         user.setPassword(passwordEncoder.encode("LePetitSelEnPlus" + user.getPassword()));
         user.setAuthority(new Authority(Authority.AuthorityLevel.USER));
