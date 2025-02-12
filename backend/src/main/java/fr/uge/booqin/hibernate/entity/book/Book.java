@@ -44,13 +44,14 @@ public class Book {
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<BookFollow> followers = new ArrayList<>();
 
-    public Book(String name, Author author, String description, String isbn, String publisher, int publishedYear, byte[] cover, Set<Category> categories) {
+    public Book(String name, Author author, String description, String isbn, String publisher, int publishedYear, int pagesCount, byte[] cover, Set<Category> categories) {
         this.name = Objects.requireNonNull(name);
         this.author = Objects.requireNonNull(author);
         this.description = description;
         this.isbn = isbn;
         this.publisher = Objects.requireNonNull(publisher);
         this.publishedYear = publishedYear;
+        this.pagesCount = pagesCount;
         this.insertionDate = LocalDateTime.now();
         this.cover = cover;
         this.categories = Set.copyOf(Objects.requireNonNull(categories));
