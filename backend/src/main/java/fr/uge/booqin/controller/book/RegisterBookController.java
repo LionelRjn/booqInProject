@@ -3,6 +3,7 @@ package fr.uge.booqin.controller.book;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -19,11 +20,14 @@ import java.util.Set;
 
 @Controller
 public class RegisterBookController {
-    private static final BookInfos EMPTY_BOOK_INFOS = new BookInfos("", "", "", null, null, "", "", null, Set.of());
+    private static final BookInfos EMPTY_BOOK_INFOS = new BookInfos("", null, "", null, null, "", "", null, Set.of());
 
     public record BookCriteria(
+            @Size(max = 100, message = "{bookInfos.name.length}")
             String name,
+            @Size(max = 100, message = "{bookInfos.author.length}")
             String author,
+            @Size(max = 100, message = "{bookInfos.publisher.length}")
             String publisher,
             @Positive(message = "{publishedYear.positive}") Integer publishedYear,
             @Pattern(regexp = "\\d{10}|\\d{13}|^$", message = "{isbn.pattern}") String isbn) {

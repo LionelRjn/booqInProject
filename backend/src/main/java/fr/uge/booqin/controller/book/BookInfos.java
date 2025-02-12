@@ -30,6 +30,12 @@ public record BookInfos(
         @EachSize(min = 1, max = 100, message = "{bookInfos.categories.length}")
         Set<String> categories) {
 
+    public BookInfos {
+        /*name = name.trim();
+        author = author.trim();
+        publisher = publisher.trim();*/
+    }
+
     public BookInfos(BookInfos other, byte[] cover) {
         this(
                 other.name,
