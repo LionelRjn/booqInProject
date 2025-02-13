@@ -16,6 +16,7 @@ import java.util.Set;
 @NoArgsConstructor
 public class Author {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "author")

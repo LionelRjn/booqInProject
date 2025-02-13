@@ -14,7 +14,7 @@ import java.util.List;
 public class BookService {
     private final BookRepository bookRepository;
 
-    public List<Book> search(String search) {
-        return bookRepository.findBySearch(search);
+    public Iterable<Book> search(String search) {
+        return bookRepository.findByGlobalSearch(search);
     }
 }
