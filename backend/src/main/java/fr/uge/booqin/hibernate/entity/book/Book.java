@@ -44,21 +44,20 @@ public class Book {
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<BookFollow> followers = new ArrayList<>();
 
-    public Book(BookInfos bookInfos) {
-        Objects.requireNonNull(bookInfos);
-        this.name = bookInfos.name();
-        this.author = new Author(bookInfos.author());
-        this.description = bookInfos.description();
-        this.isbn = bookInfos.isbn();
-        this.publisher = bookInfos.publisher();
-        this.publishedYear = bookInfos.publishedYear();
-        this.pagesCount = bookInfos.pagesCount();
+    public Book(String name, Author author, String description, String isbn, String publisher, int publishedYear, int pagesCount, byte[] cover, Set<Category> categories) {
+        this.name = Objects.requireNonNull(name);
+        this.author = Objects.requireNonNull(author);
+        this.description = description;
+        this.isbn = isbn;
+        this.publisher = Objects.requireNonNull(publisher);
+        this.publishedYear = publishedYear;
+        this.pagesCount = pagesCount;
         this.insertionDate = LocalDateTime.now();
-        this.cover = bookInfos.cover();
-        this.categories = bookInfos.categories().stream().map(Category::new).collect(Collectors.toSet());
+        this.cover = cover;
+        this.categories = Set.copyOf(Objects.requireNonNull(categories));
     }
 
-    @Override
+        @Override
     public boolean equals(Object o) {
         if (this == o) {
             return true;

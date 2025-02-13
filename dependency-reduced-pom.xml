@@ -11,7 +11,7 @@
   <artifactId>booqin-mokeddem</artifactId>
   <name>BooqIn</name>
   <version>1.0-SNAPSHOT</version>
-  <description>Back-end project using Spring Boot</description>
+  <description>A back-end project using Spring Boot</description>
   <build>
     <sourceDirectory>backend/src/main/java</sourceDirectory>
     <testSourceDirectory>backend/src/test/java</testSourceDirectory>
@@ -82,7 +82,7 @@
             <configuration>
               <transformers>
                 <transformer>
-                  <mainClass>fr.uge.booqin.Main</mainClass>
+                  <mainClass>fr.uge.booqin.Application</mainClass>
                 </transformer>
               </transformers>
               <filters>
@@ -134,6 +134,30 @@
       <scope>provided</scope>
     </dependency>
     <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-api</artifactId>
+      <version>0.12.6</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-impl</artifactId>
+      <version>0.12.6</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-jackson</artifactId>
+      <version>0.12.6</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-mail</artifactId>
+      <version>3.4.2</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-validation</artifactId>
       <version>3.4.2</version>
@@ -142,7 +166,7 @@
     <dependency>
       <groupId>com.h2database</groupId>
       <artifactId>h2</artifactId>
-      <version>1.4.200</version>
+      <version>2.3.232</version>
       <scope>provided</scope>
     </dependency>
     <dependency>
