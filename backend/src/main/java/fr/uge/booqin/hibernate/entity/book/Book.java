@@ -36,7 +36,7 @@ public class Book {
     private byte[] cover;
     @OneToMany(mappedBy = "book", cascade = CascadeType.ALL)
     private List<BookComment> comments = new ArrayList<>();
-    @ManyToMany(mappedBy = "books", cascade = {CascadeType.PERSIST})
+    @ManyToMany(cascade = {CascadeType.PERSIST})
     private Set<Category> categories = new HashSet<>();
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     @OrderBy("entity, joinedAt")

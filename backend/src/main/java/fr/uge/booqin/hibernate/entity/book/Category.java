@@ -19,7 +19,7 @@ public class Category {
     private Long id;
     @Column(unique = true)
     private String name;
-    @ManyToMany
+    @ManyToMany(mappedBy = "categories")
     private Set<Book> books;
 
     public Category(String name) {
