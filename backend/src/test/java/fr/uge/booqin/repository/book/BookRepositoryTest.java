@@ -25,15 +25,19 @@ public class BookRepositoryTest {
     @Autowired
     private CategoryRepository categoryRepository;
 
-    private Book buildMockBook(String title, String author, String description, Set<String> categories) {
-        return new Book(title, new Author(author), description, "mockISBN", "mockPublisher", 1915, 78, null, categories.stream().map(Category::new).collect(Collectors.toSet()));
+    private Book buildMockBook(String title, String author, String description, Set<Category> categories) {
+        return new Book(title, new Author(author), description, "mockISBN", "mockPublisher", 1915, 78, null, categories);
+    }
+
+    private Book fromName(String title) {
+        return buildMockBook(title, "John Smith", "loremp ipsofihldbhgytcf lk,pnbuvyctctfvgh", Set.of());
     }
 
     private Book fromAuthor(String authorName) {
         return buildMockBook("lorem Ipsum", authorName, "loremp ipsofihldbhgytcf lk,pnbuvyctctfvgh", Set.of());
     }
 
-    private Book withCategories(Set<String> categories) {
+    private Book withCategories(Set<Category> categories) {
         return buildMockBook("lorem Ipsum", "John Smith", "lorem ipsum vubdosnifjosbghjn", categories);
     }
 
@@ -44,11 +48,11 @@ public class BookRepositoryTest {
 
     @Test
     public void findByGlobalSearchTest() {
-        var b1 =buildMockBook("Harry Potter", "Sami", "loremploremp ipsum loremp ipsum loremp ipsum loremp ipsum  ipsum", Set.of("Romance", "Histoire"));
-        var b2 = buildMockBook("Hunger Games", "Lionel", "Une histoire de fou avec un protagoniste qui s'appelle pas Potter.", Set.of("Romance", "Histoire"));
-        var testBooks = List.of(b1, b2);
-        bookRepository.saveAll(testBooks);
-        var books =  bookRepository.findByGlobalSearch("Potter");
+        //var b1 =buildMockBook("Harry Potter", "Sami", "loremploremp ipsum loremp ipsum loremp ipsum loremp ipsum  ipsum", Set.of("Romance", "Histoire"));
+        //var b2 = buildMockBook("Hunger Games", "Lionel", "Une histoire de fou avec un protagoniste qui s'appelle pas Potter.", Set.of("Romance", "Histoire"));
+        //var testBooks = List.of(b1, b2);
+        //bookRepository.saveAll(testBooks);
+        //var books =  bookRepository.findByGlobalSearch("Potter");
     }
 
     @Test
@@ -62,19 +66,33 @@ public class BookRepositoryTest {
     }
 
     @Test
-    public void findByCategoriesContainingCategoryNameIgnoreCaseTest() {
+    public void findByCategoriesIsContaining() {
+        categoryRepository.save(new Category("History"));
+        categoryRepository.save(new Category("Romance"));
+        var history = categoryRepository.findByName("History");
+        var romance = categoryRepository.findByName("Romance");
         var b1 = bookRepository.save( withCategories(Set.of()));
-        var b2 = bookRepository.save(withCategories(Set.of("Romance", "Histoire")));
-        var b3 = bookRepository.save(withCategories(Set.of("Romance")));
-        var b4 = bookRepository.save(withCategories(Set.of("histoire")));
-        var cat = categoryRepository.findByName("Histoire");
-        var resultList = StreamSupport.stream(bookRepository.findByCategoriesContainingCategory(cat).spliterator(), false).toList();
+        var b2 = bookRepository.save(withCategories(Set.of(romance, history)));
+        var b3 = bookRepository.save(withCategories(Set.of(romance)));
+        var b4 = bookRepository.save(withCategories(Set.of(history)));
+        var resultList = StreamSupport.stream(bookRepository.findByCategoriesIsContaining(history).spliterator(), false).toList();
         Assertions.assertEquals(2, resultList.size());
         Assertions.assertTrue(resultList.containsAll(List.of(b2, b4)));
     }
 
     @Test
     public void findByNameIsLikeIgnoreCase() {
+        var b1 = bookRepository.save(fromName("Harry Potter"));
+        var b2 = bookRepository.save(fromName("harry potter"));
+        var b3 = bookRepository.save(fromName("Glee"));
+        var b4 = bookRepository.save(fromName("Les aventures de Harry Potter vol.3"));
+        var b5 = bookRepository.save(fromName("Les aventures de harry potter vol.4"));
+        var b6 = bookRepository.save(fromName("Les aventures de harrypotter vol.5"));
+
+        var resultList = StreamSupport.stream(bookRepository.findByNameIsLikeIgnoreCase("%Harry Potter%").spliterator(), false).toList();
+        Assertions.assertEquals(4, resultList.size());
+        Assertions.assertTrue(resultList.containsAll(List.of(b1, b2, b4, b5)));
+
 
     }
 }

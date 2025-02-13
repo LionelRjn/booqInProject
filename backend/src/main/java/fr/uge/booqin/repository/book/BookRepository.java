@@ -13,8 +13,8 @@ public interface BookRepository extends CrudRepository<Book, Long> {
 
     Iterable<Book> findByAuthor_NameIsLikeIgnoreCase(String authorName);
 
-    @Query("SELECT b from Book b left join fetch b.categories where :category member of b.categories")
-    Iterable<Book> findByCategoriesContainingCategory(Category category);
+
+    Iterable<Book> findByCategoriesIsContaining(Category category);
 
     Iterable<Book> findByNameIsLikeIgnoreCase(String name);
 }
