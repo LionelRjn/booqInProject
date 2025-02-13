@@ -10,6 +10,8 @@ import HelloWorld from './components/HelloWorld.vue'
     <div class="wrapper">
       <HelloWorld msg="Welcome to Booqin !" class="text-3xl font-bold underline"/>
 
+      <h1>{{ $t('hello.world') }}</h1>
+
       <nav>
         <RouterLink to="/">Home</RouterLink>
         <RouterLink to="/about">About</RouterLink>
