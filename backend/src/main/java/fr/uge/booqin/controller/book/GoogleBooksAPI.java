@@ -1,13 +1,10 @@
 package fr.uge.booqin.controller.book;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 public class GoogleBooksAPI implements BookAPIAdapter {
     private final WebClient webClient;
@@ -29,6 +26,7 @@ public class GoogleBooksAPI implements BookAPIAdapter {
 
         private void clearQuery() {
             builder.setLength(0);
+            separator = "";
             builder.append("https://www.googleapis.com/books/v1/volumes?q=");
         }
 
@@ -67,33 +65,33 @@ public class GoogleBooksAPI implements BookAPIAdapter {
         }
     }
 
-    private record ImageLink(@JsonProperty String smallThumbnail, @JsonProperty String thumbnail) {
+    private record ImageLink(String smallThumbnail, String thumbnail) {
 
     }
 
-    private record IndustryIdentifier(@JsonProperty String type, @JsonProperty String identifier) {
+    private record IndustryIdentifier(String type, String identifier) {
 
     }
 
     private record VolumeInfo(
-            @JsonProperty String title,
-            @JsonProperty List<String> authors,
-            @JsonProperty String publisher,
-            @JsonProperty String publishedDate,
-            @JsonProperty String description,
-            @JsonProperty List<IndustryIdentifier> industryIdentifiers,
-            @JsonProperty int pageCount,
-            @JsonProperty List<String> categories,
-            @JsonProperty List<ImageLink> imageLinks,
-            @JsonProperty String language) {
+            String title,
+            List<String> authors,
+            String publisher,
+            String publishedDate,
+            String description,
+            List<IndustryIdentifier> industryIdentifiers,
+            int pageCount,
+            List<String> categories,
+            ImageLink imageLinks,
+            String language) {
 
     }
 
-    private record Item(@JsonProperty VolumeInfo volumeInfo) {
+    private record Item(VolumeInfo volumeInfo) {
 
     }
 
-    private record Infos(@JsonProperty List<Item> items) {
+    private record QueryInfo(int totalItems, List<Item> items) {
 
     }
 
@@ -108,8 +106,7 @@ public class GoogleBooksAPI implements BookAPIAdapter {
         var infos = webClient.get()
                 .uri(request)
                 .retrieve()
-                //.bodyToMono(Student[].class)
-                .bodyToMono(new ParameterizedTypeReference<List<Infos>>() {})
+                .bodyToMono(new ParameterizedTypeReference<QueryInfo>() {})
                 .block();
         System.out.println(infos);
         return null;
