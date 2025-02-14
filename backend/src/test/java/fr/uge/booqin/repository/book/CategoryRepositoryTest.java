@@ -21,7 +21,7 @@ public class CategoryRepositoryTest {
     private TestEntityManager entityManager;
     @Autowired
     private CategoryRepository categoryRepository;
-    
+
     @BeforeEach
     public void setup() {
         categoryRepository.deleteAll(); // delete all data so we perform tests only on our test books
