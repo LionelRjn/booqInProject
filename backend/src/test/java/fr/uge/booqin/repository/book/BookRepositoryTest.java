@@ -42,17 +42,22 @@ public class BookRepositoryTest {
     }
 
     @BeforeEach
-    public void populateTestData() {
+    public void setup() {
         bookRepository.deleteAll(); // delete all data so we perform tests only on our test books
     }
 
     @Test
     public void findByGlobalSearchTest() {
-        //var b1 =buildMockBook("Harry Potter", "Sami", "loremploremp ipsum loremp ipsum loremp ipsum loremp ipsum  ipsum", Set.of("Romance", "Histoire"));
-        //var b2 = buildMockBook("Hunger Games", "Lionel", "Une histoire de fou avec un protagoniste qui s'appelle pas Potter.", Set.of("Romance", "Histoire"));
-        //var testBooks = List.of(b1, b2);
-        //bookRepository.saveAll(testBooks);
-        //var books =  bookRepository.findByGlobalSearch("Potter");
+        var history = categoryRepository.save(new Category("History"));
+        var romance = categoryRepository.save(new Category("Romance"));
+        var b1 =bookRepository.save(buildMockBook("Harry Potter", "Sami", "loremploremp ipsum loremp ipsum loremp ipsum loremp ipsum  ipsum", Set.of(romance, history)));
+        var b2 = bookRepository.save( buildMockBook("Hunger Games", "Lionel", "Une histoire de fou avec un protagoniste qui s'appelle pas Potter.", Set.of(romance)));
+        var b3 = bookRepository.save( buildMockBook("L'Histoire de France avec un grand H", "Samuel Jackson Jr", "Dans cet ouvrage S. Jackson Jr parle de la naissance de la france.", Set.of()));
+        var b4 = bookRepository.save( buildMockBook("loremp ipsum loremp ipsum", "Pascal Histoire", "loremp ipsum loremp ipsumloremp ipsum loremp ipsum loremp ipsum loremp ipsum", Set.of()));
+        var b5 = bookRepository.save( buildMockBook("loremp ipsum loremp ipsum", "Pascal Histoire", "loremp ipsum loremp ipsumloremp ipsum loremp ipsum loremp ipsum loremp ipsum", Set.of()));
+        var testBooks = List.of(b1, b2);
+        bookRepository.saveAll(testBooks);
+        var books =  bookRepository.findByGlobalSearch("Potter");
     }
 
     @Test
@@ -67,10 +72,8 @@ public class BookRepositoryTest {
 
     @Test
     public void findByCategoriesIsContaining() {
-        categoryRepository.save(new Category("History"));
-        categoryRepository.save(new Category("Romance"));
-        var history = categoryRepository.findByName("History");
-        var romance = categoryRepository.findByName("Romance");
+        var history = categoryRepository.save(new Category("History"));
+        var romance = categoryRepository.save(new Category("Romance"));
         var b1 = bookRepository.save( withCategories(Set.of()));
         var b2 = bookRepository.save(withCategories(Set.of(romance, history)));
         var b3 = bookRepository.save(withCategories(Set.of(romance)));
