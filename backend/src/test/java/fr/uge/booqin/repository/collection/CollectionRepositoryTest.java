@@ -23,7 +23,7 @@ public class CollectionRepositoryTest {
 
     @BeforeEach
     public void setup() {
-        collectionRepository.deleteAll(); // delete all data so we perform tests only on our test books
+        collectionRepository.deleteAll(); // delete all data so we perform tests only on our test collections
     }
 
     private BookCollection withTitle(String title) {

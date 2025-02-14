@@ -10,5 +10,7 @@ public interface UserRepository extends CrudRepository<User, String> {
     @Override
     Optional<User> findById(String s);
 
+    Iterable<User> findByUsernameContainingIgnoreCase(String username);
+
     Optional<User> findByEmail(String mail);
 }
