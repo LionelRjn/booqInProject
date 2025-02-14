@@ -73,7 +73,7 @@ public class UserRepositoryTest {
     }
 
     @Test
-    public void findByUsernamContainingIgnoreCaseReturnsValidResultTest() {
+    public void findByUsernameContainingIgnoreCaseReturnsValidResultTest() {
         var u1 = userRepository.save(withUsername("yann"));
         var u2 = userRepository.save(withUsername("Yann"));
         var u3 = userRepository.save(withUsername("YannLecteur"));
@@ -87,7 +87,7 @@ public class UserRepositoryTest {
     }
 
     @Test
-    public void findByUsernamContainingIgnoreCaseReturnsEmptyListTest() {
+    public void findByUsernameContainingIgnoreCaseReturnsEmptyListTest() {
         var u1 = userRepository.save(withUsername("yann"));
         var u2 = userRepository.save(withUsername("Yann"));
         var u3 = userRepository.save(withUsername("YannLecteur"));
