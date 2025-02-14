@@ -80,7 +80,7 @@ public class UserRepositoryTest {
         var u4 = userRepository.save(withUsername("Lecteuryann2"));
         var u5 = userRepository.save(withUsername("Lionel"));
         var u6 = userRepository.save(withUsername("Sami"));
-        var result = StreamSupport.stream( userRepository.findByUsernameContainingIgnoreCase("Yann").spliterator(), false).toList();
+        var result = userRepository.findByUsernameContainingIgnoreCase("Yann");
         Assertions.assertEquals(4, result.size());
         Assertions.assertTrue(result.containsAll(List.of(u1, u2, u3, u4)));
 
@@ -94,7 +94,7 @@ public class UserRepositoryTest {
         var u4 = userRepository.save(withUsername("Lecteuryann2"));
         var u5 = userRepository.save(withUsername("Lionel"));
         var u6 = userRepository.save(withUsername("Sami"));
-        var result = StreamSupport.stream( userRepository.findByUsernameContainingIgnoreCase("Sylvain").spliterator(), false).toList();
+        var result = userRepository.findByUsernameContainingIgnoreCase("Sylvain");
         Assertions.assertEquals(0, result.size());
 
     }

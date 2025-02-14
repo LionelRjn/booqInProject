@@ -37,7 +37,7 @@ public class CollectionRepositoryTest {
         var c1 = collectionRepository.save(withTitle("Harry Potter"));
         var c2 = collectionRepository.save(withTitle("Les aventures de Harry potter vol.4"));
         var c3 = collectionRepository.save(withTitle("Hunger Games"));
-        var result = StreamSupport.stream(collectionRepository.findByTitleContainingIgnoreCase("Harry Potter").spliterator(), false).toList();
+        var result = collectionRepository.findByTitleContainingIgnoreCase("Harry Potter");
         Assertions.assertEquals(2, result.size());
         Assertions.assertTrue(result.containsAll(List.of(c1, c2)));
     }

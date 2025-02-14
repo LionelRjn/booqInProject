@@ -18,7 +18,7 @@ public class CollectionService {
      * @param search Search
      * @return Corresponding collection of BookCollection based on the search criteria and content
      */
-    public Iterable<BookCollection> search(Search search) {
+    public List<BookCollection> search(Search search) {
         return switch (search.criteria()) {
             case COLLECTIONS, ALL -> collectionRepository.findByTitleContainingIgnoreCase(search.content());
             case BOOKS, CATEGORIES, USERS, AUTHORS -> List.of();
