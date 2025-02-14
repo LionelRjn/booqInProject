@@ -34,6 +34,7 @@ public class SearchBarController {
         }
         var booksSearchResult = bookService.search(search);
         var collectionsSearchResult = collectionService.search(search);
+        var userSearchResult = userService.search(search);
         userService.findByUsername(search.content());
         model.addAttribute("search", search);
         return "searchbar/searchbar-result";

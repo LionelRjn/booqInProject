@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 @AllArgsConstructor
@@ -58,5 +59,21 @@ public class UserService {
         userToValid.setActive(true);
         userRepository.save(userToValid);
         return true;
+    }
+
+    /***
+     * @param search Search
+     * @return Corresponding collection of User based on the search criteria and content
+     */
+    public Iterable<User> search(Search search) {
+        return switch (search.criteria()) {
+            case ALL -> userRepository.findAll();
+            case USERS ->  List.of();
+            case CATEGORIES -> List.of();
+            case COLLECTIONS -> List.of();
+            case BOOKS -> List.of();
+            case AUTHORS -> List.of();
+
+        };
     }
 }

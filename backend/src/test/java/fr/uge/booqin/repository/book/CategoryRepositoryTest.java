@@ -24,7 +24,7 @@ public class CategoryRepositoryTest {
 
     @BeforeEach
     public void setup() {
-        categoryRepository.deleteAll(); // delete all data so we perform tests only on our test books
+        categoryRepository.deleteAll(); // delete all data so we perform tests only on our test categories
     }
 
     @Test
