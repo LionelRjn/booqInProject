@@ -6,14 +6,16 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public interface BookRepository extends CrudRepository<Book, Long> {
     @Query("SELECT b from Book b left join fetch b.categories left join fetch b.author where lower(b.author.name) LIKE lower(concat('%', :search,'%')) OR lower(b.name) like lower(concat('%', :search,'%')) OR exists(select  1 from Category cat where cat member of b.categories AND lower(cat.name) Like lower(concat('%', :search,'%')))")
-    Iterable<Book> findByGlobalSearch(String search);
+    List<Book> findByGlobalSearch(String search);
 
-    Iterable<Book> findByAuthor_NameContainingIgnoreCase(String authorName);
+    List<Book> findByAuthor_NameContainingIgnoreCase(String authorName);
 
-    Iterable<Book> findByCategoriesIsContaining(Category category);
+    List<Book> findByCategoriesIsContaining(Category category);
 
-    Iterable<Book> findByNameContainingIgnoreCase(String name);
+    List<Book> findByNameContainingIgnoreCase(String name);
 }

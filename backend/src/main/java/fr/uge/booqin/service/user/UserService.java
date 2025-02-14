@@ -65,15 +65,10 @@ public class UserService {
      * @param search Search
      * @return Corresponding collection of User based on the search criteria and content
      */
-    public Iterable<User> search(Search search) {
+    public List<User> search(Search search) {
         return switch (search.criteria()) {
-            case ALL -> userRepository.findAll();
-            case USERS ->  List.of();
-            case CATEGORIES -> List.of();
-            case COLLECTIONS -> List.of();
-            case BOOKS -> List.of();
-            case AUTHORS -> List.of();
-
+            case ALL, USERS -> userRepository.findByUsernameContainingIgnoreCase(search.content());
+            case CATEGORIES, COLLECTIONS, BOOKS, AUTHORS -> List.of();
         };
     }
 }

@@ -22,7 +22,7 @@ public class BookService {
      * @return Corresponding collection of Book based on the search criteria and content
      */
     @Transactional
-    public Iterable<Book> search(Search search) {
+    public List<Book> search(Search search) {
         return switch (search.criteria()) {
             case ALL, BOOKS -> bookRepository.findByGlobalSearch(search.content());
             case USERS, COLLECTIONS -> List.of();
