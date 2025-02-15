@@ -18,7 +18,6 @@ public record BookInfos(
         @NotNull(message = "{bookInfos.publishedYear.notNull}")
         @Positive(message = "{publishedYear.positive}")
         Integer publishedYear,
-        @NotNull(message = "{bookInfos.pagesCount.notNull}")
         @Positive(message = "{bookInfos.pagesCount.positive}")
         Integer pagesCount,
         @Pattern(regexp = "\\d{10}|\\d{13}|^$", message = "{isbn.pattern}")
