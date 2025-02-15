@@ -1,10 +1,12 @@
 package fr.uge.booqin.service.user;
 
+import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
 
 import fr.uge.booqin.repository.user.UserRepository;
 import lombok.AllArgsConstructor;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,5 +59,15 @@ public class UserService {
         userToValid.setActive(true);
         userRepository.save(userToValid);
         return true;
+    }
+
+    @Transactional
+    public void addNewEmptyCollection(String username, BookCollection collection){
+        var user = userRepository.findByIdFetchCollections(username)
+                .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
+
+        user.getCollections().add(collection);
+        collection.setUser(user);
+        userRepository.save(user);
     }
 }
