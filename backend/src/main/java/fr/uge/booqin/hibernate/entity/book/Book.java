@@ -21,7 +21,7 @@ public class Book {
     @Id
     @GeneratedValue
     private Long id;
-    private String name;
+    private String title;
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST})
     private Author author;
     @Column(length = 13)
@@ -44,8 +44,8 @@ public class Book {
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<BookFollow> followers = new ArrayList<>();
 
-    public Book(String name, Author author, String description, String isbn, String publisher, int publishedYear, int pagesCount, byte[] cover, Set<Category> categories) {
-        this.name = Objects.requireNonNull(name);
+    public Book(String title, Author author, String description, String isbn, String publisher, int publishedYear, int pagesCount, byte[] cover, Set<Category> categories) {
+        this.title = Objects.requireNonNull(title);
         this.author = Objects.requireNonNull(author);
         this.description = description;
         this.isbn = isbn;

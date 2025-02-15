@@ -8,7 +8,7 @@ import java.util.Set;
 public record BookInfos(
         @NotBlank(message = "{bookInfos.name.notBlank}")
         @Size(max = 100, message = "{bookInfos.name.length}")
-        String name,
+        String title,
         @NotBlank(message = "{bookInfos.author.notBlank}")
         @Size(max = 100, message = "{bookInfos.author.length}")
         String author,
@@ -37,7 +37,7 @@ public record BookInfos(
 
     public BookInfos(BookInfos other, byte[] cover) {
         this(
-                other.name,
+                other.title,
                 other.author,
                 other.publisher,
                 other.publishedYear,

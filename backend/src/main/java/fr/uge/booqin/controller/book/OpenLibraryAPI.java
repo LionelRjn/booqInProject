@@ -31,7 +31,7 @@ public class OpenLibraryAPI implements BookAPIAdapter {
         var builder = new StringBuilder();
         var separator = "";
 
-        var title = criteria.name();
+        var title = criteria.title();
         var author = criteria.author();
         var publisher = criteria.publisher();
         var isbn = criteria.isbn();

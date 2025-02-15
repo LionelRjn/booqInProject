@@ -12,8 +12,6 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
 
 @DataJpaTest
 public class BookRepositoryTest {
@@ -87,7 +85,7 @@ public class BookRepositoryTest {
     }
 
     @Test
-    public void findByNameContainingIgnoreCaseTest() {
+    public void findByTitleContainingIgnoreCaseTest() {
         var b1 = bookRepository.save(fromName("Harry Potter"));
         var b2 = bookRepository.save(fromName("harry potter"));
         var b3 = bookRepository.save(fromName("Glee"));
@@ -95,7 +93,7 @@ public class BookRepositoryTest {
         var b5 = bookRepository.save(fromName("Les aventures de harry potter vol.4"));
         var b6 = bookRepository.save(fromName("Les aventures de harrypotter vol.5"));
 
-        var resultList = bookRepository.findByNameContainingIgnoreCase("Harry Potter");
+        var resultList = bookRepository.findByTitleContainingIgnoreCase("Harry Potter");
         Assertions.assertEquals(4, resultList.size());
         Assertions.assertTrue(resultList.containsAll(List.of(b1, b2, b4, b5)));
 
