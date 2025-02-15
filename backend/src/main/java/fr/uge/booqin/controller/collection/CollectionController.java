@@ -3,6 +3,7 @@ package fr.uge.booqin.controller.collection;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.repository.user.UserRepository;
+import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.user.UserService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -27,6 +28,7 @@ public class CollectionController {
     private final CollectionRepository collectionRepository;
     private final UserRepository userRepository;
     private final UserService userService;
+    private final CollectionService collectionService;
 
 //    @GetMapping("/my-collections")
 //    public String myCollections(Model model) {
@@ -58,12 +60,7 @@ public class CollectionController {
         }
 
         var username = principal.getName();
-        var user = userRepository.findByIdFetchCollections(username)
-                .orElseThrow(() -> new UsernameNotFoundException("No user with username : " + username));
-
-        user.getCollections().add(collection);
-        collection.setUser(user);
-        userRepository.save(user);
+        userService.addNewEmptyCollection(username, collection);
         return "redirect:/my-collections";
     }
 
@@ -80,16 +77,7 @@ public class CollectionController {
             return "collection/edit-collection";
         }
 
-        // update
-        var existingCollection = collectionRepository.findById(collection.getId())
-                .orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collection.getId()));
-
-        existingCollection.setTitle(collection.getTitle());
-        existingCollection.setDescription(collection.getDescription());
-        existingCollection.setVisible(collection.isVisible());
-        existingCollection.setLastUpdated(LocalDate.now());
-
-        collectionRepository.save(existingCollection);
+        collectionService.updateAfterEdit(collection);
         return "redirect:/my-collections";
     }
 }
