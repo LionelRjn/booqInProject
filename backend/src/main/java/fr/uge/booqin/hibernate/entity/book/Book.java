@@ -57,7 +57,7 @@ public class Book {
         this.categories = Set.copyOf(Objects.requireNonNull(categories));
     }
 
-        @Override
+    @Override
     public boolean equals(Object o) {
         if (this == o) {
             return true;

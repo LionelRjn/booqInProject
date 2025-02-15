@@ -10,7 +10,7 @@ import java.util.List;
 
 @Repository
 public interface BookRepository extends CrudRepository<Book, Long> {
-    @Query("SELECT b from Book b left join fetch b.categories left join fetch b.author where lower(b.author.name) LIKE lower(concat('%', :search,'%')) OR lower(b.name) like lower(concat('%', :search,'%')) OR exists(select  1 from Category cat where cat member of b.categories AND lower(cat.name) Like lower(concat('%', :search,'%')))")
+    @Query("SELECT b from Book b left join fetch b.categories left join fetch b.author where lower(b.author.name) LIKE lower(concat('%', :search,'%')) OR lower(b.title) like lower(concat('%', :search,'%')) OR exists(select  1 from Category cat where cat member of b.categories AND lower(cat.name) Like lower(concat('%', :search,'%')))")
     List<Book> findByGlobalSearch(String search);
 
     List<Book> findByAuthor_NameContainingIgnoreCase(String authorName);
