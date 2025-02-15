@@ -2,67 +2,19 @@ package fr.uge.booqin.controller.book;
 
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.StringJoiner;
 
 public class GoogleBooksAPI implements BookAPIAdapter {
+    private final static String GOOGLE_BOOKS_API_BASE_URL = "https://www.googleapis.com/books/v1/volumes";
     private final WebClient webClient;
-    private final QueryBuilder queryBuilder = new QueryBuilder();
 
     public GoogleBooksAPI(WebClient webClient) {
         this.webClient = Objects.requireNonNull(webClient);
-    }
-
-    private static class QueryBuilder {
-        private final StringBuilder builder = new StringBuilder();
-        private String separator = "";
-
-        private void appendParameter(String parameter, String value) {
-            builder.append(separator).append(parameter);
-            builder.append(String.join("+", value.split("\\s+")));
-            separator = "&";
-        }
-
-        private void clearQuery() {
-            builder.setLength(0);
-            separator = "";
-            builder.append("https://www.googleapis.com/books/v1/volumes?q=");
-        }
-
-        private QueryBuilder title(String name) {
-            if (name != null) {
-                appendParameter("intitle:", name);
-            }
-            return this;
-        }
-
-        private QueryBuilder author(String author) {
-            if (author != null) {
-                appendParameter("inauthor:", author);
-            }
-            return this;
-        }
-
-        private QueryBuilder publisher(String publisher) {
-            if (publisher != null) {
-                appendParameter("inpublisher:", publisher);
-            }
-            return this;
-        }
-
-        private QueryBuilder isbn(String isbn) {
-            if (isbn != null) {
-                appendParameter("isbn:", isbn);
-            }
-            return this;
-        }
-
-        private String build() {
-            appendParameter("langRestrict=", "en");
-            appendParameter("printType=", "books");
-            return builder.toString();
-        }
     }
 
     private record ImageLink(String smallThumbnail, String thumbnail) {
@@ -95,16 +47,43 @@ public class GoogleBooksAPI implements BookAPIAdapter {
 
     }
 
+    private static String buildQuery(RegisterBookController.BookCriteria criteria) {
+        var builder = new StringBuilder();
+        var separator = "";
+
+        var title = criteria.name();
+        var author = criteria.author();
+        var publisher = criteria.publisher();
+        var isbn = criteria.isbn();
+
+        if (title != null) {
+            builder.append(title);
+            separator = "+";
+        }
+        if (author != null) {
+            builder.append(separator).append("inauthor:").append(author);
+            separator = "+";
+        }
+        if (publisher != null) {
+            builder.append(separator).append("inpublisher:").append(publisher);
+            separator = "+";
+        }
+        if (isbn != null) {
+            builder.append(separator).append("isbn:").append(isbn);
+        }
+        return builder.toString();
+    }
+
     @Override
     public List<BookInfos> searchBooks(RegisterBookController.BookCriteria criteria) {
-        queryBuilder.clearQuery();
-        var request = queryBuilder.title(criteria.name())
-                .author(criteria.author())
-                .publisher(criteria.publisher())
-                .isbn(criteria.isbn())
-                .build();
+        var requestURL = UriComponentsBuilder.fromUriString(GOOGLE_BOOKS_API_BASE_URL)
+                .queryParam("q", buildQuery(criteria))
+                .queryParam("langRestrict", "en")
+                .queryParam("printType", "books")
+                .toUriString();
+        System.out.println(requestURL);
         var infos = webClient.get()
-                .uri(request)
+                .uri(requestURL)
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<QueryInfo>() {})
                 .block();

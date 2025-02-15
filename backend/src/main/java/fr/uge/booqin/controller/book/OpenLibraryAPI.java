@@ -1,76 +1,71 @@
 package fr.uge.booqin.controller.book;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.List;
 import java.util.Objects;
 
 public class OpenLibraryAPI implements BookAPIAdapter {
+    private static final String OPEN_LIBRARY_API_BASE_URL = "https://openlibrary.org/search.json";
     private final WebClient webClient;
-    private final QueryBuilder queryBuilder = new QueryBuilder();
 
     public OpenLibraryAPI(WebClient webClient) {
         this.webClient = Objects.requireNonNull(webClient);
     }
 
-    private static class QueryBuilder {
-        private final StringBuilder builder = new StringBuilder();
-        private String separator = "";
+    private record Docs(
+            @JsonProperty("author_name") List<String> authors,
+            @JsonProperty("first_publish_year") int publishYear,
+            @JsonProperty("language") List<String> languages,
+            String title) {
+    }
 
-        private void appendParameter(String parameter, String value) {
-            builder.append(separator).append(parameter);
-            builder.append(String.join("+", value.split("\\s+")));
-            separator = "&";
-        }
+    private record QueryInfo(int numFound, int start, int offset, List<Docs> docs) {
 
-        private void clearQuery() {
-            builder.setLength(0);
-            separator = "";
-            builder.append("https://openlibrary.org/search.json?q=");
-        }
+    }
 
-        private QueryBuilder title(String name) {
-            if (name != null) {
-                appendParameter("title:", name);
-            }
-            return this;
-        }
+    private static String buildQuery(RegisterBookController.BookCriteria criteria) {
+        var builder = new StringBuilder();
+        var separator = "";
 
-        private QueryBuilder author(String author) {
-            if (author != null) {
-                appendParameter("author:", author);
-            }
-            return this;
-        }
+        var title = criteria.name();
+        var author = criteria.author();
+        var publisher = criteria.publisher();
+        var isbn = criteria.isbn();
 
-        private QueryBuilder publisher(String publisher) {
-            if (publisher != null) {
-                appendParameter("inpublisher:", publisher);
-            }
-            return this;
+        if (title != null) {
+            builder.append(title);
+            separator = "+";
         }
-
-        private QueryBuilder publishedYear(Integer year) {
-            if (year != null) {
-                appendParameter("publish_year:", "[* TO" + year + "]");
-            }
-            return this;
+        if (author != null) {
+            builder.append(separator).append("author:").append(author);
+            separator = "+";
         }
-
-        private QueryBuilder isbn(String isbn) {
-            if (isbn != null) {
-                appendParameter("isbn:", isbn);
-            }
-            return this;
+        if (publisher != null) {
+            builder.append(separator).append("publisher:").append(publisher);
+            separator = "+";
         }
-
-        private String build() {
-            return builder.toString();
+        if (isbn != null) {
+            builder.append(separator).append("isbn:").append(isbn);
         }
+        return builder.toString();
     }
 
     @Override
     public List<BookInfos> searchBooks(RegisterBookController.BookCriteria criteria) {
-        return List.of();
+        var requestURL = UriComponentsBuilder.fromUriString(OPEN_LIBRARY_API_BASE_URL)
+                .queryParam("q", buildQuery(criteria))
+                .toUriString();
+        System.out.println(requestURL);
+        var infos = webClient.get()
+                .uri(requestURL)
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<QueryInfo>() {})
+                .block();
+        System.out.println(infos);
+        return null;
     }
 }

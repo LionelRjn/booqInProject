@@ -1,6 +1,7 @@
 package fr.uge.booqin;
 
 import fr.uge.booqin.controller.book.GoogleBooksAPI;
+import fr.uge.booqin.controller.book.OpenLibraryAPI;
 import fr.uge.booqin.controller.book.RegisterBookController;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -48,9 +49,20 @@ public class Application {
     }
 
     @Bean
+    public OpenLibraryAPI getOpenLibraryAPI(WebClient webClient) {
+        return new OpenLibraryAPI(webClient);
+    }
+
+    @Bean
     public CommandLineRunner testGoogleBooks(GoogleBooksAPI googleBooksAPI) {
         return args -> {
-            googleBooksAPI.searchBooks(new RegisterBookController.BookCriteria("Harry Potter", null, null, null, null));
+            googleBooksAPI.searchBooks(new RegisterBookController.BookCriteria("Harry Potter", "Rowling", null, null, 1));
+        };
+    }
+    @Bean
+    public CommandLineRunner testOpenLibrary(OpenLibraryAPI openLibraryAPI) {
+        return args -> {
+            openLibraryAPI.searchBooks(new RegisterBookController.BookCriteria("Harry Potter", "Rowling", null, null, 1));
         };
     }
 }
