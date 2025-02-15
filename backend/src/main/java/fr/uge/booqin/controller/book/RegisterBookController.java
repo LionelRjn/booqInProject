@@ -21,22 +21,25 @@ import java.util.Set;
 @Controller
 public class RegisterBookController {
     private static final BookInfos EMPTY_BOOK_INFOS = new BookInfos("", null, "", null, null, "", "", null, Set.of());
+    private static final BookCriteria EMPTY_CRITERIA = new BookCriteria("", "", "", null, 10);
 
     public record BookCriteria(
             @Size(max = 100, message = "{bookInfos.name.length}")
-            String name,
+            String title,
             @Size(max = 100, message = "{bookInfos.author.length}")
             String author,
             @Size(max = 100, message = "{bookInfos.publisher.length}")
             String publisher,
-            @Positive(message = "{publishedYear.positive}") Integer publishedYear,
-            @Pattern(regexp = "\\d{10}|\\d{13}|^$", message = "{isbn.pattern}") String isbn) {
+            @Pattern(regexp = "\\d{10}|\\d{13}|^$", message = "{isbn.pattern}")
+            String isbn,
+            @Positive
+            int pageNumber) {
 
     }
 
     @GetMapping("/register-book-search")
     public String searchForm(Model model) {
-        model.addAttribute("criteria", new BookCriteria("", "", "", null, ""));
+        model.addAttribute("criteria", EMPTY_CRITERIA);
         return "book/register-book-search";
     }
 
