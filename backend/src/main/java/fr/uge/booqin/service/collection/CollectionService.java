@@ -25,14 +25,4 @@ public class CollectionService {
         };
     }
 
-    public void populateMockData() {
-        var c1 = collectionRepository.save(withTitle("Harry Potter"));
-        var c2 = collectionRepository.save(withTitle("Les aventures de Harry potter vol.4"));
-        var c3 = collectionRepository.save(withTitle("Hunger Games"));
-    }
-    private BookCollection withTitle(String title) {
-        BookCollection bookCollection = new BookCollection();
-        bookCollection.setTitle(title);
-        return bookCollection;
-    }
 }

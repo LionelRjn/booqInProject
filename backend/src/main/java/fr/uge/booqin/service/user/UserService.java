@@ -17,6 +17,7 @@ import java.util.Optional;
 @AllArgsConstructor
 @Service
 public class UserService {
+
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final UserValidationService userValidationService;
@@ -68,25 +69,5 @@ public class UserService {
             case ALL, USERS -> userRepository.findByUsernameContainingIgnoreCase(search.content());
             case CATEGORIES, COLLECTIONS, BOOKS, AUTHORS -> List.of();
         };
-    }
-
-    public void populateMockData() {
-        int i = 0;
-        var u1 = userRepository.save(withUsername("yann", i++));
-        var u2 = userRepository.save(withUsername("Yann", i++));
-        var u3 = userRepository.save(withUsername("YannLecteur", i++));
-        var u4 = userRepository.save(withUsername("Lecteuryann2", i++));
-        var u5 = userRepository.save(withUsername("Lionel", i++));
-        var u6 = userRepository.save(withUsername("Sami", i++));
-    }
-
-    private User withUsername(String username, int i) {
-        User user = new User();
-        user.setUsername(username);
-        user.setEmail("temp.mail" + i + "@gmail.com");
-        user.setFirstname("Loremp ipsum");
-        user.setLastname("Loremp ipsum");
-        user.setPassword("Loremp ipsum");
-        return user;
     }
 }
