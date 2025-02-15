@@ -27,12 +27,6 @@ public class BookRepositoryTest {
     @Autowired
     private CategoryRepository categoryRepository;
 
-
-    @BeforeEach
-    public void setup() {
-        bookRepository.deleteAll(); // delete all data so we perform tests only on our test books
-    }
-
     @Test
     public void findByGlobalSearchTest() {
         var history = categoryRepository.save(new Category("Histoire"));

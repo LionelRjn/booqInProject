@@ -22,11 +22,6 @@ public class CollectionRepositoryTest {
     @Autowired
     private CollectionRepository collectionRepository;
 
-    @BeforeEach
-    public void setup() {
-        collectionRepository.deleteAll(); // delete all data so we perform tests only on our test collections
-    }
-
     @Test
     public void findByTitleContainingIgnoreCaseReturnsValidResultTest() {
         var c1 = collectionRepository.save(MockCollectionUtils.withTitle("Harry Potter"));

@@ -22,11 +22,6 @@ public class CategoryRepositoryTest {
     @Autowired
     private CategoryRepository categoryRepository;
 
-    @BeforeEach
-    public void setup() {
-        categoryRepository.deleteAll(); // delete all data so we perform tests only on our test categories
-    }
-
     @Test
     public void findByNameReturnsValidResultTest() {
         var history = categoryRepository.save(new Category("History"));

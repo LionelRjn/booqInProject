@@ -25,11 +25,6 @@ public class UserRepositoryTest {
     @Autowired
     private UserRepository userRepository;
 
-    @BeforeEach
-    public void setup() {
-        userRepository.deleteAll(); // delete all data so we perform tests only on our test users
-    }
-
     @Test
     public void findByIdReturnsValidResultTest() {
         var u1 = userRepository.save(MockUserUtils.withUsername("yann"));
