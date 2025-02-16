@@ -52,7 +52,7 @@ public class BookService {
     public Book registerBook(BookInfos bookInfos) {
         Objects.requireNonNull(bookInfos);
 
-        var author = authorRepository.findByNameContainingIgnoreCase(bookInfos.author())
+        var author = authorRepository.findByNameIgnoreCase(bookInfos.author())
                 .orElseGet(() -> {
                     var newAuthor = new Author(bookInfos.author());
                     em.persist(newAuthor);
@@ -61,7 +61,7 @@ public class BookService {
 
         var categories = new HashSet<Category>();
         for (var categoryName : bookInfos.categories()) {
-            var category = categoryRepository.findByNameContainingIgnoreCase(categoryName)
+            var category = categoryRepository.findByNameIgnoreCase(categoryName)
                     .orElseGet(() -> {
                         var newCategory = new Category(categoryName);
                         em.persist(newCategory);
