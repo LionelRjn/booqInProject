@@ -3,6 +3,7 @@ package fr.uge.booqin.service.user;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
 
+import fr.uge.booqin.model.searchbar.Search;
 import fr.uge.booqin.repository.user.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -12,12 +13,14 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
 @AllArgsConstructor
 @Service
 public class UserService {
+
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final UserValidationService userValidationService;
@@ -80,5 +83,16 @@ public class UserService {
         userToValid.setActive(true);
         userRepository.save(userToValid);
         return true;
+    }
+
+    /***
+     * @param search Search
+     * @return Corresponding collection of User based on the search criteria and content
+     */
+    public List<User> search(Search search) {
+        return switch (search.criteria()) {
+            case ALL, USERS -> userRepository.findByUsernameContainingIgnoreCase(search.content());
+            case CATEGORIES, COLLECTIONS, BOOKS, AUTHORS -> List.of();
+        };
     }
 }
