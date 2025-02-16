@@ -4,13 +4,40 @@ import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface BookRepository extends CrudRepository<Book, Long> {
-    @Query("SELECT b from Book b left join fetch b.categories left join fetch b.author where lower(b.author.name) LIKE lower(concat('%', :search,'%')) OR lower(b.title) like lower(concat('%', :search,'%')) OR exists(select  1 from Category cat where cat member of b.categories AND lower(cat.name) Like lower(concat('%', :search,'%')))")
+    @Query("""
+        SELECT b FROM Book b
+        WHERE (:isbn IS NOT NULL AND b.isbn = :isbn)
+        OR (b.title = :title AND b.publisher = :publisher AND b.author.name = :authorName)
+    """)
+    Optional<Book> findByIsbnOrUniqueCombination(
+            @Param("isbn") String isbn,
+            @Param("title") String title,
+            @Param("publisher") String publisher,
+            @Param("authorName") String authorName
+    );
+
+    @Query("""
+    SELECT b
+    FROM Book b
+    LEFT JOIN FETCH b.categories
+    LEFT JOIN FETCH b.author
+    WHERE LOWER(b.author.name) LIKE LOWER(CONCAT('%', :search, '%'))
+       OR LOWER(b.title) LIKE LOWER(CONCAT('%', :search, '%'))
+       OR EXISTS (
+            SELECT 1
+            FROM Category cat
+            WHERE cat MEMBER OF b.categories
+              AND LOWER(cat.name) LIKE LOWER(CONCAT('%', :search, '%'))
+       )
+    """)
     List<Book> findByGlobalSearch(String search);
 
     List<Book> findByAuthor_NameContainingIgnoreCase(String authorName);

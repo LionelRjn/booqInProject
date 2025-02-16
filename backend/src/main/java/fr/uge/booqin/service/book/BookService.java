@@ -1,24 +1,68 @@
 package fr.uge.booqin.service.book;
 
+import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.model.searchbar.Search;
+import fr.uge.booqin.repository.book.AuthorRepository;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.CategoryRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.PersistenceUnit;
 import lombok.AllArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @AllArgsConstructor
 @Service
 public class BookService {
     private final BookRepository bookRepository;
     private final CategoryRepository categoryRepository;
+    private final AuthorRepository authorRepository;
+    @PersistenceUnit
+    private final EntityManagerFactory emf;
+    @PersistenceContext
+    private final EntityManager em;
+
+    @Transactional
+    public Book registerBook(BookInfos bookInfos, byte[] cover) {
+        Objects.requireNonNull(bookInfos);
+
+        var optBook = bookRepository.findByIsbnOrUniqueCombination(bookInfos.isbn(), bookInfos.title(), bookInfos.author(), bookInfos.publisher());
+        if (optBook.isPresent()) {
+            return optBook.orElseThrow();
+        }
+
+        var author = authorRepository.findByNameContainingIgnoreCase(bookInfos.author())
+                .orElseGet(() -> {
+                    var newAuthor = new Author(bookInfos.author());
+                    em.persist(newAuthor);
+                    return newAuthor;
+                });
+
+        var categories = new HashSet<Category>();
+        for (var categoryName : bookInfos.categories()) {
+            var category = categoryRepository.findByNameContainingIgnoreCase(categoryName)
+                    .orElseGet(() -> {
+                        var newCategory = new Category(categoryName);
+                        em.persist(newCategory);
+                        return newCategory;
+                    });
+            categories.add(category);
+        }
+
+        var book = new Book(bookInfos.title(), author, bookInfos.description(), bookInfos.isbn(),
+                bookInfos.publisher(), bookInfos.publishedYear(), bookInfos.pagesCount(),
+                cover, categories);
+        em.persist(book);
+        return book;
+    }
 
     /***
      * @param search Search

@@ -18,15 +18,24 @@ import java.util.stream.Collectors;
 @Setter
 @NoArgsConstructor
 public class Book {
+    public static final int MAX_TITLE_LENGTH = 100;
+    public static final int MAX_AUTHOR_NAME_LENGTH = 100;
+    public static final int MAX_PUBLISHER_LENGTH = 100;
+    public static final int MAX_DESCRIPTION_LENGTH = 1000;
+    public static final int MAX_CATEGORY_NAME_LENGTH = 100;
+
     @Id
     @GeneratedValue
     private Long id;
+    @Column(length = MAX_TITLE_LENGTH)
     private String title;
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST})
     private Author author;
     @Column(length = 13)
     private String isbn; // contains only numbers (ISBN-10, ISBN-13), possibly '0' in front
+    @Column(length = MAX_DESCRIPTION_LENGTH)
     private String description;
+    @Column(length = MAX_PUBLISHER_LENGTH)
     private String publisher;
     private int publishedYear;
     private int pagesCount;
@@ -45,11 +54,15 @@ public class Book {
     private List<BookFollow> followers = new ArrayList<>();
 
     public Book(String title, Author author, String description, String isbn, String publisher, int publishedYear, int pagesCount, byte[] cover, Set<Category> categories) {
-        this.title = Objects.requireNonNull(title);
+        this.title = Objects.requireNonNull(title).trim();
         this.author = Objects.requireNonNull(author);
-        this.description = description;
-        this.isbn = isbn;
-        this.publisher = Objects.requireNonNull(publisher);
+        if (description != null && !description.isEmpty()) {
+            this.description = description.trim();
+        }
+        if (isbn != null && !isbn.isEmpty()) {
+            this.isbn = isbn;
+        }
+        this.publisher = Objects.requireNonNull(publisher).trim();
         this.publishedYear = publishedYear;
         this.pagesCount = pagesCount;
         this.insertionDate = LocalDateTime.now();
