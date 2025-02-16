@@ -14,7 +14,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
+import java.security.Principal;
 
 @AllArgsConstructor
 @Controller
@@ -25,13 +25,23 @@ public class AuthentificationController {
 
 
     @GetMapping("/login")
-    public String login(Model model) {
-        return "login";
+    public String login(Principal principal, Model model) {
+        if (principal != null) {
+            System.out.println(principal.getName());
+            return "redirect:/already-logged";
+        }
+        System.out.println(principal);
+        return "user/login";
     }
 
     @PostMapping("/login")
     public String loginUser(@RequestParam String username, @RequestParam String password, Model model, HttpServletResponse response) {
         if (userService.authenticate(username, password)) {
+            var user = userService.findByUsername(username).orElse(null);
+            if (user != null && !user.isActive()) {
+                model.addAttribute("error", "Veuillez confirmer votre inscription via le code envoyé sur votre mail");
+                return "user/login";
+            }
             var jwt = jwtService.generateJwt(username);
             Cookie cookie = new Cookie("JWT", jwt);
             cookie.setHttpOnly(true);  // Empêche l'accès au cookie via JavaScript
@@ -41,38 +51,45 @@ public class AuthentificationController {
             return "redirect:/home";
         }
         model.addAttribute("error", "Nom d'utilisateur ou mot de passe incorrect.");
-        return "login";
+        return "user/login";
     }
 
     @GetMapping("/register")
     public String register(Model model) {
         model.addAttribute("user", new User());
-        return "register";
+        return "user/register";
     }
 
     @PostMapping("/register")
     public String registerUser(@Valid @ModelAttribute("user") User user, BindingResult bindingResult, Model model) {
         if (bindingResult.hasErrors()) {
-            return "register";
+            return "user/register";
         }
 
 
         if (userService.findByUsername(user.getUsername()).isPresent()) {
             model.addAttribute("error", "Ce nom d'utilisateur est déjà pris.");
-            return "register";
+            return "user/register";
         }
 
         if (userService.findByMail(user.getEmail()).isPresent()) {
             model.addAttribute("error", "Ce mail est déja utilisé");
-            return "register";
+            return "user/register";
         }
 
         userService.registerUser(user);
         return "redirect:/validation";
     }
 
+    @GetMapping("/already-logged")
+    public String alreadyLogged(Model model) {
+        model.addAttribute("message", "Vous êtes déjà connecté !");
+        return "user/alreadyLogged";
+    }
+
     @GetMapping("/home")
-    public String home(Model model) {
+    public String home(Principal principal, Model model) {
+        System.out.println(principal);
         return "home";
     }
 
@@ -84,12 +101,13 @@ public class AuthentificationController {
     @PostMapping("/validation")
     public String validationUser(@Valid @ModelAttribute("userValidation") UserValidation userValidation,BindingResult bindingResult, Model model) {
         if (bindingResult.hasErrors()) {
-            return "validation";
+            return "user/validation";
         }
         if (!userService.userValidations(userValidation.getCode())) {
             model.addAttribute("error", "Code invalid ou expiré");
-            return "validation";
+            return "user/validation";
         }
+        userValidationService.registerValidationTime(userValidation.getCode());
         return "redirect:/login";
     }
 
@@ -99,6 +117,6 @@ public class AuthentificationController {
     @GetMapping("/validation")
     public String validation(Model model) {
         model.addAttribute("userValidation", new UserValidation());
-        return "validation";
+        return "user/validation";
     }
 }

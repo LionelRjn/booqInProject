@@ -26,13 +26,19 @@ public class ApplicationSecurityConfig {
                         .csrf(AbstractHttpConfigurer::disable)
                         .authorizeHttpRequests(
                                 authorize ->
-                                        authorize.requestMatchers("/register*", "/login", "/validation").permitAll()
+                                        authorize.requestMatchers("/register*", "/login", "/validation","/profile").permitAll()
                                                 .requestMatchers("/home").authenticated()
                                                 .anyRequest().authenticated()
                         )
                         .sessionManagement(httpSecuritySessionManagementConfigurer ->
                                 httpSecuritySessionManagementConfigurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
 
+                        )
+                        .logout(logout -> logout
+                                .logoutUrl("/logout")
+                                .invalidateHttpSession(true)  // Invalide la session
+                                .clearAuthentication(true)    // Efface l'authentification
+                                .deleteCookies("JSESSIONID", "remember-me", "JWT")  // Supprime le cookie de session et le cookie "remember-me"
                         )
                         .addFilterBefore(jwtFilter,UsernamePasswordAuthenticationFilter.class)
                         .build();

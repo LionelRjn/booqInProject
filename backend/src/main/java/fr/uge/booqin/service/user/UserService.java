@@ -6,10 +6,13 @@ import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.user.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.Objects;
 import java.util.Optional;
 
 @AllArgsConstructor
@@ -23,29 +26,49 @@ public class UserService {
 
     @Transactional
     public void registerUser(User user) {
-        user.setPassword(passwordEncoder.encode("LePetitSelEnPlus" + user.getPassword()));
+        Objects.requireNonNull(user);
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setAuthority(new Authority(Authority.AuthorityLevel.USER));
         user = userRepository.save(user);
         userValidationService.registerValidation(user);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        System.out.println("Utilisateur authentifié : " + authentication.getPrincipal());
+        System.out.println("a \n a \n a \n a");
+    }
+
+    public void checkAuthenticationStatus() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null) {
+            System.out.println("Utilisateur connecté : " + authentication.getName());
+        } else {
+            System.out.println("Aucun utilisateur authentifié.");
+        }
     }
 
     public boolean authenticate(String username, String password) {
+        Objects.requireNonNull(username);
+        Objects.requireNonNull(password);
         return userRepository.findById(username)
-                .map(user -> passwordEncoder.matches("LePetitSelEnPlus" + password, user.getPassword()))
+                .map(user -> passwordEncoder.matches( password, user.getPassword()))
                 .orElse(false);
     }
 
     public Optional<User> findByUsername(String username) {
+        Objects.requireNonNull(username);
         return userRepository.findById(username);
     }
 
     public Optional<User> findByMail(String email) {
+        Objects.requireNonNull(email);
         return userRepository.findByEmail(email);
     }
 
+    @Transactional
     public boolean userValidations(String validationCode) {
-        var validation = userValidationService.findByCode(validationCode);
-        if (validation == null || Instant.now().isAfter(validation.getExpiration())) {
+        Objects.requireNonNull(validationCode);
+
+        var validation = userValidationService.findByCode(validationCode).orElse(null);
+        if (validation == null || Instant.now().isAfter(validation.getExpired())) {
             return false;
         }
 
@@ -53,7 +76,7 @@ public class UserService {
         if (userToValid == null ) {
             return false;
         }
-        //System.out.println(userToValid.getUsername());
+
         userToValid.setActive(true);
         userRepository.save(userToValid);
         return true;

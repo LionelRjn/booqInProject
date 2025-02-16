@@ -9,6 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.NoSuchElementException;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Random;
 
 @AllArgsConstructor
@@ -18,26 +21,25 @@ public class UserValidationService {
     private UserValidationRepository userValidationRepository;
 
     private MailerService mailerService;
+
     @Transactional
      public void registerValidation(User user) {
-        var creation = Instant.now();
-        var expiration = creation.plus(20, ChronoUnit.MINUTES);
-        var random = new Random();
-        var randomInt = random.nextInt(999999);
-        var code = String.format("%06d", randomInt);
-
-        var validation = new UserValidation();
-        validation.setUser(user);
-        validation.setCreation(creation);
-        validation.setExpiration(expiration);
-        validation.setCode(code);
+        Objects.requireNonNull(user);
+        var validation = new UserValidation(user);
         userValidationRepository.save(validation);
         mailerService.sendConfirmationCode(validation);
     }
 
-    public UserValidation findByCode(String code) {
-         return userValidationRepository.findByCode(code).orElse(null);
+    @Transactional
+    public void registerValidationTime(String validationCode) {
+        Objects.requireNonNull(validationCode);
+        var validation = userValidationRepository.findByCode(validationCode).orElseThrow(NoSuchElementException::new); // créer une exception
+        validation.setActivated(Instant.now());
+        userValidationRepository.save(validation);
     }
 
-
+    public Optional<UserValidation> findByCode(String validationCode) {
+        Objects.requireNonNull(validationCode);
+        return userValidationRepository.findByCode(validationCode);
+    }
 }

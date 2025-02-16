@@ -1,0 +1,33 @@
+<!DOCTYPE HTML>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validation Code</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 h-screen flex items-center justify-center">
+
+<!-- Formulaire de Validation -->
+<div class="bg-white p-8 rounded-lg shadow-lg w-96">
+    <h1 class="text-2xl font-semibold text-gray-700 text-center">Validation du Code</h1>
+
+    <form th:action="@{/validation}" method="post" th:object="${userValidation}" class="mt-6">
+        <!-- Champ Code -->
+        <label for="code" class="block text-left text-gray-600">Code de Validation :</label>
+        <input type="text" id="code" th:field="*{code}" required class="w-full p-2 border border-gray-300 rounded mt-1">
+
+        <!-- Erreurs de validation -->
+        <span th:if="${#fields.hasErrors('code')}" th:errors="*{code}" class="text-red-500 text-sm"></span>
+
+        <!-- Message d'erreur général -->
+        <p th:if="${error}" class="text-red-500 text-sm mt-2" th:text="${error}"></p>
+
+        <!-- Bouton de validation -->
+        <button type="submit" class="w-full bg-blue-500 text-white p-2 rounded mt-4 hover:bg-blue-600">Valider</button>
+    </form>
+
+</div>
+
+</body>
+</html>
