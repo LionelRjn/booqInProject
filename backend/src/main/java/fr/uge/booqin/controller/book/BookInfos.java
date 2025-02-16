@@ -27,8 +27,23 @@ public record BookInfos(
         String isbn,
         @Size(max = MAX_DESCRIPTION_LENGTH, message = "{bookInfos.description.length}")
         String description,
+        byte[] cover,
         @NotEmpty(message = "{bookInfos.categories.notEmpty}")
         @EachSize(min = 1, max = MAX_CATEGORY_NAME_LENGTH, message = "{bookInfos.categories.length}")
         Set<String> categories) {
+
+    public BookInfos(BookInfos other, byte[] cover) {
+        this(
+                other.title,
+                other.author,
+                other.publisher,
+                other.publishedYear,
+                other.pagesCount,
+                other.isbn,
+                other.description,
+                Objects.requireNonNull(cover),
+                other.categories
+        );
+    }
 
 }

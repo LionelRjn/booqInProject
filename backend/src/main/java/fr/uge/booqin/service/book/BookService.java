@@ -31,7 +31,7 @@ public class BookService {
     private final EntityManager em;
 
     @Transactional
-    public Book registerBook(BookInfos bookInfos, byte[] cover) {
+    public Book registerBook(BookInfos bookInfos) {
         Objects.requireNonNull(bookInfos);
 
         var optBook = bookRepository.findByIsbnOrUniqueCombination(bookInfos.isbn(), bookInfos.title(), bookInfos.author(), bookInfos.publisher());
@@ -59,7 +59,7 @@ public class BookService {
 
         var book = new Book(bookInfos.title(), author, bookInfos.description(), bookInfos.isbn(),
                 bookInfos.publisher(), bookInfos.publishedYear(), bookInfos.pagesCount(),
-                cover, categories);
+                bookInfos.cover(), categories);
         em.persist(book);
         return book;
     }
