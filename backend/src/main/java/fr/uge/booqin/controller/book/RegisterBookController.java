@@ -122,6 +122,11 @@ public class RegisterBookController {
             model.addAttribute("bookInfos", bookInfos);
             return "book/register-book-form";
         }
+        var optBook = bookService.findByInfos(bookInfos);
+        if (optBook.isPresent()) {
+            model.addAttribute("similarBook", optBook.orElseThrow());
+            return "book/register-book-form";
+        }
         var b = bookService.registerBook(bookInfos);
         System.out.println(b.getId());
         model.addAttribute("bookInfos", EMPTY_BOOK_INFOS);

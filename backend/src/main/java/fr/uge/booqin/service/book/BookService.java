@@ -31,13 +31,26 @@ public class BookService {
     private final EntityManager em;
 
     @Transactional
+    public Optional<Book> findByInfos(BookInfos bookInfos) {
+        Objects.requireNonNull(bookInfos);
+        if (bookInfos.isbn() != null && !bookInfos.isbn().isBlank()) {
+            var bookOpt = bookRepository.findByIsbn(bookInfos.isbn());
+            // If false, maybe the similar book don't have an isbn
+            if (bookOpt.isPresent()) {
+                return bookOpt;
+            }
+        }
+        return bookRepository.findByUniqueCombination(bookInfos.title(), bookInfos.publisher(), bookInfos.author());
+    }
+
+    @Transactional
+    public Optional<Book> findById(long id) {
+        return bookRepository.findById(id);
+    }
+
+    @Transactional
     public Book registerBook(BookInfos bookInfos) {
         Objects.requireNonNull(bookInfos);
-
-        var optBook = bookRepository.findByIsbnOrUniqueCombination(bookInfos.isbn(), bookInfos.title(), bookInfos.author(), bookInfos.publisher());
-        if (optBook.isPresent()) {
-            return optBook.orElseThrow();
-        }
 
         var author = authorRepository.findByNameContainingIgnoreCase(bookInfos.author())
                 .orElseGet(() -> {

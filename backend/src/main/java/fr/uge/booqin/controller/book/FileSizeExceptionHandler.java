@@ -10,13 +10,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @ControllerAdvice
 public class FileSizeExceptionHandler {
-
-    @Value("${spring.servlet.multipart.max-file-size}")
-    private String maxImageSize;
-
+    private final String maxImageSize;
     private final MessageSource messageSource;
 
-    public FileSizeExceptionHandler(MessageSource messageSource) {
+    public FileSizeExceptionHandler(@Value("${spring.servlet.multipart.max-file-size}") String maxImageSize, MessageSource messageSource) {
+        this.maxImageSize = maxImageSize;
         this.messageSource = messageSource;
     }
 

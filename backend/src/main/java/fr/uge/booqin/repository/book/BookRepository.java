@@ -13,16 +13,26 @@ import java.util.Optional;
 @Repository
 public interface BookRepository extends CrudRepository<Book, Long> {
     @Query("""
-        SELECT b FROM Book b
-        WHERE (:isbn IS NOT NULL AND b.isbn = :isbn)
-        OR (b.title = :title AND b.publisher = :publisher AND b.author.name = :authorName)
+        SELECT b
+        FROM Book b
+        LEFT JOIN FETCH b.author
+        WHERE LOWER(b.title) = LOWER(:title)
+            AND LOWER(b.publisher) = LOWER(:publisher)
+            AND LOWER(b.author.name) = LOWER(:authorName)
     """)
-    Optional<Book> findByIsbnOrUniqueCombination(
-            @Param("isbn") String isbn,
+    Optional<Book> findByUniqueCombination(
             @Param("title") String title,
             @Param("publisher") String publisher,
             @Param("authorName") String authorName
     );
+
+    @Query("""
+        SELECT b
+        FROM Book b
+        LEFT JOIN FETCH b.author
+        WHERE :isbn IS NOT NULL AND b.isbn = :isbn
+    """)
+    Optional<Book> findByIsbn(String isbn);
 
     @Query("""
     SELECT b

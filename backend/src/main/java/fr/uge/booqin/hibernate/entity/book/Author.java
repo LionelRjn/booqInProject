@@ -26,4 +26,9 @@ public class Author {
     public Author(String name) {
         this.name = Objects.requireNonNull(name).trim();
     }
+
+    @Override
+    public String toString() {
+        return name;
+    }
 }
