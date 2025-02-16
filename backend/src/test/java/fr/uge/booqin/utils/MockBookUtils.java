@@ -1,0 +1,26 @@
+package fr.uge.booqin.utils;
+
+import fr.uge.booqin.hibernate.entity.book.Author;
+import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.hibernate.entity.book.Category;
+
+import java.util.Set;
+
+public class MockBookUtils {
+
+    public static Book buildMockBook(String title, String author, String description, Set<Category> categories) {
+        return new Book(title, new Author(author), description, "mockISBN", "mockPublisher", 1915, 78, null, categories);
+    }
+
+    public static Book fromName(String title) {
+        return buildMockBook(title, "John Smith", "loremp ipsofihldbhgytcf lk,pnbuvyctctfvgh", Set.of());
+    }
+
+    public static Book fromAuthor(String authorName) {
+        return buildMockBook("lorem Ipsum", authorName, "loremp ipsofihldbhgytcf lk,pnbuvyctctfvgh", Set.of());
+    }
+
+    public static Book withCategories(Set<Category> categories) {
+        return buildMockBook("lorem Ipsum", "John Smith", "lorem ipsum vubdosnifjosbghjn", categories);
+    }
+}

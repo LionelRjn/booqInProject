@@ -2,6 +2,7 @@ package fr.uge.booqin.controller.user;
 
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.hibernate.entity.user.UserValidation;
+import fr.uge.booqin.model.searchbar.Search;
 import fr.uge.booqin.security.JwtService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.user.UserValidationService;
@@ -72,7 +73,7 @@ public class AuthentificationController {
     }
 
     @GetMapping("/home")
-    public String home(Model model) {
+    public String home(@ModelAttribute("search") Search search, Model model) {
         return "home";
     }
 
