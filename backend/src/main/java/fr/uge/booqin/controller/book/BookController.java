@@ -2,12 +2,16 @@ package fr.uge.booqin.controller.book;
 
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.service.book.BookService;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Base64;
 import java.util.Objects;
 
 @Controller
@@ -19,12 +23,18 @@ public class BookController {
     }
 
     @GetMapping("/books/{id}")
-    public Book getBook(@PathVariable long id) {
+    public String getBook(@PathVariable long id, Model model) {
         var optBook = bookService.findById(id);
         if (optBook.isEmpty()) {
             throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "{book.get.notFound}" + " : " + id);
+                    HttpStatus.NOT_FOUND, "book.get.notFound");
         }
-        return optBook.orElseThrow();
+        var book = optBook.orElseThrow();
+        if (book.getCover() != null) {
+            var coverImage = "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(book.getCover());
+            model.addAttribute("coverImage", coverImage );
+        }
+        model.addAttribute("book", book);
+        return "book/book-details";
     }
 }

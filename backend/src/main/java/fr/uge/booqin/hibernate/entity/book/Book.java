@@ -1,6 +1,6 @@
 package fr.uge.booqin.hibernate.entity.book;
 
-import fr.uge.booqin.controller.book.BookInfos;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import fr.uge.booqin.hibernate.entity.comment.BookComment;
 import fr.uge.booqin.hibernate.entity.follow.BookFollow;
 import jakarta.persistence.*;
@@ -10,7 +10,6 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "Books")
@@ -41,6 +40,7 @@ public class Book {
     private int pagesCount;
     @Column(name = "insertion")
     private LocalDateTime insertionDate;
+    @JsonIgnore
     @Lob
     private byte[] cover;
     @OneToMany(mappedBy = "book", cascade = CascadeType.ALL)
