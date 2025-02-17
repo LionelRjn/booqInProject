@@ -37,7 +37,7 @@
     <div th:if="${books != null && !books.isEmpty()}" >
         <h1 th:text="#{searchbar.resultpage.bookresulttitle}"> Books : </h1>
         <ul>
-            <li th:each="book: ${books}" th:text="${book.getName()}"></li>
+            <li th:each="book: ${books}" th:text="${book.getTitle()}"></li>
         </ul>
     </div>
 
