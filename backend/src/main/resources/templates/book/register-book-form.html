@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title th:text="#{book.form.register.title}">Register a book</title>
@@ -41,7 +41,7 @@
     <h2 th:text="#{book.form.register.title}">Find a book to register</h2>
     <div th:if="${similarBook != null}">
         <p th:text="#{book.form.register.similarBook}"></p>
-        <a th:href="@{/register-book-form}" th:text="#{book.form.register.similarBook.infos(${similarBook.getTitle()}, ${similarBook.getAuthor()}, ${similarBook.getPublisher()})}"></a>
+        <a th:href="@{/books/{id}(id=${similarBook.getId()})}" th:text="#{book.form.register.similarBook.infos(${similarBook.getTitle()}, ${similarBook.getAuthor()}, ${similarBook.getPublisher()})}"></a>
     </div>
     <table>
         <tr>
@@ -118,14 +118,6 @@
         </tr>
     </table>
 </form>
-
-<div th:if="${addedBook != null}" th:text="'Your addedBook : ' + ${addedBook}">
-</div>
-
-<div th:if="${addedBook != null && addedBook.categories() != null}" th:text="'NB Categories : ' + ${addedBook.categories().size()}">
-</div>
-
-<img th:if="${image != null}" th:src="${image}">
 
 <script th:inline="javascript">
     /*<![CDATA[*/
