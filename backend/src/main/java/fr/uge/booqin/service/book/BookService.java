@@ -101,21 +101,4 @@ public class BookService {
             }
         };
     }
-
-    @Transactional
-    public void populateMockData() {
-        var history = categoryRepository.save(new Category("Histoire"));
-        var romance = categoryRepository.save(new Category("Romance"));
-        bookRepository.save(buildMockBook("Harry Potter", "Sami", "loremploremp ipsum loremp ipsum loremp ipsum loremp ipsum  ipsum", Set.of(romance, history)));
-        bookRepository.save(buildMockBook("Hunger Games", "Lionel", "Une histoire de fou avec un protagoniste qui s'appelle pas Potter.", Set.of(romance)));
-        bookRepository.save(buildMockBook("L'Histoire de France avec un grand H", "Samuel Jackson Jr", "Dans cet ouvrage S. Jackson Jr parle de la naissance de la france.", Set.of()));
-        bookRepository.save(buildMockBook("loremp ipsum loremp ipsum", "Pascal Histoire", "loremp ipsum loremp ipsumloremp ipsum loremp ipsum loremp ipsum loremp ipsum", Set.of()));
-        bookRepository.save(buildMockBook("loremp ipsum loremp ipsum", "John Smith", "loremp ipsum loremp ipsumloremp ipsum loremp ipsum loremp ipsum loremp ipsum", Set.of()));
-
-
-    }
-
-    private Book buildMockBook(String title, String author, String description, Set<Category> categories) {
-        return new Book(title, new Author(author), description, "mockISBN", "mockPublisher", 1915, 78, null, categories);
-    }
 }

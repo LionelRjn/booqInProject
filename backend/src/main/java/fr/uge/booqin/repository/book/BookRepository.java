@@ -53,6 +53,5 @@ public interface BookRepository extends CrudRepository<Book, Long> {
     List<Book> findByAuthor_NameContainingIgnoreCase(String authorName);
 
     List<Book> findByCategoriesIsContaining(Category category);
-
     List<Book> findByTitleContainingIgnoreCase(String title);
 }

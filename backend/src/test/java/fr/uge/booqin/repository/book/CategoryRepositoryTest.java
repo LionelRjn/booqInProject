@@ -2,7 +2,6 @@ package fr.uge.booqin.repository.book;
 
 import fr.uge.booqin.hibernate.entity.book.Category;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -15,11 +14,6 @@ public class CategoryRepositoryTest {
     private TestEntityManager entityManager;
     @Autowired
     private CategoryRepository categoryRepository;
-
-    @BeforeEach
-    public void setup() {
-        categoryRepository.deleteAll(); // delete all data so we perform tests only on our test categories
-    }
 
     @Test
     public void findByNameReturnsValidResultTest() {
