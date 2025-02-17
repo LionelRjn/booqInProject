@@ -2,7 +2,6 @@ package fr.uge.booqin.service.user;
 
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
-
 import fr.uge.booqin.model.searchbar.Search;
 import fr.uge.booqin.repository.user.UserRepository;
 import jakarta.transaction.Transactional;

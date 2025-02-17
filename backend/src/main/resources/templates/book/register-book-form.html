@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title th:text="#{book.form.register.title}">Register a book</title>
@@ -39,11 +39,15 @@
 
 <form action="#" th:action="@{/register-book-form}" th:object="${bookInfos}" method="post" enctype="multipart/form-data">
     <h2 th:text="#{book.form.register.title}">Find a book to register</h2>
+    <div th:if="${similarBook != null}">
+        <p th:text="#{book.form.register.similarBook}"></p>
+        <a th:href="@{/books/{id}(id=${similarBook.getId()})}" th:text="#{book.form.register.similarBook.infos(${similarBook.getTitle()}, ${similarBook.getAuthor()}, ${similarBook.getPublisher()})}"></a>
+    </div>
     <table>
         <tr>
-            <td th:text="#{book.form.name}">Book name:</td>
-            <td><input id="name" type="text" th:field="*{name}" name="name"/></td>
-            <td th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Book name Error</td>
+            <td th:text="#{book.form.title}">Title:</td>
+            <td><input id="title" type="text" th:field="*{title}" name="title"/></td>
+            <td th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Title Error</td>
         </tr>
         <tr>
             <td th:text="#{book.form.authorName}">Author:</td>
@@ -82,7 +86,8 @@
             <td>
                 <input type="file" name="file" accept="image/*" id="cover-input" onchange="previewImage(this)">
                 <div id="preview-container" style="display:none;">
-                    <img id="preview-image" src="" alt="Preview" style="max-width: 100px; max-height: 100px;">
+                    <img id="preview-image" src="" alt="Preview" style="width: 310px; height: 500px;">
+                    <p th:text="#{book.form.register.cover.resize}">The image will be resized to 310x500</p>
                     <button type="button" th:text="#{book.form.register.cover.delete}" onclick="removeImage()">Remove</button>
                 </div>
             </td>
@@ -113,14 +118,6 @@
         </tr>
     </table>
 </form>
-
-<div th:if="${addedBook != null}" th:text="'Your addedBook : ' + ${addedBook}">
-</div>
-
-<div th:if="${addedBook != null && addedBook.categories() != null}" th:text="'NB Categories : ' + ${addedBook.categories().size()}">
-</div>
-
-<img th:if="${image != null}" th:src="${image}">
 
 <script th:inline="javascript">
     /*<![CDATA[*/

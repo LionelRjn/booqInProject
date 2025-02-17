@@ -16,10 +16,13 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @AllArgsConstructor
 @Controller
-
 public class AuthentificationController {
     private final UserService userService;
     private final UserValidationService userValidationService;
@@ -39,11 +42,6 @@ public class AuthentificationController {
     @PostMapping("/login")
     public String loginUser(@RequestParam String username, @RequestParam String password, Model model, HttpServletResponse response) {
         if (userService.authenticate(username, password)) {
-            var user = userService.findByUsername(username).orElse(null);
-            if (user != null && !user.isActive()) {
-                model.addAttribute("error", "Veuillez confirmer votre inscription via le code envoyé sur votre mail");
-                return "user/login";
-            }
             var jwt = jwtService.generateJwt(username);
             Cookie cookie = new Cookie("JWT", jwt);
             cookie.setHttpOnly(true);  // Empêche l'accès au cookie via JavaScript

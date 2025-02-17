@@ -24,5 +24,4 @@ public class CollectionService {
             case BOOKS, CATEGORIES, USERS, AUTHORS -> List.of();
         };
     }
-
 }
