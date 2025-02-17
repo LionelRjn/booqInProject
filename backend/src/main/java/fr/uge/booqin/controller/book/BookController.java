@@ -1,10 +1,7 @@
 package fr.uge.booqin.controller.book;
 
-import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.service.book.BookService;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;

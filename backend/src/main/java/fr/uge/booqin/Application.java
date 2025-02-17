@@ -2,7 +2,6 @@ package fr.uge.booqin;
 
 import fr.uge.booqin.controller.book.GoogleBooksAPI;
 import fr.uge.booqin.controller.book.OpenLibraryAPI;
-import fr.uge.booqin.controller.book.RegisterBookController;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

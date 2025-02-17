@@ -6,8 +6,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.StringJoiner;
 
 public class GoogleBooksAPI implements BookAPIAdapter {
     private final static String GOOGLE_BOOKS_API_BASE_URL = "https://www.googleapis.com/books/v1/volumes";
