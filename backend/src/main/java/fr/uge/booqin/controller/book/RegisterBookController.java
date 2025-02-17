@@ -97,6 +97,9 @@ public class RegisterBookController {
     }
 
     private byte[] validateAndExtractImage(MultipartFile file, BindingResult result) {
+        if (file.isEmpty()) {
+            return null;
+        }
         if (!isImage(file)) {
             result.rejectValue("cover", "book.form.register.cover.error.format");
             return null;
@@ -114,24 +117,20 @@ public class RegisterBookController {
                                       BindingResult result,
                                       @RequestParam("file") MultipartFile file,
                                       Model model) {
-        if (!file.isEmpty()) {
-            var cover = validateAndExtractImage(file, result);
-            bookInfos = new BookInfos(bookInfos, cover);
-        }
+        var cover = validateAndExtractImage(file, result);
         if (result.hasErrors()) {
             model.addAttribute("bookInfos", bookInfos);
             return "book/register-book-form";
         }
-        var optBook = bookService.findByInfos(bookInfos);
-        if (optBook.isPresent()) {
-            model.addAttribute("similarBook", optBook.orElseThrow());
+        var similarBook = bookService.findByInfos(bookInfos);
+        if (similarBook.isPresent()) {
+            model.addAttribute("similarBook", similarBook.orElseThrow());
             return "book/register-book-form";
         }
-        var b = bookService.registerBook(bookInfos);
-        System.out.println(b.getId());
-        model.addAttribute("bookInfos", EMPTY_BOOK_INFOS);
-        model.addAttribute("addedBook", bookInfos);
-        if (bookInfos.cover() != null) model.addAttribute("image", "data:image/png;base64," + Base64.getEncoder().encodeToString(bookInfos.cover()));
-        return "book/register-book-form";
+        if (cover != null) {
+            bookInfos = new BookInfos(bookInfos, cover);
+        }
+        var persistedBook = bookService.registerBook(bookInfos);
+        return "redirect:/books/" + persistedBook.getId();
     }
 }
