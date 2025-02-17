@@ -1,11 +1,8 @@
 package fr.uge.booqin.repository.book;
 
-import fr.uge.booqin.hibernate.entity.book.Author;
-import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.utils.MockBookUtils;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -13,9 +10,6 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
-
 
 @DataJpaTest
 public class BookRepositoryTest {
@@ -76,7 +70,7 @@ public class BookRepositoryTest {
         var b5 = bookRepository.save(MockBookUtils.fromName("Les aventures de harry potter vol.4"));
         var b6 = bookRepository.save(MockBookUtils.fromName("Les aventures de harrypotter vol.5"));
 
-        var resultList = bookRepository.findByNameContainingIgnoreCase("Harry Potter");
+        var resultList = bookRepository.findByTitleContainingIgnoreCase("Harry Potter");
         Assertions.assertEquals(4, resultList.size());
         Assertions.assertTrue(resultList.containsAll(List.of(b1, b2, b4, b5)));
 
