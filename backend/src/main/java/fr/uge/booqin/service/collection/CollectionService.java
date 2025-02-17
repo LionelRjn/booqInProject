@@ -39,4 +39,10 @@ public class CollectionService {
 
         collectionRepository.save(existingCollection);
     }
+
+    @Transactional
+    public void delete(Long id){
+        collectionRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + id));
+        collectionRepository.deleteById(id);
+    }
 }

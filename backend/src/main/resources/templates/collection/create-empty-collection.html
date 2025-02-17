@@ -28,7 +28,10 @@
         <span th:if="${#fields.hasErrors('visible')}" th:errors="*{visible}"></span>
     </div>
 
-    <button type="submit">Créer</button>
+    <div>
+        <button type="submit">Créer</button>
+        <a th:href="@{/my-collections}">Annuler</a>
+    </div>
 </form>
 </body>
 </html>

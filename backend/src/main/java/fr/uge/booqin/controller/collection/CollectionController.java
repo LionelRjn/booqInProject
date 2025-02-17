@@ -80,8 +80,7 @@ public class CollectionController {
 
     @PostMapping("/delete-collection/{id}")
     public String deleteCollection(@PathVariable("id") Long id) {
-        collectionRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + id));
-        collectionRepository.deleteById(id);
+        collectionService.delete(id);
         return "redirect:/my-collections";
     }
 }
