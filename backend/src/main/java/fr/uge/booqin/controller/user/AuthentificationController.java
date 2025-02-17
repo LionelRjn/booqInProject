@@ -2,6 +2,7 @@ package fr.uge.booqin.controller.user;
 
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.hibernate.entity.user.UserValidation;
+import fr.uge.booqin.model.searchbar.Search;
 import fr.uge.booqin.security.JwtService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.user.UserValidationService;
@@ -18,6 +19,7 @@ import java.security.Principal;
 
 @AllArgsConstructor
 @Controller
+
 public class AuthentificationController {
     private final UserService userService;
     private final UserValidationService userValidationService;
@@ -88,8 +90,7 @@ public class AuthentificationController {
     }
 
     @GetMapping("/home")
-    public String home(Principal principal, Model model) {
-        System.out.println(principal);
+    public String home(@ModelAttribute("search") Search search, Model model) {
         return "home";
     }
 

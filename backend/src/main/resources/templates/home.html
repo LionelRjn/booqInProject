@@ -30,6 +30,7 @@
     </div>
 </form>
 
+
 <div th:if="${books != null || collections != null || users != null}">
     <h1 th:text="#{searchbar.resultpage.title}" th:if="${!books.isEmpty() || !collections.isEmpty() || !users.isEmpty()}">Search Result : </h1>
     <h1 th:text="#{searchbar.resultpage.noresulttitle}" th:if="${books.isEmpty() && collections.isEmpty() && users.isEmpty()}">No results were found</h1>

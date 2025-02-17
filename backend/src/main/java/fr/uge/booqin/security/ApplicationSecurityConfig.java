@@ -17,6 +17,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class ApplicationSecurityConfig {
 
     private final JwtFilter jwtFilter;
+    private final UnknownPathRedirectFilter redirectFilter;
     private final UserRepository userRepository;
 
     @Bean
@@ -26,13 +27,16 @@ public class ApplicationSecurityConfig {
                         .csrf(AbstractHttpConfigurer::disable)
                         .authorizeHttpRequests(
                                 authorize ->
-                                        authorize.requestMatchers("/register*", "/login", "/validation","/profile").permitAll()
-                                                .requestMatchers("/home").authenticated()
+                                        authorize.requestMatchers("/register*", "/login", "/validation","/profile","/home").permitAll()
                                                 .anyRequest().authenticated()
                         )
                         .sessionManagement(httpSecuritySessionManagementConfigurer ->
                                 httpSecuritySessionManagementConfigurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
 
+                        )
+                        .formLogin(form -> form
+                                .loginPage("/login")
+                                .permitAll()
                         )
                         .logout(logout -> logout
                                 .logoutUrl("/logout")
@@ -40,6 +44,7 @@ public class ApplicationSecurityConfig {
                                 .clearAuthentication(true)    // Efface l'authentification
                                 .deleteCookies("JSESSIONID", "remember-me", "JWT")  // Supprime le cookie de session et le cookie "remember-me"
                         )
+                        .addFilterBefore(redirectFilter, UsernamePasswordAuthenticationFilter.class)
                         .addFilterBefore(jwtFilter,UsernamePasswordAuthenticationFilter.class)
                         .build();
     }

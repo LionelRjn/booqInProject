@@ -28,11 +28,7 @@ public class UserController {
 
     @GetMapping("/profile")
     public String getUserDetails(@AuthenticationPrincipal User user, Model model) {
-        if (user != null) {
-            model.addAttribute("user", user);
-            return "user/profile";
-        }
-        return "redirect:/login";
+        return "user/profile";
     }
 
 
