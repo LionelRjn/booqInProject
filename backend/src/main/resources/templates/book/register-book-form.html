@@ -61,12 +61,12 @@
         </tr>
         <tr>
             <td th:text="#{book.form.publishedYear}">Published year:</td>
-            <td><input id="publishedYear" type="number" th:field="*{publishedYear}" name="publishedYear"/></td>
+            <td><input id="publishedYear" th:field="*{publishedYear}" name="publishedYear"/></td>
             <td th:if="${#fields.hasErrors('publishedYear')}" th:errors="*{publishedYear}">Published year Error</td>
         </tr>
         <tr>
             <td th:text="#{book.form.pagesCount}">Pages count:</td>
-            <td><input id="pagesCount" type="number" th:field="*{pagesCount}" name="pagesCount"/></td>
+            <td><input id="pagesCount" th:field="*{pagesCount}" name="pagesCount"/></td>
             <td th:if="${#fields.hasErrors('pagesCount')}" th:errors="*{pagesCount}">Pages count Error</td>
         </tr>
         <tr>

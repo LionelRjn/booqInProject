@@ -1,6 +1,7 @@
 package fr.uge.booqin.controller.book;
 
 import jakarta.validation.constraints.*;
+import org.hibernate.validator.constraints.Range;
 
 import java.util.Objects;
 import java.util.Set;
@@ -18,10 +19,10 @@ public record BookInfos(
         @Size(max = MAX_PUBLISHER_LENGTH, message = "{bookInfos.publisher.length}")
         String publisher,
         @NotNull(message = "{bookInfos.publishedYear.notNull}")
-        @Positive(message = "{publishedYear.positive}")
+        @Range(min = 1800, max = 9999, message = "{bookInfos.publishedYear.range}")
         Integer publishedYear,
         @NotNull(message = "{bookInfos.pagesCount.notNull}")
-        @Positive(message = "{bookInfos.pagesCount.positive}")
+        @Range(min = 1, max = 10_000, message = "{bookInfos.pagesCount.range}")
         Integer pagesCount,
         @Pattern(regexp = "\\d{9}[0-9X]|\\d{13}|^$", message = "{isbn.pattern}")
         String isbn,
