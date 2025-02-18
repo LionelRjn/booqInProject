@@ -26,7 +26,7 @@ import java.util.Set;
 @Controller
 public class RegisterBookController {
     private static final BookInfos EMPTY_BOOK_INFOS = new BookInfos("", "", "", null, null, null, null, null, Set.of());
-    private static final BookCriteria EMPTY_CRITERIA = new BookCriteria("", "", "", "", 10);
+    private static final BookCriteria EMPTY_CRITERIA = new BookCriteria("", "", "", "");
     private static final int IMAGE_WIDTH = 310;
     private static final int IMAGE_HEIGHT = 500;
 
@@ -36,6 +36,7 @@ public class RegisterBookController {
         this.bookService = Objects.requireNonNull(bookService);
     }
 
+    // TODO: pagination
     public record BookCriteria(
             @Size(max = 100, message = "{bookInfos.name.length}")
             String title,
@@ -43,10 +44,8 @@ public class RegisterBookController {
             String author,
             @Size(max = 100, message = "{bookInfos.publisher.length}")
             String publisher,
-            @Pattern(regexp = "\\d{10}|\\d{13}|^$", message = "{isbn.pattern}")
-            String isbn,
-            @Positive
-            int pageNumber) {
+            @Pattern(regexp = "\\d{9}[0-9X]|\\d{13}|^$", message = "{isbn.pattern}")
+            String isbn) {
 
     }
 
