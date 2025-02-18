@@ -1,41 +1,33 @@
-package fr.uge.booqin.controller.searchbar;
+package fr.uge.booqin.controller.home;
 
-import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.model.searchbar.BookResultInfos;
 import fr.uge.booqin.model.searchbar.Search;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.user.UserService;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 
-import java.util.Base64;
-
-@AllArgsConstructor
 @Controller
-public class SearchBarController {
+@AllArgsConstructor
+public class HomeController {
 
     private final UserService userService;
     private final BookService bookService;
     private final CollectionService collectionService;
 
-//    @Bean
-//    public CommandLineRunner init() {
-//
-//        return args -> {
-//            userService.populateMockData();
-//            bookService.populateMockData();
-//            collectionService.populateMockData();
-//        };
-//    }
 
+    @GetMapping("/home")
+    public String home(@ModelAttribute("search") Search search, Model model) {
+        return "home";
+    }
 
-    @PostMapping("/searchbar-result")
+    @PostMapping("/search-result")
     public String searchBarResult(@ModelAttribute("search") Search search, BindingResult result, Model model) {
         if (result.hasErrors()) {
             return "home";

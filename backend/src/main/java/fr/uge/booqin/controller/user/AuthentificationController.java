@@ -57,8 +57,6 @@ public class AuthentificationController {
         if (bindingResult.hasErrors()) {
             return "register";
         }
-
-
         if (userService.findByUsername(user.getUsername()).isPresent()) {
             model.addAttribute("error", "Ce nom d'utilisateur est déjà pris.");
             return "register";
@@ -71,11 +69,6 @@ public class AuthentificationController {
 
         userService.registerUser(user);
         return "redirect:/validation";
-    }
-
-    @GetMapping("/home")
-    public String home(@ModelAttribute("search") Search search, Model model) {
-        return "home";
     }
 
     @GetMapping("/logout")
@@ -94,9 +87,6 @@ public class AuthentificationController {
         }
         return "redirect:/login";
     }
-
-
-
 
     @GetMapping("/validation")
     public String validation(Model model) {
