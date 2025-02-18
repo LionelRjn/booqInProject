@@ -9,8 +9,8 @@ import java.util.Optional;
 
 
 public interface UserRepository extends CrudRepository<User, String> {
-    @Override
-    Optional<User> findById(String s);
+
+    Optional<User> findById(Long id);
 
     List<User> findByUsernameContainingIgnoreCase(String username);
 
