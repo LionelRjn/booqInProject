@@ -50,16 +50,18 @@ public class UserService {
     public boolean authenticate(String username, String password) {
         Objects.requireNonNull(username);
         Objects.requireNonNull(password);
-        var userz = userRepository.findById(username).orElse(new User());
+        var userz = findByUsername(username).orElse(new User());
         System.out.println("Utilisateur trouvé : " + userz.getUsername());
-        return userRepository.findById(username)
+        return findByUsername(username)
                 .map(user -> passwordEncoder.matches( password, user.getPassword()))
                 .orElse(false);
     }
 
     public Optional<User> findByUsername(String username) {
         Objects.requireNonNull(username);
-        return userRepository.findById(username);
+        var users = userRepository.findByUsernameContainingIgnoreCase(username);
+
+        return users.isEmpty() ? Optional.empty() : Optional.of(userRepository.findByUsernameContainingIgnoreCase(username).get(0));
     }
 
     public Optional<User> findByMail(String email) {
@@ -76,7 +78,7 @@ public class UserService {
             return false;
         }
 
-        var userToValid = userRepository.findById(validation.getUser().getUsername()).orElse(null);
+        var userToValid = findByUsername(validation.getUser().getUsername()).orElse(null);
         if (userToValid == null ) {
             return false;
         }
