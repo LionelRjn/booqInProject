@@ -1,4 +1,7 @@
-package fr.uge.booqin.controller.book;
+package fr.uge.booqin.api;
+
+import fr.uge.booqin.controller.book.BookInfos;
+import fr.uge.booqin.controller.book.RegisterBookController;
 
 import java.util.List;
 

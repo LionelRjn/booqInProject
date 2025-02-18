@@ -1,5 +1,8 @@
-package fr.uge.booqin.controller.book;
+package fr.uge.booqin.api;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import fr.uge.booqin.controller.book.BookInfos;
+import fr.uge.booqin.controller.book.RegisterBookController;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -7,41 +10,22 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.util.List;
 import java.util.Objects;
 
-public class GoogleBooksAPI implements BookAPIAdapter {
-    private final static String GOOGLE_BOOKS_API_BASE_URL = "https://www.googleapis.com/books/v1/volumes";
+public class OpenLibraryAPI implements BookAPIAdapter {
+    private static final String OPEN_LIBRARY_API_BASE_URL = "https://openlibrary.org/search.json";
     private final WebClient webClient;
 
-    public GoogleBooksAPI(WebClient webClient) {
+    public OpenLibraryAPI(WebClient webClient) {
         this.webClient = Objects.requireNonNull(webClient);
     }
 
-    private record ImageLink(String smallThumbnail, String thumbnail) {
-
+    private record Docs(
+            @JsonProperty("author_name") List<String> authors,
+            @JsonProperty("first_publish_year") int publishYear,
+            @JsonProperty("language") List<String> languages,
+            String title) {
     }
 
-    private record IndustryIdentifier(String type, String identifier) {
-
-    }
-
-    private record VolumeInfo(
-            String title,
-            List<String> authors,
-            String publisher,
-            String publishedDate,
-            String description,
-            List<IndustryIdentifier> industryIdentifiers,
-            int pageCount,
-            List<String> categories,
-            ImageLink imageLinks,
-            String language) {
-
-    }
-
-    private record Item(VolumeInfo volumeInfo) {
-
-    }
-
-    private record QueryInfo(int totalItems, List<Item> items) {
+    private record QueryInfo(int numFound, int start, int offset, List<Docs> docs) {
 
     }
 
@@ -59,11 +43,11 @@ public class GoogleBooksAPI implements BookAPIAdapter {
             separator = "+";
         }
         if (author != null) {
-            builder.append(separator).append("inauthor:").append(author);
+            builder.append(separator).append("author:").append(author);
             separator = "+";
         }
         if (publisher != null) {
-            builder.append(separator).append("inpublisher:").append(publisher);
+            builder.append(separator).append("publisher:").append(publisher);
             separator = "+";
         }
         if (isbn != null) {
@@ -74,10 +58,8 @@ public class GoogleBooksAPI implements BookAPIAdapter {
 
     @Override
     public List<BookInfos> searchBooks(RegisterBookController.BookCriteria criteria) {
-        var requestURL = UriComponentsBuilder.fromUriString(GOOGLE_BOOKS_API_BASE_URL)
+        var requestURL = UriComponentsBuilder.fromUriString(OPEN_LIBRARY_API_BASE_URL)
                 .queryParam("q", buildQuery(criteria))
-                .queryParam("langRestrict", "en")
-                .queryParam("printType", "books")
                 .toUriString();
         System.out.println(requestURL);
         var infos = webClient.get()
