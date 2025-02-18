@@ -23,7 +23,7 @@ public record BookInfos(
         @NotNull(message = "{bookInfos.pagesCount.notNull}")
         @Positive(message = "{bookInfos.pagesCount.positive}")
         Integer pagesCount,
-        @Pattern(regexp = "\\d{10}|\\d{13}|^$", message = "{isbn.pattern}")
+        @Pattern(regexp = "\\d{9}[0-9X]|\\d{13}|^$", message = "{isbn.pattern}")
         String isbn,
         @Size(max = MAX_DESCRIPTION_LENGTH, message = "{bookInfos.description.length}")
         String description,
@@ -32,17 +32,18 @@ public record BookInfos(
         @EachSize(min = 1, max = MAX_CATEGORY_NAME_LENGTH, message = "{bookInfos.categories.length}")
         Set<String> categories) {
 
-    public BookInfos(BookInfos other, byte[] cover) {
-        this(
-                other.title,
-                other.author,
-                other.publisher,
-                other.publishedYear,
-                other.pagesCount,
-                other.isbn,
-                other.description,
-                Objects.requireNonNull(cover),
-                other.categories
+    public BookInfos changeCover(byte[] cover) {
+        Objects.requireNonNull(cover);
+        return new BookInfos(
+                title,
+                author,
+                publisher,
+                publishedYear,
+                pagesCount,
+                isbn,
+                description,
+                cover,
+                categories
         );
     }
 

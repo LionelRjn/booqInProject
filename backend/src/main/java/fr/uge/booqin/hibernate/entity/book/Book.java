@@ -31,7 +31,7 @@ public class Book {
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST})
     private Author author;
     @Column(length = 13)
-    private String isbn; // contains only numbers (ISBN-10, ISBN-13), possibly '0' in front
+    private String isbn; // contains only numbers (ISBN-10, ISBN-13), possibly '0' in front and 'X' at the end
     @Column(length = MAX_DESCRIPTION_LENGTH)
     private String description;
     @Column(length = MAX_PUBLISHER_LENGTH)
@@ -40,7 +40,6 @@ public class Book {
     private int pagesCount;
     @Column(name = "insertion")
     private LocalDateTime insertionDate;
-    @JsonIgnore
     @Lob
     private byte[] cover;
     @OneToMany(mappedBy = "book", cascade = CascadeType.ALL)

@@ -1,5 +1,7 @@
 package fr.uge.booqin.controller.book;
 
+import fr.uge.booqin.api.GoogleBooksAPI;
+import fr.uge.booqin.api.OpenLibraryAPI;
 import fr.uge.booqin.service.book.BookService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpStatus;
