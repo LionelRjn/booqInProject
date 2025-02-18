@@ -3,7 +3,6 @@ package fr.uge.booqin.controller.book;
 import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
-import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.service.book.BookService;
 import net.datafaker.Faker;
 import org.hamcrest.Matchers;
@@ -14,7 +13,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.Set;
@@ -24,19 +22,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@Transactional
-class BookControllerTest {
+public class BookControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
-    @Autowired
-    private BookRepository bookRepository;
-
     @MockitoBean
     private BookService bookService;
 
-    private Book createBook() {
+    private Book createMockBook() {
         var faker = new Faker();
         var fakerBook = faker.book();
         var title = fakerBook.title();
@@ -47,12 +41,13 @@ class BookControllerTest {
         var categories = Set.of(new Category(fakerBook.genre()), new Category(fakerBook.genre()), new Category(fakerBook.genre()));
 
         var book = new Book(title, author, description, null, publisher, 2013, 100, cover, categories);
-        return bookRepository.save(book);
+        book.setId(1L);
+        return book;
     }
 
     @Test
-    void shouldReturnBookDetailsWhenBookExists() throws Exception {
-        var book = createBook();
+    public void shouldReturnBookDetailsWhenBookExists() throws Exception {
+        var book = createMockBook();
 
         Mockito.when(bookService.findById(book.getId())).thenReturn(Optional.of(book));
 
@@ -69,7 +64,7 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldReturn404WhenBookDoesNotExist() throws Exception {
+    public void shouldReturn404WhenBookDoesNotExist() throws Exception {
         var bookId = -1L;
         Mockito.when(bookService.findById(bookId)).thenReturn(Optional.empty());
 
@@ -78,8 +73,8 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldAddBase64CoverWhenBookHasCover() throws Exception {
-        var book = createBook();
+    public void shouldAddBase64CoverWhenBookHasCover() throws Exception {
+        var book = createMockBook();
 
         Mockito.when(bookService.findById(book.getId())).thenReturn(Optional.of(book));
 
