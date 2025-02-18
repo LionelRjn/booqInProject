@@ -6,12 +6,15 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
+
 @AllArgsConstructor
 @Service
 public class MailerService {
     private final JavaMailSender javaMailSender;
 
     public void sendConfirmationCode(UserValidation userValidation) {
+        Objects.requireNonNull(userValidation);
         var mail = new SimpleMailMessage();
         mail.setFrom("projectbooqin@gmail.com");
         mail.setTo(userValidation.getUser().getEmail());
