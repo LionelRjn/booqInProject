@@ -127,7 +127,7 @@ public class RegisterBookController {
             return "book/register-book-form";
         }
         if (cover != null) {
-            bookInfos = new BookInfos(bookInfos, cover);
+            bookInfos = bookInfos.changeCover(cover);
         }
         var persistedBook = bookService.registerBook(bookInfos);
         return "redirect:/books/" + persistedBook.getId();

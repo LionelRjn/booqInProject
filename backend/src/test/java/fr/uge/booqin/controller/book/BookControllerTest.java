@@ -1,0 +1,91 @@
+package fr.uge.booqin.controller.book;
+
+import fr.uge.booqin.hibernate.entity.book.Author;
+import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.hibernate.entity.book.Category;
+import fr.uge.booqin.repository.book.BookRepository;
+import fr.uge.booqin.service.book.BookService;
+import net.datafaker.Faker;
+import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
+import java.util.Set;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class BookControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private BookRepository bookRepository;
+
+    @MockitoBean
+    private BookService bookService;
+
+    private Book createBook() {
+        var faker = new Faker();
+        var fakerBook = faker.book();
+        var title = fakerBook.title();
+        var author = new Author(fakerBook.author());
+        var publisher = fakerBook.publisher();
+        var description = String.join(" ", faker.lorem().words());
+        var cover = "super-image".getBytes();
+        var categories = Set.of(new Category(fakerBook.genre()), new Category(fakerBook.genre()), new Category(fakerBook.genre()));
+
+        var book = new Book(title, author, description, null, publisher, 2013, 100, cover, categories);
+        return bookRepository.save(book);
+    }
+
+    @Test
+    void shouldReturnBookDetailsWhenBookExists() throws Exception {
+        var book = createBook();
+
+        Mockito.when(bookService.findById(book.getId())).thenReturn(Optional.of(book));
+
+        mockMvc.perform(get("/books/{id}", book.getId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("book/book-details"))
+                .andExpect(model().attributeExists("book"))
+                .andExpect(model().attribute("book", Matchers.hasProperty("title", Matchers.is(book.getTitle()))))
+                .andExpect(model().attribute("book", Matchers.hasProperty("author", Matchers.is(book.getAuthor()))))
+                .andExpect(model().attribute("book", Matchers.hasProperty("publishedYear", Matchers.is(book.getPublishedYear()))))
+                .andExpect(model().attribute("book", Matchers.hasProperty("pagesCount", Matchers.is(book.getPagesCount()))))
+                .andExpect(model().attribute("book", Matchers.hasProperty("categories", Matchers.is(book.getCategories()))))
+                .andExpect(model().attribute("book", Matchers.hasProperty("description", Matchers.is(book.getDescription()))));
+    }
+
+    @Test
+    void shouldReturn404WhenBookDoesNotExist() throws Exception {
+        var bookId = -1L;
+        Mockito.when(bookService.findById(bookId)).thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/books/{id}", bookId))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldAddBase64CoverWhenBookHasCover() throws Exception {
+        var book = createBook();
+
+        Mockito.when(bookService.findById(book.getId())).thenReturn(Optional.of(book));
+
+        mockMvc.perform(get("/books/{id}", book.getId()))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("coverImage"))
+                .andExpect(model().attribute("coverImage", Matchers.startsWith("data:image/jpeg;base64,")));
+    }
+}
