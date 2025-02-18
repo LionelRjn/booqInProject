@@ -4,6 +4,11 @@
     <title>Connexion</title>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <script type="text/javascript">
+        function onBookCoverClick(bookId) {
+            window.location.href='/books/' + bookId
+        }
+    </script>
 </head>
 <body>
 <h1>Bienvenue sur notre site !</h1>
@@ -37,7 +42,15 @@
     <div th:if="${books != null && !books.isEmpty()}" >
         <h1 th:text="#{searchbar.resultpage.bookresulttitle}"> Books : </h1>
         <ul>
-            <li th:each="book: ${books}" th:text="${book.getTitle()}"></li>
+            <li th:each="book: ${books}">
+                <img th:if="${book.getBase64Image() != null}" th:src="*{'data:image/png;base64,'+book.getBase64Image()}" alt=""
+                     th:onclick="|onBookCoverClick('${book.getBookId}')|">
+                <div th:unless="${book.getBase64Image() != null}" class="w-48 h-64 flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg"
+                     th:onclick="|onBookCoverClick('${book.getBookId}')|">
+                    <p th:text="#{book.details.noImage}"></p>
+                </div>
+                <p th:text="${book.getTitle()}"></p>
+            </li>
         </ul>
     </div>
 
