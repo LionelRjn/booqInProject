@@ -47,6 +47,7 @@ public class UnknownPathRedirectFilter extends OncePerRequestFilter {
             path.startsWith("/profile") ||
             path.startsWith("/home") ||
             path.startsWith("/already-logged") ||
+            path.startsWith("/search") ||
             path.contains(".")) { // évite par exemple les fichiers statiques
             return false;
         }

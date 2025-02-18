@@ -99,7 +99,6 @@
     </div>
 </form>
 
-
 <div th:if="${books != null || collections != null || users != null}">
     <h1 th:text="#{searchbar.resultpage.noresulttitle}" th:if="${books.isEmpty() && collections.isEmpty() && users.isEmpty()}">No results were found</h1>
 
@@ -134,11 +133,8 @@
         <h1 th:text="#{searchbar.resultpage.collectionresulttitle}"> Collections : </h1>
         <div class="grid grid-cols-2 md:grid-cols-12 gap-4">
             <div th:each="collection: ${collections}">
-                <!-- USING BOOKS EMPTY COVER IMAGE FOR THE MOMENT BUT MIGHT NEED TO CHANGE IT TO A CUSTOM IMG FOR COLLECTIONS -->
-                <div class="h-64 w-full flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg"
-                     th:onclick="|redirect('${collection.getId}', '/collections/')|">
-                    <p th:text="#{book.details.noImage}"></p>
-                </div>
+                <img th:src="@{images/bookshelf.svg}" class="h-fit w-full rounded-lg" alt="Collection Image"
+                     th:onclick="|redirect('${collection.getId}', '/collections/')|"/>
                 <p class="mt-2 text-sm text-center text-gray-500 dark:text-gray-400" th:text="${collection.getTitle()}">Image caption</p>
             </div>
         </div>
@@ -149,12 +145,9 @@
         <h1 th:text="#{searchbar.resultpage.userresulttitle}"> Users : </h1>
         <div class="grid grid-cols-2 md:grid-cols-12 gap-4">
             <div th:each="user: ${users}">
-                <!-- USING BOOKS EMPTY COVER IMAGE FOR THE MOMENT BUT MIGHT NEED TO CHANGE IT TO A CUSTOM IMG FOR USERS -->
-                <div class="h-64 w-full flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg"
+                <img th:src="@{images/user.svg}" class="h-fit w-full rounded-lg"
                      th:data-username="${user.getUsername()}"
-                     th:onclick="|redirect(this.getAttribute('data-username'), '/users/')|">
-                    <p th:text="#{book.details.noImage}"></p>
-                </div>
+                     th:onclick="|redirect('${user.getId}', '/users/')|" alt="User image"/>
                 <p class="mt-2 text-sm text-center text-gray-500 dark:text-gray-400" th:text="${user.getUsername()}">Image caption</p>
             </div>
         </div>
