@@ -6,7 +6,9 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.AllArgsConstructor;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -20,10 +22,18 @@ public class UnknownPathRedirectFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
         String path = request.getRequestURI();
 
-        // Ici, vous définissez votre logique pour déterminer si l'URL est "inconnue".
-        // Par exemple, on peut autoriser certaines URLs et rediriger les autres.
         if (shouldRedirect(path)) {
             response.sendRedirect(request.getContextPath() + "/home");
+            return;
+        }
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        boolean isAuthenticated = authentication != null
+                && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken); // spring peut générer un jwt pour les sessions anonyme
+
+        if (shouldBeLogged(path) &&  !isAuthenticated) {
+            response.sendRedirect(request.getContextPath() + "/login");
             return;
         }
 
@@ -36,7 +46,19 @@ public class UnknownPathRedirectFilter extends OncePerRequestFilter {
             path.startsWith("/validation") ||
             path.startsWith("/profile") ||
             path.startsWith("/home") ||
+            path.startsWith("/already-logged") ||
             path.contains(".")) { // évite par exemple les fichiers statiques
+            return false;
+        }
+        return true;
+    }
+
+    // deja implémenté via ".formLogin" mais celui-ci entre en conflit avec la redirection vers la home et notre definition du login
+    private boolean shouldBeLogged(String path) {
+        if (path.equals("/login") ||
+                path.equals("/register") ||
+                path.equals("/validation") ||
+                path.equals("/home")) {
             return false;
         }
         return true;

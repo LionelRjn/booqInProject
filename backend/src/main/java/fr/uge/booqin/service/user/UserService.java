@@ -50,6 +50,8 @@ public class UserService {
     public boolean authenticate(String username, String password) {
         Objects.requireNonNull(username);
         Objects.requireNonNull(password);
+        var userz = userRepository.findById(username).orElse(new User());
+        System.out.println("Utilisateur trouvé : " + userz.getUsername());
         return userRepository.findById(username)
                 .map(user -> passwordEncoder.matches( password, user.getPassword()))
                 .orElse(false);

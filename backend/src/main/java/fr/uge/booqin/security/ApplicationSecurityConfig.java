@@ -27,25 +27,30 @@ public class ApplicationSecurityConfig {
                         .csrf(AbstractHttpConfigurer::disable)
                         .authorizeHttpRequests(
                                 authorize ->
-                                        authorize.requestMatchers("/register*", "/login", "/validation","/profile","/home").permitAll()
+                                        authorize.requestMatchers(/*"/register", "/login", "/validation","/home"*/"/*").permitAll()
+                                                //.requestMatchers("/register*","/profile","/already-logged").authenticated()
                                                 .anyRequest().authenticated()
                         )
                         .sessionManagement(httpSecuritySessionManagementConfigurer ->
                                 httpSecuritySessionManagementConfigurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
 
-                        )
+                        )/*
                         .formLogin(form -> form
                                 .loginPage("/login")
                                 .permitAll()
-                        )
+                                .failureHandler((request, response, exception) -> {
+                                    System.out.println("Erreur d'authentification : " + exception.getMessage());
+                                    response.sendRedirect("/login?error");
+                                })
+                        )*/
                         .logout(logout -> logout
                                 .logoutUrl("/logout")
                                 .invalidateHttpSession(true)  // Invalide la session
                                 .clearAuthentication(true)    // Efface l'authentification
                                 .deleteCookies("JSESSIONID", "remember-me", "JWT")  // Supprime le cookie de session et le cookie "remember-me"
                         )
-                        .addFilterBefore(redirectFilter, UsernamePasswordAuthenticationFilter.class)
                         .addFilterBefore(jwtFilter,UsernamePasswordAuthenticationFilter.class)
+                        .addFilterBefore(redirectFilter, UsernamePasswordAuthenticationFilter.class)
                         .build();
     }
 
