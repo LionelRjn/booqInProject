@@ -2,7 +2,6 @@ package fr.uge.booqin.controller.user;
 
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.hibernate.entity.user.UserValidation;
-import fr.uge.booqin.model.searchbar.Search;
 import fr.uge.booqin.security.JwtService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.user.UserValidationService;
@@ -13,7 +12,6 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import org.springframework.web.bind.annotation.GetMapping;

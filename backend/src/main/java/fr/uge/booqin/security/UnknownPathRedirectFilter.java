@@ -47,7 +47,7 @@ public class UnknownPathRedirectFilter extends OncePerRequestFilter {
             path.startsWith("/profile") ||
             path.startsWith("/home") ||
             path.startsWith("/already-logged") ||
-            path.startsWith("/search") ||
+            path.startsWith("/search") || path.startsWith("/v1") ||
             path.contains(".")) { // évite par exemple les fichiers statiques
             return false;
         }
@@ -58,7 +58,7 @@ public class UnknownPathRedirectFilter extends OncePerRequestFilter {
     private boolean shouldBeLogged(String path) {
         if (path.equals("/login") ||
                 path.equals("/register") ||
-                path.equals("/validation") ||
+                path.equals("/validation") || path.startsWith("/v1") ||
                 path.equals("/home")) {
             return false;
         }

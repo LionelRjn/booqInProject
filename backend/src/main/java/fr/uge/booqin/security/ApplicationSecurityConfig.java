@@ -29,7 +29,7 @@ public class ApplicationSecurityConfig {
                                 authorize ->
                                         authorize.requestMatchers(/*"/register", "/login", "/validation","/home"*/"/*").permitAll()
                                                 //.requestMatchers("/register*","/profile","/already-logged").authenticated()
-                                                .anyRequest().authenticated()
+                                                .anyRequest().permitAll()
                         )
                         .sessionManagement(httpSecuritySessionManagementConfigurer ->
                                 httpSecuritySessionManagementConfigurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS)

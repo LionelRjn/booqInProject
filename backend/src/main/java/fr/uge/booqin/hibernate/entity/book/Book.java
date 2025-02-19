@@ -1,6 +1,7 @@
 package fr.uge.booqin.hibernate.entity.book;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonView;
 import fr.uge.booqin.hibernate.entity.comment.BookComment;
 import fr.uge.booqin.hibernate.entity.follow.BookFollow;
 import jakarta.persistence.*;
@@ -40,16 +41,21 @@ public class Book {
     private int pagesCount;
     @Column(name = "insertion")
     private LocalDateTime insertionDate;
-    @JsonIgnore
+
     @Lob
     private byte[] cover;
+
+    @JsonIgnore
     @OneToMany(mappedBy = "book", cascade = CascadeType.ALL)
     private List<BookComment> comments = new ArrayList<>();
+
     @ManyToMany(cascade = {CascadeType.PERSIST})
     private Set<Category> categories = new HashSet<>();
+
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     @OrderBy("entity, joinedAt")
     private List<WaitingListEntry> entries = new ArrayList<>();
+
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<BookFollow> followers = new ArrayList<>();
 

@@ -13,36 +13,48 @@
             let books = document.getElementById("books");
             let collections = document.getElementById("collections")
             let users = document.getElementById("users")
-            books.classList.replace("hidden", "visible")
-            collections.classList.replace("visible", "hidden")
-            users.classList.replace("visible", "hidden")
+            if (books != null)
+                books.classList.replace("hidden", "visible")
+            if (collections != null)
+                collections.classList.replace("visible", "hidden")
+            if (users != null)
+                users.classList.replace("visible", "hidden")
         }
 
         function onCollectionButtonClick() {
             let books = document.getElementById("books");
             let collections = document.getElementById("collections")
             let users = document.getElementById("users")
-            books.classList.replace("visible", "hidden")
-            collections.classList.replace("hidden", "visible")
-            users.classList.replace("visible", "hidden")
+            if (books != null)
+                books.classList.replace("visible", "hidden")
+            if (collections != null)
+                collections.classList.replace("hidden", "visible")
+            if (users != null)
+                users.classList.replace("visible", "hidden")
         }
 
         function onUserButtonClick() {
             let books = document.getElementById("books");
             let collections = document.getElementById("collections")
             let users = document.getElementById("users")
-            books.classList.replace("visible", "hidden")
-            collections.classList.replace("visible", "hidden")
-            users.classList.replace("hidden", "visible")
+            if (books != null)
+                books.classList.replace("visible", "hidden")
+            if (collections != null)
+                collections.classList.replace("visible", "hidden")
+            if (users != null)
+                users.classList.replace("hidden", "visible")
         }
 
         function onAllButtonClick() {
             let books = document.getElementById("books");
             let collections = document.getElementById("collections")
             let users = document.getElementById("users")
-            books.classList.replace("hidden", "visible")
-            collections.classList.replace("hidden", "visible")
-            users.classList.replace("hidden", "visible")
+            if (books != null)
+                books.classList.replace("hidden", "visible")
+            if (collections != null)
+                collections.classList.replace("hidden", "visible")
+            if (users != null)
+                users.classList.replace("hidden", "visible")
         }
 
     </script>
@@ -83,7 +95,7 @@
        <!-- <label for="search-dropdown" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Your Email</label>
         <label for="dropdown-button" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Search Criteria</label> -->
         <select th:field="*{criteria}" id="dropdown-button" class="shrink-0 z-10 inline-flex items-center py-2.5 px-4 text-sm font-medium text-center text-gray-900 bg-gray-100 border border-gray-300 rounded-s-lg hover:bg-gray-200 focus:ring-4 focus:outline-none focus:ring-gray-100 dark:bg-gray-700 dark:hover:bg-gray-600 dark:focus:ring-gray-700 dark:text-white dark:border-gray-600">
-            <option th:each="criteria : ${T(fr.uge.booqin.model.searchbar.SearchCriteria).values()}" th:value="${criteria}" th:text="${criteria}"
+            <option th:each="criteria : ${T(fr.uge.booqin.model.search.SearchCriteria).values()}" th:value="${criteria}" th:text="${criteria}"
                     class="inline-flex w-full px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"></option>
         </select>
         <div class="relative w-full">

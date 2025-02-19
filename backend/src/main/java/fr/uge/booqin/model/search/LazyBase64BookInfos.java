@@ -5,7 +5,7 @@ import lombok.Getter;
 
 import java.util.Base64;
 
-public class BookResultInfos {
+public class LazyBase64BookInfos {
     @Getter
     private final Long bookId;
     @Getter
@@ -13,7 +13,7 @@ public class BookResultInfos {
     private String base64Image;
     private final byte[] image;
 
-    public BookResultInfos(Book book) {
+    public LazyBase64BookInfos(Book book) {
         bookId = book.getId();
         title = book.getTitle();
         image = book.getCover();
