@@ -2,6 +2,7 @@ package fr.uge.booqin.repository.book;
 
 import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.utils.MockBookUtils;
+import net.datafaker.Faker;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

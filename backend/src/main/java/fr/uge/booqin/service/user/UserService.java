@@ -5,14 +5,17 @@ import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.searchbar.Search;
 import fr.uge.booqin.repository.user.UserRepository;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @AllArgsConstructor
@@ -23,39 +26,65 @@ public class UserService {
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final UserValidationService userValidationService;
 
+
+
     @Transactional
     public void registerUser(User user) {
-        user.setPassword(passwordEncoder.encode("LePetitSelEnPlus" + user.getPassword()));
+        Objects.requireNonNull(user);
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setAuthority(new Authority(Authority.AuthorityLevel.USER));
         user = userRepository.save(user);
         userValidationService.registerValidation(user);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        System.out.println("Utilisateur authentifié : " + authentication.getPrincipal());
+        System.out.println("a \n a \n a \n a");
+    }
+
+    public void checkAuthenticationStatus() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null) {
+            System.out.println("Utilisateur connecté : " + authentication.getName());
+        } else {
+            System.out.println("Aucun utilisateur authentifié.");
+        }
     }
 
     public boolean authenticate(String username, String password) {
-        return userRepository.findById(username)
-                .map(user -> passwordEncoder.matches("LePetitSelEnPlus" + password, user.getPassword()))
+        Objects.requireNonNull(username);
+        Objects.requireNonNull(password);
+        var userz = findByUsername(username).orElse(new User());
+        System.out.println("Utilisateur trouvé : " + userz.getUsername());
+        return findByUsername(username)
+                .map(user -> passwordEncoder.matches( password, user.getPassword()))
                 .orElse(false);
     }
 
     public Optional<User> findByUsername(String username) {
-        return userRepository.findById(username);
+        Objects.requireNonNull(username);
+        var users = userRepository.findByUsernameContainingIgnoreCase(username);
+
+        return users.isEmpty() ? Optional.empty() : Optional.of(userRepository.findByUsernameContainingIgnoreCase(username).get(0));
     }
 
     public Optional<User> findByMail(String email) {
+        Objects.requireNonNull(email);
         return userRepository.findByEmail(email);
     }
 
+    @Transactional
     public boolean userValidations(String validationCode) {
-        var validation = userValidationService.findByCode(validationCode);
-        if (validation == null || Instant.now().isAfter(validation.getExpiration())) {
+        Objects.requireNonNull(validationCode);
+
+        var validation = userValidationService.findByCode(validationCode).orElse(null);
+        if (validation == null || Instant.now().isAfter(validation.getExpired())) {
             return false;
         }
 
-        var userToValid = userRepository.findById(validation.getUser().getUsername()).orElse(null);
+        var userToValid = findByUsername(validation.getUser().getUsername()).orElse(null);
         if (userToValid == null ) {
             return false;
         }
-        //System.out.println(userToValid.getUsername());
+
         userToValid.setActive(true);
         userRepository.save(userToValid);
         return true;

@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Objects;
 
 @AllArgsConstructor
 @Service
@@ -25,11 +26,6 @@ public class JwtFilter extends OncePerRequestFilter {
         String username = null;
 
         String path = request.getServletPath();
-
-        if (path.equals("/register") || path.equals("/login") || path.startsWith("/validation")) {
-            filterChain.doFilter(request, response);
-            return;
-        }
 
         var headerAuthorization = request.getHeader("Authorization");
         if (headerAuthorization != null && headerAuthorization.startsWith("Bearer ")) {
@@ -50,10 +46,16 @@ public class JwtFilter extends OncePerRequestFilter {
             }
         }
 
+        if (path.equals("/register") || path.equals("/login") || path.startsWith("/validation")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         filterChain.doFilter(request, response);
     }
 
     private String extractJwtFromCookie(HttpServletRequest request) {
+        Objects.requireNonNull(request);
         if (request.getCookies() != null) {
             for (var cookie : request.getCookies()) {
                 if ("JWT".equals(cookie.getName())) {

@@ -9,8 +9,8 @@ import java.util.Optional;
 
 
 public interface UserRepository extends CrudRepository<User, String> {
-    @Override
-    Optional<User> findById(String s);
+
+    Optional<User> findById(Long id);
 
     List<User> findByUsernameContainingIgnoreCase(String username);
 
@@ -18,4 +18,5 @@ public interface UserRepository extends CrudRepository<User, String> {
 
     @Query("SELECT u FROM User u LEFT JOIN FETCH u.collections WHERE u.username = :username")
     Optional<User> findByIdFetchCollections(String username);
+
 }

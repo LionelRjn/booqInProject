@@ -23,7 +23,7 @@ public class UserRepositoryTest {
         var u2 = userRepository.save(MockUserUtils.withUsername("Yann"));
         var u3 = userRepository.save(MockUserUtils.withUsername("YannLecteur"));
         var u4 = userRepository.save(MockUserUtils.withUsername("Lionel"));
-        var result = userRepository.findById("Yann");
+        var result = userRepository.findById(u2.getId());
         Assertions.assertTrue(result.isPresent());
         Assertions.assertEquals(u2, result.get());
 
@@ -35,7 +35,7 @@ public class UserRepositoryTest {
         var u2 = userRepository.save(MockUserUtils.withUsername("Yann"));
         var u3 = userRepository.save(MockUserUtils.withUsername("YannLecteur"));
         var u4 = userRepository.save(MockUserUtils.withUsername("Lionel"));
-        var result = userRepository.findById("Sami");
+        var result = userRepository.findById(12L);
         Assertions.assertTrue(result.isEmpty());
     }
 

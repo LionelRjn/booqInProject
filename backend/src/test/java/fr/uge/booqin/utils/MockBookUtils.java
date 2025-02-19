@@ -8,12 +8,14 @@ import java.util.Set;
 
 public class MockBookUtils {
 
+    private static int i = 0;
+
     public static Book buildMockBook(String title, String author, String description, Set<Category> categories) {
         return new Book(title, new Author(author), description, "mockISBN", "mockPublisher", 1915, 78, null, categories);
     }
 
     public static Book fromName(String title) {
-        return buildMockBook(title, "John Smith", "loremp ipsofihldbhgytcf lk,pnbuvyctctfvgh", Set.of());
+        return buildMockBook(title, "John Smith" + i++, "loremp ipsofihldbhgytcf lk,pnbuvyctctfvgh", Set.of());
     }
 
     public static Book fromAuthor(String authorName) {
@@ -21,6 +23,6 @@ public class MockBookUtils {
     }
 
     public static Book withCategories(Set<Category> categories) {
-        return buildMockBook("lorem Ipsum", "John Smith", "lorem ipsum vubdosnifjosbghjn", categories);
+        return buildMockBook("lorem Ipsum", "John Smith" + i++, "lorem ipsum vubdosnifjosbghjn", categories);
     }
 }

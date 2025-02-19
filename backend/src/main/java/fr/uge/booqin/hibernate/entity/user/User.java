@@ -24,6 +24,9 @@ import java.util.*;
 @NoArgsConstructor
 public class User implements UserDetails {
     @Id
+    @GeneratedValue( strategy = GenerationType.IDENTITY)
+    private Long id;
+
     @NotBlank(message = "Le nom d'utilisateur est obligatoire.")
     @Pattern(regexp = "^[a-zA-Z0-9]+$", message = "Le nom d'utilisateur ne doit contenir que des lettres et chiffres.")
     private String username;
