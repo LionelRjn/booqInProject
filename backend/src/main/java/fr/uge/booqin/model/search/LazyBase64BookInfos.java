@@ -1,4 +1,4 @@
-package fr.uge.booqin.model.searchbar;
+package fr.uge.booqin.model.search;
 
 import fr.uge.booqin.hibernate.entity.book.Book;
 import lombok.Getter;
