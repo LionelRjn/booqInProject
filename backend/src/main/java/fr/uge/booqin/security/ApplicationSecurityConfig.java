@@ -17,7 +17,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class ApplicationSecurityConfig {
 
     private final JwtFilter jwtFilter;
-    private final UnknownPathRedirectFilter redirectFilter;
+    private final ProtectedEntryPointRedirection protectedRedirection;
     private final UserRepository userRepository;
 
     @Bean
@@ -26,13 +26,15 @@ public class ApplicationSecurityConfig {
                 httpSecurity
                         .csrf(AbstractHttpConfigurer::disable)
                         .authorizeHttpRequests(
-                                authorize ->
-                                        authorize.requestMatchers(/*"/register", "/login", "/validation","/home"*/"/*").permitAll()
-                                                //.requestMatchers("/register*","/profile","/already-logged").authenticated()
-                                                .anyRequest().authenticated()
+                                authorize -> {
+                                    //authorize.requestMatchers("/books/*", "/register", "/login", "/validation","/home").permitAll();
+                                    authorize.requestMatchers("/register-book-*","/profile","/already-logged").authenticated();
+                                    authorize.anyRequest().permitAll();
+                                    //authorize.anyRequest().authenticated();
+                                }
                         )
-                        .sessionManagement(httpSecuritySessionManagementConfigurer ->
-                                httpSecuritySessionManagementConfigurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                        .sessionManagement(session ->
+                                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
 
                         )/*
                         .formLogin(form -> form
@@ -48,9 +50,11 @@ public class ApplicationSecurityConfig {
                                 .invalidateHttpSession(true)  // Invalide la session
                                 .clearAuthentication(true)    // Efface l'authentification
                                 .deleteCookies("JSESSIONID", "remember-me", "JWT")  // Supprime le cookie de session et le cookie "remember-me"
+                        ).exceptionHandling(exception -> exception
+                                // 403 FORBIDDEN -> .accessDeniedHandler()
+                                .authenticationEntryPoint(protectedRedirection)
                         )
                         .addFilterBefore(jwtFilter,UsernamePasswordAuthenticationFilter.class)
-                        .addFilterBefore(redirectFilter, UsernamePasswordAuthenticationFilter.class)
                         .build();
     }
 
