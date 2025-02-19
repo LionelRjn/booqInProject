@@ -1,111 +1,145 @@
 package fr.uge.booqin.service.book;
 
-
-import fr.uge.booqin.hibernate.entity.book.Category;
-import fr.uge.booqin.model.searchbar.Search;
-import fr.uge.booqin.model.searchbar.SearchCriteria;
+import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.repository.book.BookRepository;
-import fr.uge.booqin.repository.book.CategoryRepository;
-import fr.uge.booqin.utils.MockBookUtils;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.context.annotation.Import;
 
-import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
-@ExtendWith(MockitoExtension.class)
-class BookServiceTest {
+@DataJpaTest
+@Import(BookService.class)
+public class BookServiceTest {
 
-    @Mock
-    private BookRepository bookRepository;
-
-    @Mock
-    private CategoryRepository categoryRepository;
-
-    @InjectMocks
+    @Autowired
     private BookService bookService;
 
+    @Autowired
+    private BookRepository bookRepository;
 
-    @Test
-    public void whenSearchAll_thenShouldReturnBooks() {
-        var books = List.of(MockBookUtils.fromName("Histoire de la france"), MockBookUtils.fromAuthor("Jack Histoire"),
-                MockBookUtils.withCategories(Set.of(new Category("Histoire"), new Category("Romance"))));
-        Mockito.when(bookRepository.findByGlobalSearch(Mockito.any(String.class))).thenReturn(books);
-        var search = new Search("Content", SearchCriteria.ALL);
-        var result = bookService.search(search);
-        Assertions.assertFalse(result.isEmpty());
-        Assertions.assertEquals(books, result);
+    @Autowired
+    private TestEntityManager em;
+
+    private BookInfos createBookInfos() {
+        return new BookInfos(
+                "Spring Boot",
+                "Craig Walls",
+                "Manning",
+                2020,
+                300,
+                "9781617292545",
+                "A great book about Spring Boot",
+                null,
+                Set.of("Programming", "Software Development")
+        );
     }
 
     @Test
-    public void whenSearchBooks_thenShouldReturnBooks() {
-        var books = List.of(MockBookUtils.fromName("Histoire de la france"), MockBookUtils.fromAuthor("Jack Histoire"),
-                MockBookUtils.withCategories(Set.of(new Category("Histoire"), new Category("Romance"))));
-        Mockito.when(bookRepository.findByGlobalSearch(Mockito.any(String.class))).thenReturn(books);
-        var search = new Search("Content", SearchCriteria.BOOKS);
-        var result = bookService.search(search);
-        Assertions.assertFalse(result.isEmpty());
-        Assertions.assertEquals(books, result);
+    public void shouldRegisterBookSuccessfully() {
+        var bookInfos = createBookInfos();
+
+        var savedBook = bookService.registerBook(bookInfos);
+
+        Assertions.assertNotNull(savedBook);
+        Assertions.assertNotNull(savedBook.getId());
+        Assertions.assertEquals(bookInfos.title(), savedBook.getTitle());
+        Assertions.assertEquals(bookInfos.author(), savedBook.getAuthor().getName());
+        Assertions.assertEquals(2, savedBook.getCategories().size());
     }
 
     @Test
-    public void whenSearchUsers_thenShouldReturnEmptyList() {
-        var search = new Search("Content", SearchCriteria.USERS);
-        var result = bookService.search(search);
-        Mockito.verifyNoInteractions(bookRepository);
-        Mockito.verifyNoInteractions(categoryRepository);
-        Assertions.assertTrue(result.isEmpty());
+    public void shouldNotRegisterTwiceAuthorAndCategory() {
+        var bookInfos = createBookInfos();
+        var savedBook = bookService.registerBook(bookInfos);
+
+        var bookInfos2 = new BookInfos(
+                "Spring Boot in Action",
+                "Craig Walls",
+                "Manning",
+                2016, // ISBN absent
+                264,
+                "9781617292545",
+                null,
+                null,
+                Set.of("Programming", "Software Development")
+        );
+        var savedBook2 = bookService.registerBook(bookInfos2);
+
+        Assertions.assertEquals(savedBook.getAuthor().getId(), savedBook2.getAuthor().getId());
+        Assertions.assertTrue(savedBook2.getCategories().containsAll(savedBook.getCategories()));
     }
 
     @Test
-    public void whenSearchCollections_thenShouldReturnEmptyList() {
-        var search = new Search("Content", SearchCriteria.COLLECTIONS);
-        var result = bookService.search(search);
-        Mockito.verifyNoInteractions(bookRepository);
-        Mockito.verifyNoInteractions(categoryRepository);
-        Assertions.assertTrue(result.isEmpty());
+    public void shouldFindBookById() {
+        var bookInfos = createBookInfos();
+        var savedBook = bookService.registerBook(bookInfos);
+
+        var foundBook = bookService.findById(savedBook.getId());
+
+        Assertions.assertTrue(foundBook.isPresent());
+        Assertions.assertEquals(bookInfos.title(), foundBook.orElseThrow().getTitle());
     }
 
     @Test
-    public void whenSearchCategories_thenShouldReturnEmptyListIfCategoryIsNotFound() {
-        var books = List.of(MockBookUtils.fromName("Histoire de la france"), MockBookUtils.fromAuthor("Jack Histoire"),
-                MockBookUtils.withCategories(Set.of(new Category("Histoire"), new Category("Romance"))));
-        Mockito.when(categoryRepository.findByName("bad")).thenReturn(Optional.empty());
+    public void shouldReturnEmptyWhenBookNotFoundById() {
+        var foundBook = bookService.findById(9999L);
 
-        var search = new Search("bad", SearchCriteria.CATEGORIES);
-        var result = bookService.search(search);
-        Mockito.verifyNoInteractions(bookRepository); // Verify that bookRepository is not invoked when category is not found
-        Assertions.assertTrue(result.isEmpty());
+        Assertions.assertTrue(foundBook.isEmpty());
     }
 
     @Test
-    public void whenSearchCategories_thenShouldReturnBooksIfCategoryIsFound() {
-        var books = List.of(MockBookUtils.fromName("Histoire de la france"), MockBookUtils.fromAuthor("Jack Histoire"),
-                MockBookUtils.withCategories(Set.of(new Category("Histoire"), new Category("Romance"))));
-        Mockito.when(categoryRepository.findByName("good")).thenReturn(Optional.of(new Category("good")));
-        Mockito.when(bookRepository.findByCategoriesIsContaining(Mockito.any(Category.class))).thenReturn(books);
+    public void shouldFindBookByInfosUsingISBN() {
+        var bookInfos = createBookInfos();
+        bookService.registerBook(bookInfos);
 
-        var search = new Search("good", SearchCriteria.CATEGORIES);
-        var result = bookService.search(search);
-        Assertions.assertFalse(result.isEmpty());
-        Assertions.assertEquals(books, result);
+        var foundBook = bookService.findByInfos(bookInfos);
+
+        Assertions.assertTrue(foundBook.isPresent());
+        Assertions.assertEquals(bookInfos.isbn(), foundBook.get().getIsbn());
     }
 
     @Test
-    public void whenSearchAuthors_thenShouldReturnBooks() {
-        var books = List.of(MockBookUtils.fromName("Histoire de la france"), MockBookUtils.fromAuthor("Jack Histoire"),
-                MockBookUtils.withCategories(Set.of(new Category("Histoire"), new Category("Romance"))));
-        Mockito.when(bookRepository.findByAuthor_NameContainingIgnoreCase(Mockito.any(String.class))).thenReturn(books);
-        var search = new Search("bad", SearchCriteria.AUTHORS);
-        var result = bookService.search(search);
-        Assertions.assertFalse(result.isEmpty());
-        Assertions.assertEquals(books, result);
+    public void shouldFindBookByInfosUsingTitleAuthorPublisher() {
+        BookInfos bookInfos = createBookInfos();
+        bookService.registerBook(bookInfos);
+
+        var searchInfos = new BookInfos(
+                "Spring Boot",
+                "Craig Walls",
+                "Manning",
+                2020,
+                300,
+                null, // ISBN absent
+                null,
+                null,
+                Set.of()
+        );
+
+        var foundBook = bookService.findByInfos(searchInfos);
+
+        Assertions.assertTrue(foundBook.isPresent());
+        Assertions.assertEquals(searchInfos.title(), foundBook.orElseThrow().getTitle());
+    }
+
+    @Test
+    void shouldReturnEmptyWhenBookNotFoundByInfos() {
+        BookInfos searchInfos = new BookInfos(
+                "Non-Existent Book",
+                "Unknown Author",
+                "Unknown Publisher",
+                null,
+                300,
+                null,
+                null,
+                null,
+                Set.of()
+        );
+
+        var foundBook = bookService.findByInfos(searchInfos);
+
+        Assertions.assertTrue(foundBook.isEmpty());
     }
 }

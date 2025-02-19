@@ -2,7 +2,6 @@ package fr.uge.booqin.repository.book;
 
 import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.utils.MockBookUtils;
-import net.datafaker.Faker;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +20,51 @@ public class BookRepositoryTest {
     private TestEntityManager entityManager;
     @Autowired
     private CategoryRepository categoryRepository;
+
+    @Test
+    public void shouldFindBookByUniqueCombination() {
+        var book = MockBookUtils.buildMockBook("Spring Boot", "Craig Walls", null, Set.of(new Category("Programming"), new Category("Spring Framework")));
+        var savedBook = entityManager.persist(book);
+
+        var foundBook = bookRepository.findByUniqueCombination(
+                "Spring Boot",
+                "mockPublisher", // from MockBookUtils
+                "Craig Walls"
+        );
+
+        Assertions.assertTrue(foundBook.isPresent());
+        Assertions.assertEquals(savedBook.getTitle(), foundBook.orElseThrow().getTitle());
+        Assertions.assertEquals(savedBook.getAuthor().getName(), foundBook.get().getAuthor().getName());
+    }
+
+    @Test
+    public void shouldReturnEmptyWhenBookDoesNotExistByUniqueCombination() {
+        var foundBook = bookRepository.findByUniqueCombination(
+                "Non-Existent Book",
+                "Unknown Publisher",
+                "Unknown Author"
+        );
+
+        Assertions.assertTrue(foundBook.isEmpty());
+    }
+
+    @Test
+    public void shouldFindBookByIsbn() {
+        var book = MockBookUtils.buildMockBook("Spring Boot", "Craig Walls", null, Set.of(new Category("Programming"), new Category("Spring Framework")));
+        var savedBook = entityManager.persist(book);
+
+        var foundBook = bookRepository.findByIsbn("9781617292545");
+
+        Assertions.assertTrue(foundBook.isPresent());
+        Assertions.assertEquals(savedBook.getIsbn(), foundBook.get().getIsbn());
+    }
+
+    @Test
+    public void shouldReturnEmptyWhenBookDoesNotExistByIsbn() {
+        var foundBook = bookRepository.findByIsbn("0000000000000");
+
+        Assertions.assertTrue(foundBook.isEmpty());
+    }
 
     @Test
     public void findByGlobalSearchTest() {

@@ -39,24 +39,5 @@
 
 <div th:if="${searchedBook != null}" th:text="'Your search criteria are : ' + ${criteria}">
 </div>
-
-<!--
-TODO: Ajouter les résultats de la recherche via les api, si on clique sur un des résultats
-on est redirigé vers une page contenant les infos du livre qui sont modifiable, un bouton "Ajouter"
-permet d'ajouter le livre dans la bdd.
-
-Dans les résultats de recherche, ajouter le moyen de remplir soi-même tous les champs d'un livre si aucun résultat
-ne nous convient
-
-<div th:if="${pokemon != null}" th:text="'Your favorite Pokémon is : ' + ${pokemon}">
-</div>
-
-<img th:if="${pokemonImage != null}" th:src="${pokemonImage}" alt="Favorite Pokémon image">
-
-<h2>Favorite Pokémon of all time</h2>
-<ol>
-    <li th:each="pokemon : ${favoritePokemon}" th:text="${pokemon.name} + ' count: ' + ${pokemon.count}"></li>
-</ol>
--->
 </body>
 </html>

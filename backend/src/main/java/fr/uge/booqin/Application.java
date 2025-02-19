@@ -1,8 +1,5 @@
 package fr.uge.booqin;
 
-import fr.uge.booqin.controller.book.GoogleBooksAPI;
-import fr.uge.booqin.controller.book.OpenLibraryAPI;
-import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
@@ -11,8 +8,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
-import org.springframework.web.reactive.function.client.ExchangeStrategies;
-import org.springframework.web.reactive.function.client.WebClient;
 
 @SpringBootApplication(exclude = { SecurityAutoConfiguration.class })
 public class Application {

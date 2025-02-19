@@ -69,9 +69,10 @@ public class BookService {
 
         var categories = new HashSet<Category>();
         for (var categoryName : bookInfos.categories()) {
-            var category = categoryRepository.findByNameIgnoreCase(categoryName)
+            var nameTrimmed = categoryName.trim();
+            var category = categoryRepository.findByNameIgnoreCase(nameTrimmed)
                     .orElseGet(() -> {
-                        var newCategory = new Category(categoryName);
+                        var newCategory = new Category(nameTrimmed);
                         em.persist(newCategory);
                         return newCategory;
                     });

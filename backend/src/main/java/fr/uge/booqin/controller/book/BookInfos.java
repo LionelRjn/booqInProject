@@ -1,6 +1,7 @@
 package fr.uge.booqin.controller.book;
 
 import jakarta.validation.constraints.*;
+import org.hibernate.validator.constraints.Range;
 
 import java.util.Objects;
 import java.util.Set;
@@ -18,12 +19,12 @@ public record BookInfos(
         @Size(max = MAX_PUBLISHER_LENGTH, message = "{bookInfos.publisher.length}")
         String publisher,
         @NotNull(message = "{bookInfos.publishedYear.notNull}")
-        @Positive(message = "{publishedYear.positive}")
+        @Range(min = 1800, max = 9999, message = "{bookInfos.publishedYear.range}")
         Integer publishedYear,
         @NotNull(message = "{bookInfos.pagesCount.notNull}")
-        @Positive(message = "{bookInfos.pagesCount.positive}")
+        @Range(min = 1, max = 10_000, message = "{bookInfos.pagesCount.range}")
         Integer pagesCount,
-        @Pattern(regexp = "\\d{10}|\\d{13}|^$", message = "{isbn.pattern}")
+        @Pattern(regexp = "\\d{9}[0-9X]|\\d{13}|^$", message = "{isbn.pattern}")
         String isbn,
         @Size(max = MAX_DESCRIPTION_LENGTH, message = "{bookInfos.description.length}")
         String description,
@@ -32,17 +33,18 @@ public record BookInfos(
         @EachSize(min = 1, max = MAX_CATEGORY_NAME_LENGTH, message = "{bookInfos.categories.length}")
         Set<String> categories) {
 
-    public BookInfos(BookInfos other, byte[] cover) {
-        this(
-                other.title,
-                other.author,
-                other.publisher,
-                other.publishedYear,
-                other.pagesCount,
-                other.isbn,
-                other.description,
-                Objects.requireNonNull(cover),
-                other.categories
+    public BookInfos changeCover(byte[] cover) {
+        Objects.requireNonNull(cover);
+        return new BookInfos(
+                title,
+                author,
+                publisher,
+                publishedYear,
+                pagesCount,
+                isbn,
+                description,
+                cover,
+                categories
         );
     }
 
