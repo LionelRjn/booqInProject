@@ -1,0 +1,43 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Connexion</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 h-screen flex items-center justify-center">
+
+<div class="bg-white p-8 rounded-lg shadow-lg w-96">
+    <h1 class="text-2xl font-semibolda text-gray-700 text-center">Connexion</h1>
+
+    <form th:action="@{/login}" method="post" class="mt-6">
+        <!-- Champ Nom d'utilisateur -->
+        <div class="mb-4">
+            <label for="username" class="block text-left text-gray-600">Nom d'utilisateur :</label>
+            <input type="text" id="username" name="username" required
+                   class="w-full p-2 border border-gray-300 rounded mt-1 focus:ring-2 focus:ring-blue-400">
+        </div>
+
+        <!-- Champ Mot de passe -->
+        <div class="mb-4">
+            <label for="password" class="block text-left text-gray-600">Mot de passe :</label>
+            <input type="password" id="password" name="password" required
+                   class="w-full p-2 border border-gray-300 rounded mt-1 focus:ring-2 focus:ring-blue-400">
+        </div>
+
+        <!-- Message d'erreur -->
+        <p th:if="${error}" class="text-red-500 text-sm mt-2" th:text="${error}"></p>
+
+        <!-- Bouton de connexion -->
+        <button type="submit" class="w-full bg-blue-500 text-white p-2 rounded mt-4 hover:bg-blue-600">Se connecter</button>
+    </form>
+
+    <!-- Liens -->
+    <div class="mt-4 text-sm text-gray-600 text-center">
+        <p>Pas encore confirmé l'inscription ? <a href="/validation" class="text-blue-500 hover:underline">Confirmer le compte</a></p>
+        <p>Pas encore inscrit ? <a href="/register" class="text-blue-500 hover:underline">Créer un compte</a></p>
+    </div>
+</div>
+
+</body>
+</html>

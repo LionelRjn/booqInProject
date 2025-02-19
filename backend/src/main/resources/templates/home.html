@@ -11,8 +11,8 @@
 
 <form class="max-w-lg mx-auto" action="#" th:action="@{/searchbar-result}" method="post" th:object="${search}">
     <div class="flex">
-        <label for="search-dropdown" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Your Email</label>
-        <label for="dropdown-button" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Search Criteria</label>
+       <!-- <label for="search-dropdown" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Your Email</label>
+        <label for="dropdown-button" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Search Criteria</label> -->
         <select th:field="*{criteria}" id="dropdown-button" class="shrink-0 z-10 inline-flex items-center py-2.5 px-4 text-sm font-medium text-center text-gray-900 bg-gray-100 border border-gray-300 rounded-s-lg hover:bg-gray-200 focus:ring-4 focus:outline-none focus:ring-gray-100 dark:bg-gray-700 dark:hover:bg-gray-600 dark:focus:ring-gray-700 dark:text-white dark:border-gray-600">
             <option th:each="criteria : ${T(fr.uge.booqin.model.searchbar.SearchCriteria).values()}" th:value="${criteria}" th:text="${criteria}"
                     class="inline-flex w-full px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"></option>
@@ -29,6 +29,7 @@
         </div>
     </div>
 </form>
+
 
 <div th:if="${books != null || collections != null || users != null}">
     <h1 th:text="#{searchbar.resultpage.title}" th:if="${!books.isEmpty() || !collections.isEmpty() || !users.isEmpty()}">Search Result : </h1>
@@ -61,5 +62,6 @@
 <p>Bienvenue sur notre plateforme. Pour vous inscrire, veuillez remplir le formulaire d'inscription ci-dessous.</p>
 
 <button type="button" th:text="#{button.book.add}" th:onclick="|window.location.href='@{/register-book-search}'|" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Add a book</button>
+<a href="/logout">Déconnexion</a>
 </body>
 </html>
