@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.util.Optional;
 import java.util.Set;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.hamcrest.Matchers.*;
@@ -40,7 +41,8 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldDisplaySearchForm() throws Exception {
-        mockMvc.perform(get("/register-book-search"))
+        mockMvc.perform(get("/register-book-search")
+                        .with(user("testUser").password("password")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("book/register-book-search"))
                 .andExpect(model().attributeExists("criteria"));
@@ -50,6 +52,7 @@ public class RegisterBookControllerTest {
     @Test
     public void shouldProcessSearchFormWithValidData() throws Exception {
         mockMvc.perform(post("/register-book-search")
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -63,6 +66,7 @@ public class RegisterBookControllerTest {
     @Test
     public void shouldRejectSearchFormWhenInvalidISBN() throws Exception {
         mockMvc.perform(post("/register-book-search")
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("isbn", "invalid_isbn"))
                 .andExpect(status().isOk())
@@ -72,7 +76,8 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldDisplayRegisterBookForm() throws Exception {
-        mockMvc.perform(get("/register-book-form"))
+        mockMvc.perform(get("/register-book-form")
+                        .with(user("testUser").password("password")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("book/register-book-form"))
                 .andExpect(model().attributeExists("bookInfos"));
@@ -82,6 +87,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenMissingTitle() throws Exception {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
                         .param("publishedYear", "2020")
@@ -96,6 +102,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenMissingAuthor() throws Exception {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot in Action")
                         .param("publisher", "Manning")
                         .param("publishedYear", "2020")
@@ -110,6 +117,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenMissingPublisher() throws Exception {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot in Action")
                         .param("author", "Craig Walls")
                         .param("publishedYear", "2020")
@@ -124,6 +132,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenMissingPublishedYear() throws Exception {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot in Action")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -138,6 +147,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenMissingPagesCount() throws Exception {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot in Action")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -152,6 +162,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenMissingAtLeastOneCategory() throws Exception {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot in Action")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -163,6 +174,7 @@ public class RegisterBookControllerTest {
 
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot in Action")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -178,6 +190,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenCategoriesLengthNotInRange() throws Exception {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot in Action")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -197,6 +210,7 @@ public class RegisterBookControllerTest {
 
         mockMvc.perform(multipart("/register-book-form")
                         .file(invalidFile)
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot in Action")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -226,6 +240,7 @@ public class RegisterBookControllerTest {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile(
                                 "file", "large-image.jpg", "image/jpeg", createValidJpegImage()))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -241,6 +256,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenTitleIsBlank() throws Exception {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", " \t\n\u000B\f\r")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -256,6 +272,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenTitleLengthIsIncorrect() throws Exception {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -268,6 +285,7 @@ public class RegisterBookControllerTest {
 
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "a".repeat(Book.MAX_TITLE_LENGTH + 1))
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -283,6 +301,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenAuthorIsBlank() throws Exception {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", " \t\n\u000B\f\r")
                         .param("publisher", "Manning")
@@ -298,6 +317,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenAuthorLengthIsIncorrect() throws Exception {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "")
                         .param("publisher", "Manning")
@@ -310,6 +330,7 @@ public class RegisterBookControllerTest {
 
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "a".repeat(Book.MAX_AUTHOR_NAME_LENGTH + 1))
                         .param("publisher", "Manning")
@@ -325,6 +346,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenPublisherIsBlank() throws Exception {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
                         .param("publisher", " \t\n\u000B\f\r")
@@ -340,6 +362,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenPublisherLengthIsIncorrect() throws Exception {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
                         .param("publisher", "")
@@ -352,6 +375,7 @@ public class RegisterBookControllerTest {
 
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
                         .param("publisher", "a".repeat(Book.MAX_AUTHOR_NAME_LENGTH + 1))
@@ -367,6 +391,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenPublishedYearIsNull() throws Exception {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -382,6 +407,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenPublishedYearIsNotBetweenRange() throws Exception {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -394,6 +420,7 @@ public class RegisterBookControllerTest {
 
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -406,6 +433,7 @@ public class RegisterBookControllerTest {
 
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -423,6 +451,7 @@ public class RegisterBookControllerTest {
         // so the publishedYear will be initialized to null (0 if it's an int) and the annotations won't be taken into account
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -438,6 +467,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenPagesCountIsNotBetweenRange() throws Exception {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -450,6 +480,7 @@ public class RegisterBookControllerTest {
 
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -467,6 +498,7 @@ public class RegisterBookControllerTest {
         // so the pagesCount will be initialized to null (0 if it's an int) and the annotations won't be taken into account
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -483,6 +515,7 @@ public class RegisterBookControllerTest {
         for (var i = 1; i <= 9; i++) {
             mockMvc.perform(multipart("/register-book-form")
                             .file(new MockMultipartFile("file", (byte[]) null))
+                            .with(user("testUser").password("password"))
                             .param("title", "Spring Boot")
                             .param("author", "Craig Walls")
                             .param("publisher", "Manning")
@@ -497,6 +530,7 @@ public class RegisterBookControllerTest {
         for (var i = 11; i <= 12; i++) {
             mockMvc.perform(multipart("/register-book-form")
                             .file(new MockMultipartFile("file", (byte[]) null))
+                            .with(user("testUser").password("password"))
                             .param("title", "Spring Boot")
                             .param("author", "Craig Walls")
                             .param("publisher", "Manning")
@@ -514,6 +548,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenDescriptionLengthIsIncorrect() throws Exception {
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
@@ -539,6 +574,7 @@ public class RegisterBookControllerTest {
 
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", bookInfos.title())
                         .param("author", bookInfos.author())
                         .param("publisher", bookInfos.publisher())
@@ -562,6 +598,7 @@ public class RegisterBookControllerTest {
 
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", bookInfos.title())
                         .param("author", bookInfos.author())
                         .param("publisher", bookInfos.publisher())
@@ -585,6 +622,7 @@ public class RegisterBookControllerTest {
 
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", bookInfos.title())
                         .param("author", bookInfos.author())
                         .param("publisher", bookInfos.publisher())
@@ -608,6 +646,7 @@ public class RegisterBookControllerTest {
 
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", bookInfos.title())
                         .param("author", bookInfos.author())
                         .param("publisher", bookInfos.publisher())
@@ -635,6 +674,7 @@ public class RegisterBookControllerTest {
 
         mockMvc.perform(multipart("/register-book-form")
                         .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
                         .param("title", bookInfos.title())
                         .param("author", bookInfos.author())
                         .param("publisher", bookInfos.publisher())
