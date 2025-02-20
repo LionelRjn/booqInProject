@@ -14,15 +14,15 @@ import java.util.List;
 
 @RestController
 @AllArgsConstructor
+@RequestMapping("/api/v1")
 public class SearchRestController {
 
     private final BookService bookService;
     private final CollectionService collectionService;
     private final UserService userService;
 
-    @PostMapping("/v1/search")
+    @PostMapping("search")
     public SearchResult search(@Valid @RequestBody Search search) {
-        System.out.println("REQUESTED");
         if (search == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search is required");
         }

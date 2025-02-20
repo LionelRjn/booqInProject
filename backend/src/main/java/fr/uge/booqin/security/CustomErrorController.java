@@ -17,7 +17,6 @@ public class CustomErrorController implements ErrorController {
 
         if (status != null) {
             var statusCode = Integer.parseInt(status.toString());
-
             if (statusCode == 404) {
                 var e = (Exception) request.getAttribute(DispatcherServlet.EXCEPTION_ATTRIBUTE);
                 System.out.println(e.getMessage() + " -> Redirection vers /home");
