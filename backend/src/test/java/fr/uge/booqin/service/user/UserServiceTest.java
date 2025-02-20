@@ -1,8 +1,8 @@
 package fr.uge.booqin.service.user;
 
 
-import fr.uge.booqin.model.searchbar.Search;
-import fr.uge.booqin.model.searchbar.SearchCriteria;
+import fr.uge.booqin.model.search.Search;
+import fr.uge.booqin.model.search.SearchCriteria;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.service.collection.CollectionService;

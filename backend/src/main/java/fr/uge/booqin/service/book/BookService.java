@@ -4,7 +4,7 @@ import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
-import fr.uge.booqin.model.searchbar.Search;
+import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.book.AuthorRepository;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.CategoryRepository;
