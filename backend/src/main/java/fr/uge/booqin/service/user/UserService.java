@@ -50,8 +50,8 @@ public class UserService {
     public boolean authenticate(String username, String password) {
         Objects.requireNonNull(username);
         Objects.requireNonNull(password);
-        var userz = findByUsername(username).orElse(new User());
-        System.out.println("Utilisateur trouvé : " + userz.getUsername());
+        //var userz = findByUsername(username).orElse(new User());
+        //System.out.println("Utilisateur trouvé : " + userz.getUsername());
         return findByUsername(username)
                 .map(user -> passwordEncoder.matches( password, user.getPassword()))
                 .orElse(false);
@@ -60,8 +60,7 @@ public class UserService {
     public Optional<User> findByUsername(String username) {
         Objects.requireNonNull(username);
         var users = userRepository.findByUsernameContainingIgnoreCase(username);
-
-        return users.isEmpty() ? Optional.empty() : Optional.of(userRepository.findByUsernameContainingIgnoreCase(username).get(0));
+        return users.isEmpty() ? Optional.empty() : Optional.of(users.get(0));
     }
 
     public Optional<User> findByMail(String email) {
@@ -98,4 +97,7 @@ public class UserService {
             case CATEGORIES, COLLECTIONS, BOOKS, AUTHORS -> List.of();
         };
     }
+
+
+
 }
