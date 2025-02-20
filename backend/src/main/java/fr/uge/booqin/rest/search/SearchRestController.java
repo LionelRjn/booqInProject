@@ -10,8 +10,6 @@ import org.springframework.web.bind.annotation.*;
 import fr.uge.booqin.model.search.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
-
 @RestController
 @AllArgsConstructor
 @RequestMapping("/api/v1")
@@ -26,9 +24,9 @@ public class SearchRestController {
         if (search == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search is required");
         }
-        var books = bookService.search(search).stream().map(book -> new BookSearchInfos(book.getId(), book.getTitle(), book.getIsbn(), book.getCover())).toList();
-        var collections = collectionService.search(search).stream().map(col -> new BookCollectionSearchInfos(col.getId(), col.getTitle())).toList();
-        var users = userService.search(search).stream().map(u -> new UserSearchInfos(u.getId(), u.getUsername())).toList();
+        var books = bookService.search(search).stream().map(BookSearchDTO::from).toList();
+        var collections = collectionService.search(search).stream().map(BookCollectionSearchDTO::from).toList();
+        var users = userService.search(search).stream().map(UserSearchDTO::from).toList();
         return new SearchResult(books, collections, users);
     }
 }

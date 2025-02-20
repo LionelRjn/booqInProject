@@ -1,6 +1,6 @@
 package fr.uge.booqin.controller.home;
 
-import fr.uge.booqin.model.search.LazyBase64BookInfos;
+import fr.uge.booqin.model.search.LazyBase64BookDTO;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.collection.CollectionService;
@@ -33,7 +33,7 @@ public class HomeController {
         if (result.hasErrors()) {
             return "home";
         }
-        var booksSearchResult = bookService.search(search).stream().map(LazyBase64BookInfos::new).toList();
+        var booksSearchResult = bookService.search(search).stream().map(LazyBase64BookDTO::new).toList();
         var collectionsSearchResult = collectionService.search(search);
         var userSearchResult = userService.search(search);
         model.addAttribute("books", booksSearchResult);
