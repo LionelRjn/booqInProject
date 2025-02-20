@@ -18,6 +18,22 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
+/// A service for managing books, including searching, registering, and retrieving books.
+///
+/// ## Dependencies
+/// - {@link BookRepository} for accessing book data.
+/// - {@link CategoryRepository} for managing book categories.
+/// - {@link AuthorRepository} for handling authors.
+/// - {@link EntityManagerFactory} and {@link EntityManager} for database interactions.
+///
+/// ## Methods
+/// - `findByInfos(BookInfos bookInfos)`: Finds a book by its ISBN or unique combination.
+/// - `findById(long id)`: Retrieves a book by its ID, fetching its categories and author.
+/// - `registerBook(BookInfos bookInfos)`: Registers a new book, handling author and category persistence.
+///
+/// @see BookRepository
+/// @see CategoryRepository
+/// @see AuthorRepository
 @AllArgsConstructor
 @Service
 public class BookService {
@@ -29,6 +45,10 @@ public class BookService {
     @PersistenceContext
     private final EntityManager em;
 
+    /// Finds a book by its ISBN or by its unique combination of title, publisher, and author.
+    ///
+    /// @param bookInfos The book information to search for.
+    /// @return An `Optional<Book>` containing the found book, if any.
     @Transactional
     public Optional<Book> findByInfos(BookInfos bookInfos) {
         Objects.requireNonNull(bookInfos);
@@ -42,6 +62,10 @@ public class BookService {
         return bookRepository.findByUniqueCombination(bookInfos.title(), bookInfos.publisher(), bookInfos.author());
     }
 
+    /// Retrieves a book by its ID, ensuring categories and author are fetched.
+    ///
+    /// @param id The ID of the book to retrieve.
+    /// @return An `Optional<Book>` containing the book if found.
     @Transactional
     public Optional<Book> findById(long id) {
         var q = """
@@ -56,6 +80,10 @@ public class BookService {
         return query.getResultList().stream().findAny();
     }
 
+    /// Persists a new book in the database, ensuring author and categories exist or are created.
+    ///
+    /// @param bookInfos The book information to register.
+    /// @return The newly registered {@link Book} entity.
     @Transactional
     public Book registerBook(BookInfos bookInfos) {
         Objects.requireNonNull(bookInfos);

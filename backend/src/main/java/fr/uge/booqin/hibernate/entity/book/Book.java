@@ -1,6 +1,5 @@
 package fr.uge.booqin.hibernate.entity.book;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import fr.uge.booqin.hibernate.entity.comment.BookComment;
 import fr.uge.booqin.hibernate.entity.follow.BookFollow;
 import jakarta.persistence.*;
@@ -11,47 +10,102 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 import java.util.*;
 
+/// Represents a book entity in the database.
+///
+/// ## Table Mapping
+/// - **Table Name**: `Books`
+/// - **Primary Key**: `id` (auto-generated)
+///
+/// ## Fields
+/// - `id` *(Long, primary key)*: The unique identifier of the book.
+/// - `title` *(String, required, max 100 chars)*: The title of the book.
+/// - `author` *(Author, required)*: The author of the book.
+/// - `isbn` *(String, optional, max 13 chars)*: The book's ISBN (ISBN-10 or ISBN-13).
+/// - `description` *(String, optional, max 1000 chars)*: A short description of the book.
+/// - `publisher` *(String, required, max 100 chars)*: The name of the book's publisher.
+/// - `publishedYear` *(int, required)*: The year the book was published.
+/// - `pagesCount` *(int, required)*: The total number of pages in the book.
+/// - `insertionDate` *(LocalDateTime, auto-generated)*: The timestamp of when the book was added.
+/// - `cover` *(byte[], optional)*: The book cover image stored as a byte array.
+/// - `comments` *(List<BookComment>)*: The list of comments associated with the book.
+/// - `categories` *(Set<Category>, required)*: The categories this book belongs to.
+/// - `entries` *(List<WaitingListEntry>)*: The waiting list entries associated with this book.
+/// - `followers` *(List<BookFollow>)*: The list of users following this book.
+///
+/// @see Author
+/// @see Category
+/// @see BookComment
+/// @see WaitingListEntry
+/// @see BookFollow
 @Entity
 @Table(name = "Books")
 @Getter
 @Setter
 @NoArgsConstructor
 public class Book {
+    /// Maximum title length allowed.
     public static final int MAX_TITLE_LENGTH = 100;
-    public static final int MAX_AUTHOR_NAME_LENGTH = 100;
+
+    /// Maximum publisher name length allowed.
     public static final int MAX_PUBLISHER_LENGTH = 100;
+
+    /// Maximum book description length allowed.
     public static final int MAX_DESCRIPTION_LENGTH = 1000;
-    public static final int MAX_CATEGORY_NAME_LENGTH = 100;
 
     @Id
     @GeneratedValue
     private Long id;
+
     @Column(length = MAX_TITLE_LENGTH)
     private String title;
+
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST})
     private Author author;
+
     @Column(length = 13)
     private String isbn; // contains only numbers (ISBN-10, ISBN-13), possibly '0' in front and 'X' at the end
+
     @Column(length = MAX_DESCRIPTION_LENGTH)
     private String description;
+
     @Column(length = MAX_PUBLISHER_LENGTH)
     private String publisher;
+
     private int publishedYear;
+
     private int pagesCount;
+
     @Column(name = "insertion")
     private LocalDateTime insertionDate;
+
     @Lob
     private byte[] cover;
+
     @OneToMany(mappedBy = "book", cascade = CascadeType.ALL)
     private List<BookComment> comments = new ArrayList<>();
+
     @ManyToMany(cascade = {CascadeType.PERSIST})
     private Set<Category> categories = new HashSet<>();
+
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     @OrderBy("entity, joinedAt")
     private List<WaitingListEntry> entries = new ArrayList<>();
+
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<BookFollow> followers = new ArrayList<>();
 
+    /// Creates a new `Book` instance with the given attributes.
+    ///
+    /// @param title The book's title (required).
+    /// @param author The book's author (required).
+    /// @param description The book's description (optional).
+    /// @param isbn The book's ISBN (optional).
+    /// @param publisher The book's publisher (required).
+    /// @param publishedYear The year the book was published.
+    /// @param pagesCount The number of pages in the book.
+    /// @param cover The book's cover image as a byte array (optional).
+    /// @param categories The book's categories (required).
+    /// @throws NullPointerException if `title`, `author`, `publisher`, or `categories` are `null`.
     public Book(String title, Author author, String description, String isbn, String publisher, int publishedYear, int pagesCount, byte[] cover, Set<Category> categories) {
         this.title = Objects.requireNonNull(title).trim();
         this.author = Objects.requireNonNull(author);
@@ -69,6 +123,10 @@ public class Book {
         this.categories = Set.copyOf(Objects.requireNonNull(categories));
     }
 
+    /// Determines equality based on the `id` field.
+    ///
+    /// @param o The object to compare.
+    /// @return `true` if the objects are equal, otherwise `false`.
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -83,6 +141,9 @@ public class Book {
         return id.equals(book.id);
     }
 
+    /// Computes the hash code based on the `id` field.
+    ///
+    /// @return The hash code of the book.
     @Override
     public int hashCode() {
         return id != null ? id.hashCode() : super.hashCode();
