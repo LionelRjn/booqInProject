@@ -10,25 +10,34 @@ import org.springframework.web.bind.annotation.*;
 import fr.uge.booqin.model.search.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
+/// # Search REST Controller
+///
+/// This REST controller provides an API endpoint to perform searches across books, collections, and users.
+///
+/// ## Endpoints
+///
+/// - `POST /api/v1/search`: Performs a search based on the provided content and criteria.
+///
+/// If the request is invalid, a `ResponseStatusException` is thrown with an HTTP 400 status.
+///
 
 @RestController
 @AllArgsConstructor
+@RequestMapping("/api/v1")
 public class SearchRestController {
 
     private final BookService bookService;
     private final CollectionService collectionService;
     private final UserService userService;
 
-    @PostMapping("/v1/search")
+    @PostMapping("search")
     public SearchResult search(@Valid @RequestBody Search search) {
-        System.out.println("REQUESTED");
         if (search == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search is required");
         }
-        var books = bookService.search(search).stream().map(book -> new BookSearchInfos(book.getId(), book.getTitle(), book.getIsbn(), book.getCover())).toList();
-        var collections = collectionService.search(search).stream().map(col -> new BookCollectionSearchInfos(col.getId(), col.getTitle())).toList();
-        var users = userService.search(search).stream().map(u -> new UserSearchInfos(u.getId(), u.getUsername())).toList();
+        var books = bookService.search(search).stream().map(BookSearchDTO::from).toList();
+        var collections = collectionService.search(search).stream().map(BookCollectionSearchDTO::from).toList();
+        var users = userService.search(search).stream().map(UserSearchDTO::from).toList();
         return new SearchResult(books, collections, users);
     }
 }
