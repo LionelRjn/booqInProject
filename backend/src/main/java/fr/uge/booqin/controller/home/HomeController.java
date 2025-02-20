@@ -5,6 +5,7 @@ import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.user.UserService;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,12 +24,12 @@ public class HomeController {
 
 
     @GetMapping("/home")
-    public String home(@ModelAttribute("search") Search search, Model model) {
+    public String home(@Valid @ModelAttribute("search") Search search, Model model) {
         return "home";
     }
 
     @PostMapping("/search-result")
-    public String searchBarResult(@ModelAttribute("search") Search search, BindingResult result, Model model) {
+    public String searchBarResult(@Valid @ModelAttribute("search") Search search, BindingResult result, Model model) {
         if (result.hasErrors()) {
             return "home";
         }
