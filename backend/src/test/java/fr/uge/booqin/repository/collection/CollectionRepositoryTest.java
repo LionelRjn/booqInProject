@@ -1,6 +1,9 @@
 package fr.uge.booqin.repository.collection;
 
+import fr.uge.booqin.hibernate.entity.collection.BookCollection;
+import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.utils.MockCollectionUtils;
+import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +11,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
 import java.util.List;
+import java.util.Set;
 
 @DataJpaTest
 public class CollectionRepositoryTest {
@@ -16,6 +20,8 @@ public class CollectionRepositoryTest {
     private TestEntityManager entityManager;
     @Autowired
     private CollectionRepository collectionRepository;
+    @Autowired
+    private UserRepository userRepository;
 
     @Test
     public void findByTitleContainingIgnoreCaseReturnsValidResultTest() {
@@ -27,4 +33,29 @@ public class CollectionRepositoryTest {
         Assertions.assertTrue(result.containsAll(List.of(c1, c2)));
     }
 
+    @Test
+    public void findAllByUserUsernameReturnsValidResultTest() {
+        var user = MockUserUtils.withUsername("testUser");
+        var c1 = MockCollectionUtils.withTitleAndUser("Collection 1", user);
+        var c2 = MockCollectionUtils.withTitleAndUser("Collection 2", user);
+        user.setCollections(List.of(c1, c2));
+        userRepository.save(user);
+
+        var result = collectionRepository.findAllByUserUsername("testUser");
+        Assertions.assertEquals(2, result.size());
+        Assertions.assertTrue(result.containsAll(Set.of(c1, c2)));
+    }
+
+    @Test
+    public void findByIdReturnsValidResultTest() {
+        var user = MockUserUtils.withUsername("testUser");
+        var c1 = MockCollectionUtils.withTitleAndUser("Collection 1", user);
+        user.setCollections(List.of(c1));
+        userRepository.save(user);
+
+        var result = collectionRepository.findById(c1.getId());
+        Assertions.assertTrue(result.isPresent());
+        Assertions.assertEquals(c1, result.get());
+        Assertions.assertEquals(user, result.get().getUser());
+    }
 }
