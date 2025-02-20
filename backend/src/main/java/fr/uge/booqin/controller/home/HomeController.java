@@ -24,7 +24,7 @@ public class HomeController {
 
 
     @GetMapping("/home")
-    public String home(@Valid @ModelAttribute("search") Search search, Model model) {
+    public String home(@ModelAttribute("search") Search search, Model model) {
         return "home";
     }
 
