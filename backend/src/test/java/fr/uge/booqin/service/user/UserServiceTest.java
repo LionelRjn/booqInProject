@@ -17,6 +17,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -89,5 +90,18 @@ class UserServiceTest {
         Mockito.verifyNoInteractions(userValidationService);
         Mockito.verifyNoInteractions(userRepository);
         Assertions.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void whenAddCollectionToUser_thenCollectionShouldBeAdded() {
+        var username = "toto";
+        var user = MockUserUtils.withUsername(username);
+        Mockito.when(userRepository.findByIdFetchCollections(username)).thenReturn(Optional.of(user));
+        var collection = MockCollectionUtils.privateCollectionWithTitle("collection");
+        userService.addCollectionToUser(username, collection);
+
+        Assertions.assertTrue(user.getCollections().contains(collection));
+        Assertions.assertEquals(user, collection.getUser());
+        Mockito.verify(userRepository).save(user);
     }
 }
