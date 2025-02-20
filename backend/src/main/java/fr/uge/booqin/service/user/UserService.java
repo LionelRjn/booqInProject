@@ -102,9 +102,11 @@ public class UserService {
     }
 
     @Transactional
-    public void addNewEmptyCollection(String username, BookCollection collection){
+    public void addCollectionToUser(String username, BookCollection collection){
+        Objects.requireNonNull(username);
+        Objects.requireNonNull(collection);
         var user = userRepository.findByIdFetchCollections(username)
-                .orElseThrow(() -> new UsernameNotFoundException("No user with username : " + username));
+                .orElseThrow(() -> new IllegalArgumentException("No user with username : " + username));
 
         user.getCollections().add(collection);
         collection.setUser(user);

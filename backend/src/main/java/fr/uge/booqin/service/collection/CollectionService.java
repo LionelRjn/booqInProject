@@ -9,6 +9,9 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 
 @AllArgsConstructor
 @Service
@@ -27,9 +30,20 @@ public class CollectionService {
         };
     }
 
+    public Optional<BookCollection> findById(Long id){
+        Objects.requireNonNull(id);
+        return collectionRepository.findById(id);
+    }
+
+    public Set<BookCollection> findAllByUserUsername(String username){
+        Objects.requireNonNull(username);
+        return collectionRepository.findAllByUserUsername(username);
+    }
+
     @Transactional
     public void updateAfterEdit(BookCollection collection){
-        var existingCollection = collectionRepository.findById(collection.getId())
+        Objects.requireNonNull(collection);
+        var existingCollection = findById(collection.getId())
                 .orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collection.getId()));
 
         existingCollection.setTitle(collection.getTitle());
@@ -42,7 +56,8 @@ public class CollectionService {
 
     @Transactional
     public void delete(Long id){
-        collectionRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + id));
+        Objects.requireNonNull(id);
+        findById(id).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + id));
         collectionRepository.deleteById(id);
     }
 }

@@ -28,7 +28,7 @@ public class ApplicationSecurityConfig {
                         .authorizeHttpRequests(
                                 authorize -> {
                                     //authorize.requestMatchers("/books/*", "/register", "/login", "/validation","/home").permitAll();
-                                    authorize.requestMatchers("/register-book-*","/profile","/already-logged").authenticated();
+                                    authorize.requestMatchers("/register-book-*","/profile","/already-logged", "/my-collections").authenticated();
                                     authorize.anyRequest().permitAll();
                                     //authorize.anyRequest().authenticated();
                                 }

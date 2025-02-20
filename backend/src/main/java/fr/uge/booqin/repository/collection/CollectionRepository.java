@@ -1,13 +1,21 @@
 package fr.uge.booqin.repository.collection;
 
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface CollectionRepository extends CrudRepository<BookCollection, Long> {
 
     public List<BookCollection> findByTitleContainingIgnoreCase(String title);
+
+    public Set<BookCollection> findAllByUserUsername(String username);
+
+    @Query("SELECT c FROM BookCollection c LEFT JOIN FETCH c.user WHERE c.id = :id")
+    public Optional<BookCollection> findById(Long id);
 }
