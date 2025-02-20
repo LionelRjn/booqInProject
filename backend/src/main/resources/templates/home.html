@@ -4,9 +4,63 @@
     <title>Connexion</title>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <script type="text/javascript">
+        function redirect(id, baseUrl) {
+            window.location.href= baseUrl + id
+        }
+
+        function onBookButtonClick() {
+            let books = document.getElementById("books");
+            let collections = document.getElementById("collections")
+            let users = document.getElementById("users")
+            if (books != null)
+                books.classList.replace("hidden", "visible")
+            if (collections != null)
+                collections.classList.replace("visible", "hidden")
+            if (users != null)
+                users.classList.replace("visible", "hidden")
+        }
+
+        function onCollectionButtonClick() {
+            let books = document.getElementById("books");
+            let collections = document.getElementById("collections")
+            let users = document.getElementById("users")
+            if (books != null)
+                books.classList.replace("visible", "hidden")
+            if (collections != null)
+                collections.classList.replace("hidden", "visible")
+            if (users != null)
+                users.classList.replace("visible", "hidden")
+        }
+
+        function onUserButtonClick() {
+            let books = document.getElementById("books");
+            let collections = document.getElementById("collections")
+            let users = document.getElementById("users")
+            if (books != null)
+                books.classList.replace("visible", "hidden")
+            if (collections != null)
+                collections.classList.replace("visible", "hidden")
+            if (users != null)
+                users.classList.replace("hidden", "visible")
+        }
+
+        function onAllButtonClick() {
+            let books = document.getElementById("books");
+            let collections = document.getElementById("collections")
+            let users = document.getElementById("users")
+            if (books != null)
+                books.classList.replace("hidden", "visible")
+            if (collections != null)
+                collections.classList.replace("hidden", "visible")
+            if (users != null)
+                users.classList.replace("hidden", "visible")
+        }
+
+    </script>
 </head>
 <body>
-<!--<h1>Bienvenue sur notre site !</h1>-->
+
 
 <!-- Menu -->
 <div class="flex justify-end items-center space-x-4 mb-6">
@@ -26,13 +80,41 @@
     </div>
 </div>
 
+
+<nav class="bg-white border-gray-200 dark:bg-gray-900">
+    <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
+        <a href="/home" class="flex items-center space-x-3 rtl:space-x-reverse">
+            <span class="self-center text-2xl font-semibold whitespace-nowrap dark:text-white">BooqIn</span>
+        </a>
+        <button data-collapse-toggle="navbar-default" type="button" class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600" aria-controls="navbar-default" aria-expanded="false">
+            <span class="sr-only">Open main menu</span>
+            <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1h15M1 7h15M1 13h15"/>
+            </svg>
+        </button>
+        <div class="hidden w-full md:block md:w-auto" id="navbar-default">
+            <ul class="font-medium flex flex-col p-4 md:p-0 mt-4 border border-gray-100 rounded-lg bg-gray-50 md:flex-row md:space-x-8 rtl:space-x-reverse md:mt-0 md:border-0 md:bg-white dark:bg-gray-800 md:dark:bg-gray-900 dark:border-gray-700">
+                <li>
+                    <a href="/home" class="block py-2 px-3 text-white bg-blue-700 rounded-sm md:bg-transparent md:text-blue-700 md:p-0 dark:text-white md:dark:text-blue-500"
+                       aria-current="page">Home</a>
+                </li>
+                <li>
+                    <a href="#" class="block py-2 px-3 text-gray-900 rounded-sm hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-blue-700 md:p-0 dark:text-white md:dark:hover:text-blue-500
+                    dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent">Profile</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+
 <!-- Searchbar -->
 <form class="max-w-lg mx-auto" action="#" th:action="@{/searchbar-result}" method="post" th:object="${search}">
     <div class="flex">
        <!-- <label for="search-dropdown" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Your Email</label>
         <label for="dropdown-button" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Search Criteria</label> -->
         <select th:field="*{criteria}" id="dropdown-button" class="shrink-0 z-10 inline-flex items-center py-2.5 px-4 text-sm font-medium text-center text-gray-900 bg-gray-100 border border-gray-300 rounded-s-lg hover:bg-gray-200 focus:ring-4 focus:outline-none focus:ring-gray-100 dark:bg-gray-700 dark:hover:bg-gray-600 dark:focus:ring-gray-700 dark:text-white dark:border-gray-600">
-            <option th:each="criteria : ${T(fr.uge.booqin.model.searchbar.SearchCriteria).values()}" th:value="${criteria}" th:text="${criteria}"
+            <option th:each="criteria : ${T(fr.uge.booqin.model.search.SearchCriteria).values()}" th:value="${criteria}" th:text="${criteria}"
                     class="inline-flex w-full px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"></option>
         </select>
         <div class="relative w-full">
@@ -48,38 +130,65 @@
     </div>
 </form>
 
-
 <div th:if="${books != null || collections != null || users != null}">
-    <h1 th:text="#{searchbar.resultpage.title}" th:if="${!books.isEmpty() || !collections.isEmpty() || !users.isEmpty()}">Search Result : </h1>
     <h1 th:text="#{searchbar.resultpage.noresulttitle}" th:if="${books.isEmpty() && collections.isEmpty() && users.isEmpty()}">No results were found</h1>
 
-    <div th:if="${books != null && !books.isEmpty()}" >
+    <div th:if="${!books.isEmpty() || !collections.isEmpty() || !users.isEmpty()}" class="flex items-center justify-center py-4 md:py-8 flex-wrap">
+
+        <button th:onclick="|onAllButtonClick()|" type="button" class="text-white bg-blue-700 hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 font-medium rounded-full text-sm px-5 py-2.5 text-center me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">All</button>
+
+        <button th:onclick="|onBookButtonClick()|" th:if="${books != null && !books.isEmpty()}"  type="button" class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-full text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">Books</button>
+
+        <button th:onclick="|onCollectionButtonClick()|" th:if="${collections != null && !collections.isEmpty()}" type="button" class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-full text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">Collections</button>
+
+        <button th:onclick="|onUserButtonClick()|" th:if="${users != null && !users.isEmpty()}" type="button" class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-full text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">Users</button>
+    </div>
+
+    <div th:if="${books != null && !books.isEmpty()}" id="books" class="visible">
         <h1 th:text="#{searchbar.resultpage.bookresulttitle}"> Books : </h1>
-        <ul>
-            <li th:each="book: ${books}" th:text="${book.getTitle()}"></li>
-        </ul>
+        <div class="grid grid-cols-2 md:grid-cols-12 gap-4">
+            <div th:each="book: ${books}">
+                <img class="h-64 w-full rounded-lg" th:if="${book.getBase64Image() != null}" th:src="*{'data:image/png;base64,'+book.getBase64Image()}" alt=""
+                     th:onclick="|redirect('${book.getBookId}', '/books/')|">
+                <div th:unless="${book.getBase64Image() != null}" class="h-64 w-full flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg"
+                     th:onclick="|redirect('${book.getBookId}', '/books/')|">
+                    <p th:text="#{book.details.noImage}"></p>
+                </div>
+                <p class="mt-2 text-sm text-center text-gray-500 dark:text-gray-400" th:text="${book.getTitle()}">Image caption</p>
+            </div>
+        </div>
     </div>
 
 
-    <div th:if="${collections != null && !collections.isEmpty()}" >
+    <div th:if="${collections != null && !collections.isEmpty()}" id="collections" class="visible">
         <h1 th:text="#{searchbar.resultpage.collectionresulttitle}"> Collections : </h1>
-        <ul>
-            <li th:each="collection: ${collections}" th:text="${collection.getTitle()}"></li>
-        </ul>
+        <div class="grid grid-cols-2 md:grid-cols-12 gap-4">
+            <div th:each="collection: ${collections}">
+                <img th:src="@{images/bookshelf.svg}" class="h-fit w-full rounded-lg" alt="Collection Image"
+                     th:onclick="|redirect('${collection.getId}', '/collections/')|"/>
+                <p class="mt-2 text-sm text-center text-gray-500 dark:text-gray-400" th:text="${collection.getTitle()}">Image caption</p>
+            </div>
+        </div>
     </div>
 
 
-    <div th:if="${users != null && !users.isEmpty()}" >
+    <div th:if="${users != null && !users.isEmpty()}" id="users" class="visible">
         <h1 th:text="#{searchbar.resultpage.userresulttitle}"> Users : </h1>
-        <ul>
-            <li th:each="user : ${users}" th:text="${user.getUsername()}"></li>
-        </ul>
+        <div class="grid grid-cols-2 md:grid-cols-12 gap-4">
+            <div th:each="user: ${users}">
+                <img th:src="@{images/user.svg}" class="h-fit w-full rounded-lg"
+                     th:data-username="${user.getUsername()}"
+                     th:onclick="|redirect('${user.getId}', '/users/')|" alt="User image"/>
+                <p class="mt-2 text-sm text-center text-gray-500 dark:text-gray-400" th:text="${user.getUsername()}">Image caption</p>
+            </div>
+        </div>
     </div>
 </div>
 
-<!--<p>Bienvenue sur notre plateforme. Pour vous inscrire, veuillez remplir le formulaire d'inscription ci-dessous.</p>-->
 
 <button type="button" th:text="#{button.book.add}" th:onclick="|window.location.href='@{/register-book-search}'|" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Add a book</button>
 <a href="/logout">Déconnexion</a>
 </body>
+
+<p>Bienvenue sur notre plateforme. Pour vous inscrire, veuillez remplir le formulaire d'inscription ci-dessous.</p>
 </html>

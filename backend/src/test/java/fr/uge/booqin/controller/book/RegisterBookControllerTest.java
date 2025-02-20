@@ -1,6 +1,7 @@
 package fr.uge.booqin.controller.book;
 
 import fr.uge.booqin.hibernate.entity.book.Author;
+import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.hibernate.entity.book.Book;
@@ -196,7 +197,7 @@ public class RegisterBookControllerTest {
                         .param("publisher", "Manning")
                         .param("publishedYear", "2020")
                         .param("pagesCount", "300")
-                        .param("categories", "a".repeat(Book.MAX_CATEGORY_NAME_LENGTH + 1)))
+                        .param("categories", "a".repeat(Category.MAX_CATEGORY_NAME_LENGTH + 1)))
                 .andExpect(status().isOk())
                 .andExpect(view().name("book/register-book-form"))
                 .andExpect(model().attributeHasFieldErrors("bookInfos", "categories"));
@@ -332,7 +333,7 @@ public class RegisterBookControllerTest {
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
-                        .param("author", "a".repeat(Book.MAX_AUTHOR_NAME_LENGTH + 1))
+                        .param("author", "a".repeat(Author.MAX_AUTHOR_NAME_LENGTH + 1))
                         .param("publisher", "Manning")
                         .param("publishedYear", "2020")
                         .param("pagesCount", "300")
@@ -378,7 +379,7 @@ public class RegisterBookControllerTest {
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
-                        .param("publisher", "a".repeat(Book.MAX_AUTHOR_NAME_LENGTH + 1))
+                        .param("publisher", "a".repeat(Author.MAX_AUTHOR_NAME_LENGTH + 1))
                         .param("publishedYear", "2020")
                         .param("pagesCount", "300")
                         .param("categories", "Programming"))

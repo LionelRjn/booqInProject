@@ -1,0 +1,34 @@
+package fr.uge.booqin.rest.search;
+
+import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.service.collection.CollectionService;
+import fr.uge.booqin.service.user.UserService;
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import fr.uge.booqin.model.search.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+
+@RestController
+@AllArgsConstructor
+public class SearchRestController {
+
+    private final BookService bookService;
+    private final CollectionService collectionService;
+    private final UserService userService;
+
+    @PostMapping("/v1/search")
+    public SearchResult search(@Valid @RequestBody Search search) {
+        System.out.println("REQUESTED");
+        if (search == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search is required");
+        }
+        var books = bookService.search(search).stream().map(book -> new BookSearchInfos(book.getId(), book.getTitle(), book.getIsbn(), book.getCover())).toList();
+        var collections = collectionService.search(search).stream().map(col -> new BookCollectionSearchInfos(col.getId(), col.getTitle())).toList();
+        var users = userService.search(search).stream().map(u -> new UserSearchInfos(u.getId(), u.getUsername())).toList();
+        return new SearchResult(books, collections, users);
+    }
+}

@@ -10,8 +10,17 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+/// Repository interface for managing {@link Book} entities.
+/// This interface provides CRUD operations on books, including a custom methods.
 @Repository
 public interface BookRepository extends CrudRepository<Book, Long> {
+
+    /// Finds a book by a unique combination of title, publisher, and author name, ignoring case.
+    ///
+    /// @param title The title of the book.
+    /// @param publisher The publisher of the book.
+    /// @param authorName The author's name.
+    /// @return An `Optional<Book>` containing the book if found.
     @Query("""
         SELECT b
         FROM Book b
@@ -26,6 +35,10 @@ public interface BookRepository extends CrudRepository<Book, Long> {
             @Param("authorName") String authorName
     );
 
+    /// Finds a book by its ISBN.
+    ///
+    /// @param isbn The ISBN of the book.
+    /// @return An `Optional<Book>` containing the book if found.
     @Query("""
         SELECT b
         FROM Book b

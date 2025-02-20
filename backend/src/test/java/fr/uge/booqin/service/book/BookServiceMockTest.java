@@ -2,8 +2,8 @@ package fr.uge.booqin.service.book;
 
 
 import fr.uge.booqin.hibernate.entity.book.Category;
-import fr.uge.booqin.model.searchbar.Search;
-import fr.uge.booqin.model.searchbar.SearchCriteria;
+import fr.uge.booqin.model.search.Search;
+import fr.uge.booqin.model.search.SearchCriteria;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.CategoryRepository;
 import fr.uge.booqin.utils.MockBookUtils;

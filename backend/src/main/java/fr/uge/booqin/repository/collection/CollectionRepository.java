@@ -12,7 +12,7 @@ import java.util.Set;
 @Repository
 public interface CollectionRepository extends CrudRepository<BookCollection, Long> {
 
-    public List<BookCollection> findByTitleContainingIgnoreCase(String title);
+    public List<BookCollection> findByTitleContainingIgnoreCaseAndVisibleTrue(String title);
 
     public Set<BookCollection> findAllByUserUsername(String username);
 
