@@ -19,7 +19,7 @@ const onFormSubmit = (event: Event) => {
 </script>
 
 <template>
-  <form class="max-w-lg mx-auto" @submit="onFormSubmit" method="post">
+  <form class="max-w-lg mx-auto" @submit="onFormSubmit" method="post" style="padding-top: 20px">
     <div class="flex">
       <label for="search-dropdown" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white"></label>
       <label for="dropdown-button" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Search Criteria</label>
