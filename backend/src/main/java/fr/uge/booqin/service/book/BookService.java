@@ -25,15 +25,6 @@ import java.util.*;
 /// - {@link CategoryRepository} for managing book categories.
 /// - {@link AuthorRepository} for handling authors.
 /// - {@link EntityManagerFactory} and {@link EntityManager} for database interactions.
-///
-/// ## Methods
-/// - `findByInfos(BookInfos bookInfos)`: Finds a book by its ISBN or unique combination.
-/// - `findById(long id)`: Retrieves a book by its ID, fetching its categories and author.
-/// - `registerBook(BookInfos bookInfos)`: Registers a new book, handling author and category persistence.
-///
-/// @see BookRepository
-/// @see CategoryRepository
-/// @see AuthorRepository
 @AllArgsConstructor
 @Service
 public class BookService {
