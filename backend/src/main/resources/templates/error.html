@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Erreur - Spring Boot</title>
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-red-100 text-red-800 flex items-center justify-center h-screen">
+
+<div class="max-w-2xl bg-white shadow-md rounded-lg p-6 text-center">
+    <h1 class="text-3xl font-bold text-red-600">Oups ! Une erreur est survenue 😢</h1>
+    <p><strong class="font-semibold">Regarde dans ton terminal parce que je sais pas comment afficher l'erreur complète sur cette page. J’ai voulu créer une page d’erreur similaire à la page par défaut, tu sais la page blanche qu'on avait en TP ou juste avant que j'implémente la gestion d'erreur, celle avec l'énorme exception. Mais à chaque fois que je récupère l'erreur et que je l'affiche sur la page que tu regardes actuellement, y'a juste une infime partie qui est récupérée, il parait que c'est dû à Spring. C'est chiant, mais bon, si tu te sens chaud pour régler ça, je t'en prie, la porte est grande ouverte. Bref, dégage de là.</strong></p>
+
+    <a th:href="@{/home}" class="inline-block mt-6 px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-500 transition">Retour à l'accueil</a>
+</div>
+
+</body>
+</html>

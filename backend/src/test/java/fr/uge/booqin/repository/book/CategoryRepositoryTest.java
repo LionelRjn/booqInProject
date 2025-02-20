@@ -16,6 +16,22 @@ public class CategoryRepositoryTest {
     private CategoryRepository categoryRepository;
 
     @Test
+    public void shouldFindCategoryByNameIgnoreCase() {
+        var savedCategory = categoryRepository.save(new Category("Programming"));
+        var foundCategory = categoryRepository.findByNameIgnoreCase("programming");
+
+        Assertions.assertTrue(foundCategory.isPresent());
+        Assertions.assertEquals(savedCategory.getName(), foundCategory.orElseThrow().getName());
+    }
+
+    @Test
+    void shouldReturnEmptyWhenCategoryDoesNotExist() {
+        var foundCategory = categoryRepository.findByNameIgnoreCase("Unknown Category");
+
+        Assertions.assertTrue(foundCategory.isEmpty());
+    }
+
+    @Test
     public void findByNameReturnsValidResultTest() {
         var history = categoryRepository.save(new Category("History"));
         var romance = categoryRepository.save(new Category("Romance"));

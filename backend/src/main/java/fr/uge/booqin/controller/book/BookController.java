@@ -1,5 +1,7 @@
 package fr.uge.booqin.controller.book;
 
+import fr.uge.booqin.api.GoogleBooksAPI;
+import fr.uge.booqin.api.OpenLibraryAPI;
 import fr.uge.booqin.service.book.BookService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpStatus;
@@ -14,14 +16,33 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.Base64;
 import java.util.Objects;
 
+/// Spring controller to manage the book details.
+///
+/// ## Endpoints
+///
+/// - `GET /books/{id}` : Retrieves book details by book identifier.
+///
+/// ## Dependencies
+///
+/// - {@link BookService} : Service to retrieve book information.
 @Controller
 public class BookController {
     private final BookService bookService;
 
+    /// Initializes the controller with the book management service.
+    ///
+    /// @param bookService Service providing access to books.
+    /// @throws NullPointerException if `bookService` is null.
     public BookController(BookService bookService) {
         this.bookService = Objects.requireNonNull(bookService);
     }
 
+    /// Retrieves a book by its identifier and puts its details into a model.
+    ///
+    /// @param id The identifier of the book to be retrieved.
+    /// @param model The model containing the attributes for the view.
+    /// @return The view `book/book-details` filled with book information.
+    /// @throws ResponseStatusException if the book doesn't exist.
     @GetMapping("/books/{id}")
     public String getBook(@PathVariable long id, Model model) {
         var optBook = bookService.findById(id);
@@ -32,7 +53,7 @@ public class BookController {
         var book = optBook.orElseThrow();
         if (book.getCover() != null) {
             var coverImage = "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(book.getCover());
-            model.addAttribute("coverImage", coverImage );
+            model.addAttribute("coverImage", coverImage);
         }
         model.addAttribute("book", book);
         return "book/book-details";
