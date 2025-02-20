@@ -18,7 +18,12 @@ public class UserController {
     private final JwtService jwtService;
 
 
-
+    /**
+     * Displays the user validation page.
+     *
+     * @param model The model for the view.
+     * @return The user validation view.
+     */
     @GetMapping("/profile")
     public String getUserDetails(@AuthenticationPrincipal User user, Model model) {
         if (user != null) {
@@ -27,6 +32,7 @@ public class UserController {
         }
         return "redirect:/login";
     }
+
 
 
 
