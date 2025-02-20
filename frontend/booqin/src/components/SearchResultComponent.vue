@@ -42,9 +42,8 @@ function onAllButtonClick() {
 </script>
 
 <template>
-<!-- TODO Not working properly since displayed even when no search were made
-  <h1 v-if="searchResult.books.length === 0 && searchResult.collections.length === 0 && searchResult.users.length === 0">No results were found</h1>
--->
+  <h1 v-if="searchResult.books.length === 0 && searchResult.collections.length === 0 && searchResult.users.length === 0">No results were found !</h1>
+
   <div v-else >
     <div class="flex items-center justify-center py-4 md:py-8 flex-wrap">
 
