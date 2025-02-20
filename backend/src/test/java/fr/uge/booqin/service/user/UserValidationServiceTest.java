@@ -17,16 +17,16 @@ import static org.mockito.Mockito.*;
 
 class UserValidationServiceTest {
 
-    @Mock // Création d'un mock pour le repository
+    @Mock
     private UserValidationRepository userValidationRepository;
 
-    @Mock // Création d'un mock pour le service de messagerie
+    @Mock
     private MailerService mailerService;
 
-    @InjectMocks // Injection des mocks dans le service testé
+    @InjectMocks
     private UserValidationService userValidationService;
 
-    @BeforeEach // Initialisation des mocks avant chaque test
+    @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
     }
@@ -38,9 +38,7 @@ class UserValidationServiceTest {
 
         userValidationService.registerValidation(user);
 
-        // Vérifie que la méthode save du repository a été appelée une fois
         verify(userValidationRepository, times(1)).save(any(UserValidation.class));
-        // Vérifie que la méthode sendConfirmationCode a été appelée une fois
         verify(mailerService, times(1)).sendConfirmationCode(any(UserValidation.class));
     }
 
@@ -62,10 +60,8 @@ class UserValidationServiceTest {
     @Test
     void whenRegisterValidationTime_withInvalidCode_thenShouldThrowException() {
         String validationCode = "invalid";
-        // Simule le comportement du repository pour retourner un Optional vide
         when(userValidationRepository.findByCode(validationCode)).thenReturn(Optional.empty());
 
-        // Vérifie que l'appel à registerValidationTime avec un code invalide lève une exception
         Assertions.assertThrows(NoSuchElementException.class, () -> {
             userValidationService.registerValidationTime(validationCode);
         });
@@ -75,12 +71,11 @@ class UserValidationServiceTest {
     void whenFindByCode_thenShouldReturnValidation() {
         String validationCode = "123456";
         var validation = new UserValidation(new User());
-        // Simule le comportement du repository pour retourner une validation existante
         when(userValidationRepository.findByCode(validationCode)).thenReturn(Optional.of(validation));
 
         Optional<UserValidation> result = userValidationService.findByCode(validationCode);
 
-        // check si le résultat est null et si la valeur correspond a la validation attendu
+
         Assertions.assertTrue(result.isPresent());
         Assertions.assertEquals(validation, result.get());
     }

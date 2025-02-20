@@ -1,11 +1,15 @@
 package fr.uge.booqin.service.user;
 
 
-import fr.uge.booqin.model.searchbar.Search;
-import fr.uge.booqin.model.searchbar.SearchCriteria;
+import fr.uge.booqin.hibernate.entity.user.Authority;
+import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.hibernate.entity.user.UserValidation;
+import fr.uge.booqin.model.search.Search;
+import fr.uge.booqin.model.search.SearchCriteria;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -17,7 +21,9 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
