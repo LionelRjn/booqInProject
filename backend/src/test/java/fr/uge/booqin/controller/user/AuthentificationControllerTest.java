@@ -116,7 +116,7 @@ class AuthentificationControllerTest {
     }
 
     @Test
-    void shouldFailRegisterWhenUserAlreadyExists() throws Exception {
+    void shouldFailRegisterWhenUsernameAlreadyUsed() throws Exception {
         Mockito.when(userService.findByUsername("Sami")).thenReturn(Optional.of(user));
         mockMvc.perform(post("/register")
                         .param("username", "Sami")
@@ -126,7 +126,21 @@ class AuthentificationControllerTest {
                         .param("email", "goodMail@gmail.com"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("user/register"))
-                .andExpect(model().attribute("error", "Ce nom d'utilisateur est déjà pris."));
+                .andExpect(model().attribute("error", "This username is already taken."));
+    }
+
+    @Test
+    void shouldFailRegisterWhenGmailAlreadyUsed() throws Exception {
+        Mockito.when(userService.findByMail("Sami@gmail.com")).thenReturn(Optional.of(user));
+        mockMvc.perform(post("/register")
+                        .param("username", "Sami")
+                        .param("password", "otherPassword")
+                        .param("firstname", "Sami")
+                        .param("lastname", "mok")
+                        .param("email", "Sami@gmail.com"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("user/register"))
+                .andExpect(model().attribute("error", "This email is already in use."));
     }
 
     @Test

@@ -121,17 +121,7 @@ public class AuthentificationController {
         return "user/alreadyLogged";
     }
 
-    /**
-     * Displays the home page.
-     *
-     * @param search The search object for the search bar.
-     * @param model  The model for the view.
-     * @return The home page view.
-     */
-    @GetMapping("/home")
-    public String home(@ModelAttribute("search") Search search, Model model) {
-        return "home";
-    }
+
 
     /**
      * Logs out the user.
