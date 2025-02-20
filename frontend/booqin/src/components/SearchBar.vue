@@ -2,24 +2,19 @@
 
 import {ref} from "vue";
 
-enum Criteria {
-  ALL = "ALL",
-  BOOKS = "BOOKS",
-  COLLECTIONS = "COLLECTIONS",
-  USERS = "USERS",
-  AUTHORS = "AUTHORS",
-  CATEGORIES = "CATEGORIES"
-}
 
-const criterias : Criteria[] = [Criteria.ALL, Criteria.BOOKS, Criteria.COLLECTIONS, Criteria.USERS, Criteria.AUTHORS, Criteria.CATEGORIES]
-const selectedCriteria = ref(Criteria.ALL)
+const emits = defineEmits(["onSearch"])
+
+const criterias = ["ALL", "BOOKS", "COLLECTIONS", "USERS", "AUTHORS", "CATEGORIES"]
+const selectedCriteria = ref("ALL")
 const searchContent = ref('')
 
 const onFormSubmit = (event: Event) => {
   event.preventDefault()
-  console.log("Submit form")
-  // TODO Post request to backend rest api
+  const index = criterias.indexOf(selectedCriteria.value)
+  emits("onSearch", searchContent.value, index)
 }
+
 
 </script>
 

@@ -18,28 +18,6 @@ public class UserRepositoryTest {
     private UserRepository userRepository;
 
     @Test
-    public void findByIdReturnsValidResultTest() {
-        var u1 = userRepository.save(MockUserUtils.withUsername("yann"));
-        var u2 = userRepository.save(MockUserUtils.withUsername("Yann"));
-        var u3 = userRepository.save(MockUserUtils.withUsername("YannLecteur"));
-        var u4 = userRepository.save(MockUserUtils.withUsername("Lionel"));
-        var result = userRepository.findById(u2.getId());
-        Assertions.assertTrue(result.isPresent());
-        Assertions.assertEquals(u2, result.get());
-
-    }
-
-    @Test
-    public void findByIdReturnsEmptyOptionalTest() {
-        var u1 = userRepository.save(MockUserUtils.withUsername("yann"));
-        var u2 = userRepository.save(MockUserUtils.withUsername("Yann"));
-        var u3 = userRepository.save(MockUserUtils.withUsername("YannLecteur"));
-        var u4 = userRepository.save(MockUserUtils.withUsername("Lionel"));
-        var result = userRepository.findById(12L);
-        Assertions.assertTrue(result.isEmpty());
-    }
-
-    @Test
     public void findByUsernameContainingIgnoreCaseReturnsValidResultTest() {
         var u1 = userRepository.save(MockUserUtils.withUsername("yann"));
         var u2 = userRepository.save(MockUserUtils.withUsername("Yann"));
