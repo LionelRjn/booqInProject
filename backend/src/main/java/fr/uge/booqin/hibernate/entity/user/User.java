@@ -78,18 +78,10 @@ public class User implements UserDetails {
         this.authority = authority;
     }
 
-
-
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + authority.getAuthorityLevel()));
     }
-
-    @Override
-    public String getUsername() {
-        return username;
-    }
-
 
     @Override
     public boolean isAccountNonExpired() {
