@@ -13,14 +13,19 @@ import java.util.Objects;
 public class MailerService {
     private final JavaMailSender javaMailSender;
 
+    /**
+     * Sends a confirmation code via email to the user.
+     *
+     * @param userValidation The user validation object containing the email and confirmation code.
+     * @throws NullPointerException if userValidation is null.
+     */
     public void sendConfirmationCode(UserValidation userValidation) {
         Objects.requireNonNull(userValidation);
         var mail = new SimpleMailMessage();
         mail.setFrom("projectbooqin@gmail.com");
         mail.setTo(userValidation.getUser().getEmail());
         mail.setSubject("Account confirmation code");
-        mail.setText("Voici votre code d'activation :" + userValidation.getCode());
+        mail.setText("Here is your activation code: " + userValidation.getCode());
         javaMailSender.send(mail);
-
     }
 }

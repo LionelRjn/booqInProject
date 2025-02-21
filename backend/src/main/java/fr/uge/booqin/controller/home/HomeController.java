@@ -1,6 +1,6 @@
 package fr.uge.booqin.controller.home;
 
-import fr.uge.booqin.model.search.LazyBase64BookInfos;
+import fr.uge.booqin.model.search.LazyBase64BookDTO;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.collection.CollectionService;
@@ -14,6 +14,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 
+/// <summary>
+/// The `HomeController` class is a Spring MVC controller responsible for handling requests
+/// related to the home page and search functionality of the application.
+/// It interacts with services for books, collections, and users to fetch and display data.
+/// </summary>
 @Controller
 @AllArgsConstructor
 public class HomeController {
@@ -22,18 +27,24 @@ public class HomeController {
     private final BookService bookService;
     private final CollectionService collectionService;
 
-
+    /// <summary>
+    /// This method initializes the home page and adds a `Search` object to the model.
+    /// </summary>
     @GetMapping("/home")
-    public String home(@ModelAttribute("search") Search search, Model model) {
+    public String home(@ModelAttribute("search") Search search) {
         return "home";
     }
 
+    /// <summary>
+    /// This method processes the search query, validates the input, and retrieves results
+    /// for books, collections, and users based on the search criteria.
+    /// </summary>
     @PostMapping("/search-result")
     public String searchBarResult(@Valid @ModelAttribute("search") Search search, BindingResult result, Model model) {
         if (result.hasErrors()) {
             return "home";
         }
-        var booksSearchResult = bookService.search(search).stream().map(LazyBase64BookInfos::new).toList();
+        var booksSearchResult = bookService.search(search).stream().map(LazyBase64BookDTO::new).toList();
         var collectionsSearchResult = collectionService.search(search);
         var userSearchResult = userService.search(search);
         model.addAttribute("books", booksSearchResult);

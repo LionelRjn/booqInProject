@@ -24,8 +24,12 @@ public class UserService {
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final UserValidationService userValidationService;
 
-
-
+    /**
+     * Registers a new user.
+     *
+     * @param user The user to register.
+     * @throws NullPointerException if the user is null.
+     */
     @Transactional
     public void registerUser(User user) {
         Objects.requireNonNull(user);
@@ -34,41 +38,71 @@ public class UserService {
         user = userRepository.save(user);
         userValidationService.registerValidation(user);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        System.out.println("Utilisateur authentifié : " + authentication.getPrincipal());
+        System.out.println("Authenticated user: " + authentication.getPrincipal());
         System.out.println("a \n a \n a \n a");
     }
 
+    /**
+     * Checks the authentication status of the current user.
+     * Prints the username if authenticated, otherwise indicates no user is authenticated.
+     */
     public void checkAuthenticationStatus() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null) {
-            System.out.println("Utilisateur connecté : " + authentication.getName());
+            System.out.println("Connected user: " + authentication.getName());
         } else {
-            System.out.println("Aucun utilisateur authentifié.");
+            System.out.println("No authenticated user.");
         }
     }
 
+    /**
+     * Authenticates a user by verifying the username and password.
+     *
+     * @param username The username.
+     * @param password The password.
+     * @return {@code true} if authentication is successful, otherwise {@code false}.
+     * @throws NullPointerException if either username or password is null.
+     */
     public boolean authenticate(String username, String password) {
         Objects.requireNonNull(username);
         Objects.requireNonNull(password);
-        var userz = findByUsername(username).orElse(new User());
-        System.out.println("Utilisateur trouvé : " + userz.getUsername());
         return findByUsername(username)
-                .map(user -> passwordEncoder.matches( password, user.getPassword()))
+                .map(user -> passwordEncoder.matches(password, user.getPassword()))
                 .orElse(false);
     }
 
+    /**
+     * Finds a user by username.
+     *
+     * @param username The username to search for.
+     * @return An {@code Optional<User>} containing the user if found, otherwise empty.
+     * @throws NullPointerException if the username is null.
+     */
     public Optional<User> findByUsername(String username) {
         Objects.requireNonNull(username);
         var users = userRepository.findByUsernameContainingIgnoreCase(username);
-
-        return users.isEmpty() ? Optional.empty() : Optional.of(userRepository.findByUsernameContainingIgnoreCase(username).get(0));
+        return users.isEmpty() ? Optional.empty() : Optional.of(users.get(0));
     }
 
+    /**
+     * Finds a user by email.
+     *
+     * @param email The email to search for.
+     * @return An {@code Optional<User>} containing the user if found, otherwise empty.
+     * @throws NullPointerException if the email is null.
+     */
     public Optional<User> findByMail(String email) {
         Objects.requireNonNull(email);
         return userRepository.findByEmail(email);
     }
 
+    /**
+     * Validates a user based on a validation code.
+     *
+     * @param validationCode The validation code.
+     * @return {@code true} if validation is successful, otherwise {@code false}.
+     * @throws NullPointerException if the validation code is null.
+     */
     @Transactional
     public boolean userValidations(String validationCode) {
         Objects.requireNonNull(validationCode);
@@ -79,7 +113,7 @@ public class UserService {
         }
 
         var userToValid = findByUsername(validation.getUser().getUsername()).orElse(null);
-        if (userToValid == null ) {
+        if (userToValid == null) {
             return false;
         }
 
@@ -88,9 +122,11 @@ public class UserService {
         return true;
     }
 
-    /***
-     * @param search Search
-     * @return Corresponding collection of User based on the search criteria and content
+    /**
+     * Searches for users based on the search criteria.
+     *
+     * @param search The search object containing the criteria and content.
+     * @return A list of users matching the search criteria.
      */
     public List<User> search(Search search) {
         return switch (search.criteria()) {
