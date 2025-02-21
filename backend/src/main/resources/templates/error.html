@@ -1,19 +1,39 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Erreur - Spring Boot</title>
-    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <title th:text="#{error.page.title}">Error Page</title>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-red-100 text-red-800 flex items-center justify-center h-screen">
 
-<div class="max-w-2xl bg-white shadow-md rounded-lg p-6 text-center">
-    <h1 class="text-3xl font-bold text-red-600">Oups ! Une erreur est survenue 😢</h1>
-    <p><strong class="font-semibold">Regarde dans ton terminal parce que je sais pas comment afficher l'erreur complète sur cette page. J’ai voulu créer une page d’erreur similaire à la page par défaut, tu sais la page blanche qu'on avait en TP ou juste avant que j'implémente la gestion d'erreur, celle avec l'énorme exception. Mais à chaque fois que je récupère l'erreur et que je l'affiche sur la page que tu regardes actuellement, y'a juste une infime partie qui est récupérée, il parait que c'est dû à Spring. C'est chiant, mais bon, si tu te sens chaud pour régler ça, je t'en prie, la porte est grande ouverte. Bref, dégage de là.</strong></p>
+<body class="bg-gray-100 text-gray-900">
+<div class="container mx-auto p-6">
+    <div class="max-w-3xl mx-auto bg-white shadow-lg rounded-lg p-6">
+        <h1 th:text="#{error.page.anErrorOccured}" class="text-3xl font-bold text-red-600">An Error Occurred</h1>
+        <p th:text="#{error.page.applicationEncounteredError}" class="mt-2 text-lg text-gray-700">This application has encountered an unexpected error.</p>
 
-    <a th:href="@{/home}" class="inline-block mt-6 px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-500 transition">Retour à l'accueil</a>
+        <div class="mt-4 p-4 bg-gray-200 rounded">
+            <p th:text="#{error.page.errorDetails}" class="font-semibold">Error Details:</p>
+            <p class="text-gray-800"><strong th:text="#{error.page.status}">Status:</strong> <span th:text="${status}"></span></p>
+            <p class="text-gray-800"><strong th:text="#{error.page.error}">Error:</strong> <span th:text="${error}"></span></p>
+            <p class="text-gray-800"><strong th:text="#{error.page.timestamp}">Timestamp:</strong> <span th:text="${timestamp}"></span></p>
+            <p class="text-gray-800"><strong th:text="#{error.page.message}">Message:</strong> <span th:text="${message}"></span></p>
+            <p class="text-gray-800"><strong th:text="#{error.page.path}">Path:</strong> <span th:text="${path}"></span></p>
+        </div>
+
+        <!-- DEBUG infos -->
+        <div th:if="${trace}">
+            <div class="mt-6 text-left bg-gray-200 p-4 rounded-lg">
+                <p class="text-gray-800"><strong>Stacktrace</strong></p>
+                <pre th:text="${trace}" class="text-sm mt-2 overflow-auto"></pre>
+            </div>
+        </div>
+
+        <div class="mt-6 text-center">
+            <a th:href="@{/home}" th:text="#{error.page.homeButton}" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Return to Home</a>
+        </div>
+    </div>
 </div>
-
 </body>
 </html>
