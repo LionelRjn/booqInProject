@@ -2,6 +2,11 @@ import { createRouter, createWebHistory } from 'vue-router'
 import BookDetailsComponent from "@/components/BookDetailsComponent.vue";
 import HomePageComponent from "@/components/HomePageComponent.vue";
 import NotFound from "@/components/NotFound.vue";
+import LoginComponent from "@/components/AuthAndRegister/LoginComponent.vue";
+import RegisterComponent from "@/components/AuthAndRegister/RegisterComponent.vue";
+import ValidateComponent from "@/components/AuthAndRegister/ValidateComponent.vue";
+import AlreadyLoggedComponent from "@/components/AuthAndRegister/AlreadyLoggedComponent.vue";
+import ProfileComponent from "@/components/User/ProfileComponent.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -14,6 +19,11 @@ const router = createRouter({
     {
       path: '/spa/books/:id', component: BookDetailsComponent
     },
+    { path: '/spa/login', name: 'login', component: LoginComponent },
+    { path: '/spa/register', name: 'register', component: RegisterComponent },
+    { path: '/spa/validate', name: 'validate', component: ValidateComponent },
+    { path: '/spa/alreadyLogged', name: 'alreadyLogged', component: AlreadyLoggedComponent },
+    { path: '/spa/profile', name: 'profile', component: ProfileComponent },
     { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound }
   ],
 })

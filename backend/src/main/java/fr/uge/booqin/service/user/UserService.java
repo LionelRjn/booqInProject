@@ -38,8 +38,8 @@ public class UserService {
         user = userRepository.save(user);
         userValidationService.registerValidation(user);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        System.out.println("Authenticated user: " + authentication.getPrincipal());
-        System.out.println("a \n a \n a \n a");
+        //System.out.println("Authenticated user: " + authentication.getPrincipal());
+        //System.out.println("a \n a \n a \n a");
     }
 
     /**
@@ -80,8 +80,7 @@ public class UserService {
      */
     public Optional<User> findByUsername(String username) {
         Objects.requireNonNull(username);
-        var users = userRepository.findByUsernameContainingIgnoreCase(username);
-        return users.isEmpty() ? Optional.empty() : Optional.of(users.get(0));
+        return userRepository.findByUsernameIgnoreCase(username);
     }
 
     /**
