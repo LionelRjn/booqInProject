@@ -1,40 +1,76 @@
 package fr.uge.booqin.security;
 
-import jakarta.servlet.RequestDispatcher;
-import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.boot.web.error.ErrorAttributeOptions;
+import org.springframework.boot.web.servlet.error.ErrorAttributes;
 import org.springframework.boot.web.servlet.error.ErrorController;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.servlet.DispatcherServlet;
+
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.context.request.ServletWebRequest;
+
+import java.util.Objects;
 
 /// A custom error handler for handling HTTP errors in the application.
 ///
 /// ## Endpoints
 /// - `GET /error`: Handles errors and redirects based on the status code.
+///
+/// ## Dependencies
+/// - {@link ErrorAttributes} : The object used to extract error details.
 @Controller
 public class CustomErrorController implements ErrorController {
+    private static final boolean DEBUG = true;
+    private final ErrorAttributes errorAttributes;
+    private final ErrorAttributeOptions errorAttributesOptions = ErrorAttributeOptions.of(ErrorAttributeOptions.Include.values());
 
-    /// Handles HTTP errors and redirects based on the status code.
+    /// Initializes the error controller with the provided `ErrorAttributes`.
+    ///
+    /// @param errorAttributes The error attributes for extracting error details.
+    public CustomErrorController(ErrorAttributes errorAttributes) {
+        this.errorAttributes = Objects.requireNonNull(errorAttributes);
+    }
+
+    /// Handles HTTP errors and determines the response based on the debug mode.
     ///
     /// ## Behavior
-    /// - Extracts the HTTP status code from the request attributes.
-    /// - If the status code is `404`, redirects the user to `/home`.
-    /// - For other errors, returns the `"error"` view.
+    /// - Retrieves error details such as status, error message, and timestamp.
+    /// - If `DEBUG` is enabled, adds detailed error attributes to the model.
+    /// - If `DEBUG` is disabled:
+    ///   - Redirects to `/home` for **404 Not Found** errors.
+    ///   - Displays the `"error"` view for other errors.
     ///
-    /// @param request The HTTP request containing error details.
-    /// @return A redirect to `/home` for 404 errors, otherwise the `"error"` view.
+    /// @param request The HTTP request containing error attributes.
+    /// @param model The model storing attributes for the error page.
+    /// @return A redirect to `/home` for 404 errors or the `error` view.
     @GetMapping("/error")
-    public String handleError(HttpServletRequest request) {
-        var status = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
+    public String handleError(HttpServletRequest request, Model model) {
+        var webRequest = new ServletWebRequest(request);
+        var errorDetails = errorAttributes.getErrorAttributes(webRequest, errorAttributesOptions);
 
-        if (status != null) {
-            var statusCode = Integer.parseInt(status.toString());
-            if (statusCode == 404) {
-                var e = (Exception) request.getAttribute(DispatcherServlet.EXCEPTION_ATTRIBUTE);
-                System.err.println(e.getMessage() + " -> Redirection vers /home");
-                return "redirect:/home";
-            }
+        var status = (Integer) errorDetails.get("status");
+
+        model.addAttribute("status", status);
+        model.addAttribute("error", errorDetails.get("error"));
+        model.addAttribute("timestamp", errorDetails.get("timestamp"));
+        model.addAttribute("message", errorDetails.get("message"));
+        model.addAttribute("path", errorDetails.get("path"));
+
+        if (DEBUG) {
+            model.addAttribute("trace", errorDetails.get("trace"));
+            return "error";
+        } else {
+            var httpStatus = status != null ? HttpStatus.valueOf(status) : HttpStatus.INTERNAL_SERVER_ERROR;
+            return switch (httpStatus) {
+                case NOT_FOUND -> {
+                    System.err.println(request.getRequestURI() + " -> Redirection vers /home");
+                    yield "redirect:/home";
+                }
+                default -> "error";
+            };
         }
-        return "error";
     }
 }
+
