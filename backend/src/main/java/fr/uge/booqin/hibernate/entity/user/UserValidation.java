@@ -28,7 +28,7 @@ public class UserValidation {
     private Instant activated;
     @Pattern(regexp = "^[0-9]+$", message = "Le code ne peut contenir que des chiffres.")
     private String code;
-    @OneToOne(cascade = CascadeType.ALL)
+    @OneToOne
     private User user;
 
     public UserValidation(User user) {
