@@ -19,6 +19,7 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Optional;
 import java.util.Set;
 
@@ -182,6 +183,26 @@ public class RegisterBookControllerTest {
                         .param("publishedYear", "2020")
                         .param("pagesCount", "300")
                         .param("categories", ""))
+                .andExpect(status().isOk())
+                .andExpect(view().name("book/register-book-form"))
+                .andExpect(model().attributeHasFieldErrors("bookInfos", "categories"));
+    }
+
+    @Test
+    public void shouldRejectRegisterFormWhenTooManyCategories() throws Exception {
+        var categories = new ArrayList<String>(Book.MAX_CATEGORY_NUMBER + 1);
+        for (var i = 0; i < Book.MAX_CATEGORY_NUMBER + 1; i++) {
+            categories.add("Category " + i);
+        }
+        mockMvc.perform(multipart("/register-book-form")
+                        .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
+                        .param("title", "Spring Boot in Action")
+                        .param("author", "Craig Walls")
+                        .param("publisher", "Manning")
+                        .param("publishedYear", "2020")
+                        .param("pagesCount", "300")
+                        .param("categories", categories.toArray(String[]::new)))
                 .andExpect(status().isOk())
                 .andExpect(view().name("book/register-book-form"))
                 .andExpect(model().attributeHasFieldErrors("bookInfos", "categories"));
