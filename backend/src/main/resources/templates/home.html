@@ -61,24 +61,6 @@
 </head>
 <body>
 
-<!-- Menu -->
-<div class="flex justify-end items-center space-x-4 mb-6">
-    <!-- Bouton "Mes Collections" -->
-    <a th:href="@{/my-collections}" class="px-4 py-2 bg-gray-700 text-white rounded hover:bg-gray-600">
-        Mes Collections
-    </a>
-
-    <!-- Boutons "Connexion" / "Inscription" -->
-    <div class="flex flex-col items-center">
-        <a th:href="@{/login}" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-500">
-            Connexion
-        </a>
-        <a th:href="@{/register}" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-500">
-            Inscription
-        </a>
-    </div>
-</div>
-
 <div th:insert="~{/navbar::navbar}"></div>
 
 <form action="#" th:action="@{/search-result}" method="post" th:object="${search}" class="max-w-lg mx-auto" style="padding-top: 20px">
