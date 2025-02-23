@@ -1,21 +1,28 @@
 package fr.uge.booqin.service.user;
 
 
+import fr.uge.booqin.hibernate.entity.user.Authority;
+import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.hibernate.entity.user.UserValidation;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.model.search.SearchCriteria;
-import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.repository.user.UserRepository;
-import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.utils.MockCollectionUtils;
 import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,10 +35,26 @@ class UserServiceTest {
     @Mock
     private UserValidationService userValidationService;
 
+    @Mock // Mock du contexte de sécurité
+    private SecurityContext securityContext;
+
+    @Mock
+    private Authentication authentication;
+
     @InjectMocks
     private UserService userService;
 
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
+
+
+    @BeforeEach
+        // Initialisation des mocks avant chaque test
+    void setUp() {
+        SecurityContextHolder.setContext(securityContext);
+    }
+
+    // le nom semble pas le bon ?
     @Test
     public void whenSearchAll_thenShouldReturnBooks() {
         var users = List.of(MockUserUtils.withUsername("yann"), MockUserUtils.withUsername("lionel"),
@@ -103,5 +126,167 @@ class UserServiceTest {
         Assertions.assertTrue(user.getCollections().contains(collection));
         Assertions.assertEquals(user, collection.getUser());
         Mockito.verify(userRepository).save(user);
+    }
+
+
+    @Test
+    void whenAuthenticate_withValidCredentials_thenShouldReturnTrue() {
+        var user = new User();
+        user.setUsername("Yann");
+        user.setPassword(passwordEncoder.encode("azerty"));
+        Mockito.when(userRepository.findByUsernameIgnoreCase("Yann"))
+                .thenReturn(Optional.of(user));
+
+        boolean result = userService.authenticate("Yann", "azerty");
+
+        // Vérifier que le repository a bien été appelé avec "Yann"
+        Mockito.verify(userRepository).findByUsernameIgnoreCase("Yann");
+
+        Assertions.assertTrue(result);
+    }
+
+
+    @Test
+    void whenAuthenticate_withInvalidCredentials_thenShouldReturnFalse() {
+        var user = new User();
+        user.setUsername("Yann");
+        user.setPassword(passwordEncoder.encode("azerty"));
+        Mockito.when(userRepository.findByUsernameIgnoreCase("Yannn"))
+                .thenReturn(Optional.empty());
+
+        Mockito.when(userRepository.findByUsernameIgnoreCase("Yann"))
+                .thenReturn(Optional.of(user));
+
+        boolean resultWrongUsername = userService.authenticate("Yannn", "azerty");
+        boolean resultWrongPassword = userService.authenticate("Yann", "azertyu");
+
+        // Vérifier que le repository a bien été appelé avec "Yann"
+        //Mockito.verify(userRepository).findByUsernameContainingIgnoreCase("Yann");
+
+        Assertions.assertFalse(resultWrongUsername);
+        Assertions.assertFalse(resultWrongPassword);
+
+    }
+
+    @Test
+    void whenRegisterUser_thenUserIsSavedWithEncodedPassword() {
+        var user = new User();
+        user.setUsername("testUser");
+        user.setPassword("password123");
+
+        Mockito.when(userRepository.save(Mockito.any(User.class))).thenReturn(user);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.doNothing().when(userValidationService).registerValidation(Mockito.any(User.class));
+
+        userService.registerUser(user);
+
+        Assertions.assertNotEquals("password123", user.getPassword()); // Vérifie que le mot de passe est encodé
+        Assertions.assertEquals(Authority.AuthorityLevel.USER, user.getAuthority().getAuthorityLevel());
+
+        Mockito.verify(userRepository).save(user);
+        Mockito.verify(userValidationService).registerValidation(user);
+    }
+
+    @Test
+    void whenCheckAuthenticationStatus_withAuthenticatedUser_thenPrintsUser() {
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.getName()).thenReturn("authenticatedUser");
+
+        userService.checkAuthenticationStatus();
+        Mockito.verify(authentication, Mockito.times(1)).getName();
+    }
+
+    @Test
+    void whenCheckAuthenticationStatus_withNoAuthenticatedUser_thenPrintsNoUser() {
+        Mockito.when(securityContext.getAuthentication()).thenReturn(null);
+
+        userService.checkAuthenticationStatus();
+        Mockito.verify(securityContext, Mockito.times(1)).getAuthentication();
+    }
+
+    @Test
+    void whenFindByUsername_withExistingUser_thenShouldReturnUser() {
+        var user = MockUserUtils.withUsername("existingUser");
+        Mockito.when(userRepository.findByUsernameIgnoreCase("existingUser"))
+                .thenReturn(Optional.of(user));
+
+        Optional<User> result = userService.findByUsername("existingUser");
+
+        Assertions.assertTrue(result.isPresent());
+        Assertions.assertEquals("existingUser", result.get().getUsername());
+    }
+
+    @Test
+    void whenFindByUsername_withNonExistingUser_thenShouldReturnEmpty() {
+        Mockito.when(userRepository.findByUsernameIgnoreCase("unknownUser"))
+                .thenReturn(Optional.empty());
+
+        Optional<User> result = userService.findByUsername("unknownUser");
+
+        Assertions.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void whenFindByMail_withExistingEmail_thenShouldReturnUser() {
+        var user = new User();
+        user.setEmail("test@example.com");
+        Mockito.when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
+
+        Optional<User> result = userService.findByMail("test@example.com");
+
+        Assertions.assertTrue(result.isPresent());
+        Assertions.assertEquals("test@example.com", result.get().getEmail());
+    }
+
+    @Test
+    void whenFindByMail_withNonExistingEmail_thenShouldReturnEmpty() {
+        Mockito.when(userRepository.findByEmail("unknown@example.com")).thenReturn(Optional.empty());
+
+        Optional<User> result = userService.findByMail("unknown@example.com");
+
+        Assertions.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void whenUserValidations_withValidCode_thenShouldActivateUser() {
+        var user = new User();
+        user.setUsername("validUser");
+        user.setActive(false);
+
+        var validation = new UserValidation();
+        validation.setCode("validCode");
+        validation.setUser(user);
+        validation.setExpired(Instant.now().plusSeconds(3600));
+
+        Mockito.when(userValidationService.findByCode("validCode")).thenReturn(Optional.of(validation));
+        Mockito.when(userRepository.findByUsernameIgnoreCase("validUser")).thenReturn(Optional.of(user));
+
+        boolean result = userService.userValidations("validCode");
+
+        Assertions.assertTrue(result);
+        Assertions.assertTrue(user.isActive());
+        Mockito.verify(userRepository).save(user);
+    }
+
+    @Test
+    void whenUserValidations_withInvalidCode_thenShouldReturnFalse() {
+        Mockito.when(userValidationService.findByCode("invalidCode")).thenReturn(Optional.empty());
+
+        boolean result = userService.userValidations("invalidCode");
+
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    void whenUserValidations_withExpiredCode_thenShouldReturnFalse() {
+        var validation = new UserValidation();
+        validation.setCode("expiredCode");
+        validation.setExpired(Instant.now().minusSeconds(3600));
+
+        Mockito.when(userValidationService.findByCode("expiredCode")).thenReturn(Optional.of(validation));
+
+        boolean result = userService.userValidations("expiredCode");
+
+        Assertions.assertFalse(result);
     }
 }

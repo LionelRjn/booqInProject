@@ -78,11 +78,9 @@ public class User implements UserDetails {
         this.authority = authority;
     }
 
-
-
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return Collections.singletonList(new SimpleGrantedAuthority("AUTHORITY_" + authority.getAuthorityLevel()));
+        return Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + authority.getAuthorityLevel()));
     }
 
     @Override

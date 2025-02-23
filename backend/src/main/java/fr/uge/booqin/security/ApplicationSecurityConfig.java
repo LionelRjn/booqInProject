@@ -27,24 +27,14 @@ public class ApplicationSecurityConfig {
                         .csrf(AbstractHttpConfigurer::disable)
                         .authorizeHttpRequests(
                                 authorize -> {
-                                    //authorize.requestMatchers("/books/*", "/register", "/login", "/validation","/home").permitAll();
                                     authorize.requestMatchers("/register-book-*","/profile","/already-logged", "/my-collections").authenticated();
                                     authorize.anyRequest().permitAll();
-                                    //authorize.anyRequest().authenticated();
                                 }
                         )
                         .sessionManagement(session ->
                                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
 
-                        )/*
-                        .formLogin(form -> form
-                                .loginPage("/login")
-                                .permitAll()
-                                .failureHandler((request, response, exception) -> {
-                                    System.out.println("Erreur d'authentification : " + exception.getMessage());
-                                    response.sendRedirect("/login?error");
-                                })
-                        )*/
+                        )
                         .logout(logout -> logout
                                 .logoutUrl("/logout")
                                 .invalidateHttpSession(true)  // Invalide la session

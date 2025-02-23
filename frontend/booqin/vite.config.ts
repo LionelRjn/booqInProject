@@ -18,6 +18,7 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: '../../backend/src/main/resources/static'
-  }
+    outDir: '../../backend/src/main/resources/static/spa'
+  },
+  base: "/spa/"
 })

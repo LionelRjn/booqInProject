@@ -1,22 +1,26 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
+import BookDetailsComponent from "@/components/BookDetailsComponent.vue";
+import HomePageComponent from "@/components/HomePageComponent.vue";
+import NotFound from "@/components/NotFound.vue";
+import BookRegisterForm from "@/components/book/BookRegisterForm.vue";
+import LoginComponent from "@/components/AuthAndRegister/LoginComponent.vue";
+import RegisterComponent from "@/components/AuthAndRegister/RegisterComponent.vue";
+import ValidateComponent from "@/components/AuthAndRegister/ValidateComponent.vue";
+import AlreadyLoggedComponent from "@/components/AuthAndRegister/AlreadyLoggedComponent.vue";
+import ProfileComponent from "@/components/User/ProfileComponent.vue";
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(),
   routes: [
-    {
-      path: '/',
-      name: 'home',
-      component: HomeView,
-    },
-    {
-      path: '/about',
-      name: 'about',
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
-      component: () => import('../views/AboutView.vue'),
-    },
+    { path: '/spa/home',  name: 'home',  component: HomePageComponent },
+    { path: '/spa/books/register-book', name: 'register-book', component: BookRegisterForm },
+    { path: '/spa/books/:id', component: BookDetailsComponent },
+    { path: '/spa/login', name: 'login', component: LoginComponent },
+    { path: '/spa/register', name: 'register', component: RegisterComponent },
+    { path: '/spa/validate', name: 'validate', component: ValidateComponent },
+    { path: '/spa/alreadyLogged', name: 'alreadyLogged', component: AlreadyLoggedComponent },
+    { path: '/spa/profile', name: 'profile', component: ProfileComponent },
+    { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound }
   ],
 })
 

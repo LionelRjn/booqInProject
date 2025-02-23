@@ -1,9 +1,9 @@
 package fr.uge.booqin.controller.book;
 
 import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.utils.ImageUtils;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,11 +14,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.imageio.ImageIO;
-import java.awt.*;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Objects;
 import java.util.Set;
@@ -35,8 +30,6 @@ import java.util.Set;
 public class RegisterBookController {
     private static final BookInfos EMPTY_BOOK_INFOS = new BookInfos("", "", "", null, null, null, null, null, Set.of());
     private static final BookCriteria EMPTY_CRITERIA = new BookCriteria("", "", "", "");
-    private static final int IMAGE_WIDTH = 310;
-    private static final int IMAGE_HEIGHT = 500;
 
     private final BookService bookService;
 
@@ -86,39 +79,6 @@ public class RegisterBookController {
         return "book/register-book-form";
     }
 
-    /// Checks if the uploaded file is an image.
-    ///
-    /// @param file The file to check.
-    /// @return `true` if the file is an image, otherwise `false`.
-    private static boolean isImage(MultipartFile file) {
-        try {
-            return ImageIO.read(file.getInputStream()) != null;
-        } catch (IOException e) {
-            return false;
-        }
-    }
-
-    /// Resizes the uploaded image to `IMAGE_WIDTH x IMAGE_HEIGHT` pixels.
-    ///
-    /// @param originalImageData The byte array of the original image.
-    /// @return A resized byte array of the image.
-    /// @throws IOException If an error occurs while processing the image.
-    private static byte[] resizeImage(byte[] originalImageData) throws IOException {
-        var bais = new ByteArrayInputStream(originalImageData);
-        var originalImage = ImageIO.read(bais);
-
-        var scaledImage = originalImage.getScaledInstance(IMAGE_WIDTH, IMAGE_HEIGHT, Image.SCALE_SMOOTH);
-        var resizedImage = new BufferedImage(IMAGE_WIDTH, IMAGE_HEIGHT, BufferedImage.TYPE_INT_RGB);
-
-        var g2d = resizedImage.createGraphics();
-        g2d.drawImage(scaledImage, 0, 0, IMAGE_WIDTH, IMAGE_HEIGHT, null);
-        g2d.dispose();
-
-        var baos = new ByteArrayOutputStream();
-        ImageIO.write(resizedImage, "jpg", baos);
-        return baos.toByteArray();
-    }
-
     /// Validates and extracts the uploaded image.
     ///
     /// ## Error Handling
@@ -132,12 +92,12 @@ public class RegisterBookController {
         if (file.isEmpty()) {
             return null;
         }
-        if (!isImage(file)) {
+        if (!ImageUtils.isImage(file)) {
             result.rejectValue("cover", "book.form.register.cover.error.format");
             return null;
         }
         try {
-            return resizeImage(file.getBytes());
+            return ImageUtils.resizeImage(file.getBytes());
         } catch (IOException e) {
             result.rejectValue("cover", "book.form.register.cover.error.open");
             return null;
