@@ -120,13 +120,13 @@ class UserServiceTest {
         var user = new User();
         user.setUsername("Yann");
         user.setPassword(passwordEncoder.encode("azerty"));
-        Mockito.when(userRepository.findByUsernameContainingIgnoreCase("Yann"))
-                .thenReturn(List.of(user));
+        Mockito.when(userRepository.findByUsernameIgnoreCase("Yann"))
+                .thenReturn(Optional.of(user));
 
         boolean result = userService.authenticate("Yann", "azerty");
 
         // Vérifier que le repository a bien été appelé avec "Yann"
-        Mockito.verify(userRepository).findByUsernameContainingIgnoreCase("Yann");
+        Mockito.verify(userRepository).findByUsernameIgnoreCase("Yann");
 
         Assertions.assertTrue(result);
     }
@@ -137,11 +137,11 @@ class UserServiceTest {
         var user = new User();
         user.setUsername("Yann");
         user.setPassword(passwordEncoder.encode("azerty"));
-        Mockito.when(userRepository.findByUsernameContainingIgnoreCase("Yannn"))
-                .thenReturn(List.of());
+        Mockito.when(userRepository.findByUsernameIgnoreCase("Yannn"))
+                .thenReturn(Optional.empty());
 
-        Mockito.when(userRepository.findByUsernameContainingIgnoreCase("Yann"))
-                .thenReturn(List.of(user));
+        Mockito.when(userRepository.findByUsernameIgnoreCase("Yann"))
+                .thenReturn(Optional.of(user));
 
         boolean resultWrongUsername = userService.authenticate("Yannn", "azerty");
         boolean resultWrongPassword = userService.authenticate("Yann", "azertyu");
@@ -193,8 +193,8 @@ class UserServiceTest {
     @Test
     void whenFindByUsername_withExistingUser_thenShouldReturnUser() {
         var user = MockUserUtils.withUsername("existingUser");
-        Mockito.when(userRepository.findByUsernameContainingIgnoreCase("existingUser"))
-                .thenReturn(List.of(user));
+        Mockito.when(userRepository.findByUsernameIgnoreCase("existingUser"))
+                .thenReturn(Optional.of(user));
 
         Optional<User> result = userService.findByUsername("existingUser");
 
@@ -204,8 +204,8 @@ class UserServiceTest {
 
     @Test
     void whenFindByUsername_withNonExistingUser_thenShouldReturnEmpty() {
-        Mockito.when(userRepository.findByUsernameContainingIgnoreCase("unknownUser"))
-                .thenReturn(List.of());
+        Mockito.when(userRepository.findByUsernameIgnoreCase("unknownUser"))
+                .thenReturn(Optional.empty());
 
         Optional<User> result = userService.findByUsername("unknownUser");
 
@@ -245,7 +245,7 @@ class UserServiceTest {
         validation.setExpired(Instant.now().plusSeconds(3600));
 
         Mockito.when(userValidationService.findByCode("validCode")).thenReturn(Optional.of(validation));
-        Mockito.when(userRepository.findByUsernameContainingIgnoreCase("validUser")).thenReturn(List.of(user));
+        Mockito.when(userRepository.findByUsernameIgnoreCase("validUser")).thenReturn(Optional.of(user));
 
         boolean result = userService.userValidations("validCode");
 
