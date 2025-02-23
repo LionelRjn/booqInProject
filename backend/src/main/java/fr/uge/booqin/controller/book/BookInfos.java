@@ -61,7 +61,8 @@ public record BookInfos(
         @Size(max = MAX_DESCRIPTION_LENGTH, message = "{bookInfos.description.length}")
         String description,
         byte[] cover,
-        @NotEmpty(message = "{bookInfos.categories.notEmpty}")
+        @NotNull(message = "{bookInfos.categories.notNull}")
+        @Size(min = MIN_CATEGORY_NUMBER, max = MAX_CATEGORY_NUMBER, message = "{bookInfos.categories.size}")
         @EachSize(min = MIN_CATEGORY_NAME_LENGTH, max = MAX_CATEGORY_NAME_LENGTH, message = "{bookInfos.categories.length}")
         Set<String> categories) {
 

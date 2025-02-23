@@ -64,6 +64,12 @@ public class Book {
     /// Maximum book description length allowed.
     public static final int MAX_DESCRIPTION_LENGTH = 1000;
 
+    /// The minimum number of categories a book must have.
+    public static final int MIN_CATEGORY_NUMBER = 1;
+
+    /// The maximum number of categories a book can have.
+    public static final int MAX_CATEGORY_NUMBER = 20;
+
     @Id
     @GeneratedValue
     private Long id;
