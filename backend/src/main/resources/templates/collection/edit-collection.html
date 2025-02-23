@@ -1,0 +1,43 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Modifier la Collection</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+</head>
+<body>
+
+<h1>Modifier la Collection</h1>
+
+<form th:action="@{/edit-collection}" method="post" th:object="${collection}">
+    <!-- Champ caché pour l'id de la collection -->
+    <input type="hidden" name="id" th:value="${collection.id}" />
+
+    <div>
+        <label for="title">Titre :</label>
+        <input type="text" id="title" th:field="*{title}">
+        <span th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+    </div>
+
+    <div>
+        <label for="description">Description :</label>
+        <textarea id="description" th:field="*{description}" rows="4"></textarea>
+        <span th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+    </div>
+
+    <div>
+        <label for="visibility">Visibilité :</label>
+        <select id="visibility" th:field="*{visible}">
+            <option value="true">Publique</option>
+            <option value="false">Privée</option>
+        </select>
+        <span th:if="${#fields.hasErrors('visible')}" th:errors="*{visible}"></span>
+    </div>
+
+    <div>
+        <button type="submit">Sauvegarder</button>
+        <a th:href="@{/my-collections}">Annuler</a>
+    </div>
+</form>
+
+</body>
+</html>

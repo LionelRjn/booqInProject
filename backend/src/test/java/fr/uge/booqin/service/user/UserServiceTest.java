@@ -7,6 +7,7 @@ import fr.uge.booqin.hibernate.entity.user.UserValidation;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.model.search.SearchCriteria;
 import fr.uge.booqin.repository.user.UserRepository;
+import fr.uge.booqin.utils.MockCollectionUtils;
 import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -112,6 +113,19 @@ class UserServiceTest {
         Mockito.verifyNoInteractions(userValidationService);
         Mockito.verifyNoInteractions(userRepository);
         Assertions.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void whenAddCollectionToUser_thenCollectionShouldBeAdded() {
+        var username = "toto";
+        var user = MockUserUtils.withUsername(username);
+        Mockito.when(userRepository.findByIdFetchCollections(username)).thenReturn(Optional.of(user));
+        var collection = MockCollectionUtils.privateCollectionWithTitle("collection");
+        userService.addCollectionToUser(username, collection);
+
+        Assertions.assertTrue(user.getCollections().contains(collection));
+        Assertions.assertEquals(user, collection.getUser());
+        Mockito.verify(userRepository).save(user);
     }
 
 

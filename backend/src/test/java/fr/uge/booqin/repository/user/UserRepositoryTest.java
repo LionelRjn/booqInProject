@@ -1,5 +1,6 @@
 package fr.uge.booqin.repository.user;
 
+import fr.uge.booqin.utils.MockCollectionUtils;
 import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -8,6 +9,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
 import java.util.List;
+import java.util.Set;
 
 @DataJpaTest
 public class UserRepositoryTest {
@@ -67,5 +69,19 @@ public class UserRepositoryTest {
         var u5 = userRepository.save(MockUserUtils.withEmail("yann2.eiffel@eiffel.com"));
         var result = userRepository.findByEmail("yann3.eiffel@eiffel.com");
         Assertions.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void findByIdFetchCollectionsReturnsValidResultTest() {
+        var user = MockUserUtils.withUsername("testUser");
+        var c1 = MockCollectionUtils.withTitleAndUser("Collection 1", user);
+        var c2 = MockCollectionUtils.withTitleAndUser("Collection 2", user);
+        user.setCollections(List.of(c1, c2));
+        userRepository.save(user);
+
+        var result = userRepository.findByIdFetchCollections("testUser");
+        Assertions.assertTrue(result.isPresent());
+        Assertions.assertEquals(user, result.get());
+        Assertions.assertTrue(result.get().getCollections().containsAll(Set.of(c1, c2)));
     }
 }
