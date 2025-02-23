@@ -9,6 +9,7 @@ import java.util.Set;
 import static fr.uge.booqin.hibernate.entity.book.Book.*;
 import static fr.uge.booqin.hibernate.entity.book.Author.MAX_AUTHOR_NAME_LENGTH;
 import static fr.uge.booqin.hibernate.entity.book.Category.MAX_CATEGORY_NAME_LENGTH;
+import static fr.uge.booqin.hibernate.entity.book.Category.MIN_CATEGORY_NAME_LENGTH;
 
 /// A record representing the essential information of a book.
 ///
@@ -50,10 +51,10 @@ public record BookInfos(
         @Size(max = MAX_PUBLISHER_LENGTH, message = "{bookInfos.publisher.length}")
         String publisher,
         @NotNull(message = "{bookInfos.publishedYear.notNull}")
-        @Range(min = 1800, max = 9999, message = "{bookInfos.publishedYear.range}")
+        @Range(min = MIN_PUBLISHED_YEAR, max = MAX_PUBLISHED_YEAR, message = "{bookInfos.publishedYear.range}")
         Integer publishedYear,
         @NotNull(message = "{bookInfos.pagesCount.notNull}")
-        @Range(min = 1, max = 10_000, message = "{bookInfos.pagesCount.range}")
+        @Range(min = MIN_PAGES_COUNT, max = MAX_PAGES_COUNT, message = "{bookInfos.pagesCount.range}")
         Integer pagesCount,
         @Pattern(regexp = "\\d{9}[0-9X]|\\d{13}|^$", message = "{isbn.pattern}")
         String isbn,
@@ -61,7 +62,7 @@ public record BookInfos(
         String description,
         byte[] cover,
         @NotEmpty(message = "{bookInfos.categories.notEmpty}")
-        @EachSize(min = 1, max = MAX_CATEGORY_NAME_LENGTH, message = "{bookInfos.categories.length}")
+        @EachSize(min = MIN_CATEGORY_NAME_LENGTH, max = MAX_CATEGORY_NAME_LENGTH, message = "{bookInfos.categories.length}")
         Set<String> categories) {
 
     /// Creates a new instance of `BookInfos` with an updated cover image.

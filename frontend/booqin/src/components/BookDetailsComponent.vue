@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import {useRoute} from "vue-router";
-import {computed, type Ref, ref, watch} from "vue";
+import {ref, watch} from "vue";
 import type {BookDetails} from "@/models/book/BookDetails.ts";
-import AppNavHeaderComponent from "@/components/AppNavHeaderComponent.vue";
+import {API_BOOK_DETAILS} from "@/url.ts";
 
-const API_URL = "http://localhost:8080/api/v1/"
 const route = useRoute()
 const bookDetails = ref<BookDetails | null>(null)
 
 const fetchBookDetails = (newId: string) => {
-  fetch(API_URL + "books/" + newId, {
+  fetch(API_BOOK_DETAILS(newId), {
     method: "GET",
     headers: {"Content-Type": "application/json" }
   })
