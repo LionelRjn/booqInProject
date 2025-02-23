@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useRouter } from "vue-router";
+import {API_LOGIN, SPA_HOME} from "@/url.ts";
 
 const router = useRouter();
 const username = ref("");
@@ -10,7 +11,7 @@ const errorMessage = ref("");
 const login = async () => {
   errorMessage.value = "";
   try {
-    const response = await fetch("http://localhost:8080/api/v1/login", {
+    const response = await fetch(API_LOGIN, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username: username.value, password: password.value })
@@ -20,7 +21,7 @@ const login = async () => {
       throw new Error("Nom d'utilisateur ou mot de passe incorrect");
     }
 
-    router.push("/spa/home");
+    await router.push(SPA_HOME);
   } catch (error: any) {
     errorMessage.value = error.message;
   }

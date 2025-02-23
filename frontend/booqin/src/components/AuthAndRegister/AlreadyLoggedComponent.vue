@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { useRouter } from "vue-router";
+import {API_LOGOUT, SPA_LOGIN} from "@/url.ts";
 
 const router = useRouter();
 
 const logout = async () => {
   try {
-    const response = await fetch("http://localhost:8080/api/v1/logout", {
+    const response = await fetch(API_LOGOUT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
     });
 
     if (response.ok) {
-      router.push("/spa/login");
+      await router.push(SPA_LOGIN);
     } else {
       console.error("Erreur lors de la déconnexion");
     }

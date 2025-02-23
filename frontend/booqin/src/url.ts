@@ -1,6 +1,15 @@
 export const API_URL = "http://localhost:8080/api/v1";
-export const API_REGISTER_BOOK = `${API_URL}/books/register-book`;
-export const API_BOOK_DETAILS = (id: string) => `${API_URL}/books/${id}`
 
-export const SPA_URL = "/spa/";
-export const SPA_BOOK_DETAILS = (id: string) => `/spa/books/${id}`
+export const API_BOOK_DETAILS = (id: string) => `${API_URL}/books/${id}`
+export const API_LOGIN = `${API_URL}/login`;
+export const API_LOGOUT = `${API_URL}/logout`
+export const API_REGISTER_BOOK = `${API_URL}/books/register-book`;
+export const API_REGISTER_USER = `${API_URL}/register`;
+export const API_VALIDATION = `${API_URL}/validation`;
+
+export const SPA_URL = "/spa";
+
+export const SPA_BOOK_DETAILS = (id: string) => `${SPA_URL}/books/${id}`
+export const SPA_HOME = `${SPA_URL}/home`
+export const SPA_LOGIN = `${SPA_URL}/login`
+export const SPA_VALIDATE = `${SPA_URL}/validate`
