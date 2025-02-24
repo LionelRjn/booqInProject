@@ -1,6 +1,7 @@
 package fr.uge.booqin.utils;
 
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
+import fr.uge.booqin.hibernate.entity.user.User;
 
 public class MockCollectionUtils {
 
@@ -18,5 +19,10 @@ public class MockCollectionUtils {
         return bookCollection;
     }
 
-
+    public static BookCollection withTitleAndUser(String title, User user) {
+        BookCollection bookCollection = new BookCollection();
+        bookCollection.setTitle(title);
+        bookCollection.setUser(user);
+        return bookCollection;
+    }
 }

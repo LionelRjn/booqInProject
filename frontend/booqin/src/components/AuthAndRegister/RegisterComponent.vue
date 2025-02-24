@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useRouter } from "vue-router";
+import {API_REGISTER_USER, SPA_VALIDATE} from "@/url.ts";
 
 const router = useRouter();
 const username = ref("");
@@ -13,7 +14,7 @@ const errorMessage = ref("");
 const register = async () => {
   errorMessage.value = "";
   try {
-    const response = await fetch("http://localhost:8080/api/v1/register", {
+    const response = await fetch(API_REGISTER_USER, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -40,7 +41,7 @@ const register = async () => {
       throw new Error(errorMessage.value);
     }
 
-    router.push("/spa/validate");
+    await router.push(SPA_VALIDATE);
   } catch (error: any) {
     errorMessage.value = error.message;
   }

@@ -3,123 +3,173 @@
 <head>
     <title>Mes Collections</title>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 2em;
-        }
-
-        .tabs {
-            display: flex;
-            margin-bottom: 1em;
-            list-style: none;
-            padding: 0;
-            border-bottom: 2px solid #ddd;
-        }
-
-        .tab-item {
-            margin-right: 1em;
-            cursor: pointer;
-            padding: 0.5em 1em;
-        }
-
-        .tab-item.active {
-            border-bottom: 2px solid #007bff;
-            font-weight: bold;
-        }
-
-        .collection-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 1em;
-        }
-
-        .collection-card {
-            padding: 1em;
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            background-color: #f9f9f9;
-            text-align: center;
-        }
-
-        .public {
-            background-color: #d4edda;
-            border-color: #c3e6cb;
-        }
-
-        .private {
-            background-color: #f8d7da;
-            border-color: #f5c6cb;
-        }
-
-        .add-button {
-            background-color: #6c757d;
-            color: white;
-            font-size: 1em;
-            padding: 0.5em 1em;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            margin: 1em 0;
-        }
-
-        .add-button:hover {
-            background-color: #5a6268;
-        }
-    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
     <script>
         function switchTab(tabId) {
             const tabs = document.querySelectorAll('.tab-item');
             const collectionsSections = document.querySelectorAll('.collections-section');
 
-            tabs.forEach(tab => tab.classList.remove('active'));
+            tabs.forEach(tab => tab.classList.remove('font-bold', 'border-b-2', 'border-blue-500'));
             collectionsSections.forEach(section => section.style.display = 'none');
 
             document.getElementById(tabId).style.display = 'block';
-            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('font-bold', 'border-b-2', 'border-blue-500');
+        }
+
+        // ouvre la fenêtre modale avec les infos de la collection pour confirmer sa suppression
+        function openDeleteModal(id, title) {
+            document.getElementById('modalMessage').innerText =
+                `Voulez-vous vraiment supprimer la collection "${title}" ?`;
+            document.getElementById('collectionId').value = id;
+            document.getElementById('deleteForm').action = `/delete-collection/${id}`;
+            document.getElementById('deleteModal').classList.remove('hidden');
+        }
+
+        // permet de fermer la fenêtre modale
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.add('hidden');
         }
     </script>
 </head>
 <body>
 
-<h1>Mes Collections</h1>
+<div th:insert="~{/navbar::navbar}"></div>
 
-<!-- un bouton pour créer une nouvelle collection vide -->
-<a th:href="@{/create-empty-collection}" class="add-button">+ Nouvelle Collection</a>
+<h1 class="text-3xl font-bold mb-6 text-center">Mes Collections</h1>
 
-<!-- 3 onglets (all, publique, privée) -->
-<ul class="tabs">
-    <li class="tab-item active" data-tab="all-collections" onclick="switchTab('all-collections')">Tous</li>
-    <li class="tab-item" data-tab="public-collections" onclick="switchTab('public-collections')">Collection publique</li>
-    <li class="tab-item" data-tab="private-collections" onclick="switchTab('private-collections')">Collection privée</li>
-</ul>
+<!-- Bouton Nouvelle Collection -->
+<div class="flex justify-center mb-6">
+    <a th:href="@{/create-empty-collection}" class="px-4 py-2 bg-gray-700 text-white rounded hover:bg-gray-600">
+        + Nouvelle Collection
+    </a>
+</div>
 
 
+<div th:if="${successMessage}" class="alert alert-success">
+    <p th:text="${successMessage}"></p>
+</div>
+
+<!-- Onglets (Tous, Publique, Privée) -->
+<div class="flex justify-center mb-6 border-b">
+    <button class="tab-item px-4 py-2 cursor-pointer"
+            data-tab="all-collections"
+            onclick="switchTab('all-collections')">
+        Tous
+    </button>
+    <button class="tab-item px-4 py-2 cursor-pointer"
+            data-tab="public-collections"
+            onclick="switchTab('public-collections')">
+        Collection publique
+    </button>
+    <button class="tab-item px-4 py-2 cursor-pointer"
+            data-tab="private-collections"
+            onclick="switchTab('private-collections')">
+        Collection privée
+    </button>
+</div>
+
+<!-- Section : Toutes les Collections -->
 <div id="all-collections" class="collections-section" style="display: block;">
-    <div class="collection-container">
-        <div th:each="collection : ${collections}" th:classappend="${collection.visible} ? 'public' : 'private'" class="collection-card">
-            <h2 th:text="${collection.title}">Titre de la collection</h2>
-            <p th:text="${collection.description}">Description de la collection</p>
-            <span th:text="${collection.visible} ? 'Publique' : 'Privée'"></span>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div th:each="collection : ${collections}" class="bg-white rounded-lg shadow-md p-4 border">
+            <h2 class="text-xl font-semibold mb-2" th:text="${collection.title}">Titre de la collection</h2>
+            <p class="text-gray-600" th:text="${collection.description}">Description de la collection</p>
+
+            <span class="text-sm font-medium"
+                  th:text="${collection.visible} ? 'Publique' : 'Privée'"
+                  th:classappend="${collection.visible} ? 'text-green-500' : 'text-red-500'">
+            </span>
+
+            <!-- Boutons Modifier et Supprimer -->
+            <div class="mt-4 flex justify-between">
+                <!-- Bouton Modifier -->
+                <a th:href="@{/edit-collection/{id}(id=${collection.id})}"
+                   class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-500">
+                    Modifier
+                </a>
+
+                <!-- Bouton Supprimer (ouvre la modale) -->
+                <button type="button"
+                        th:attr="onclick=|openDeleteModal(${collection.id}, '${collection.title}')|"
+                        class="px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-500">
+                    ✖
+                </button>
+            </div>
         </div>
     </div>
 </div>
 
-<div id="public-collections" class="collections-section" style="display: none;">
-    <div class="collection-container">
-        <div th:each="collection : ${collections}" th:if="${collection.visible}" class="collection-card public">
-            <h2 th:text="${collection.title}">Titre de la collection</h2>
-            <p th:text="${collection.description}">Description de la collection</p>
+<!-- Section : Collections Publiques -->
+<div id="public-collections" class="collections-section hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div th:each="collection : ${collections}" th:if="${collection.visible}"
+             class="bg-green-100 rounded-lg shadow-md p-4 border">
+            <h2 class="text-xl font-semibold mb-2" th:text="${collection.title}">Titre de la collection</h2>
+            <p class="text-gray-600" th:text="${collection.description}">Description de la collection</p>
+            <!-- Boutons Modifier et Supprimer -->
+            <div class="mt-4 flex justify-between">
+                <!-- Bouton Modifier -->
+                <a th:href="@{/edit-collection/{id}(id=${collection.id})}"
+                   class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-500">
+                    Modifier
+                </a>
+
+                <!-- Bouton Supprimer (ouvre la modale) -->
+                <button type="button"
+                        th:attr="onclick=|openDeleteModal(${collection.id}, '${collection.title}')|"
+                        class="px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-500">
+                    ✖
+                </button>
+            </div>
         </div>
     </div>
 </div>
 
-<div id="private-collections" class="collections-section" style="display: none;">
-    <div class="collection-container">
-        <div th:each="collection : ${collections}" th:if="${!collection.visible}" class="collection-card private">
-            <h2 th:text="${collection.title}">Titre de la collection</h2>
-            <p th:text="${collection.description}">Description de la collection</p>
+<!-- Section : Collections Privées -->
+<div id="private-collections" class="collections-section hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div th:each="collection : ${collections}" th:if="${!collection.visible}"
+             class="bg-red-100 rounded-lg shadow-md p-4 border">
+            <h2 class="text-xl font-semibold mb-2" th:text="${collection.title}">Titre de la collection</h2>
+            <p class="text-gray-600" th:text="${collection.description}">Description de la collection</p>
+            <!-- Boutons Modifier et Supprimer -->
+            <div class="mt-4 flex justify-between">
+                <!-- Bouton Modifier -->
+                <a th:href="@{/edit-collection/{id}(id=${collection.id})}"
+                   class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-500">
+                    Modifier
+                </a>
+
+                <!-- Bouton Supprimer (ouvre la modale) -->
+                <button type="button"
+                        th:attr="onclick=|openDeleteModal(${collection.id}, '${collection.title}')|"
+                        class="px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-500">
+                    ✖
+                </button>
+            </div>
         </div>
+    </div>
+</div>
+
+
+<!-- Fenêtre modale de confirmation de suppression d'une collection -->
+<div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center">
+    <div class="bg-white rounded-lg shadow-lg w-96 p-6">
+        <h3 class="text-lg font-semibold mb-4">Confirmer la suppression</h3>
+        <p id="modalMessage" class="text-gray-700 mb-6"></p>
+
+        <form id="deleteForm" method="post">
+            <input type="hidden" id="collectionId" name="id">
+            <button type="submit"
+                    class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-500 mr-2">
+                Supprimer
+            </button>
+            <button type="button"
+                    onclick="closeDeleteModal()"
+                    class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">
+                Annuler
+            </button>
+        </form>
     </div>
 </div>
 

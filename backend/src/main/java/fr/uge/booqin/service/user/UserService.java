@@ -1,11 +1,13 @@
 package fr.uge.booqin.service.user;
 
+import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.user.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -132,5 +134,17 @@ public class UserService {
             case ALL, USERS -> userRepository.findByUsernameContainingIgnoreCase(search.content());
             case CATEGORIES, COLLECTIONS, BOOKS, AUTHORS -> List.of();
         };
+    }
+
+    @Transactional
+    public void addCollectionToUser(String username, BookCollection collection){
+        Objects.requireNonNull(username);
+        Objects.requireNonNull(collection);
+        var user = userRepository.findByIdFetchCollections(username)
+                .orElseThrow(() -> new IllegalArgumentException("No user with username : " + username));
+
+        user.getCollections().add(collection);
+        collection.setUser(user);
+        userRepository.save(user);
     }
 }

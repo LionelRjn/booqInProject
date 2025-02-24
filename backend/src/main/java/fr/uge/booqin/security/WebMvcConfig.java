@@ -19,12 +19,13 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/spa/**")
-                .addResourceLocations("classpath:/static/spa/");
+        registry.addResourceHandler("/spa/assets/**")
+                .addResourceLocations("classpath:/static/spa/assets/");
     }
 
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
-        registry.addViewController("/spa/{path:[^\\.]*}").setViewName("forward:/spa/index.html");
+        registry.addViewController("/spa/{path:^(?!api|static|assets|.*\\.).*$}/**")
+                .setViewName("forward:/spa/index.html");
     }
 }

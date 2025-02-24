@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useRouter } from "vue-router";
+import {API_VALIDATION, SPA_LOGIN} from "@/url.ts";
 
 const router = useRouter();
 const code = ref("");
@@ -8,7 +9,7 @@ const errorMessage = ref("");
 
 const validateCode = async () => {
   try {
-    const response = await fetch("http://localhost:8080/api/v1/validation", {
+    const response = await fetch(API_VALIDATION, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ code: code.value }),
@@ -18,7 +19,7 @@ const validateCode = async () => {
       const errorData = await response.json();
       errorMessage.value = errorData.message || "Code invalide";
     } else {
-      router.push("/spa/login");
+      await router.push(SPA_LOGIN);
     }
   } catch (error) {
     errorMessage.value = "Erreur de connexion au serveur";

@@ -49,6 +49,18 @@ public class Book {
     /// Maximum publisher name length allowed.
     public static final int MAX_PUBLISHER_LENGTH = 100;
 
+    /// Minimum published year allowed.
+    public static final int MIN_PUBLISHED_YEAR = 1800;
+
+    /// Maximum published year allowed.
+    public static final int MAX_PUBLISHED_YEAR = 9999;
+
+    /// Minimum pages count allowed.
+    public static final int MIN_PAGES_COUNT = 1;
+
+    /// Maximum pages count allowed.
+    public static final int MAX_PAGES_COUNT = 10_000;
+
     /// Maximum book description length allowed.
     public static final int MAX_DESCRIPTION_LENGTH = 1000;
 
