@@ -24,15 +24,15 @@ public interface BookAPIAdapter {
 
         if (title != null) {
             builder.append(title);
-            separator = "+";
+            separator = strategy.getParameterSeparator();
         }
         if (author != null) {
             builder.append(separator).append(strategy.getParameterName(Criteria.AUTHOR)).append(author);
-            separator = "+";
+            separator = strategy.getParameterSeparator();
         }
         if (publisher != null) {
             builder.append(separator).append(strategy.getParameterName(Criteria.PUBLISHER)).append(publisher);
-            separator = "+";
+            separator = strategy.getParameterSeparator();
         }
         if (isbn != null) {
             builder.append(separator).append(strategy.getParameterName(Criteria.ISBN)).append(isbn);

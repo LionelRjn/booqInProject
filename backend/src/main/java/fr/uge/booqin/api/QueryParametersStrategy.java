@@ -19,6 +19,11 @@ public interface QueryParametersStrategy {
             Objects.requireNonNull(criteria);
             return criteriaName.get(criteria);
         }
+
+        @Override
+        public String getParameterSeparator() {
+            return "+";
+        }
     };
 
     QueryParametersStrategy GOOGLE_BOOKS_QUERY_PARAMETERS = new QueryParametersStrategy() {
@@ -34,7 +39,14 @@ public interface QueryParametersStrategy {
             Objects.requireNonNull(criteria);
             return criteriaName.get(criteria);
         }
+
+        @Override
+        public String getParameterSeparator() {
+            return "+";
+        }
     };
 
     String getParameterName(BookAPIAdapter.Criteria criteria);
+
+    String getParameterSeparator();
 }
