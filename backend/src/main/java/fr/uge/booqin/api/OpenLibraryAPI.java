@@ -29,37 +29,10 @@ public class OpenLibraryAPI implements BookAPIAdapter {
 
     }
 
-    private static String buildQuery(RegisterBookController.BookCriteria criteria) {
-        var builder = new StringBuilder();
-        var separator = "";
-
-        var title = criteria.title();
-        var author = criteria.author();
-        var publisher = criteria.publisher();
-        var isbn = criteria.isbn();
-
-        if (title != null) {
-            builder.append(title);
-            separator = "+";
-        }
-        if (author != null) {
-            builder.append(separator).append("author:").append(author);
-            separator = "+";
-        }
-        if (publisher != null) {
-            builder.append(separator).append("publisher:").append(publisher);
-            separator = "+";
-        }
-        if (isbn != null) {
-            builder.append(separator).append("isbn:").append(isbn);
-        }
-        return builder.toString();
-    }
-
     @Override
     public List<BookInfos> searchBooks(RegisterBookController.BookCriteria criteria) {
         var requestURL = UriComponentsBuilder.fromUriString(OPEN_LIBRARY_API_BASE_URL)
-                .queryParam("q", buildQuery(criteria))
+                .queryParam("q", BookAPIAdapter.buildQueryParameters(criteria, QueryParametersStrategy.OPEN_LIBRARY_QUERY_PARAMETERS))
                 .toUriString();
         System.out.println(requestURL);
         var infos = webClient.get()

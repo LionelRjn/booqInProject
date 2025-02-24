@@ -1,6 +1,9 @@
 package fr.uge.booqin.service.book;
 
+import fr.uge.booqin.api.GoogleBooksAPI;
+import fr.uge.booqin.api.OpenLibraryAPI;
 import fr.uge.booqin.controller.book.BookInfos;
+import fr.uge.booqin.controller.book.RegisterBookController;
 import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
@@ -13,8 +16,12 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceUnit;
 import lombok.AllArgsConstructor;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.reactive.function.client.ExchangeStrategies;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.*;
 

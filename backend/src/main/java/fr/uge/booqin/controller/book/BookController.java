@@ -58,22 +58,4 @@ public class BookController {
         model.addAttribute("book", book);
         return "book/book-details";
     }
-
-    @Bean
-    WebClient getWebClient(WebClient.Builder defaultBuilder) {
-        return defaultBuilder.exchangeStrategies(ExchangeStrategies.builder()
-                .codecs(configurer -> configurer
-                        .defaultCodecs()
-                        .maxInMemorySize(16 * 1024 * 1024)).build()).build();
-    }
-
-    @Bean
-    public GoogleBooksAPI getGoogleBooksAPI(WebClient webClient) {
-        return new GoogleBooksAPI(webClient);
-    }
-
-    @Bean
-    public OpenLibraryAPI getOpenLibraryAPI(WebClient webClient) {
-        return new OpenLibraryAPI(webClient);
-    }
 }

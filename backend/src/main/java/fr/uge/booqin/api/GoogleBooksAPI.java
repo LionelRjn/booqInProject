@@ -47,37 +47,10 @@ public class GoogleBooksAPI implements BookAPIAdapter {
 
     }
 
-    private static String buildQuery(RegisterBookController.BookCriteria criteria) {
-        var builder = new StringBuilder();
-        var separator = "";
-
-        var title = criteria.title();
-        var author = criteria.author();
-        var publisher = criteria.publisher();
-        var isbn = criteria.isbn();
-
-        if (title != null) {
-            builder.append(title);
-            separator = "+";
-        }
-        if (author != null) {
-            builder.append(separator).append("inauthor:").append(author);
-            separator = "+";
-        }
-        if (publisher != null) {
-            builder.append(separator).append("inpublisher:").append(publisher);
-            separator = "+";
-        }
-        if (isbn != null) {
-            builder.append(separator).append("isbn:").append(isbn);
-        }
-        return builder.toString();
-    }
-
     @Override
     public List<BookInfos> searchBooks(RegisterBookController.BookCriteria criteria) {
         var requestURL = UriComponentsBuilder.fromUriString(GOOGLE_BOOKS_API_BASE_URL)
-                .queryParam("q", buildQuery(criteria))
+                .queryParam("q", BookAPIAdapter.buildQueryParameters(criteria, QueryParametersStrategy.GOOGLE_BOOKS_QUERY_PARAMETERS))
                 .queryParam("langRestrict", "en")
                 .queryParam("printType", "books")
                 .toUriString();
@@ -88,6 +61,7 @@ public class GoogleBooksAPI implements BookAPIAdapter {
                 .bodyToMono(new ParameterizedTypeReference<QueryInfo>() {})
                 .block();
         System.out.println(infos);
+        System.out.println(infos.items().size());
         return null;
     }
 }
