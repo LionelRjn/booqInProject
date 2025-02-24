@@ -36,7 +36,9 @@ public class BookService {
     @PersistenceContext
     private final EntityManager em;
 
-    /// Finds a book by its ISBN or by its unique combination of title, publisher, and author.
+    // TODO concurrency (BookServiceWithFailure)
+
+    /// Finds a book by its ISBN or by its unique combination of title, publisher, author and published year.
     ///
     /// @param bookInfos The book information to search for.
     /// @return An `Optional<Book>` containing the found book, if any.
@@ -50,7 +52,7 @@ public class BookService {
                 return bookOpt;
             }
         }
-        return bookRepository.findByUniqueCombination(bookInfos.title(), bookInfos.publisher(), bookInfos.author());
+        return bookRepository.findByUniqueCombination(bookInfos.title(), bookInfos.publisher(), bookInfos.author(), bookInfos.publishedYear());
     }
 
     /// Retrieves a book by its ID, ensuring categories and author are fetched.
@@ -79,14 +81,14 @@ public class BookService {
     public Book registerBook(BookInfos bookInfos) {
         Objects.requireNonNull(bookInfos);
 
-        var author = authorRepository.findByNameIgnoreCase(bookInfos.author())
+        var persistedAuthor = authorRepository.findByNameIgnoreCase(bookInfos.author())
                 .orElseGet(() -> {
                     var newAuthor = new Author(bookInfos.author());
                     em.persist(newAuthor);
                     return newAuthor;
                 });
 
-        var categories = new HashSet<Category>();
+        var persistedCategories = new HashSet<Category>();
         for (var categoryName : bookInfos.categories()) {
             var nameTrimmed = categoryName.trim();
             var category = categoryRepository.findByNameIgnoreCase(nameTrimmed)
@@ -95,13 +97,16 @@ public class BookService {
                         em.persist(newCategory);
                         return newCategory;
                     });
-            categories.add(category);
+            persistedCategories.add(category);
         }
 
-        var book = new Book(bookInfos.title(), author, bookInfos.description(), bookInfos.isbn(),
+        var book = new Book(bookInfos.title(), persistedAuthor, bookInfos.description(), bookInfos.isbn(),
                 bookInfos.publisher(), bookInfos.publishedYear(), bookInfos.pagesCount(),
-                bookInfos.cover(), categories);
+                bookInfos.cover(), persistedCategories);
         em.persist(book);
+        // bidirectional mapping
+        persistedCategories.forEach(category -> category.getBooks().add(book));
+        persistedAuthor.getBooks().add(book);
         return book;
     }
 

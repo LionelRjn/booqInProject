@@ -40,7 +40,6 @@ public class BookServiceTest {
     @Test
     public void shouldRegisterBookSuccessfully() {
         var bookInfos = createBookInfos();
-
         var savedBook = bookService.registerBook(bookInfos);
 
         Assertions.assertNotNull(savedBook);
@@ -48,6 +47,9 @@ public class BookServiceTest {
         Assertions.assertEquals(bookInfos.title(), savedBook.getTitle());
         Assertions.assertEquals(bookInfos.author(), savedBook.getAuthor().getName());
         Assertions.assertEquals(2, savedBook.getCategories().size());
+        // bidirectional mapping
+        Assertions.assertTrue(savedBook.getAuthor().getBooks().contains(savedBook));
+        savedBook.getCategories().forEach(category -> Assertions.assertTrue(category.getBooks().contains(savedBook)));
     }
 
     @Test
@@ -59,7 +61,7 @@ public class BookServiceTest {
                 "Spring Boot in Action",
                 "Craig Walls",
                 "Manning",
-                2016, // ISBN absent
+                2016,
                 264,
                 "9781617292545",
                 null,
@@ -125,12 +127,12 @@ public class BookServiceTest {
     }
 
     @Test
-    void shouldReturnEmptyWhenBookNotFoundByInfos() {
+    public void shouldReturnEmptyWhenBookNotFoundByInfos() {
         BookInfos searchInfos = new BookInfos(
                 "Non-Existent Book",
                 "Unknown Author",
                 "Unknown Publisher",
-                null,
+                1234,
                 300,
                 null,
                 null,

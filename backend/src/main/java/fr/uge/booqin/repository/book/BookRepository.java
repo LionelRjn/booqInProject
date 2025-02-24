@@ -15,7 +15,7 @@ import java.util.Optional;
 @Repository
 public interface BookRepository extends CrudRepository<Book, Long> {
 
-    /// Finds a book by a unique combination of title, publisher, and author name, ignoring case.
+    /// Finds a book by a unique combination of title, publisher, author name, and published year, ignoring case.
     ///
     /// @param title The title of the book.
     /// @param publisher The publisher of the book.
@@ -25,14 +25,16 @@ public interface BookRepository extends CrudRepository<Book, Long> {
         SELECT b
         FROM Book b
         LEFT JOIN FETCH b.author
-        WHERE LOWER(b.title) = LOWER(:title)
+        WHERE b.publishedYear = :publishedYear
+            AND LOWER(b.title) = LOWER(:title)
             AND LOWER(b.publisher) = LOWER(:publisher)
             AND LOWER(b.author.name) = LOWER(:authorName)
     """)
     Optional<Book> findByUniqueCombination(
             @Param("title") String title,
             @Param("publisher") String publisher,
-            @Param("authorName") String authorName
+            @Param("authorName") String authorName,
+            @Param("publishedYear") int publishedYear
     );
 
     /// Finds a book by its ISBN.

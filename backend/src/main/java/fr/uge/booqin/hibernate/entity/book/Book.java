@@ -103,7 +103,7 @@ public class Book {
     private List<BookComment> comments = new ArrayList<>();
 
     @ManyToMany(cascade = {CascadeType.PERSIST})
-    private Set<Category> categories = new HashSet<>();
+    private Set<Category> categories;
 
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     @OrderBy("entity, joinedAt")
