@@ -5,6 +5,7 @@ import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.hibernate.entity.book.Book;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,11 +21,13 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.hamcrest.Matchers.*;
 
@@ -711,5 +714,36 @@ public class RegisterBookControllerTest {
                 .andExpect(model().attribute("similarBook", hasProperty("title", is(existingBook.getTitle()))))
                 .andExpect(model().attribute("similarBook", hasProperty("author", is(existingBook.getAuthor()))))
                 .andExpect(model().attribute("similarBook", hasProperty("publisher", is(existingBook.getPublisher()))));
+    }
+
+    @Test
+    public void shouldReturnAllBookInfosFieldsWhenInvalidValue() throws Exception {
+        var categories = new HashSet<String>(Book.MAX_CATEGORY_NUMBER + 1);
+        for (var i = 0; i < Book.MAX_CATEGORY_NUMBER + 1; i++) {
+            categories.add("Category " + i);
+        }
+
+        var bookInfos = new BookInfos("a".repeat(Book.MAX_TITLE_LENGTH + 1), "a".repeat(Author.MAX_AUTHOR_NAME_LENGTH + 1),
+                "a".repeat(Book.MAX_PUBLISHER_LENGTH + 1), 1,
+                -1, "invalid", "a".repeat(Book.MAX_DESCRIPTION_LENGTH + 1), null, categories);
+
+
+        mockMvc.perform(multipart("/register-book-form")
+                        .file(new MockMultipartFile("file", (byte[]) null))
+                        .with(user("testUser").password("password"))
+                        .param("title", bookInfos.title())
+                        .param("author", bookInfos.author())
+                        .param("publisher", bookInfos.publisher())
+                        .param("publishedYear", String.valueOf(bookInfos.publishedYear()))
+                        .param("pagesCount", String.valueOf(bookInfos.pagesCount()))
+                        .param("categories", bookInfos.categories().toArray(String[]::new))
+                        .param("isbn", bookInfos.isbn())
+                        .param("description", bookInfos.description()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("book/register-book-form"))
+                .andExpect(model().attributeHasFieldErrors(
+                "bookInfos", "title", "author", "publisher", "publishedYear", "pagesCount", "isbn", "description", "categories"
+                ))
+                .andExpect(model().attribute("bookInfos", Matchers.hasToString(bookInfos.toString())));
     }
 }
