@@ -97,10 +97,10 @@ public class BookService {
 
         var persistedCategories = new HashSet<Category>();
         for (var categoryName : bookInfos.categories()) {
-            var nameTrimmed = categoryName.trim();
-            var category = categoryRepository.findByNameIgnoreCase(nameTrimmed)
+            var nameSanitized = categoryName.trim().toUpperCase();
+            var category = categoryRepository.findByNameIgnoreCase(nameSanitized)
                     .orElseGet(() -> {
-                        var newCategory = new Category(nameTrimmed);
+                        var newCategory = new Category(nameSanitized);
                         em.persist(newCategory);
                         return newCategory;
                     });
