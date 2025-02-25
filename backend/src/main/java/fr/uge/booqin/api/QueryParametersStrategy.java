@@ -21,7 +21,7 @@ public interface QueryParametersStrategy {
         }
 
         @Override
-        public String getParameterSeparator() {
+        public String getQueryParameterSeparator() {
             return "+";
         }
     };
@@ -41,12 +41,12 @@ public interface QueryParametersStrategy {
         }
 
         @Override
-        public String getParameterSeparator() {
+        public String getQueryParameterSeparator() {
             return "+";
         }
     };
 
     String getParameterName(BookAPIAdapter.Criteria criteria);
 
-    String getParameterSeparator();
+    String getQueryParameterSeparator();
 }
