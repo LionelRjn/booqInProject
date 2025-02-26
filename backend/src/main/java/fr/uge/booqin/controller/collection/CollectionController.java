@@ -137,5 +137,10 @@ public class CollectionController {
         return "redirect:" + (referer != null ? referer : "/collection/" + collectionId);
     }
 
-
+    @GetMapping("/collection/{id}")
+    public String getCollection(@PathVariable long id, Principal principal, Model model) {
+        var collection = collectionRepository.findByIdFetchBooks(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
+        model.addAttribute("collection", collection);
+        return "collection/collection-details";
+    }
 }
