@@ -21,13 +21,15 @@
                aria-current="page">{{ $t('home.navbar.button.home') }}</RouterLink>
           </li>
           <li>
-            <RouterLink :to="{name : 'home'}" class="block py-2 px-3 text-gray-900 rounded-sm hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-blue-700 md:p-0 dark:text-white md:dark:hover:text-blue-500
+            <RouterLink :to="{name : 'profile'}" class="block py-2 px-3 text-gray-900 rounded-sm hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-blue-700 md:p-0 dark:text-white md:dark:hover:text-blue-500
                     dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent">{{ $t('home.navbar.button.profile') }}</RouterLink>
           </li>
           <li>
             <RouterLink :to="{name : 'register-book'}" class="block py-2 px-3 text-gray-900 rounded-sm hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-blue-700 md:p-0 dark:text-white md:dark:hover:text-blue-500
                     dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent">{{ $t('home.navbar.button.addBook') }}</RouterLink>
           </li>
+
+
         </ul>
       </div>
     </div>

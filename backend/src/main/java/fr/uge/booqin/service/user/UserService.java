@@ -7,7 +7,6 @@ import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.user.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -146,5 +145,9 @@ public class UserService {
         user.getCollections().add(collection);
         collection.setUser(user);
         userRepository.save(user);
+    }
+
+    public Optional<User> findById(long id) {
+        return userRepository.findById(id);
     }
 }
