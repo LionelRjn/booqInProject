@@ -1,10 +1,13 @@
 package fr.uge.booqin.controller.collection;
 
+import fr.uge.booqin.controller.book.BookController;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.repository.user.UserRepository;
+import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.user.UserService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -24,6 +27,8 @@ public class CollectionController {
 
     private final UserService userService;
     private final CollectionService collectionService;
+    private final BookController bookController;
+    private final CollectionRepository collectionRepository;
 
     @GetMapping("/my-collections")
     public String myCollections(Model model, Principal principal) {
@@ -99,4 +104,38 @@ public class CollectionController {
         redirectAttributes.addFlashAttribute("successMessage", "Collection '" + collection.getTitle() + "' delete successfully!");
         return "redirect:/my-collections";
     }
+
+
+    @GetMapping("/get-my-collections/{id}")
+    public String getMyCollections(@PathVariable long id, Principal principal, Model model) {
+        var username = principal.getName();
+//        var collections = collectionService.findAllByUserUsername(username);
+        var collections = collectionRepository.findAllByUserUsernameFetchBooks(username);
+        model.addAttribute("myCollectionsAdd", collections);
+        return bookController.getBook(id, model);
+    }
+
+    @PostMapping("/add-book-to-collection/{collectionId}/{bookId}")
+    public String addBookToCollectionProcess(@PathVariable("collectionId") long collectionId, @PathVariable("bookId") long bookId, Principal principal, Model model) {
+        try{
+            collectionService.addBookToCollection(collectionId, bookId);
+        } catch (IllegalArgumentException e){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        }
+        return "redirect:/books/"+ bookId;
+    }
+
+    @PostMapping("/delete-book-from-collection/{collectionId}/{bookId}")
+    public String deleteBookFromCollectionProcess(@PathVariable("collectionId") long collectionId, @PathVariable("bookId") long bookId, Principal principal, Model model, HttpServletRequest request) {
+        try{
+            collectionService.removeBookToCollection(collectionId, bookId);
+        } catch (IllegalArgumentException e){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        }
+//        return "redirect:/books/"+ bookId;
+        var referer = request.getHeader("Referer"); // récup l'url de la page précédente
+        return "redirect:" + (referer != null ? referer : "/collection/" + collectionId);
+    }
+
+
 }
