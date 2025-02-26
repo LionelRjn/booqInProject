@@ -3,9 +3,12 @@ package fr.uge.booqin.service.collection;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.collection.CollectionRepository;
+import fr.uge.booqin.service.book.BookService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -18,6 +21,7 @@ import java.util.Set;
 public class CollectionService {
 
     private final CollectionRepository collectionRepository;
+    private final BookService bookService;
 
     /***
      * @param search Search
@@ -59,5 +63,21 @@ public class CollectionService {
         Objects.requireNonNull(id);
         findById(id).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + id));
         collectionRepository.deleteById(id);
+    }
+
+    @Transactional
+    public void addBookToCollection(long collectionId, long bookId){
+        var collection = collectionRepository.findByIdFetchBooks(collectionId).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collectionId));
+        var book = bookService.findById(bookId).orElseThrow(() -> new IllegalArgumentException("No book with id : " + bookId));
+        collection.getBooks().add(book);
+        collectionRepository.save(collection);
+    }
+
+    @Transactional
+    public void removeBookToCollection(long collectionId, long bookId){
+        var collection = collectionRepository.findByIdFetchBooks(collectionId).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collectionId));
+        var book = bookService.findById(bookId).orElseThrow(() -> new IllegalArgumentException("No book with id : " + bookId));
+        collection.getBooks().remove(book);
+        collectionRepository.save(collection);
     }
 }

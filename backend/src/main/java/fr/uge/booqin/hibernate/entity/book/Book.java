@@ -135,6 +135,14 @@ public class Book {
         this.categories = Set.copyOf(Objects.requireNonNull(categories));
     }
 
+    /// Retrieves the book's cover image as a Base64-encoded string.
+    ///
+    /// @return A `String` representing the Base64-encoded cover image if a cover exists,
+    ///         otherwise `null`.
+    public String getCoverImage(){
+        return cover != null ? "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(cover) : null;
+    }
+
     /// Determines equality based on the `id` field.
     ///
     /// @param o The object to compare.
