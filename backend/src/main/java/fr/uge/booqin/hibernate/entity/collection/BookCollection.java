@@ -26,7 +26,7 @@ public class BookCollection {
     @Id
     @GeneratedValue
     private Long id;
-    @NotBlank(message = "Titre obligatoire")
+    @NotBlank(message = "{bookcollection.title.required}")
     private String title;
     private boolean visible;
     private String description;

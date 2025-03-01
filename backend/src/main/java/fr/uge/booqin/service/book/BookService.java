@@ -123,8 +123,4 @@ public class BookService {
             }
         };
     }
-
-    public List<Book> advancedSearch(SmartCollectionCriteria criteria) {
-        return bookRepository.findByAdvancedSearch(criteria.title(), criteria.authorName(), criteria.publisher(), criteria.category(), criteria.publishedBefore(), criteria.publishedAfter());
-    }
 }

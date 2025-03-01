@@ -1,9 +1,12 @@
 package fr.uge.booqin.service.user;
 
+import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.model.collection.SmartCollectionCriteria;
 import fr.uge.booqin.model.search.Search;
+import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -14,9 +17,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @AllArgsConstructor
 @Service
@@ -25,6 +30,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final UserValidationService userValidationService;
+    private final BookRepository bookRepository;
 
     /**
      * Registers a new user.
@@ -146,5 +152,26 @@ public class UserService {
         user.getCollections().add(collection);
         collection.setUser(user);
         userRepository.save(user);
+    }
+
+    @Transactional
+    public BookCollection createSmartCollection(String username, SmartCollectionCriteria criteria) throws EmptySearchException {
+        Objects.requireNonNull(username);
+        Objects.requireNonNull(criteria);
+        var user = userRepository.findByIdFetchCollections(username)
+                .orElseThrow(() -> new IllegalArgumentException("No user with username : " + username));
+        var collection = new BookCollection();
+        var booksResult = bookRepository.findByAdvancedSearch(criteria.title(), criteria.authorName(), criteria.publisher(), criteria.category(), criteria.publishedBefore(), criteria.publishedAfter());
+        if (booksResult.isEmpty()) {
+            throw new EmptySearchException("No books correspond to the search");
+        }
+        user.getCollections().add(collection);
+        collection.setUser(user);
+        collection.setDescription("Automatically created Smart Collection");
+        collection.setTitle(criteria.collectionName());
+        collection.setBooks(new HashSet<>(booksResult));
+        userRepository.save(user);
+        var collections = user.getCollections();
+        return collections.get(collections.size() - 1);
     }
 }

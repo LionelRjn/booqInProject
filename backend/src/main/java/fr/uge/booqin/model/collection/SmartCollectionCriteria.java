@@ -1,5 +1,6 @@
 package fr.uge.booqin.model.collection;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.hibernate.validator.constraints.Range;
 import org.springframework.validation.BindingResult;
@@ -8,6 +9,8 @@ import static fr.uge.booqin.hibernate.entity.book.Author.MAX_AUTHOR_NAME_LENGTH;
 import static fr.uge.booqin.hibernate.entity.book.Book.*;
 
 public record SmartCollectionCriteria(
+        @NotBlank(message = "{bookcollection.title.required}")
+        String collectionName,
           @Size(max = MAX_TITLE_LENGTH, message = "{bookInfos.name.length}")
           String title,
           @Size(max = MAX_AUTHOR_NAME_LENGTH, message = "{bookInfos.author.length}")

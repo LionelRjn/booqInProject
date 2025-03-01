@@ -13,6 +13,13 @@
     <div class="py-8 px-4 mx-auto max-w-2xl lg:py-16">
         <form action="#" th:action="@{/smart-collection}" th:object="${criteria}" method="post">
             <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
+
+                <div class="sm:col-span-2">
+                    <label for="collectionname" th:text="#{smartcollection.form.smartcollectionname}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Title</label>
+                    <input id="collectionname" type="text" th:field="*{collectionName}" name="collectionname" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                    <p th:if="${#fields.hasErrors('collectionName')}" th:errors="*{collectionName}" class="mt-2 text-sm text-red-600 dark:text-red-500">COllection name Error</p>
+                </div>
+
                 <div class="sm:col-span-2">
                     <label for="title" th:text="#{smartcollection.form.title}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Title</label>
                     <input id="title" type="text" th:field="*{title}" name="title" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
@@ -55,6 +62,15 @@
             </button>
         </form>
     </div>
+
+    <div th:if="${errorMessage}" class="alert alert-success" style="padding-top: 10px; padding-bottom: 10px; color: white">
+        <p th:text="#{smartcollection.creation.error}"></p>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" style="padding-top: 10px; padding-bottom: 10px; color: white">
+        <a th:href="${successMessage}" th:text="#{smartcollection.creation.success}"></a>
+    </div>
+
 </section>
 
 </body>
