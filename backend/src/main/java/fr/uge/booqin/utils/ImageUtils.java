@@ -1,6 +1,5 @@
 package fr.uge.booqin.utils;
 
-import org.springframework.context.annotation.Bean;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.imageio.ImageIO;

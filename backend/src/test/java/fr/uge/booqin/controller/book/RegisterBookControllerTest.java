@@ -44,8 +44,8 @@ public class RegisterBookControllerTest {
     @MockitoBean
     private BookService bookService;
 
-    private static final String REGISTER_BOOK_SEARCH_ROUTE = "/books/register-book-search";
-    private static final String REGISTER_BOOK_FORM_ROUTE = "/books/register-book-form";
+    private static final String REGISTER_BOOK_SEARCH_ROUTE = "/register-book-search";
+    private static final String REGISTER_BOOK_FORM_ROUTE = "/register-book-form";
 
     @Test
     public void shouldDisplaySearchForm() throws Exception {
@@ -64,7 +64,8 @@ public class RegisterBookControllerTest {
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
-                        .param("isbn", "9781617292545"))
+                        .param("isbn", "9781617292545")
+                        .param("page", "1"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("book/register-book-search"))
                 .andExpect(model().attributeExists("searchedBook"));
@@ -76,6 +77,7 @@ public class RegisterBookControllerTest {
         mockMvc.perform(post(REGISTER_BOOK_SEARCH_ROUTE)
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
+                        .param("page", "1")
                         .param("isbn", "invalid_isbn"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("book/register-book-search"));

@@ -56,7 +56,7 @@ public record BookInfos(
         @NotNull(message = "{bookInfos.pagesCount.notNull}")
         @Range(min = MIN_PAGES_COUNT, max = MAX_PAGES_COUNT, message = "{bookInfos.pagesCount.range}")
         Integer pagesCount,
-        @Pattern(regexp = "\\d{9}[0-9X]|\\d{13}|^$", message = "{isbn.pattern}")
+        @Pattern(regexp = ISBN_PATTERN, message = "{isbn.pattern}")
         String isbn,
         @Size(max = MAX_DESCRIPTION_LENGTH, message = "{bookInfos.description.length}")
         String description,

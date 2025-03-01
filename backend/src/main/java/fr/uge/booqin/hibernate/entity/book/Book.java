@@ -70,6 +70,9 @@ public class Book {
     /// The maximum number of categories a book can have.
     public static final int MAX_CATEGORY_NUMBER = 20;
 
+    /// The pattern corresponding to an ISBN-10, ISBN-13 or nothing
+    public static final String ISBN_PATTERN = "\\d{9}[0-9X]|\\d{13}|^$";
+
     @Id
     @GeneratedValue
     private Long id;

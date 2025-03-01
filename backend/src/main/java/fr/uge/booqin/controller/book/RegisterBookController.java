@@ -1,5 +1,7 @@
 package fr.uge.booqin.controller.book;
 
+import fr.uge.booqin.api.BookAPIAdapter;
+import fr.uge.booqin.api.GoogleBooksAPI;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.utils.ImageUtils;
 import jakarta.validation.Valid;
@@ -29,43 +31,33 @@ import java.util.Set;
 @Controller
 public class RegisterBookController {
     private static final BookInfos EMPTY_BOOK_INFOS = new BookInfos("", "", "", null, null, null, null, null, Set.of());
-    private static final BookCriteria EMPTY_CRITERIA = new BookCriteria("", "", "", "");
+    private static final BookAPIAdapter.BookCriteria EMPTY_CRITERIA = new BookAPIAdapter.BookCriteria("", "", "", "", 1);
 
     private final BookService bookService;
+    private final GoogleBooksAPI googleBooksAPI;
 
     /// Initializes the controller with the book service.
     ///
     /// @param bookService The service responsible for handling book operations.
     /// @throws NullPointerException if `bookService` is null.
-    public RegisterBookController(BookService bookService) {
+    public RegisterBookController(BookService bookService, GoogleBooksAPI googleBooksAPI) {
         this.bookService = Objects.requireNonNull(bookService);
+        this.googleBooksAPI = Objects.requireNonNull(googleBooksAPI);
     }
 
-    // TODO: pagination
-    public record BookCriteria(
-            @Size(max = 100, message = "{bookInfos.name.length}")
-            String title,
-            @Size(max = 100, message = "{bookInfos.author.length}")
-            String author,
-            @Size(max = 100, message = "{bookInfos.publisher.length}")
-            String publisher,
-            @Pattern(regexp = "\\d{9}[0-9X]|\\d{13}|^$", message = "{isbn.pattern}")
-            String isbn) {
-
-    }
-
-    @GetMapping("/books/register-book-search")
+    @GetMapping("/register-book-search")
     public String searchForm(Model model) {
         model.addAttribute("criteria", EMPTY_CRITERIA);
         return "book/register-book-search";
     }
 
-    @PostMapping("/books/register-book-search")
-    public String processSearchForm(@Valid @ModelAttribute("criteria") BookCriteria criteria, BindingResult result, Model model) {
+    @PostMapping("/register-book-search")
+    public String processSearchForm(@Valid @ModelAttribute("criteria") BookAPIAdapter.BookCriteria criteria, BindingResult result, Model model) {
         if (result.hasErrors()) {
             return "book/register-book-search";
         }
         model.addAttribute("searchedBook", criteria);
+        model.addAttribute("result", googleBooksAPI.searchBooks(criteria));
         return "book/register-book-search";
     }
 
@@ -73,7 +65,7 @@ public class RegisterBookController {
     ///
     /// @param model The model used to store attributes for the view.
     /// @return The view `"book/register-book-form"`.
-    @GetMapping("/books/register-book-form")
+    @GetMapping("/register-book-form")
     public String userForm(Model model) {
         model.addAttribute("bookInfos", EMPTY_BOOK_INFOS);
         return "book/register-book-form";
@@ -118,7 +110,7 @@ public class RegisterBookController {
     /// @param file The uploaded book cover image.
     /// @param model The model for storing attributes.
     /// @return The form view or a redirect to the book details page.
-    @PostMapping("/books/register-book-form")
+    @PostMapping("/register-book-form")
     public String processRegisterForm(@Valid BookInfos bookInfos,
                                       BindingResult result,
                                       @RequestParam("file") MultipartFile file,

@@ -1,17 +1,17 @@
 package fr.uge.booqin.api;
 
-import fr.uge.booqin.controller.book.RegisterBookController;
-import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.io.IOException;
+
 @Configuration
 public class WebClientConfig {
 
     @Bean
-    public WebClient getWebClient(WebClient.Builder defaultBuilder) {
+    WebClient getWebClient(WebClient.Builder defaultBuilder) {
         return defaultBuilder.exchangeStrategies(ExchangeStrategies.builder()
                 .codecs(configurer -> configurer
                         .defaultCodecs()
@@ -24,21 +24,14 @@ public class WebClientConfig {
     }
 
     @Bean
-    public CommandLineRunner testGoogleBooks(GoogleBooksAPI googleBooksAPI) {
-        return args -> {
-            googleBooksAPI.searchBooks(new RegisterBookController.BookCriteria("Harry Potter", "Rowling", null, null));
-        };
+    public OpenLibraryAPI getOpenLibraryAPI(WebClient webClient) {
+        return new OpenLibraryAPI(webClient);
     }
 
-//    @Bean
-//    public OpenLibraryAPI getOpenLibraryAPI(WebClient webClient) {
-//        return new OpenLibraryAPI(webClient);
-//    }
-//
-//    @Bean
-//    public CommandLineRunner testOpenLibrary(OpenLibraryAPI openLibraryAPI) {
-//        return args -> {
-//            //openLibraryAPI.searchBooks(new RegisterBookController.BookCriteria("Harry Potter", "Rowling", null, null, 1));
-//        };
-//    }
+    @Bean
+    public RandomBookRegister makeRandomBookRegister() throws IOException {
+        try(var ressource = getClass().getClassLoader().getResourceAsStream("authors.txt")) {
+            return RandomBookRegister.of(ressource);
+        }
+    }
 }

@@ -1,16 +1,21 @@
 package fr.uge.booqin.api;
 
 import fr.uge.booqin.controller.book.BookInfos;
-import fr.uge.booqin.controller.book.RegisterBookController;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 public class GoogleBooksAPI implements BookAPIAdapter {
-    private final static String GOOGLE_BOOKS_API_BASE_URL = "https://www.googleapis.com/books/v1/volumes";
+    private static final String GOOGLE_BOOKS_API_BASE_URL = "https://www.googleapis.com/books/v1/volumes";
+    private static final int MAX_RESULTS = 10;
+    private static final Duration TIMEOUT = Duration.ofSeconds(30L);
+
     private final WebClient webClient;
 
     public GoogleBooksAPI(WebClient webClient) {
@@ -33,6 +38,7 @@ public class GoogleBooksAPI implements BookAPIAdapter {
             String description,
             List<IndustryIdentifier> industryIdentifiers,
             int pageCount,
+            String printType,
             List<String> categories,
             ImageLink imageLinks,
             String language) {
@@ -47,21 +53,98 @@ public class GoogleBooksAPI implements BookAPIAdapter {
 
     }
 
+    private Set<String> retrieveCategories(List<String> categories) {
+        if (categories == null) {
+            return Set.of();
+        }
+        return Set.copyOf(categories);
+    }
+
+    private byte[] retrieveCover(ImageLink imageLinks) {
+        if (imageLinks == null || imageLinks.thumbnail == null) {
+            return null;
+        }
+        return webClient.get()
+                .uri(imageLinks.thumbnail)
+                .retrieve()
+                .bodyToMono(byte[].class)
+                .block();
+    }
+
+    private String retrieveISBN(List<IndustryIdentifier> industryIdentifiers) {
+        if (industryIdentifiers == null) {
+            return null;
+        }
+        for (var identifier : industryIdentifiers) {
+            // "ISBN_10" or "ISBN_13"
+            if (identifier.type.contains("ISBN")) {
+                return identifier.identifier;
+            }
+        }
+        return null;
+    }
+
+    private Integer retrievePublishedYear(String publishedDate) {
+        if (publishedDate == null) {
+            return null;
+        }
+        return Integer.parseInt(publishedDate.split("-")[0]); // can be "1999-10-01" or just "1999"
+    }
+
+    private String retrieveAuthor(List<String> authors) {
+        if (authors == null) {
+            return null;
+        }
+        return authors.get(0); // only get the first author :(
+    }
+
+    private BookInfos retrieveBookInfos(VolumeInfo volumeInfo) {
+        var title = volumeInfo.title;
+        var author = retrieveAuthor(volumeInfo.authors);
+        var publisher = volumeInfo.publisher;
+        var publishedYear = retrievePublishedYear(volumeInfo.publishedDate);
+        var pagesCount = volumeInfo.pageCount;
+        var isbn = retrieveISBN(volumeInfo.industryIdentifiers);
+        var description = volumeInfo.description;
+        var cover = retrieveCover(volumeInfo.imageLinks);
+        var categories = retrieveCategories(volumeInfo.categories);
+        return new BookInfos(title, author, publisher, publishedYear, pagesCount, isbn, description, cover, categories);
+    }
+
+    private SearchResult convertToSearchResult(QueryInfo queryInfo) {
+        if (queryInfo == null || queryInfo.totalItems == 0 || queryInfo.items == null) {
+            return EMPTY_SEARCH_RESULT;
+        }
+        var infosList = new ArrayList<BookInfos>(queryInfo.totalItems);
+        for (var item : queryInfo.items) {
+            var bookInfos = retrieveBookInfos(item.volumeInfo);
+            infosList.add(bookInfos);
+        }
+        return new SearchResult(queryInfo.totalItems, infosList);
+    }
+
     @Override
-    public List<BookInfos> searchBooks(RegisterBookController.BookCriteria criteria) {
+    public SearchResult searchBooks(BookCriteria criteria) {
         var requestURL = UriComponentsBuilder.fromUriString(GOOGLE_BOOKS_API_BASE_URL)
                 .queryParam("q", BookAPIAdapter.buildQueryParameters(criteria, QueryParametersStrategy.GOOGLE_BOOKS_QUERY_PARAMETERS))
                 .queryParam("langRestrict", "en")
                 .queryParam("printType", "books")
-                .toUriString();
+                .queryParam("startIndex", (criteria.page() - 1) * MAX_RESULTS)
+                .queryParam("maxResults", MAX_RESULTS)
+                // Google books doesn't want the space to be encoded with %20 but with +
+                // Otherwise, we don't get the same search results as with curl or a web browser.
+                .build(false)
+                .toUriString()
+                .replace(" ", "+");
         System.out.println(requestURL);
         var infos = webClient.get()
                 .uri(requestURL)
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<QueryInfo>() {})
+                .timeout(TIMEOUT)
+                .onErrorComplete() // possible error : java.util.concurrent.TimeoutException
                 .block();
         System.out.println(infos);
-        System.out.println(infos.items().size());
-        return null;
+        return convertToSearchResult(infos);
     }
 }

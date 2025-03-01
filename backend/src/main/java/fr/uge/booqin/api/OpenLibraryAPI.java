@@ -1,8 +1,6 @@
 package fr.uge.booqin.api;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import fr.uge.booqin.controller.book.BookInfos;
-import fr.uge.booqin.controller.book.RegisterBookController;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -12,6 +10,7 @@ import java.util.Objects;
 
 public class OpenLibraryAPI implements BookAPIAdapter {
     private static final String OPEN_LIBRARY_API_BASE_URL = "https://openlibrary.org/search.json";
+    private static final int MAX_RESULTS = 10;
     private final WebClient webClient;
 
     public OpenLibraryAPI(WebClient webClient) {
@@ -30,7 +29,7 @@ public class OpenLibraryAPI implements BookAPIAdapter {
     }
 
     @Override
-    public List<BookInfos> searchBooks(RegisterBookController.BookCriteria criteria) {
+    public SearchResult searchBooks(BookCriteria criteria) {
         var requestURL = UriComponentsBuilder.fromUriString(OPEN_LIBRARY_API_BASE_URL)
                 .queryParam("q", BookAPIAdapter.buildQueryParameters(criteria, QueryParametersStrategy.OPEN_LIBRARY_QUERY_PARAMETERS))
                 .toUriString();

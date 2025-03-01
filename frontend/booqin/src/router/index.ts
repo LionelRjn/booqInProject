@@ -13,7 +13,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/spa/home',  name: 'home',  component: HomePageComponent },
-    { path: '/spa/books/register-book-form', name: 'register-book-form', component: BookRegisterForm },
+    { path: '/spa/register-book-form', name: 'register-book-form', component: BookRegisterForm },
     { path: '/spa/books/:id', component: BookDetailsComponent },
     { path: '/spa/login', name: 'login', component: LoginComponent },
     { path: '/spa/register', name: 'register', component: RegisterComponent },
