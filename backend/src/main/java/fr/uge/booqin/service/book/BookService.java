@@ -1,10 +1,6 @@
 package fr.uge.booqin.service.book;
 
-import fr.uge.booqin.api.GoogleBooksAPI;
-import fr.uge.booqin.api.OpenLibraryAPI;
 import fr.uge.booqin.controller.book.BookInfos;
-import fr.uge.booqin.controller.book.RegisterBookController;
-import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.model.search.Search;
@@ -16,12 +12,8 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceUnit;
 import lombok.AllArgsConstructor;
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.reactive.function.client.ExchangeStrategies;
-import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.*;
 
@@ -36,8 +28,8 @@ import java.util.*;
 @Service
 public class BookService {
     private final BookRepository bookRepository;
-    private final CategoryRepository categoryRepository;
-    private final AuthorRepository authorRepository;
+    private final CategoryService categoryService;
+    private final AuthorService authorService;
     @PersistenceUnit
     private final EntityManagerFactory emf;
     @PersistenceContext
@@ -88,22 +80,11 @@ public class BookService {
     public Book registerBook(BookInfos bookInfos) {
         Objects.requireNonNull(bookInfos);
 
-        var persistedAuthor = authorRepository.findByNameIgnoreCase(bookInfos.author())
-                .orElseGet(() -> {
-                    var newAuthor = new Author(bookInfos.author());
-                    em.persist(newAuthor);
-                    return newAuthor;
-                });
-
+        var persistedAuthor = authorService.getOrInsertAuthor(bookInfos.author());
         var persistedCategories = new HashSet<Category>();
         for (var categoryName : bookInfos.categories()) {
             var nameSanitized = categoryName.trim().toUpperCase();
-            var category = categoryRepository.findByNameIgnoreCase(nameSanitized)
-                    .orElseGet(() -> {
-                        var newCategory = new Category(nameSanitized);
-                        em.persist(newCategory);
-                        return newCategory;
-                    });
+            var category = categoryService.getOrInsertCategory(nameSanitized);
             persistedCategories.add(category);
         }
 
@@ -128,7 +109,7 @@ public class BookService {
             case USERS, COLLECTIONS -> List.of();
             case AUTHORS -> bookRepository.findByAuthor_NameContainingIgnoreCase(search.content());
             case CATEGORIES -> {
-                var cat = categoryRepository.findByName(search.content());
+                var cat = categoryService.findByName(search.content());
                 yield cat.isEmpty() ? List.of() : bookRepository.findByCategoriesIsContaining(cat.get());
             }
         };

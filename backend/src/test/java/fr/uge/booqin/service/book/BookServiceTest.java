@@ -11,14 +11,11 @@ import org.springframework.context.annotation.Import;
 import java.util.Set;
 
 @DataJpaTest
-@Import(BookService.class)
+@Import({BookService.class, CategoryService.class, AuthorService.class})
 public class BookServiceTest {
 
     @Autowired
     private BookService bookService;
-
-    @Autowired
-    private BookRepository bookRepository;
 
     @Autowired
     private TestEntityManager em;

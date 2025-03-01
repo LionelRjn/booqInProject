@@ -1,6 +1,5 @@
 package fr.uge.booqin.service.book;
 
-
 import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.model.search.SearchCriteria;
@@ -9,31 +8,32 @@ import fr.uge.booqin.repository.book.CategoryRepository;
 import fr.uge.booqin.utils.MockBookUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-@ExtendWith(MockitoExtension.class)
+@SpringBootTest
+@AutoConfigureMockMvc
 public class BookServiceMockTest {
 
-    @Mock
+    @MockitoBean
     private BookRepository bookRepository;
 
-    @Mock
+    @MockitoBean
     private CategoryRepository categoryRepository;
 
-    @InjectMocks
+    @Autowired
     private BookService bookService;
 
 
     @Test
-    public void whenSearchAll_thenShouldReturnBooks() {
+    public void whenSearchAllThenShouldReturnBooks() {
         var books = List.of(MockBookUtils.fromName("Histoire de la france"), MockBookUtils.fromAuthor("Jack Histoire"),
                 MockBookUtils.withCategories(Set.of(new Category("Histoire"), new Category("Romance"))));
         Mockito.when(bookRepository.findByGlobalSearch(Mockito.any(String.class))).thenReturn(books);
@@ -44,7 +44,7 @@ public class BookServiceMockTest {
     }
 
     @Test
-    public void whenSearchBooks_thenShouldReturnBooks() {
+    public void whenSearchBooksThenShouldReturnBooks() {
         var books = List.of(MockBookUtils.fromName("Histoire de la france"), MockBookUtils.fromAuthor("Jack Histoire"),
                 MockBookUtils.withCategories(Set.of(new Category("Histoire"), new Category("Romance"))));
         Mockito.when(bookRepository.findByGlobalSearch(Mockito.any(String.class))).thenReturn(books);
@@ -55,7 +55,7 @@ public class BookServiceMockTest {
     }
 
     @Test
-    public void whenSearchUsers_thenShouldReturnEmptyList() {
+    public void whenSearchUsersThenShouldReturnEmptyList() {
         var search = new Search("Content", SearchCriteria.USERS);
         var result = bookService.search(search);
         Mockito.verifyNoInteractions(bookRepository);
@@ -64,7 +64,7 @@ public class BookServiceMockTest {
     }
 
     @Test
-    public void whenSearchCollections_thenShouldReturnEmptyList() {
+    public void whenSearchCollectionsThenShouldReturnEmptyList() {
         var search = new Search("Content", SearchCriteria.COLLECTIONS);
         var result = bookService.search(search);
         Mockito.verifyNoInteractions(bookRepository);
@@ -73,7 +73,7 @@ public class BookServiceMockTest {
     }
 
     @Test
-    public void whenSearchCategories_thenShouldReturnEmptyListIfCategoryIsNotFound() {
+    public void whenSearchCategoriesThenShouldReturnEmptyListIfCategoryIsNotFound() {
         var books = List.of(MockBookUtils.fromName("Histoire de la france"), MockBookUtils.fromAuthor("Jack Histoire"),
                 MockBookUtils.withCategories(Set.of(new Category("Histoire"), new Category("Romance"))));
         Mockito.when(categoryRepository.findByName("bad")).thenReturn(Optional.empty());
@@ -85,7 +85,7 @@ public class BookServiceMockTest {
     }
 
     @Test
-    public void whenSearchCategories_thenShouldReturnBooksIfCategoryIsFound() {
+    public void whenSearchCategoriesThenShouldReturnBooksIfCategoryIsFound() {
         var books = List.of(MockBookUtils.fromName("Histoire de la france"), MockBookUtils.fromAuthor("Jack Histoire"),
                 MockBookUtils.withCategories(Set.of(new Category("Histoire"), new Category("Romance"))));
         Mockito.when(categoryRepository.findByName("good")).thenReturn(Optional.of(new Category("good")));
@@ -98,7 +98,7 @@ public class BookServiceMockTest {
     }
 
     @Test
-    public void whenSearchAuthors_thenShouldReturnBooks() {
+    public void whenSearchAuthorsThenShouldReturnBooks() {
         var books = List.of(MockBookUtils.fromName("Histoire de la france"), MockBookUtils.fromAuthor("Jack Histoire"),
                 MockBookUtils.withCategories(Set.of(new Category("Histoire"), new Category("Romance"))));
         Mockito.when(bookRepository.findByAuthor_NameContainingIgnoreCase(Mockito.any(String.class))).thenReturn(books);
