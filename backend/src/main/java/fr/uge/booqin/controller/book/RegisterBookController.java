@@ -54,13 +54,13 @@ public class RegisterBookController {
 
     }
 
-    @GetMapping("/register-book-search")
+    @GetMapping("/books/register-book-search")
     public String searchForm(Model model) {
         model.addAttribute("criteria", EMPTY_CRITERIA);
         return "book/register-book-search";
     }
 
-    @PostMapping("/register-book-search")
+    @PostMapping("/books/register-book-search")
     public String processSearchForm(@Valid @ModelAttribute("criteria") BookCriteria criteria, BindingResult result, Model model) {
         if (result.hasErrors()) {
             return "book/register-book-search";
@@ -73,7 +73,7 @@ public class RegisterBookController {
     ///
     /// @param model The model used to store attributes for the view.
     /// @return The view `"book/register-book-form"`.
-    @GetMapping("/register-book-form")
+    @GetMapping("/books/register-book-form")
     public String userForm(Model model) {
         model.addAttribute("bookInfos", EMPTY_BOOK_INFOS);
         return "book/register-book-form";
@@ -118,7 +118,7 @@ public class RegisterBookController {
     /// @param file The uploaded book cover image.
     /// @param model The model for storing attributes.
     /// @return The form view or a redirect to the book details page.
-    @PostMapping("/register-book-form")
+    @PostMapping("/books/register-book-form")
     public String processRegisterForm(@Valid BookInfos bookInfos,
                                       BindingResult result,
                                       @RequestParam("file") MultipartFile file,

@@ -44,9 +44,12 @@ public class RegisterBookControllerTest {
     @MockitoBean
     private BookService bookService;
 
+    private static final String REGISTER_BOOK_SEARCH_ROUTE = "/books/register-book-search";
+    private static final String REGISTER_BOOK_FORM_ROUTE = "/books/register-book-form";
+
     @Test
     public void shouldDisplaySearchForm() throws Exception {
-        mockMvc.perform(get("/register-book-search")
+        mockMvc.perform(get(REGISTER_BOOK_SEARCH_ROUTE)
                         .with(user("testUser").password("password")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("book/register-book-search"))
@@ -56,7 +59,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldProcessSearchFormWithValidData() throws Exception {
-        mockMvc.perform(post("/register-book-search")
+        mockMvc.perform(post(REGISTER_BOOK_SEARCH_ROUTE)
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
@@ -70,7 +73,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectSearchFormWhenInvalidISBN() throws Exception {
-        mockMvc.perform(post("/register-book-search")
+        mockMvc.perform(post(REGISTER_BOOK_SEARCH_ROUTE)
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("isbn", "invalid_isbn"))
@@ -81,7 +84,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldDisplayRegisterBookForm() throws Exception {
-        mockMvc.perform(get("/register-book-form")
+        mockMvc.perform(get(REGISTER_BOOK_FORM_ROUTE)
                         .with(user("testUser").password("password")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("book/register-book-form"))
@@ -90,7 +93,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectRegisterFormWhenMissingTitle() throws Exception {
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("author", "Craig Walls")
@@ -105,7 +108,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectRegisterFormWhenMissingAuthor() throws Exception {
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot in Action")
@@ -120,7 +123,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectRegisterFormWhenMissingPublisher() throws Exception {
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot in Action")
@@ -135,7 +138,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectRegisterFormWhenMissingPublishedYear() throws Exception {
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot in Action")
@@ -150,7 +153,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectRegisterFormWhenMissingPagesCount() throws Exception {
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot in Action")
@@ -165,7 +168,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectRegisterFormWhenMissingAtLeastOneCategory() throws Exception {
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot in Action")
@@ -177,7 +180,7 @@ public class RegisterBookControllerTest {
                 .andExpect(view().name("book/register-book-form"))
                 .andExpect(model().attributeHasFieldErrors("bookInfos", "categories"));
 
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot in Action")
@@ -197,7 +200,7 @@ public class RegisterBookControllerTest {
         for (var i = 0; i < Book.MAX_CATEGORY_NUMBER + 1; i++) {
             categories.add("Category " + i);
         }
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot in Action")
@@ -213,7 +216,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectRegisterFormWhenCategoriesLengthNotInRange() throws Exception {
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot in Action")
@@ -233,7 +236,7 @@ public class RegisterBookControllerTest {
                 "file", "invalid.txt", "text/plain", "invalid content".getBytes()
         );
 
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(invalidFile)
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot in Action")
@@ -262,7 +265,7 @@ public class RegisterBookControllerTest {
         Mockito.doThrow(new MaxUploadSizeExceededException(1024 * 1024))
                 .when(bookService).registerBook(Mockito.any());
 
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile(
                                 "file", "large-image.jpg", "image/jpeg", createValidJpegImage()))
                         .with(user("testUser").password("password"))
@@ -279,7 +282,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectRegisterFormWhenTitleIsBlank() throws Exception {
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", " \t\n\u000B\f\r")
@@ -295,7 +298,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectRegisterFormWhenTitleLengthIsIncorrect() throws Exception {
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "")
@@ -308,7 +311,7 @@ public class RegisterBookControllerTest {
                 .andExpect(view().name("book/register-book-form"))
                 .andExpect(model().attributeHasFieldErrors("bookInfos", "title"));
 
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "a".repeat(Book.MAX_TITLE_LENGTH + 1))
@@ -324,7 +327,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectRegisterFormWhenAuthorIsBlank() throws Exception {
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
@@ -340,7 +343,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectRegisterFormWhenAuthorLengthIsIncorrect() throws Exception {
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
@@ -353,7 +356,7 @@ public class RegisterBookControllerTest {
                 .andExpect(view().name("book/register-book-form"))
                 .andExpect(model().attributeHasFieldErrors("bookInfos", "author"));
 
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
@@ -369,7 +372,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectRegisterFormWhenPublisherIsBlank() throws Exception {
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
@@ -385,7 +388,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectRegisterFormWhenPublisherLengthIsIncorrect() throws Exception {
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
@@ -398,7 +401,7 @@ public class RegisterBookControllerTest {
                 .andExpect(view().name("book/register-book-form"))
                 .andExpect(model().attributeHasFieldErrors("bookInfos", "publisher"));
 
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
@@ -414,7 +417,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectRegisterFormWhenPublishedYearIsNull() throws Exception {
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
@@ -430,7 +433,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectRegisterFormWhenPublishedYearIsNotBetweenRange() throws Exception {
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
@@ -443,7 +446,7 @@ public class RegisterBookControllerTest {
                 .andExpect(view().name("book/register-book-form"))
                 .andExpect(model().attributeHasFieldErrors("bookInfos", "publishedYear"));
 
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
@@ -456,7 +459,7 @@ public class RegisterBookControllerTest {
                 .andExpect(view().name("book/register-book-form"))
                 .andExpect(model().attributeHasFieldErrors("bookInfos", "publishedYear"));
 
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
@@ -474,7 +477,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenPublishedYearOverflow() throws Exception {
         // Spring won't insert the value into the publishedYear field if the value overflow
         // so the publishedYear will be initialized to null (0 if it's an int) and the annotations won't be taken into account
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
@@ -490,7 +493,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectRegisterFormWhenPagesCountIsNotBetweenRange() throws Exception {
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
@@ -503,7 +506,7 @@ public class RegisterBookControllerTest {
                 .andExpect(view().name("book/register-book-form"))
                 .andExpect(model().attributeHasFieldErrors("bookInfos", "pagesCount"));
 
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
@@ -521,7 +524,7 @@ public class RegisterBookControllerTest {
     public void shouldRejectRegisterFormWhenPagesCountOverflow() throws Exception {
         // Spring won't insert the value into the pagesCount field if the value overflow
         // so the pagesCount will be initialized to null (0 if it's an int) and the annotations won't be taken into account
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
@@ -538,7 +541,7 @@ public class RegisterBookControllerTest {
     @Test
     public void shouldRejectRegisterFormWhenInvalidISBNFormat() throws Exception {
         for (var i = 1; i <= 9; i++) {
-            mockMvc.perform(multipart("/register-book-form")
+            mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                             .file(new MockMultipartFile("file", (byte[]) null))
                             .with(user("testUser").password("password"))
                             .param("title", "Spring Boot")
@@ -553,7 +556,7 @@ public class RegisterBookControllerTest {
                     .andExpect(model().attributeHasFieldErrors("bookInfos", "isbn"));
         }
         for (var i = 11; i <= 12; i++) {
-            mockMvc.perform(multipart("/register-book-form")
+            mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                             .file(new MockMultipartFile("file", (byte[]) null))
                             .with(user("testUser").password("password"))
                             .param("title", "Spring Boot")
@@ -571,7 +574,7 @@ public class RegisterBookControllerTest {
 
     @Test
     public void shouldRejectRegisterFormWhenDescriptionLengthIsIncorrect() throws Exception {
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
@@ -597,7 +600,7 @@ public class RegisterBookControllerTest {
         Mockito.when(bookService.findByInfos(bookInfos)).thenReturn(Optional.empty());
         Mockito.when(bookService.registerBook(Mockito.any())).thenReturn(savedBook);
 
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", bookInfos.title())
@@ -621,7 +624,7 @@ public class RegisterBookControllerTest {
         Mockito.when(bookService.findByInfos(bookInfos)).thenReturn(Optional.empty());
         Mockito.when(bookService.registerBook(Mockito.any())).thenReturn(savedBook);
 
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", bookInfos.title())
@@ -645,7 +648,7 @@ public class RegisterBookControllerTest {
         Mockito.when(bookService.findByInfos(bookInfos)).thenReturn(Optional.empty());
         Mockito.when(bookService.registerBook(Mockito.any())).thenReturn(savedBook);
 
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", bookInfos.title())
@@ -669,7 +672,7 @@ public class RegisterBookControllerTest {
         Mockito.when(bookService.findByInfos(bookInfos)).thenReturn(Optional.empty());
         Mockito.when(bookService.registerBook(Mockito.any())).thenReturn(savedBook);
 
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", bookInfos.title())
@@ -697,7 +700,7 @@ public class RegisterBookControllerTest {
 
         Mockito.when(bookService.findByInfos(bookInfos)).thenReturn(Optional.of(existingBook));
 
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", bookInfos.title())
@@ -728,7 +731,7 @@ public class RegisterBookControllerTest {
                 -1, "invalid", "a".repeat(Book.MAX_DESCRIPTION_LENGTH + 1), null, categories);
 
 
-        mockMvc.perform(multipart("/register-book-form")
+        mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
                         .file(new MockMultipartFile("file", (byte[]) null))
                         .with(user("testUser").password("password"))
                         .param("title", bookInfos.title())
