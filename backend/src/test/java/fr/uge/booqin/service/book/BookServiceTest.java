@@ -1,7 +1,6 @@
 package fr.uge.booqin.service.book;
 
 import fr.uge.booqin.controller.book.BookInfos;
-import fr.uge.booqin.repository.book.BookRepository;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;

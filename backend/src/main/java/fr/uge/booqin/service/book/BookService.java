@@ -4,14 +4,11 @@ import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.model.search.Search;
-import fr.uge.booqin.repository.book.AuthorRepository;
 import fr.uge.booqin.repository.book.BookRepository;
-import fr.uge.booqin.repository.book.CategoryRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceUnit;
-import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,12 +16,8 @@ import java.util.*;
 
 /// A service for managing books, including searching, registering, and retrieving books.
 ///
-/// ## Dependencies
-/// - {@link BookRepository} for accessing book data.
-/// - {@link CategoryRepository} for managing book categories.
-/// - {@link AuthorRepository} for handling authors.
-/// - {@link EntityManagerFactory} and {@link EntityManager} for database interactions.
-@AllArgsConstructor
+/// @see BookRepository
+/// @see Book
 @Service
 public class BookService {
     private final BookRepository bookRepository;
@@ -34,6 +27,21 @@ public class BookService {
     private final EntityManagerFactory emf;
     @PersistenceContext
     private final EntityManager em;
+
+    /// Initializes the book service with necessary dependencies.
+    ///
+    /// @param bookRepository The repository for accessing book data.
+    /// @param categoryService the service for managing book categories.
+    /// @param authorService the service for handling book authors.
+    /// @param emf The entity manager factory.
+    /// @param em The entity manager for database interactions.
+    public BookService(BookRepository bookRepository, CategoryService categoryService, AuthorService authorService, EntityManagerFactory emf, EntityManager em) {
+        this.bookRepository = Objects.requireNonNull(bookRepository);
+        this.categoryService = Objects.requireNonNull(categoryService);
+        this.authorService = Objects.requireNonNull(authorService);
+        this.emf = Objects.requireNonNull(emf);
+        this.em = Objects.requireNonNull(em);
+    }
 
     // TODO concurrency (BookServiceWithFailure)
 
