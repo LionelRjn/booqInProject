@@ -2,6 +2,7 @@ package fr.uge.booqin.repository.book;
 
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
+import fr.uge.booqin.model.collection.SmartCollectionCriteria;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -68,4 +69,20 @@ public interface BookRepository extends CrudRepository<Book, Long> {
     List<Book> findByCategoriesIsContaining(Category category);
 
     List<Book> findByTitleContainingIgnoreCase(String title);
+
+    @Query("""
+        SELECT b from Book b LEFT JOIN FETCH b.author LEFT JOIN FETCH b.categories
+        where (:title is null or LOWER(b.title) LIKE LOWER(CONCAT('%', :title, '%')))
+        AND (:authorName is null or LOWER(b.author.name) LIKE LOWER(CONCAT('%',:authorName, '%')))
+        AND (:publisher is null or LOWER(b.publisher) LIKE LOWER(CONCAT('%',:publisher, '%')))
+        AND (:publishedBefore is null or b.publishedYear <= :publishedBefore)
+        AND (:publishedAfter is null or b.publishedYear >= :publishedAfter)
+        AND (:category is null or EXISTS (
+            SELECT 1
+            FROM Category cat
+            WHERE cat MEMBER OF b.categories
+              AND LOWER(cat.name) LIKE LOWER(CONCAT('%', :category, '%'))
+       ))
+    """)
+    List<Book> findByAdvancedSearch(String title, String authorName, String publisher, String category, Integer publishedBefore, Integer publishedAfter);
 }

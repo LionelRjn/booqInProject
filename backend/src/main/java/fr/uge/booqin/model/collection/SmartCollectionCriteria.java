@@ -20,16 +20,16 @@ public record SmartCollectionCriteria(
           String publisher,
           String category) {
 
-    public boolean isTitleCriterionValid() {
+    private boolean isTitleCriterionValid() {
         return title != null && !title.isBlank();
     }
-    public boolean isAuthorNameCriterionValid() {
+    private boolean isAuthorNameCriterionValid() {
         return authorName != null && !authorName.isBlank();
     }
-    public boolean isPublisherCriterionValid() {
+    private boolean isPublisherCriterionValid() {
         return publisher != null && !publisher.isBlank();
     }
-    public boolean isCategoriesNameCriterionValid() {
+    private boolean isCategoriesNameCriterionValid() {
         return category != null && !category.isBlank();
     }
     private boolean isAtLeastOneCriterionValid() {

@@ -30,7 +30,7 @@ public class SmartCollectionController {
         if (bindingResult.hasErrors()) {
             return "collection/smart-collection-form";
         }
-
+        var booksResult = bookService.advancedSearch(criteria);
         return "collection/smart-collection-form";
     }
 }
