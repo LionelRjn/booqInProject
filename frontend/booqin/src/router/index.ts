@@ -8,6 +8,7 @@ import RegisterComponent from "@/components/AuthAndRegister/RegisterComponent.vu
 import ValidateComponent from "@/components/AuthAndRegister/ValidateComponent.vue";
 import AlreadyLoggedComponent from "@/components/AuthAndRegister/AlreadyLoggedComponent.vue";
 import ProfileComponent from "@/components/User/ProfileComponent.vue";
+import SmartCollectionComponent from "@/components/SmartCollectionComponent.vue";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -20,6 +21,7 @@ const router = createRouter({
     { path: '/spa/validate', name: 'validate', component: ValidateComponent },
     { path: '/spa/alreadyLogged', name: 'alreadyLogged', component: AlreadyLoggedComponent },
     { path: '/spa/profile', name: 'profile', component: ProfileComponent },
+    {path: '/spa/smart-collections', name: 'smart-collection', component: SmartCollectionComponent},
     { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound }
   ],
 })
