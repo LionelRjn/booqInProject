@@ -70,6 +70,20 @@ public interface BookRepository extends CrudRepository<Book, Long> {
 
     List<Book> findByTitleContainingIgnoreCase(String title);
 
+    /// <summary>
+    /// Recherche des livres en fonction de critères de recherche avancés.
+    /// Cette méthode effectue une requête complexe pour filtrer les livres en fonction de plusieurs paramètres optionnels.
+    /// </summary>
+    /// <param name="title">Le titre du livre à rechercher (insensible à la casse). Si null, ce critère est ignoré.</param>
+    /// <param name="authorName">Le nom de l'auteur du livre à rechercher (insensible à la casse). Si null, ce critère est ignoré.</param>
+    /// <param name="publisher">L'éditeur du livre à rechercher (insensible à la casse). Si null, ce critère est ignoré.</param>
+    /// <param name="category">La catégorie du livre à rechercher (insensible à la casse). Si null, ce critère est ignoré.</param>
+    /// <param name="publishedBefore">L'année maximale de publication du livre. Si null, ce critère est ignoré.</param>
+    /// <param name="publishedAfter">L'année minimale de publication du livre. Si null, ce critère est ignoré.</param>
+    /// <returns>
+    /// Une liste de livres correspondant aux critères de recherche spécifiés.
+    /// Si aucun critère n'est fourni, tous les livres sont retournés.
+    /// </returns>
     @Query("""
         SELECT b from Book b LEFT JOIN FETCH b.author LEFT JOIN FETCH b.categories
         where (:title is null or LOWER(b.title) LIKE LOWER(CONCAT('%', :title, '%')))

@@ -18,19 +18,37 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 
+/// <summary>
+/// The `SmartCollectionController` class is a Spring MVC controller responsible for handling requests
+/// related to the creation and management of smart collections.
+/// It interacts with services for users to create smart collections based on user-defined criteria.
+/// </summary>
 @AllArgsConstructor
 @Controller
 public class SmartCollectionController {
 
-    private final BookService bookService;
-    private final CollectionService collectionService;
     private final UserService userService;
 
+    /// <summary>
+    /// Handles GET requests to the `/smart-collection` endpoint.
+    /// This method initializes the smart collection creation form and adds a `SmartCollectionCriteria`
+    /// object to the model.
+    /// </summary>
     @GetMapping("/smart-collection")
     public String smartCollectionForm(@ModelAttribute("criteria") SmartCollectionCriteria criteria, Model model) {
         return "collection/smart-collection-form";
     }
 
+    /// <summary>
+    /// Handles POST requests to the `/smart-collection` endpoint.
+    /// This method processes the smart collection creation form, validates the input criteria,
+    /// and creates a smart collection for the authenticated user.
+    /// </summary>
+    /// <returns>
+    /// - Returns the form view if there are validation errors.
+    /// - Redirects to the login page if the user is not authenticated.
+    /// - Redirects back to the smart collection form with a success or error message after processing.
+    /// </returns>
     @PostMapping("/smart-collection")
     public String smartCollectionFormResult(@Valid @ModelAttribute("criteria") SmartCollectionCriteria criteria, BindingResult bindingResult, Model model, RedirectAttributes redirectAttributes, Principal principal) {
         criteria.validate(bindingResult);
