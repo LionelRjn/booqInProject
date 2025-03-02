@@ -1,12 +1,14 @@
 package fr.uge.booqin.service.user;
 
 import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.collection.SmartCollectionCriteria;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.book.BookRepository;
+import fr.uge.booqin.repository.book.LoanRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -36,6 +38,7 @@ public class UserService {
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final UserValidationService userValidationService;
     private final BookRepository bookRepository;
+    private final LoanRepository loanRepository;
 
     /// <summary>
     /// Registers a new user in the system.
@@ -146,13 +149,13 @@ public class UserService {
     /// Adds a collection to a user's list of collections.
     /// </summary>
     /// <exception cref="NullPointerException">Thrown if the username or collection is null.</exception>
-    /// <exception cref="IllegalArgumentException">Thrown if no user is found with the provided username.</exception>
+    /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
     @Transactional
     public void addCollectionToUser(String username, BookCollection collection){
         Objects.requireNonNull(username);
         Objects.requireNonNull(collection);
         var user = userRepository.findByIdFetchCollections(username)
-                .orElseThrow(() -> new IllegalArgumentException("No user with username : " + username));
+                .orElseThrow(() -> new UsernameNotFoundException("No user with username : " + username));
 
         user.getCollections().add(collection);
         collection.setUser(user);
@@ -166,14 +169,14 @@ public class UserService {
     /// The created smart collection.
     /// </returns>
     /// <exception cref="NullPointerException">Thrown if the username or criteria is null.</exception>
-    /// <exception cref="IllegalArgumentException">Thrown if no user is found with the provided username.</exception>
+    /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
     /// <exception cref="EmptySearchException">Thrown if no books match the search criteria.</exception>
     @Transactional
     public BookCollection createSmartCollection(String username, SmartCollectionCriteria criteria) throws EmptySearchException {
         Objects.requireNonNull(username);
         Objects.requireNonNull(criteria);
         var user = userRepository.findByIdFetchCollections(username)
-                .orElseThrow(() -> new IllegalArgumentException("No user with username : " + username));
+                .orElseThrow(() -> new UsernameNotFoundException("No user with username : " + username));
         var collection = new BookCollection();
         var booksResult = bookRepository.findByAdvancedSearch(criteria.title(), criteria.authorName(), criteria.publisher(), criteria.category(), criteria.publishedBefore(), criteria.publishedAfter());
         if (booksResult.isEmpty()) {
@@ -187,5 +190,16 @@ public class UserService {
         userRepository.save(user);
         var collections = user.getCollections();
         return collections.get(collections.size() - 1);
+    }
+
+    /// <summary>
+    /// Retrieve all the Borrowing Requests of the user with given username
+    /// </summary>
+    /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
+    @Transactional
+    public List<Loan> getBorrowingRequests(String username) {
+        Objects.requireNonNull(username);
+        var user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("No user with username : " + username));
+        return loanRepository.findAllByBorrowerIdFetchBook(user.getId());
     }
 }

@@ -18,4 +18,6 @@ public interface UserRepository extends CrudRepository<User, String> {
     Optional<User> findByIdFetchCollections(String username);
 
     Optional<User> findByUsernameIgnoreCase(String username);
+
+    Optional<User> findByUsername(String username);
 }

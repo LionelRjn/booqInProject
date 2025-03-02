@@ -1,6 +1,7 @@
 package fr.uge.booqin.controller.user;
 
 import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.model.book.BorrowingRequestDetailsDTO;
 import fr.uge.booqin.security.JwtService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.user.UserValidationService;
@@ -33,7 +34,15 @@ public class UserController {
         return "redirect:/login";
     }
 
-
+    @GetMapping("/borrowing-requests")
+    public String getBorrowingRequests(@AuthenticationPrincipal User user, Model model) {
+        if (user == null) {
+            return "redirect:/login";
+        }
+        var borrowingRequests = userService.getBorrowingRequests(user.getUsername()).stream().map(BorrowingRequestDetailsDTO::from).toList();
+        model.addAttribute("borrowingRequests", borrowingRequests);
+        return "user/borrowing-requests";
+    }
 
 
 
