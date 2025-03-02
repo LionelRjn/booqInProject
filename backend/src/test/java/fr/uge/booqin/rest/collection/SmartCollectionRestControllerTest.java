@@ -50,7 +50,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ExtendWith(MockitoExtension.class)
 public class SmartCollectionRestControllerTest {
 
     @Autowired
@@ -62,7 +61,7 @@ public class SmartCollectionRestControllerTest {
     @InjectMocks
     private SmartCollectionRestController smartCollectionRestController;
 
-    private ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     // Test for POST /api/v1/smart-collection with valid criteria and authenticated user
     @Test
