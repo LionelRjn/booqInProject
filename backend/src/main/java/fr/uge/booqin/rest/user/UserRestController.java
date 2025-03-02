@@ -2,6 +2,7 @@ package fr.uge.booqin.rest.user;
 
 import fr.uge.booqin.model.book.BorrowingRequestDetailsDTO;
 import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.model.book.BorrowingRequestsResponseDTO;
 import fr.uge.booqin.model.user.UserDetailsDTO;
 import fr.uge.booqin.security.JwtService;
 import fr.uge.booqin.service.user.UserService;
@@ -48,10 +49,10 @@ public class UserRestController {
     /// Thrown with status `HttpStatus.UNAUTHORIZED` if the user is not authenticated.
     /// </exception>
     @GetMapping("/borrowing-requests")
-    public List<BorrowingRequestDetailsDTO> getBorrowingRequests(@AuthenticationPrincipal User user) {
+    public BorrowingRequestsResponseDTO getBorrowingRequests(@AuthenticationPrincipal User user) {
         if (user == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized");
         }
-        return userService.getBorrowingRequests(user.getUsername()).stream().map(BorrowingRequestDetailsDTO::from).toList();
+        return new BorrowingRequestsResponseDTO( userService.getBorrowingRequests(user.getUsername()).stream().map(BorrowingRequestDetailsDTO::from).toList());
     }
 }
