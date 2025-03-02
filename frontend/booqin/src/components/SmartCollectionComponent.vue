@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import { reactive, ref } from 'vue';
+import {reactive, type Ref, ref} from 'vue';
 import {API_SMART_COLLECTION, SPA_COLLECTION_DETAILS} from "@/url.ts";
 import {useRouter} from "vue-router";
 
@@ -26,7 +26,7 @@ const criteria = reactive<SmartCollectionCriteria>({
 })
 
 const router = useRouter();
-const errors = ref<Partial<SmartCollectionCriteria>>({});
+const errors : Ref<string[], string[]> = ref([]);
 const collectionId = ref('')
 const collectionName = ref('')
 
@@ -34,9 +34,59 @@ const closeToast = (id:string) => {
   let toast = document.getElementById(id);
   toast?.classList.replace("visible", "hidden");
 }
+const isTitleCriterionValid = () : boolean => {
+  return criteria.title != null && criteria.title.length > 0;
+}
+const isAuthorNameCriterionValid = () :boolean =>{
+  return criteria.authorName != null && criteria.authorName.length > 0;
+}
+const isPublisherCriterionValid = () : boolean => {
+  return criteria.publisher != null && criteria.publisher.length > 0;
+}
+const isCategoriesNameCriterionValid = () :boolean => {
+  return criteria.category != null && criteria.category.length > 0;
+}
+const  isAtLeastOneCriterionValid = () :boolean => {
+  return isTitleCriterionValid() || isAuthorNameCriterionValid() || isPublisherCriterionValid() || isCategoriesNameCriterionValid();
+}
+
+const  datesAreValid = () : boolean => {
+  if (criteria.publishedBefore != null) {
+    if (criteria.publishedAfter != null) {
+      return criteria.publishedBefore > criteria.publishedAfter;
+    } else {
+      return criteria.publishedBefore > 0;
+    }
+  }
+  if (criteria.publishedAfter != null) {
+    return criteria.publishedAfter > 0;
+  }
+  return false;
+}
+
+const validate = () => {
+  if (!isAtLeastOneCriterionValid() && criteria.publishedAfter == null && criteria.publishedBefore == null) {
+    errors.value.push("At least one Criterion must be filled in");
+    return;
+  }
+  if (isAtLeastOneCriterionValid()) {
+    return;
+  }
+  if (!datesAreValid()) {
+    errors.value.push("Dates are contradictory with each other");
+  }
+}
 
 const onFormSubmit = (e : Event) => {
+  errors.value = []
   e.preventDefault()
+  if (criteria.collectionName.length == 0) {
+    errors.value.push("Collection Name can't be empty")
+  }
+  validate()
+  if (errors.value.length > 0) return;
+
+
   fetch(API_SMART_COLLECTION, {
     method: "POST",
     headers: {"Content-Type": "application/json" },
@@ -66,42 +116,41 @@ const onFormSubmit = (e : Event) => {
       <form action="#" @submit="onFormSubmit" method="post">
         <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
 
+          <div v-if="errors.length">
+            <ul>
+              <li v-for="error in errors" style="color: red">{{ error }}</li>
+            </ul>
+          </div>
+
           <div class="sm:col-span-2">
             <label for="collectionname" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('smartcollection.form.smartcollectionname') }}</label>
-            <input id="collectionname" type="text" v-model="criteria.collectionName" name="collectionname" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
-            <p v-if="errors.collectionName" class="mt-2 text-sm text-red-600 dark:text-red-500"> {{ errors.collectionName}}</p>
+            <input id="collectionname" type="text" v-model="criteria.collectionName" name="collectionname" class="required bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
           </div>
           <div class="sm:col-span-2">
             <label for="title" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('smartcollection.form.title') }}</label>
             <input id="title" type="text" v-model="criteria.title" name="title" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
-            <p v-if="errors.title" class="mt-2 text-sm text-red-600 dark:text-red-500"> {{ errors.title}}</p>
           </div>
           <div class="sm:col-span-2">
             <label for="authorName" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('smartcollection.form.authorName') }}</label>
             <input id="authorName" type="text" v-model="criteria.authorName" name="authorName" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
-            <p v-if="errors.authorName" class="mt-2 text-sm text-red-600 dark:text-red-500"> {{ errors.authorName}}</p>
           </div>
           <div class="sm:col-span-2">
             <label for="publisher" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('smartcollection.form.publisher') }}</label>
             <input id="publisher" type="text" v-model="criteria.publisher" name="publisher" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
-            <p v-if="errors.publisher" class="mt-2 text-sm text-red-600 dark:text-red-500"> {{ errors.publisher}}</p>
           </div>
 
           <div class="sm:col-span-2">
             <label for="category" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('smartcollection.form.category') }}</label>
             <input id="category" type="text" v-model="criteria.category" name="category" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
-            <p v-if="errors.category" class="mt-2 text-sm text-red-600 dark:text-red-500"> {{ errors.category}}</p>
           </div>
 
           <div class="w-full">
             <label for="publishedAfter" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('smartcollection.form.publishedAfter') }}</label>
             <input id="publishedAfter" type="text" v-model="criteria.publishedAfter" name="publishedAfter" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
-            <p v-if="errors.publishedAfter" class="mt-2 text-sm text-red-600 dark:text-red-500"> {{ errors.publishedAfter}}</p>
           </div>
           <div class="w-full">
             <label for="publishedBefore" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('smartcollection.form.publishedBefore') }}</label>
             <input id="publishedBefore" type="text" v-model="criteria.publishedBefore" name="publishedBefore" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
-            <p v-if="errors.publishedBefore" class="mt-2 text-sm text-red-600 dark:text-red-500"> {{ errors.publishedBefore}}</p>
           </div>
         </div>
 
