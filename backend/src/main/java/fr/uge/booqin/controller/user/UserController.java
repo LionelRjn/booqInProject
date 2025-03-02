@@ -11,6 +11,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+/// <summary>
+/// The `UserController` class is a Spring MVC controller responsible for handling specific to user requests.
+/// </summary>
 @AllArgsConstructor
 @Controller
 public class UserController {
@@ -19,12 +22,13 @@ public class UserController {
     private final JwtService jwtService;
 
 
-    /**
-     * Displays the user validation page.
-     *
-     * @param model The model for the view.
-     * @return The user validation view.
-     */
+    /// <summary>
+    /// Displays the user profile page for the authenticated user.
+    /// </summary>
+    /// <returns>
+    /// - The view "user/profile" if the user is authenticated.
+    /// - A redirect to the login page if the user is not authenticated.
+    /// </returns>
     @GetMapping("/profile")
     public String getUserDetails(@AuthenticationPrincipal User user, Model model) {
         if (user != null) {
@@ -34,6 +38,13 @@ public class UserController {
         return "redirect:/login";
     }
 
+    /// <summary>
+    /// Displays the borrowing requests page for the authenticated user.
+    /// </summary>
+    /// <returns>
+    /// - The view "user/borrowing-requests" if the user is authenticated.
+    /// - A redirect to the login page if the user is not authenticated.
+    /// </returns>
     @GetMapping("/borrowing-requests")
     public String getBorrowingRequests(@AuthenticationPrincipal User user, Model model) {
         if (user == null) {
@@ -43,7 +54,4 @@ public class UserController {
         model.addAttribute("borrowingRequests", borrowingRequests);
         return "user/borrowing-requests";
     }
-
-
-
 }

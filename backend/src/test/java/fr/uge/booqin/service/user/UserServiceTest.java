@@ -1,6 +1,7 @@
 package fr.uge.booqin.service.user;
 
 
+import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
@@ -9,6 +10,7 @@ import fr.uge.booqin.model.collection.SmartCollectionCriteria;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.model.search.SearchCriteria;
 import fr.uge.booqin.repository.book.BookRepository;
+import fr.uge.booqin.repository.book.LoanRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockCollectionUtils;
@@ -24,6 +26,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.time.Instant;
@@ -49,6 +52,9 @@ class UserServiceTest {
 
     @Mock
     private BookRepository bookRepository;
+
+    @Mock
+    private LoanRepository loanRepository;
 
     @InjectMocks
     private UserService userService;
@@ -351,5 +357,40 @@ class UserServiceTest {
         boolean result = userService.userValidations("expiredCode");
 
         Assertions.assertFalse(result);
+    }
+
+
+    @Test
+    public void whenGetBorrowingRequests_WithNullUsername_ThenThrowException() {
+        NullPointerException exception = assertThrows(NullPointerException.class, () -> {
+            userService.getBorrowingRequests(null);
+        });
+        Mockito.verifyNoInteractions(loanRepository);
+        Mockito.verifyNoInteractions(userRepository);
+    }
+
+    @Test
+    public void whenGetBorrowingRequests_WithInvalidUsername_ThenThrowException() {
+        Mockito.when(userRepository.findByUsername(Mockito.anyString())).thenReturn(Optional.empty());
+        assertThrows(UsernameNotFoundException.class, () -> {
+            userService.getBorrowingRequests("invalid username");
+        });
+        Mockito.verifyNoInteractions(loanRepository);
+    }
+
+
+    @Test
+    public void whenGetBorrowingRequests_WithValidUsername_ThenReturnBorrowingRequests() {
+        var user = MockUserUtils.withUsername("validUser");
+        user.setId(1L);
+        Mockito.when(userRepository.findByUsername(Mockito.anyString())).thenReturn(Optional.of(user));
+        var loan = new Loan();
+        var loan2 = new Loan();
+        Mockito.when(loanRepository.findAllByBorrowerIdFetchBook(Mockito.anyLong())).thenReturn(List.of(loan, loan2));
+        assertDoesNotThrow(() -> {
+            var result = userService.getBorrowingRequests("validUser");
+            assertEquals(2, result.size());
+            assertTrue(result.containsAll(List.of(loan, loan2)));
+        });
     }
 }
