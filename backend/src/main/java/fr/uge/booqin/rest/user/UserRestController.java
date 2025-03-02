@@ -1,8 +1,8 @@
 package fr.uge.booqin.rest.user;
 
 import fr.uge.booqin.model.book.BorrowingRequestDetailsDTO;
-import fr.uge.booqin.model.user.UserDetailsDTO;
 import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.model.user.UserDetailsDTO;
 import fr.uge.booqin.security.JwtService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.user.UserValidationService;
@@ -14,7 +14,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 /// <summary>
 /// The `UserRestController` class is a REST controller responsible for handling user specific API requests.

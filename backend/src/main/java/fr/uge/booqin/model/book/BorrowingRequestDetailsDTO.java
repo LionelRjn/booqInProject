@@ -1,8 +1,6 @@
 package fr.uge.booqin.model.book;
 
 import fr.uge.booqin.hibernate.entity.book.Loan;
-import fr.uge.booqin.hibernate.entity.user.User;
-import fr.uge.booqin.model.search.LazyBase64BookDTO;
 import fr.uge.booqin.model.user.UserDetailsDTO;
 
 import java.time.LocalDateTime;
