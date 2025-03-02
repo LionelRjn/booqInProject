@@ -10,17 +10,10 @@ import org.springframework.web.bind.annotation.*;
 import fr.uge.booqin.model.search.*;
 import org.springframework.web.server.ResponseStatusException;
 
-/// # Search REST Controller
-///
-/// This REST controller provides an API endpoint to perform searches across books, collections, and users.
-///
-/// ## Endpoints
-///
-/// - `POST /api/v1/search`: Performs a search based on the provided content and criteria.
-///
-/// If the request is invalid, a `ResponseStatusException` is thrown with an HTTP 400 status.
-///
-
+/// <summary>
+/// The `SearchRestController` class is a REST controller that provides an API endpoint
+/// to perform searches across books, collections, and users.
+/// </summary>
 @RestController
 @AllArgsConstructor
 @RequestMapping("/api/v1")
@@ -30,6 +23,16 @@ public class SearchRestController {
     private final CollectionService collectionService;
     private final UserService userService;
 
+    /// <summary>
+    /// Handles POST requests to the `/api/v1/search` endpoint.
+    /// This method performs a search across books, collections, and users based on the provided search criteria.
+    /// </summary>
+    /// <returns>
+    /// A `SearchResult` object containing the search results for books, collections, and users.
+    /// </returns>
+    /// <exception cref="ResponseStatusException">
+    /// Thrown with status `HttpStatus.BAD_REQUEST` if the search object is null.
+    /// </exception>
     @PostMapping("search")
     public SearchResult search(@Valid @RequestBody Search search) {
         if (search == null) {
