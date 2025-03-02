@@ -1,8 +1,9 @@
 <script setup lang="ts">
 
 import { reactive, ref } from 'vue';
-import {API_REGISTER_BOOK, API_URL, SPA_BOOK_DETAILS} from "@/url.ts";
+import {API_SMART_COLLECTION} from "@/url.ts";
 import {useRouter} from "vue-router";
+
 
 interface SmartCollectionCriteria {
   collectionName: string,
@@ -26,10 +27,11 @@ const criteria = reactive<SmartCollectionCriteria>({
 
 const router = useRouter();
 const errors = ref<Partial<SmartCollectionCriteria>>({});
+const collectionId = ref('')
 
 const onFormSubmit = (e : Event) => {
   e.preventDefault()
-  fetch(API_URL + "search", {
+  fetch(API_SMART_COLLECTION, {
     method: "POST",
     headers: {"Content-Type": "application/json" },
     body: JSON.stringify(criteria)
@@ -37,9 +39,9 @@ const onFormSubmit = (e : Event) => {
       .then(resp => resp.json())
       .then(data => {
         if (data.created) {
-
+          console.log("Created : " + data)
         } else {
-
+          console.log("Not Created : " + data)
         }
       })
 }
@@ -98,15 +100,8 @@ const onFormSubmit = (e : Event) => {
       </form>
     </div>
 
-    <div th:if="${errorMessage}" class="alert alert-success" style="padding-top: 10px; padding-bottom: 10px; color: white">
-      <p>{{ $t('smartcollection.creation.error')}}</p>
-    </div>
-
-    <div th:if="${successMessage}" class="alert alert-success" style="padding-top: 10px; padding-bottom: 10px; color: white">
-      <a th:href="${successMessage}"> {{ $t('smartcollection.creation.success')}}</a>
-    </div>
-
   </section>
+
 </template>
 
 <style scoped>

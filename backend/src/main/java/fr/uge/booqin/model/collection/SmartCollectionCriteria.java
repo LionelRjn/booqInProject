@@ -52,6 +52,16 @@ public record SmartCollectionCriteria(
         return false;
     }
 
+    public boolean isValid() {
+        if (!isAtLeastOneCriterionValid() && publishedAfter == null && publishedBefore == null) {
+            return false;
+        }
+        if (isAtLeastOneCriterionValid()) {
+            return true;
+        }
+        return datesAreValid();
+    }
+
     public void validate(BindingResult bindingResult) {
         if (!isAtLeastOneCriterionValid() && publishedAfter == null && publishedBefore == null) {
             bindingResult.rejectValue("title", "smartcollection.errors.atLeastOneCriterion");

@@ -21,7 +21,7 @@ const router = createRouter({
     { path: '/spa/validate', name: 'validate', component: ValidateComponent },
     { path: '/spa/alreadyLogged', name: 'alreadyLogged', component: AlreadyLoggedComponent },
     { path: '/spa/profile', name: 'profile', component: ProfileComponent },
-    {path: '/spa/smart-collections', name: 'smart-collection', component: SmartCollectionComponent},
+    { path: '/spa/smart-collection', name: 'smart-collection', component: SmartCollectionComponent},
     { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound }
   ],
 })
