@@ -112,7 +112,7 @@ const onFormSubmit = (e : Event) => {
 <template>
 
   <section class="bg-white dark:bg-gray-900">
-    <div class="py-8 px-4 mx-auto max-w-2xl lg:py-16">
+    <div class="py-8 px-4 mx-auto max-w-2xl lg:py-41">
       <form action="#" @submit="onFormSubmit" method="post">
         <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
 
