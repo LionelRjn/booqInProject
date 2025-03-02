@@ -1,12 +1,16 @@
 package fr.uge.booqin.service.user;
 
 
+import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.hibernate.entity.user.UserValidation;
+import fr.uge.booqin.model.collection.SmartCollectionCriteria;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.model.search.SearchCriteria;
+import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.user.UserRepository;
+import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockCollectionUtils;
 import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Assertions;
@@ -26,6 +30,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
 
@@ -40,6 +46,9 @@ class UserServiceTest {
 
     @Mock
     private Authentication authentication;
+
+    @Mock
+    private BookRepository bookRepository;
 
     @InjectMocks
     private UserService userService;
@@ -64,7 +73,7 @@ class UserServiceTest {
         var result = userService.search(search);
         Mockito.verifyNoInteractions(userValidationService);
         Assertions.assertFalse(result.isEmpty());
-        Assertions.assertEquals(users, result);
+        assertEquals(users, result);
     }
 
     @Test
@@ -76,7 +85,7 @@ class UserServiceTest {
         var result = userService.search(search);
         Mockito.verifyNoInteractions(userValidationService);
         Assertions.assertFalse(result.isEmpty());
-        Assertions.assertEquals(users, result);
+        assertEquals(users, result);
     }
 
     @Test
@@ -124,8 +133,62 @@ class UserServiceTest {
         userService.addCollectionToUser(username, collection);
 
         Assertions.assertTrue(user.getCollections().contains(collection));
-        Assertions.assertEquals(user, collection.getUser());
+        assertEquals(user, collection.getUser());
         Mockito.verify(userRepository).save(user);
+    }
+
+    @Test
+    public void whenCreateSmartCollection_thenCollectionShouldBeAdded() {
+        SmartCollectionCriteria criteria = new SmartCollectionCriteria(
+                "Java", "Java", "John Doe",  2020, 2010, "Tech Publisher", "Programming"
+        );
+        var username = "toto";
+        var user = MockUserUtils.withUsername(username);
+        var book = MockBookUtils.fromName("Java Programming");
+        Mockito.when(userRepository.findByIdFetchCollections(username)).thenReturn(Optional.of(user));
+        Mockito.when(bookRepository.findByAdvancedSearch(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(List.of(book));
+        assertDoesNotThrow(() -> {
+            var col = userService.createSmartCollection(username, criteria);
+            Mockito.verify(userRepository).save(user);
+            Assertions.assertTrue(user.getCollections().contains(col));
+        });
+    }
+
+    @Test
+    public void whenCreateSmartCollection_thenCollectionShouldNotBeAddedIfSearchIsEmpty() {
+        SmartCollectionCriteria criteria = new SmartCollectionCriteria(
+                "Java", "Java", "John Doe",  2020, 2010, "Tech Publisher", "Programming"
+        );
+        var username = "toto";
+        var user = MockUserUtils.withUsername(username);
+        Mockito.when(userRepository.findByIdFetchCollections(username)).thenReturn(Optional.of(user));
+        Mockito.when(bookRepository.findByAdvancedSearch(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(List.of());
+        assertThrows(EmptySearchException.class, () -> userService.createSmartCollection(username, criteria));
+        Mockito.verify(userRepository, Mockito.never()).save(Mockito.any());
+    }
+
+    @Test
+    public void whenCreateSmartCollection_WithNullUsername_ThenThrowException() {
+        SmartCollectionCriteria criteria = new SmartCollectionCriteria(
+                "Java", "Java", "John Doe",  2020, 2010, "Tech Publisher", "Programming"
+        );
+
+        NullPointerException exception = assertThrows(NullPointerException.class, () -> {
+            userService.createSmartCollection(null, criteria);
+        });
+        Mockito.verifyNoInteractions(bookRepository);
+        Mockito.verifyNoInteractions(userRepository);
+    }
+
+    @Test
+    public void whenCreateSmartCollection_WithNullCriteria_ThenThrowException() {
+        String username = "testUser";
+
+        NullPointerException exception = assertThrows(NullPointerException.class, () -> {
+            userService.createSmartCollection(username, null);
+        });
+        Mockito.verifyNoInteractions(bookRepository);
+        Mockito.verifyNoInteractions(userRepository);
     }
 
 
@@ -181,7 +244,7 @@ class UserServiceTest {
         userService.registerUser(user);
 
         Assertions.assertNotEquals("password123", user.getPassword()); // Vérifie que le mot de passe est encodé
-        Assertions.assertEquals(Authority.AuthorityLevel.USER, user.getAuthority().getAuthorityLevel());
+        assertEquals(Authority.AuthorityLevel.USER, user.getAuthority().getAuthorityLevel());
 
         Mockito.verify(userRepository).save(user);
         Mockito.verify(userValidationService).registerValidation(user);
@@ -213,7 +276,7 @@ class UserServiceTest {
         Optional<User> result = userService.findByUsername("existingUser");
 
         Assertions.assertTrue(result.isPresent());
-        Assertions.assertEquals("existingUser", result.get().getUsername());
+        assertEquals("existingUser", result.get().getUsername());
     }
 
     @Test
@@ -235,7 +298,7 @@ class UserServiceTest {
         Optional<User> result = userService.findByMail("test@example.com");
 
         Assertions.assertTrue(result.isPresent());
-        Assertions.assertEquals("test@example.com", result.get().getEmail());
+        assertEquals("test@example.com", result.get().getEmail());
     }
 
     @Test
