@@ -90,8 +90,50 @@
                 <span th:text="${collection.title}" class="text-gray-800"></span>
             </label>
         </div>
-<!--        <button onclick="toggleModal()" class="mt-4 bg-gray-600 text-white px-4 py-2 rounded">Fermer</button>-->
+        <a th:href="@{'/create-new-collection-and-add-a-book-to-it/' + ${book.id}}" class="mt-2 bg-green-600 text-white px-4 py-2 rounded">+ Nouvelle collection</a>
         <a th:href="@{/books/{id}(id=${book.id})}" class="mt-4 bg-gray-600 text-white px-4 py-2 rounded">Fermer</a>
+    </div>
+</div>
+
+<!-- Modal de création de collection -->
+<div id="newCollectionModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center" th:if="${newCollection}">
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        var hasErrors = /*[[${hasErrors}]]*/ false;
+        if (hasErrors) {
+            document.getElementById("newCollectionModal").classList.remove("hidden");
+        }
+        /*]]>*/
+    </script>
+
+    <div class="bg-white p-6 rounded-lg shadow-lg w-96">
+        <h2 class="text-xl font-bold mb-4">Créer une nouvelle collection</h2>
+        <form th:action="@{'/create-new-collection-and-add-a-book-to-it/' + ${book.id}}" method="post" th:object="${newCollection}">
+            <div>
+                <label for="title">Titre :</label>
+                <input type="text" id="title" th:field="*{title}" placeholder="Entrez le titre">
+                <span th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+            </div>
+
+            <div>
+                <label for="description">Description :</label>
+                <textarea id="description" th:field="*{description}" placeholder="Entrez la description"></textarea>
+                <span th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+            </div>
+
+            <div>
+                <label for="visibility">Visibilité :</label>
+                <select id="visibility" th:field="*{visible}">
+                    <option value="true">Publique</option>
+                    <option value="false" selected>Privée</option>
+                </select>
+                <span th:if="${#fields.hasErrors('visible')}" th:errors="*{visible}"></span>
+            </div>
+            <div class="flex justify-end gap-2">
+                <a th:href="@{/books/{id}(id=${book.id})}" class="bg-gray-600 text-white px-4 py-2 rounded">Annuler</a>
+                <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Créer</button>
+            </div>
+        </form>
     </div>
 </div>
 </body>

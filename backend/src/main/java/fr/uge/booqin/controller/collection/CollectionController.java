@@ -143,4 +143,30 @@ public class CollectionController {
         model.addAttribute("collection", collection);
         return "collection/collection-details";
     }
+
+    @GetMapping("/create-new-collection-and-add-a-book-to-it/{bookId}")
+    public String createCollectionAndAddABook(@PathVariable("bookId") long bookId, Model model, Principal principal, RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("newCollection", new BookCollection());
+        return "redirect:/books/" + bookId;
+    }
+
+    @PostMapping("/create-new-collection-and-add-a-book-to-it/{bookId}")
+    public String createCollectionAndAddABookProcess(@Valid @ModelAttribute("newCollection") BookCollection newCollection, BindingResult bindingResult, @PathVariable("bookId") long bookId, Model model, Principal principal, HttpServletRequest request, RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("hasErrors", true);
+            redirectAttributes.addFlashAttribute("newCollection", newCollection);
+            redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.newCollection", bindingResult);
+            return "redirect:/books/"+ bookId;
+        }
+        var username = principal.getName();
+
+        try{
+            var c = collectionRepository.save(newCollection);
+            userService.addCollectionToUser(username, newCollection);
+            collectionService.addBookToCollection(c.getId(), bookId);
+        } catch (IllegalArgumentException e){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        }
+        return "redirect:/books/"+ bookId;
+    }
 }
