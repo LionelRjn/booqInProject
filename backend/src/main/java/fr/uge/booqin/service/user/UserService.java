@@ -81,6 +81,7 @@ public class UserService {
      * @return An {@code Optional<User>} containing the user if found, otherwise empty.
      * @throws NullPointerException if the username is null.
      */
+    @Transactional
     public Optional<User> findByUsername(String username) {
         Objects.requireNonNull(username);
         return userRepository.findByUsernameIgnoreCase(username);
@@ -93,6 +94,7 @@ public class UserService {
      * @return An {@code Optional<User>} containing the user if found, otherwise empty.
      * @throws NullPointerException if the email is null.
      */
+    @Transactional
     public Optional<User> findByMail(String email) {
         Objects.requireNonNull(email);
         return userRepository.findByEmail(email);

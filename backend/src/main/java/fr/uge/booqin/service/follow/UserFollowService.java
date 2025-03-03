@@ -9,6 +9,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @AllArgsConstructor
 @Service
@@ -36,4 +39,13 @@ public class UserFollowService {
     public boolean isFollowing(User user, User followed) {
         return userFollowRepository.existsByUserAndEntity(user, followed);
     }
+
+    @Transactional
+    public Set<User> findFollows(User user) {
+        return userFollowRepository.findAllByUser(user)
+                .stream()
+                .map(UserFollow::getEntity)
+                .collect(Collectors.toSet());
+    }
+
 }

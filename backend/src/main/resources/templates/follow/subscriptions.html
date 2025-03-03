@@ -1,0 +1,97 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Mes Abonnements</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        function switchTab(tabId) {
+            const tabs = document.querySelectorAll('.tab-item');
+            const sections = document.querySelectorAll('.subscription-section');
+
+            tabs.forEach(tab => tab.classList.remove('font-bold', 'border-b-2', 'border-blue-500'));
+            sections.forEach(section => section.style.display = 'none');
+
+            document.getElementById(tabId).style.display = 'block';
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('font-bold', 'border-b-2', 'border-blue-500');
+        }
+    </script>
+</head>
+<body>
+
+<div th:insert="~{/navbar::navbar}"></div>
+
+<h1 class="text-3xl font-bold mb-6 text-center">Mes Abonnements</h1>
+
+<!-- Onglets (Utilisateurs, Livres, Collections) -->
+<div class="flex justify-center mb-6 border-b">
+    <button class="tab-item px-4 py-2 cursor-pointer"
+            data-tab="users-section"
+            onclick="switchTab('users-section')">
+        Utilisateurs
+    </button>
+    <button class="tab-item px-4 py-2 cursor-pointer"
+            data-tab="books-section"
+            onclick="switchTab('books-section')">
+        Livres
+    </button>
+    <button class="tab-item px-4 py-2 cursor-pointer"
+            data-tab="collections-section"
+            onclick="switchTab('collections-section')">
+        Collections
+    </button>
+</div>
+
+<!-- Section : Utilisateurs suivis -->
+<div id="users-section" class="subscription-section" style="display: block;">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div th:each="user : ${followedUsers}" class="bg-white rounded-lg shadow-md p-4 border">
+            <a th:href="@{/user/{username}(username=${user.username})}" class="text-xl font-semibold mb-2 text-blue-600 hover:underline" th:text="${user.username}"></a>
+            <p class="text-gray-600" th:text="${user.firstname} + ' ' + ${user.lastname}">Nom complet</p>
+        </div>
+        <div th:if="${followedUsers.isEmpty()}" class="text-gray-600 text-center col-span-full">
+            Vous ne suivez aucun utilisateur pour le moment.
+        </div>
+    </div>
+</div>
+
+<!-- Section : Livres suivis -->
+<div id="books-section" class="subscription-section hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div th:each="book : ${followedBooks}" class="bg-white rounded-lg shadow-md p-4 border">
+            <a th:href="@{/book/{id}(id=${book.id})}" class="text-xl font-semibold mb-2 text-blue-600 hover:underline" th:text="${book.title}"></a>
+            <p class="text-gray-600" th:text="${book.author.username}">Auteur du livre</p>
+            <img th:if="${book.cover}" th:src="${book.cover}" alt="Couverture du livre" class="mt-2 w-full h-48 object-cover">
+        </div>
+        <div th:if="${followedBooks.isEmpty()}" class="text-gray-600 text-center col-span-full">
+            Vous ne suivez aucun livre pour le moment.
+        </div>
+    </div>
+</div>
+
+<!-- Section : Collections suivies -->
+<div id="collections-section" class="subscription-section hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div th:each="collection : ${followedCollections}" class="bg-white rounded-lg shadow-md p-4 border">
+            <a th:href="@{/collection/{id}(id=${collection.id})}" class="text-xl font-semibold mb-2 text-blue-600 hover:underline" th:text="${collection.title}"></a>
+            <p class="text-gray-600" th:text="${collection.description}">Description de la collection</p>
+            <span class="text-sm font-medium"
+                  th:text="${collection.visible} ? 'Publique' : 'Privée'"
+                  th:classappend="${collection.visible} ? 'text-green-500' : 'text-red-500'">
+            </span>
+            <p class="text-gray-600" th:text="'Propriétaire : ' + ${collection.owner.username}"></p>
+            <div class="mt-4">
+                <h4 class="font-semibold">Livres dans cette collection :</h4>
+                <ul>
+                    <li th:each="book : ${collection.books}" th:text="${book.title}"></li>
+                </ul>
+            </div>
+        </div>
+        <div th:if="${followedCollections.isEmpty()}" class="text-gray-600 text-center col-span-full">
+            Vous ne suivez aucune collection pour le moment.
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
