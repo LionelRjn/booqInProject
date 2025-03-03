@@ -1,5 +1,6 @@
 package fr.uge.booqin.controller.follow;
 
+import fr.uge.booqin.hibernate.entity.follow.UserFollow;
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.collection.CollectionDTO;
 import fr.uge.booqin.model.user.UserDetailsDTO;
@@ -41,13 +42,15 @@ public class SubscriptionController {
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
 
 
+        System.out.println("fiurhsdfffffffffffffffffffffffffffffffffffffffn   : " + user.getUsername());
         // Convertir l'utilisateur en DTO
         var userDetailsDTO = UserDetailsDTO.from(user);
-
+        //System.out.println("ieufgcizuefgiuzegfizeugfiugezigfi "+user.getFollowingUsers().stream().map(::toString).collect(Collectors.joining(",")));
         // Récupérer les utilisateurs suivis et les convertir en DTOs
         var followedUsers = userFollowService.findFollows(user).stream()
                 .map(UserDetailsDTO::from)
-                .collect(Collectors.toList());
+                .toList();
+
 
         // Récupérer les livres suivis et les convertir en DTOs
         var followedBooks = bookFollowService.findFollows(user).stream()

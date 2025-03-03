@@ -33,4 +33,6 @@ public class UserFollow {
         this.entity = followed;
         this.followedAt = LocalDateTime.now();
     }
+
+
 }
