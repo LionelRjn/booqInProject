@@ -1,6 +1,5 @@
 package fr.uge.booqin.service.user;
 
-import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.Authority;
@@ -23,7 +22,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /// <summary>
 /// The `UserService` class provides business logic for user-related operations,
@@ -193,6 +191,17 @@ public class UserService {
     }
 
     /// <summary>
+    /// Retrieve all the Borrowings of the user with given username
+    /// </summary>
+    /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
+    @Transactional
+    public List<Loan> getBorrowings(String username) {
+        Objects.requireNonNull(username);
+        var user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("No user with username : " + username));
+        return loanRepository.findAllByBorrowerIdFetchBookAndOwner(user.getId());
+    }
+
+    /// <summary>
     /// Retrieve all the Borrowing Requests of the user with given username
     /// </summary>
     /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
@@ -200,6 +209,6 @@ public class UserService {
     public List<Loan> getBorrowingRequests(String username) {
         Objects.requireNonNull(username);
         var user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("No user with username : " + username));
-        return loanRepository.findAllByBorrowerIdFetchBook(user.getId());
+        return loanRepository.findAllByOwnerIdFetchBookAndBorrower(user.getId());
     }
 }

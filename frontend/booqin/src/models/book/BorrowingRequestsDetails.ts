@@ -6,7 +6,7 @@ export interface BorrowingRequestsResponse {
 
 export interface BorrowingRequestsDetails {
     id: number,
-    owner: UserDetails,
+    borrower: UserDetails,
     bookName: string,
     loanStatus: LoanStatus,
     paymentType: PaymentType,

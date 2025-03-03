@@ -1,7 +1,8 @@
 package fr.uge.booqin.controller.user;
 
 import fr.uge.booqin.hibernate.entity.user.User;
-import fr.uge.booqin.model.book.BorrowingRequestDetailsDTO;
+import fr.uge.booqin.model.book.BorrowingRequestsDetailsDTO;
+import fr.uge.booqin.model.book.BorrowingsDetailsDTO;
 import fr.uge.booqin.security.JwtService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.user.UserValidationService;
@@ -50,8 +51,25 @@ public class UserController {
         if (user == null) {
             return "redirect:/login";
         }
-        var borrowingRequests = userService.getBorrowingRequests(user.getUsername()).stream().map(BorrowingRequestDetailsDTO::from).toList();
+        var borrowingRequests = userService.getBorrowingRequests(user.getUsername()).stream().map(BorrowingRequestsDetailsDTO::from).toList();
         model.addAttribute("borrowingRequests", borrowingRequests);
         return "user/borrowing-requests";
+    }
+
+    /// <summary>
+    /// Displays the borrowings page for the authenticated user.
+    /// </summary>
+    /// <returns>
+    /// - The view "user/borrowings" if the user is authenticated.
+    /// - A redirect to the login page if the user is not authenticated.
+    /// </returns>
+    @GetMapping("/borrowings")
+    public String getBorrowings(@AuthenticationPrincipal User user, Model model) {
+        if (user == null) {
+            return "redirect:/login";
+        }
+        var borrowingRequests = userService.getBorrowings(user.getUsername()).stream().map(BorrowingsDetailsDTO::from).toList();
+        model.addAttribute("borrowings", borrowingRequests);
+        return "user/borrowings";
     }
 }

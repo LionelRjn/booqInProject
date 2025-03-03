@@ -10,6 +10,7 @@ import AlreadyLoggedComponent from "@/components/AuthAndRegister/AlreadyLoggedCo
 import ProfileComponent from "@/components/User/ProfileComponent.vue";
 import SmartCollectionComponent from "@/components/SmartCollectionComponent.vue";
 import BorrowingRequestsComponent from "@/components/User/BorrowingRequestsComponent.vue";
+import BorrowingsComponent from "@/components/User/BorrowingsComponent.vue";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -24,6 +25,7 @@ const router = createRouter({
     { path: '/spa/profile', name: 'profile', component: ProfileComponent },
     { path: '/spa/smart-collection', name: 'smart-collection', component: SmartCollectionComponent},
     { path: '/spa/borrowing-requests', name: 'borrowing-requests', component: BorrowingRequestsComponent},
+    { path: '/spa/borrowings', name: 'borrowings', component: BorrowingsComponent},
     { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound }
   ],
 })

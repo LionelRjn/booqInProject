@@ -8,6 +8,7 @@ export const API_REGISTER_USER = `${API_URL}/register`;
 export const API_VALIDATION = `${API_URL}/validation`;
 export const API_SMART_COLLECTION = `${API_URL}/smart-collection`;
 export const API_BORROWING_REQUESTS = `${API_URL}/borrowing-requests`;
+export const API_BORROWINGS = `${API_URL}/borrowings`;
 
 
 export const SPA_URL = "/spa";

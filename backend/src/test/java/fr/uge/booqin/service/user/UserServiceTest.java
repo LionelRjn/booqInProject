@@ -2,7 +2,6 @@ package fr.uge.booqin.service.user;
 
 
 import fr.uge.booqin.hibernate.entity.book.Loan;
-import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.hibernate.entity.user.UserValidation;
@@ -386,9 +385,43 @@ class UserServiceTest {
         Mockito.when(userRepository.findByUsername(Mockito.anyString())).thenReturn(Optional.of(user));
         var loan = new Loan();
         var loan2 = new Loan();
-        Mockito.when(loanRepository.findAllByBorrowerIdFetchBook(Mockito.anyLong())).thenReturn(List.of(loan, loan2));
+        Mockito.when(loanRepository.findAllByOwnerIdFetchBookAndBorrower(Mockito.anyLong())).thenReturn(List.of(loan, loan2));
         assertDoesNotThrow(() -> {
             var result = userService.getBorrowingRequests("validUser");
+            assertEquals(2, result.size());
+            assertTrue(result.containsAll(List.of(loan, loan2)));
+        });
+    }
+
+    @Test
+    public void whenGetBorrowings_WithNullUsername_ThenThrowException() {
+        NullPointerException exception = assertThrows(NullPointerException.class, () -> {
+            userService.getBorrowings(null);
+        });
+        Mockito.verifyNoInteractions(loanRepository);
+        Mockito.verifyNoInteractions(userRepository);
+    }
+
+    @Test
+    public void whenGetBorrowings_WithInvalidUsername_ThenThrowException() {
+        Mockito.when(userRepository.findByUsername(Mockito.anyString())).thenReturn(Optional.empty());
+        assertThrows(UsernameNotFoundException.class, () -> {
+            userService.getBorrowings("invalid username");
+        });
+        Mockito.verifyNoInteractions(loanRepository);
+    }
+
+
+    @Test
+    public void whenGetBorrowings_WithValidUsername_ThenReturnBorrowingRequests() {
+        var user = MockUserUtils.withUsername("validUser");
+        user.setId(1L);
+        Mockito.when(userRepository.findByUsername(Mockito.anyString())).thenReturn(Optional.of(user));
+        var loan = new Loan();
+        var loan2 = new Loan();
+        Mockito.when(loanRepository.findAllByBorrowerIdFetchBookAndOwner(Mockito.anyLong())).thenReturn(List.of(loan, loan2));
+        assertDoesNotThrow(() -> {
+            var result = userService.getBorrowings("validUser");
             assertEquals(2, result.size());
             assertTrue(result.containsAll(List.of(loan, loan2)));
         });
