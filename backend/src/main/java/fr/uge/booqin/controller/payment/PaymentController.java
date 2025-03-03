@@ -26,12 +26,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Controller
 public class PaymentController {
-    private final UserService userService;
     private final String stripePublicKey;
     private final String stripePrivateKey;
 
-    public PaymentController(UserService userService, @Value("${STRIPE_PUBLIC_KEY}") String stripePublicKey, @Value("${STRIPE_PRIVATE_KEY}") String stripePrivateKey) {
-        this.userService = userService;
+    public PaymentController(@Value("${STRIPE_PUBLIC_KEY}") String stripePublicKey, @Value("${STRIPE_PRIVATE_KEY}") String stripePrivateKey) {
         this.stripePublicKey = stripePublicKey;
         this.stripePrivateKey = stripePrivateKey;
     }
@@ -61,22 +59,25 @@ public class PaymentController {
     }
 
     @GetMapping("/payment-status")
-    public String getPaymentStatus(Model model, @RequestParam(name = "payment_intent") String paymentIntentId,
-                                   @RequestParam(name = "payment_intent_client_secret") String clientSecret) {
-        var params = PaymentIntentRetrieveParams.builder().setClientSecret(clientSecret).build();
+    public String getPaymentStatus(@RequestParam(name = "payment_intent") String paymentIntentId,
+                                   @RequestParam(name = "payment_intent_client_secret") String clientSecret, Model model) {
+        Stripe.apiKey = stripePrivateKey;
+        PaymentIntent paymentIntent = null;
         try {
-            var paymentIntent = PaymentIntent.retrieve(paymentIntentId, params, null);
-            if (paymentIntent == null) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found");
-            }
-            switch (paymentIntent.getStatus()) {
-                case "succeeded":
-                    System.out.println("Payment succeeded");
-                default:
-                    System.out.println("Payment failed : " + paymentIntent.getStatus());
-            }
+            paymentIntent = PaymentIntent.retrieve(paymentIntentId);
+
         } catch (StripeException e) {
-            System.out.println(e.getMessage());
+            System.out.println("Error Stripe " + e.getMessage());
+        }
+        if (paymentIntent == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found");
+        }
+        if (paymentIntent.getStatus().equals("succeeded")) {
+            System.out.println("Payment succeeded");
+            model.addAttribute("success", true);
+        } else {
+            System.out.println("Payment failed : " + paymentIntent.getStatus());
+            model.addAttribute("success", false);
         }
         return "payment/payment-status";
     }

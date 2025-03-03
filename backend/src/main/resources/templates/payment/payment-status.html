@@ -4,32 +4,21 @@
     <title>Connexion</title>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
-    <script src="https://js.stripe.com/v3/"></script>
-    <script>
-        window.onload = () => {
-            confirmPayment();
-        }
-
-        let confirmPayment = async () => {
-            const client_secret = "[[${client_secret}]]"
-            const stripe_public = "[[${stripe_public_key}]]"
-            const stripe = Stripe(stripe_public)
-            const {error} = await stripe.confirmPayment({
-                clientSecret: client_secret,
-                confirmParams: {
-                    return_url: 'http://localhost:8080/payment-status'
-                }
-            })
-            if (error) {
-                console.log("Got and error : " + error.message);
-            }
-        }
-    </script>
 </head>
 <body>
 
 <div th:insert="~{/navbar::navbar}"></div>
-<!-- TODO ADD LOADER -->
+
+<div style="width: 100%; display: flex; justify-content: center; padding-top: 100px">
+    <a href="#" th:if="${success != null && success == true}" class="block max-w-sm p-6 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700 justify-items-center">
+        <h5 class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">TODO Validate icon</h5>
+        <p class="font-normal text-gray-700 dark:text-gray-400" th:text="#{payment.success}">Payment success</p>
+    </a>
+
+    <a href="#" th:if="${success != null && success == false}" class="block self-center max-w-sm p-6 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700 justify-items-center">
+        <h5 class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">TODO Error icon</h5>
+        <p class="font-normal text-gray-700 dark:text-gray-400" th:text="#{payment.error}">Payment error</p>
+    </a>
 </div>
 </body>
 </html>
