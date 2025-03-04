@@ -27,6 +27,8 @@ public interface BookAPIAdapter {
 
     SearchResult EMPTY_SEARCH_RESULT = new SearchResult(0, List.of());
 
+    java.util.regex.Pattern PUBLISHED_YEAR_PATTERN = java.util.regex.Pattern.compile("\\b(\\d{4})\\b");
+
     record BookCriteria(
             @Size(max = MAX_TITLE_LENGTH, message = "{bookInfos.name.length}")
             String title,

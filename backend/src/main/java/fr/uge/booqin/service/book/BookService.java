@@ -9,6 +9,8 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceUnit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +22,8 @@ import java.util.*;
 /// @see Book
 @Service
 public class BookService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(BookService.class);
+
     private final BookRepository bookRepository;
     private final CategoryService categoryService;
     private final AuthorService authorService;
@@ -89,12 +93,7 @@ public class BookService {
         Objects.requireNonNull(bookInfos);
 
         var persistedAuthor = authorService.getOrInsertAuthor(bookInfos.author());
-        var persistedCategories = new HashSet<Category>();
-        for (var categoryName : bookInfos.categories()) {
-            var nameSanitized = categoryName.trim().toUpperCase();
-            var category = categoryService.getOrInsertCategory(nameSanitized);
-            persistedCategories.add(category);
-        }
+        var persistedCategories = categoryService.registerCategoriesByName(bookInfos.categories());
 
         var book = new Book(bookInfos.title(), persistedAuthor, bookInfos.description(), bookInfos.isbn(),
                 bookInfos.publisher(), bookInfos.publishedYear(), bookInfos.pagesCount(),
@@ -104,6 +103,32 @@ public class BookService {
         persistedCategories.forEach(category -> category.getBooks().add(book));
         persistedAuthor.getBooks().add(book);
         return book;
+    }
+
+    @Transactional
+    public int registerBooksByAuthorIfNotExists(String author, List<BookInfos> bookInfosList) {
+        var registered = 0;
+        Objects.requireNonNull(author);
+        Objects.requireNonNull(bookInfosList);
+        var persistedAuthor = authorService.getOrInsertAuthor(author);
+        for (var bookInfos : bookInfosList) {
+            LOGGER.info("Book: {} | {} | {} | {}", bookInfos.title(), bookInfos.author(), bookInfos.publisher(), bookInfos.publishedYear());
+            if (findByInfos(bookInfos).isPresent()) {
+                LOGGER.info("status: already registered");
+                continue;
+            }
+            var persistedCategories = categoryService.registerCategoriesByName(bookInfos.categories());
+            var book = new Book(bookInfos.title(), persistedAuthor, bookInfos.description(), bookInfos.isbn(),
+                    bookInfos.publisher(), bookInfos.publishedYear(), bookInfos.pagesCount(),
+                    bookInfos.cover(), persistedCategories);
+            em.persist(book);
+            LOGGER.info("status: registered");
+            registered++;
+            // bidirectional mapping
+            persistedCategories.forEach(category -> category.getBooks().add(book));
+            persistedAuthor.getBooks().add(book);
+        }
+        return registered;
     }
 
     /***

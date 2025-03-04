@@ -44,7 +44,7 @@ import java.util.*;
 @NoArgsConstructor
 public class Book {
     /// Maximum title length allowed.
-    public static final int MAX_TITLE_LENGTH = 100;
+    public static final int MAX_TITLE_LENGTH = 512;
 
     /// Maximum publisher name length allowed.
     public static final int MAX_PUBLISHER_LENGTH = 100;
@@ -62,7 +62,7 @@ public class Book {
     public static final int MAX_PAGES_COUNT = 10_000;
 
     /// Maximum book description length allowed.
-    public static final int MAX_DESCRIPTION_LENGTH = 1000;
+    public static final int MAX_DESCRIPTION_LENGTH = 2500;
 
     /// The minimum number of categories a book must have.
     public static final int MIN_CATEGORY_NUMBER = 1;

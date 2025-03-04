@@ -59,7 +59,7 @@ public class RegisterBookController {
         }
         model.addAttribute("searchedBook", criteria);
         //model.addAttribute("result", googleBooksAPI.searchBooks(criteria));
-        model.addAttribute("result", openLibraryAPI.searchBooks(criteria));
+        //model.addAttribute("result", openLibraryAPI.searchBooks(criteria));
         return "book/register-book-search";
     }
 

@@ -7,12 +7,14 @@ import fr.uge.booqin.controller.book.BookInfos;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.*;
 
+@Service
 public class OpenLibraryAPI implements BookAPIAdapter {
     static final String OPEN_LIBRARY_BASE_URL = "https://openlibrary.org";
     private static final String OPEN_LIBRARY_API_SEARCH_URL = OPEN_LIBRARY_BASE_URL + "/search.json";
@@ -154,7 +156,10 @@ public class OpenLibraryAPI implements BookAPIAdapter {
     }
 
     private BookInfos createPartialBookInfos(Docs doc) {
-        return new BookInfos(doc.title, OpenLibraryUtils.retrieveAuthor(doc.authors), null, null, null, null, null, null, null);
+        var title = doc.title;
+        var author = OpenLibraryUtils.retrieveAuthor(doc.authors);
+        LOGGER.warn("Creating partial book infos title={} author={}", title, author);
+        return new BookInfos(title, author, null, null, null, null, null, null, Set.of());
     }
 
     private SearchResult retrieveSearchResult(SearchQueryInfo queryInfo) {
@@ -228,8 +233,10 @@ public class OpenLibraryAPI implements BookAPIAdapter {
                 .queryParam("language", "eng")
                 .queryParam("page", criteria.page())
                 .queryParam("limit", MAX_RESULTS)
+                // Same constraints as Google Books
+                .build(false)
                 .toUriString()
-                .replace("%20", "+");
+                .replace(" ", "+");
         LOGGER.info(requestURL);
         var infos = webClient.get()
                 .uri(requestURL)

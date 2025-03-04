@@ -1,5 +1,6 @@
 package fr.uge.booqin.api;
 
+import fr.uge.booqin.service.book.BookService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
@@ -24,19 +25,9 @@ public class WebClientConfig {
     }
 
     @Bean
-    public GoogleBooksAPI getGoogleBooksAPI(WebClient webClient) {
-        return new GoogleBooksAPI(webClient);
-    }
-
-    @Bean
-    public OpenLibraryAPI getOpenLibraryAPI(WebClient webClient) {
-        return new OpenLibraryAPI(webClient);
-    }
-
-    @Bean
-    public RandomBookRegister makeRandomBookRegister() throws IOException {
+    public RandomBookRegister makeRandomBookRegister(BookService bookService, BookApiService bookApiService) throws IOException {
         try(var ressource = getClass().getClassLoader().getResourceAsStream("authors.txt")) {
-            return RandomBookRegister.of(ressource);
+            return RandomBookRegister.of(ressource, bookService, bookApiService);
         }
     }
 }

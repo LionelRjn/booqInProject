@@ -8,10 +8,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Pattern;
+
+import static fr.uge.booqin.api.BookAPIAdapter.PUBLISHED_YEAR_PATTERN;
 
 class OpenLibraryDeserializers {
-    private static final Pattern OPEN_LIBRARY_PUBLISHED_YEAR_PATTERN = Pattern.compile("\\b(\\d{4})\\b");
 
     static class DescriptionDeserializer extends JsonDeserializer<String> {
         @Override
@@ -67,7 +67,7 @@ class OpenLibraryDeserializers {
             // 1998 January 5
             // 1996 August
             // 2008-12-01
-            var matcher = OPEN_LIBRARY_PUBLISHED_YEAR_PATTERN.matcher(publishedDate);
+            var matcher = PUBLISHED_YEAR_PATTERN.matcher(publishedDate);
             return matcher.find() ? Integer.parseInt(matcher.group(1)) : null;
         }
     }

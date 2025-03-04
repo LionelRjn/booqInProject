@@ -4,6 +4,7 @@ import fr.uge.booqin.controller.book.BookInfos;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+@Service
 public class GoogleBooksAPI implements BookAPIAdapter {
     private static final String GOOGLE_BOOKS_API_BASE_URL = "https://www.googleapis.com/books/v1/volumes";
     private static final int MAX_RESULTS = 10;
@@ -93,14 +95,22 @@ public class GoogleBooksAPI implements BookAPIAdapter {
         if (publishedDate == null) {
             return null;
         }
-        return Integer.parseInt(publishedDate.split("-")[0]); // can be "1999-10-01" or just "1999"
+        // possible date format :
+        // 1999-10-01
+        // 1999
+        // 2022-01-05T00:00:00+01:00
+        var matcher = PUBLISHED_YEAR_PATTERN.matcher(publishedDate);
+        return matcher.find() ? Integer.parseInt(matcher.group(1)) : null;
     }
 
     private String retrieveAuthor(List<String> authors) {
         if (authors == null || authors.isEmpty()) {
             return null;
         }
-        return authors.get(0); // only get the first author :(
+        // We should check every author in the list to get the one we searched for.
+        // May contain an author other than the one searched (Google suggests other books by authors with similar names)
+        // We'd have to use Levenshtein's distance or something else to compare it with the name of the author we're looking for.
+        return authors.get(0);
     }
 
     private BookInfos retrieveBookInfos(VolumeInfo volumeInfo) {
@@ -138,8 +148,9 @@ public class GoogleBooksAPI implements BookAPIAdapter {
                 .queryParam("maxResults", MAX_RESULTS)
                 // Google books doesn't want the space to be encoded with %20 but with +
                 // Otherwise, we don't get the same search results as with curl or a web browser.
+                .build(false) // and don't encode because letters like 'é' won't get recognized
                 .toUriString()
-                .replace("%20", "+");
+                .replace(" ", "+");
         LOGGER.info(requestURL);
         var infos = webClient.get()
                 .uri(requestURL)

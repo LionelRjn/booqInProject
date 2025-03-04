@@ -9,8 +9,10 @@ import jakarta.persistence.PersistenceUnit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 /// A service for managing book categories, including retrieval and insertion.
 ///
@@ -47,6 +49,17 @@ public class CategoryService {
                     em.persist(newCategory);
                     return newCategory;
                 });
+    }
+
+    @Transactional
+    public Set<Category> registerCategoriesByName(Set<String> categories) {
+        var persistedCategories = new HashSet<Category>();
+        for (var categoryName : categories) {
+            var nameSanitized = categoryName.trim().toUpperCase();
+            var category = getOrInsertCategory(nameSanitized);
+            persistedCategories.add(category);
+        }
+        return persistedCategories;
     }
 
     /// Retrieves a category by its exact name.
