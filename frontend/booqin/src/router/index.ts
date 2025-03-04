@@ -11,6 +11,8 @@ import ProfileComponent from "@/components/User/ProfileComponent.vue";
 import SmartCollectionComponent from "@/components/SmartCollectionComponent.vue";
 import BorrowingRequestsComponent from "@/components/User/BorrowingRequestsComponent.vue";
 import BorrowingsComponent from "@/components/User/BorrowingsComponent.vue";
+import PaymentForm from "@/components/payment/PaymentForm.vue";
+import PaymentStatus from "@/components/payment/PaymentStatus.vue";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -26,6 +28,8 @@ const router = createRouter({
     { path: '/spa/smart-collection', name: 'smart-collection', component: SmartCollectionComponent},
     { path: '/spa/borrowing-requests', name: 'borrowing-requests', component: BorrowingRequestsComponent},
     { path: '/spa/borrowings', name: 'borrowings', component: BorrowingsComponent},
+    { path: '/spa/payment-form', name: 'payment-form', component: PaymentForm},
+    { path: '/spa/payment-status', name: 'payment-status', component: PaymentStatus},
     { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound }
   ],
 })
