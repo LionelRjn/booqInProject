@@ -7,8 +7,10 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceUnit;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /// A service for managing authors, including retrieving and inserting new authors.
 ///
@@ -37,6 +39,7 @@ public class AuthorService {
     ///
     /// @param fullName The full name of the author.
     /// @return The existing or newly created `Author` entity.
+    @Transactional
     public Author getOrInsertAuthor(String fullName) {
         return authorRepository.findByNameIgnoreCase(fullName)
                 .orElseGet(() -> {
@@ -44,5 +47,10 @@ public class AuthorService {
                     em.persist(newAuthor);
                     return newAuthor;
                 });
+    }
+
+    @Transactional
+    public Optional<Author> findByIdFetchBooks(long id) {
+        return authorRepository.findByIdFetchBooks(id);
     }
 }
