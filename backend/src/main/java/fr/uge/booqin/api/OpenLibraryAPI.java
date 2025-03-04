@@ -182,6 +182,8 @@ public class OpenLibraryAPI implements BookAPIAdapter {
 
     private record AuthorInfos(
             @JsonProperty("personal_name")
+            String personalName,
+            @JsonProperty("name")
             String name) {
 
     }
@@ -204,10 +206,15 @@ public class OpenLibraryAPI implements BookAPIAdapter {
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<AuthorInfos>() {})
                 .block();
-        if (author == null) {
-            return EMPTY_SEARCH_RESULT;
+        String authorName = null;
+        if (author != null) {
+            if (author.name != null) {
+                authorName = author.name;
+            } else if (author.personalName != null) {
+                authorName = author.personalName;
+            }
         }
-        var bookInfos = createBookInfos(List.of(author.name), bookPageInfos, worksInfos);
+        var bookInfos = createBookInfos(authorName != null ? List.of(authorName) : null, bookPageInfos, worksInfos);
         return new SearchResult(1, List.of(bookInfos));
     }
 
