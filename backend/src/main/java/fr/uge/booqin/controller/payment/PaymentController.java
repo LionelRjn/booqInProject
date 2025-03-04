@@ -37,16 +37,10 @@ public class PaymentController {
 
     @GetMapping("/payment-form")
     public String getPaymentForm( Model model) {
-        return "payment/payment-form";
-    }
-
-    @PostMapping("/payment-process")
-    public String processPayment(Model model) {
         Stripe.apiKey = stripePrivateKey;
         var params = PaymentIntentCreateParams.builder()
                 .setAmount(50L)
                 .setCurrency("EUR")
-                .setPaymentMethod("pm_card_visa")
                 .build();
         try {
             var intent = PaymentIntent.create(params);
@@ -55,7 +49,7 @@ public class PaymentController {
         } catch (StripeException e) {
             System.out.println(e.getMessage());
         }
-        return "payment/payment-process";
+        return "payment/payment-form";
     }
 
     @GetMapping("/payment-status")
