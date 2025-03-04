@@ -29,7 +29,8 @@ public class BookRepositoryTest {
         var foundBook = bookRepository.findByUniqueCombination(
                 "Spring Boot",
                 "mockPublisher", // from MockBookUtils
-                "Craig Walls"
+                "Craig Walls",
+                1915 // from MockBookUtils
         );
 
         Assertions.assertTrue(foundBook.isPresent());
@@ -42,7 +43,8 @@ public class BookRepositoryTest {
         var foundBook = bookRepository.findByUniqueCombination(
                 "Non-Existent Book",
                 "Unknown Publisher",
-                "Unknown Author"
+                "Unknown Author",
+                1234
         );
 
         Assertions.assertTrue(foundBook.isEmpty());

@@ -1,6 +1,5 @@
 package fr.uge.booqin.utils;
 
-import org.springframework.context.annotation.Bean;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.imageio.ImageIO;
@@ -11,8 +10,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
 public class ImageUtils {
-    private static final int IMAGE_WIDTH = 310;
-    private static final int IMAGE_HEIGHT = 500;
+    private static final int IMAGE_WIDTH = 190;
+    private static final int IMAGE_HEIGHT = 310;
 
     /// Checks if an uploaded file is an image.
     ///

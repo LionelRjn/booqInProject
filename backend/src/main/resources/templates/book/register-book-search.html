@@ -32,12 +32,15 @@
             <td th:if="${#fields.hasErrors('isbn')}" th:errors="*{isbn}">ISBN Error</td>
         </tr>
         <tr>
+            <td><input id="page" type="hidden" th:field="*{page}" name="page" th:value="*{page}"/></td>
             <td><button type="submit" th:text="#{book.form.search.submit}">Find</button></td>
         </tr>
     </table>
 </form>
 
 <div th:if="${searchedBook != null}" th:text="'Your search criteria are : ' + ${criteria}">
+</div>
+<div th:if="${result != null}" th:text="${result}">
 </div>
 </body>
 </html>

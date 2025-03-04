@@ -28,18 +28,4 @@ public class Application {
         bean.setValidationMessageSource(messageSource());
         return bean;
     }
-
-//
-//    @Bean
-//    public CommandLineRunner testGoogleBooks(GoogleBooksAPI googleBooksAPI) {
-//        return args -> {
-//            //googleBooksAPI.searchBooks(new RegisterBookController.BookCriteria("Harry Potter", "Rowling", null, null, 1));
-//        };
-//    }
-//    @Bean
-//    public CommandLineRunner testOpenLibrary(OpenLibraryAPI openLibraryAPI) {
-//        return args -> {
-//            //openLibraryAPI.searchBooks(new RegisterBookController.BookCriteria("Harry Potter", "Rowling", null, null, 1));
-//        };
-//    }
 }

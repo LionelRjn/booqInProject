@@ -22,6 +22,7 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
@@ -256,6 +257,31 @@ public class BookRestControllerTest {
         bookInfosPart = new MockMultipartFile(
                 "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
                 objectMapper.writeValueAsBytes(bookInfos));
+        mockMvc.perform(multipart("/api/v1/books/register-book")
+                        .file(coverFile)
+                        .file(bookInfosPart)
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                .andExpect(status().is4xxClientError())
+                .andExpect(jsonPath("$.categories").exists());
+    }
+
+    @Test
+    public void shouldRejectRegisterFormWhenTooManyCategories() throws Exception {
+        var categories = new HashSet<String>(Book.MAX_CATEGORY_NUMBER + 1);
+        for (int i = 0; i < Book.MAX_CATEGORY_NUMBER + 1; i++) {
+            categories.add("Category " + i);
+        }
+        var bookInfos = new BookInfos(
+                "Spring Boot", "Craig Walls", "Manning", 2016, 328,
+                null, null, null, categories
+        );
+
+        var coverFile = new MockMultipartFile("cover", (byte[]) null);
+        var bookInfosPart = new MockMultipartFile(
+                "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
+                objectMapper.writeValueAsBytes(bookInfos)
+        );
+
         mockMvc.perform(multipart("/api/v1/books/register-book")
                         .file(coverFile)
                         .file(bookInfosPart)

@@ -1,20 +1,15 @@
 package fr.uge.booqin.service.book;
 
 import fr.uge.booqin.controller.book.BookInfos;
-import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
-import fr.uge.booqin.hibernate.entity.book.Category;
-import fr.uge.booqin.model.collection.SmartCollectionCriteria;
 import fr.uge.booqin.model.search.Search;
-import fr.uge.booqin.repository.book.AuthorRepository;
 import fr.uge.booqin.repository.book.BookRepository;
-import fr.uge.booqin.repository.book.CategoryRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceUnit;
-import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,23 +17,38 @@ import java.util.*;
 
 /// A service for managing books, including searching, registering, and retrieving books.
 ///
-/// ## Dependencies
-/// - {@link BookRepository} for accessing book data.
-/// - {@link CategoryRepository} for managing book categories.
-/// - {@link AuthorRepository} for handling authors.
-/// - {@link EntityManagerFactory} and {@link EntityManager} for database interactions.
-@AllArgsConstructor
+/// @see BookRepository
+/// @see Book
 @Service
 public class BookService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(BookService.class);
+
     private final BookRepository bookRepository;
-    private final CategoryRepository categoryRepository;
-    private final AuthorRepository authorRepository;
+    private final CategoryService categoryService;
+    private final AuthorService authorService;
     @PersistenceUnit
     private final EntityManagerFactory emf;
     @PersistenceContext
     private final EntityManager em;
 
-    /// Finds a book by its ISBN or by its unique combination of title, publisher, and author.
+    /// Initializes the book service with necessary dependencies.
+    ///
+    /// @param bookRepository The repository for accessing book data.
+    /// @param categoryService the service for managing book categories.
+    /// @param authorService the service for handling book authors.
+    /// @param emf The entity manager factory.
+    /// @param em The entity manager for database interactions.
+    public BookService(BookRepository bookRepository, CategoryService categoryService, AuthorService authorService, EntityManagerFactory emf, EntityManager em) {
+        this.bookRepository = Objects.requireNonNull(bookRepository);
+        this.categoryService = Objects.requireNonNull(categoryService);
+        this.authorService = Objects.requireNonNull(authorService);
+        this.emf = Objects.requireNonNull(emf);
+        this.em = Objects.requireNonNull(em);
+    }
+
+    // TODO concurrency (BookServiceWithFailure)
+
+    /// Finds a book by its ISBN or by its unique combination of title, publisher, author and published year.
     ///
     /// @param bookInfos The book information to search for.
     /// @return An `Optional<Book>` containing the found book, if any.
@@ -52,7 +62,7 @@ public class BookService {
                 return bookOpt;
             }
         }
-        return bookRepository.findByUniqueCombination(bookInfos.title(), bookInfos.publisher(), bookInfos.author());
+        return bookRepository.findByUniqueCombination(bookInfos.title(), bookInfos.publisher(), bookInfos.author(), bookInfos.publishedYear());
     }
 
     /// Retrieves a book by its ID, ensuring categories and author are fetched.
@@ -81,30 +91,43 @@ public class BookService {
     public Book registerBook(BookInfos bookInfos) {
         Objects.requireNonNull(bookInfos);
 
-        var author = authorRepository.findByNameIgnoreCase(bookInfos.author())
-                .orElseGet(() -> {
-                    var newAuthor = new Author(bookInfos.author());
-                    em.persist(newAuthor);
-                    return newAuthor;
-                });
+        var persistedAuthor = authorService.getOrInsertAuthor(bookInfos.author());
+        var persistedCategories = categoryService.registerCategoriesByName(bookInfos.categories());
 
-        var categories = new HashSet<Category>();
-        for (var categoryName : bookInfos.categories()) {
-            var nameTrimmed = categoryName.trim();
-            var category = categoryRepository.findByNameIgnoreCase(nameTrimmed)
-                    .orElseGet(() -> {
-                        var newCategory = new Category(nameTrimmed);
-                        em.persist(newCategory);
-                        return newCategory;
-                    });
-            categories.add(category);
-        }
-
-        var book = new Book(bookInfos.title(), author, bookInfos.description(), bookInfos.isbn(),
+        var book = new Book(bookInfos.title(), persistedAuthor, bookInfos.description(), bookInfos.isbn(),
                 bookInfos.publisher(), bookInfos.publishedYear(), bookInfos.pagesCount(),
-                bookInfos.cover(), categories);
+                bookInfos.cover(), persistedCategories);
         em.persist(book);
+        // bidirectional mapping
+        persistedCategories.forEach(category -> category.getBooks().add(book));
+        persistedAuthor.getBooks().add(book);
         return book;
+    }
+
+    @Transactional
+    public int registerBooksByAuthorIfNotExists(String author, List<BookInfos> bookInfosList) {
+        var registered = 0;
+        Objects.requireNonNull(author);
+        Objects.requireNonNull(bookInfosList);
+        var persistedAuthor = authorService.getOrInsertAuthor(author);
+        for (var bookInfos : bookInfosList) {
+            LOGGER.info("Book: {} | {} | {} | {}", bookInfos.title(), bookInfos.author(), bookInfos.publisher(), bookInfos.publishedYear());
+            if (findByInfos(bookInfos).isPresent()) {
+                LOGGER.info("status: already registered");
+                continue;
+            }
+            var persistedCategories = categoryService.registerCategoriesByName(bookInfos.categories());
+            var book = new Book(bookInfos.title(), persistedAuthor, bookInfos.description(), bookInfos.isbn(),
+                    bookInfos.publisher(), bookInfos.publishedYear(), bookInfos.pagesCount(),
+                    bookInfos.cover(), persistedCategories);
+            em.persist(book);
+            LOGGER.info("status: registered");
+            registered++;
+            // bidirectional mapping
+            persistedCategories.forEach(category -> category.getBooks().add(book));
+            persistedAuthor.getBooks().add(book);
+        }
+        return registered;
     }
 
     /***
@@ -118,7 +141,7 @@ public class BookService {
             case USERS, COLLECTIONS -> List.of();
             case AUTHORS -> bookRepository.findByAuthor_NameContainingIgnoreCase(search.content());
             case CATEGORIES -> {
-                var cat = categoryRepository.findByName(search.content());
+                var cat = categoryService.findByName(search.content());
                 yield cat.isEmpty() ? List.of() : bookRepository.findByCategoriesIsContaining(cat.get());
             }
         };
