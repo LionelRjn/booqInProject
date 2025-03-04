@@ -107,9 +107,10 @@ public class GoogleBooksAPI implements BookAPIAdapter {
         if (authors == null || authors.isEmpty()) {
             return null;
         }
-        // We should check every author in the list to get the one we searched for.
-        // May contain an author other than the one searched (Google suggests other books by authors with similar names)
+        // We should check every author in the list, because it may not contain the one we searched for
+        // (Google suggests other books by authors with similar names).
         // We'd have to use Levenshtein's distance or something else to compare it with the name of the author we're looking for.
+        // For example, "Alix André" is written "André, Alix".
         return authors.get(0);
     }
 

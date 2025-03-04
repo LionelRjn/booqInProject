@@ -33,17 +33,12 @@ public class RegisterBookController {
     private static final BookAPIAdapter.BookCriteria EMPTY_CRITERIA = new BookAPIAdapter.BookCriteria("", "", "", "", 1);
 
     private final BookService bookService;
-    private final GoogleBooksAPI googleBooksAPI;
-    private final OpenLibraryAPI openLibraryAPI;
-
     /// Initializes the controller with the book service.
     ///
     /// @param bookService The service responsible for handling book operations.
     /// @throws NullPointerException if `bookService` is null.
-    public RegisterBookController(BookService bookService, GoogleBooksAPI googleBooksAPI, OpenLibraryAPI openLibraryAPI) {
+    public RegisterBookController(BookService bookService) {
         this.bookService = Objects.requireNonNull(bookService);
-        this.googleBooksAPI = Objects.requireNonNull(googleBooksAPI);
-        this.openLibraryAPI = Objects.requireNonNull(openLibraryAPI);
     }
 
     @GetMapping("/register-book-search")
@@ -57,6 +52,7 @@ public class RegisterBookController {
         if (result.hasErrors()) {
             return "book/register-book-search";
         }
+        // TODO Idempotency
         model.addAttribute("searchedBook", criteria);
         //model.addAttribute("result", googleBooksAPI.searchBooks(criteria));
         //model.addAttribute("result", openLibraryAPI.searchBooks(criteria));

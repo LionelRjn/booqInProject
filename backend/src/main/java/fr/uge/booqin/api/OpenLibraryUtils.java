@@ -24,7 +24,7 @@ class OpenLibraryUtils {
                     .bodyToMono(byte[].class)
                     .block();
         } catch (WebClientRequestException e) { // Connection prematurely closed BEFORE response
-            LOGGER.error("Error while getting a cover from open library", e);
+            LOGGER.warn("Error while getting a cover from open library", e);
             return null;
         }
     }
