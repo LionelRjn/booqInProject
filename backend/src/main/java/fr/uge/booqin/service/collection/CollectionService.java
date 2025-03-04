@@ -4,6 +4,7 @@ import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.service.user.UserService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,7 @@ public class CollectionService {
 
     private final CollectionRepository collectionRepository;
     private final BookService bookService;
+    private final UserService userService;
 
     /***
      * @param search Search
@@ -39,9 +41,19 @@ public class CollectionService {
         return collectionRepository.findById(id);
     }
 
+    public Optional<BookCollection> findByIdFetchBooks(Long id){
+        Objects.requireNonNull(id);
+        return collectionRepository.findByIdFetchBooks(id);
+    }
+
     public Set<BookCollection> findAllByUserUsername(String username){
         Objects.requireNonNull(username);
         return collectionRepository.findAllByUserUsername(username);
+    }
+
+    public Set<BookCollection> findAllByUserUsernameFetchBooks(String username){
+        Objects.requireNonNull(username);
+        return collectionRepository.findAllByUserUsernameFetchBooks(username);
     }
 
     @Transactional
@@ -74,10 +86,17 @@ public class CollectionService {
     }
 
     @Transactional
-    public void removeBookToCollection(long collectionId, long bookId){
+    public void removeBookFromCollection(long collectionId, long bookId){
         var collection = collectionRepository.findByIdFetchBooks(collectionId).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collectionId));
         var book = bookService.findById(bookId).orElseThrow(() -> new IllegalArgumentException("No book with id : " + bookId));
         collection.getBooks().remove(book);
         collectionRepository.save(collection);
+    }
+
+    @Transactional
+    public void createCollectionAndAddABook(String username, BookCollection newCollection, long bookId){
+        var c = collectionRepository.save(newCollection);
+        userService.addCollectionToUser(username, c);
+        addBookToCollection(c.getId(), bookId);
     }
 }

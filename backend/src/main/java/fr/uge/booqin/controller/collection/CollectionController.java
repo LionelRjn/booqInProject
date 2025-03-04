@@ -1,10 +1,6 @@
 package fr.uge.booqin.controller.collection;
 
-import fr.uge.booqin.controller.book.BookController;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
-import fr.uge.booqin.repository.collection.CollectionRepository;
-import fr.uge.booqin.repository.user.UserRepository;
-import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.user.UserService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -27,8 +23,6 @@ public class CollectionController {
 
     private final UserService userService;
     private final CollectionService collectionService;
-    private final BookController bookController;
-    private final CollectionRepository collectionRepository;
 
     @GetMapping("/my-collections")
     public String myCollections(Model model, Principal principal) {
@@ -106,13 +100,13 @@ public class CollectionController {
     }
 
 
-    @GetMapping("/get-my-collections/{id}")
-    public String getMyCollections(@PathVariable long id, Principal principal, Model model) {
+    @GetMapping("/get-my-collections/{bookId}")
+    public String getMyCollections(@PathVariable long bookId, Principal principal, Model model, RedirectAttributes redirectAttributes) {
         var username = principal.getName();
 //        var collections = collectionService.findAllByUserUsername(username);
-        var collections = collectionRepository.findAllByUserUsernameFetchBooks(username);
-        model.addAttribute("myCollectionsAdd", collections);
-        return bookController.getBook(id, model);
+        var collections = collectionService.findAllByUserUsernameFetchBooks(username);
+        redirectAttributes.addFlashAttribute("myCollectionsAdd", collections);
+        return "redirect:/books/" + bookId;
     }
 
     @PostMapping("/add-book-to-collection/{collectionId}/{bookId}")
@@ -128,18 +122,18 @@ public class CollectionController {
     @PostMapping("/delete-book-from-collection/{collectionId}/{bookId}")
     public String deleteBookFromCollectionProcess(@PathVariable("collectionId") long collectionId, @PathVariable("bookId") long bookId, Principal principal, Model model, HttpServletRequest request) {
         try{
-            collectionService.removeBookToCollection(collectionId, bookId);
+            collectionService.removeBookFromCollection(collectionId, bookId);
         } catch (IllegalArgumentException e){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
-//        return "redirect:/books/"+ bookId;
-        var referer = request.getHeader("Referer"); // récup l'url de la page précédente
-        return "redirect:" + (referer != null ? referer : "/collection/" + collectionId);
+        return "redirect:/collection/"+ collectionId;
+//        var referer = request.getHeader("Referer"); // récup l'url de la page précédente
+//        return "redirect:" + (referer != null ? referer : "/collection/" + collectionId);
     }
 
     @GetMapping("/collection/{id}")
     public String getCollection(@PathVariable long id, Principal principal, Model model) {
-        var collection = collectionRepository.findByIdFetchBooks(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
+        var collection = collectionService.findByIdFetchBooks(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
         model.addAttribute("collection", collection);
         return "collection/collection-details";
     }
@@ -161,9 +155,7 @@ public class CollectionController {
         var username = principal.getName();
 
         try{
-            var c = collectionRepository.save(newCollection);
-            userService.addCollectionToUser(username, newCollection);
-            collectionService.addBookToCollection(c.getId(), bookId);
+            collectionService.createCollectionAndAddABook(username, newCollection, bookId);
         } catch (IllegalArgumentException e){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }

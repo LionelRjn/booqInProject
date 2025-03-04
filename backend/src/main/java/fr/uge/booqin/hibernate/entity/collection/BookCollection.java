@@ -11,10 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 @Entity
 @Table(name = "Collections")
@@ -42,7 +39,7 @@ public class BookCollection {
     private User user;
     
     @ManyToMany
-    private Set<Book> books;
+    private Set<Book> books = new HashSet<>();
 
     public BookCollection(String title, boolean visible, String description, Set<Book> books) {
         this.title = Objects.requireNonNull(title);
