@@ -1,6 +1,8 @@
 package fr.uge.booqin.api;
 
 import fr.uge.booqin.controller.book.BookInfos;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -14,6 +16,9 @@ import java.util.Set;
 public class GoogleBooksAPI implements BookAPIAdapter {
     private static final String GOOGLE_BOOKS_API_BASE_URL = "https://www.googleapis.com/books/v1/volumes";
     private static final int MAX_RESULTS = 10;
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(GoogleBooksAPI.class);
+
     private static final Duration TIMEOUT = Duration.ofSeconds(30L);
 
     private final WebClient webClient;
@@ -49,7 +54,7 @@ public class GoogleBooksAPI implements BookAPIAdapter {
 
     }
 
-    private record QueryInfo(int totalItems, List<Item> items) {
+    private record SearchQueryInfo(int totalItems, List<Item> items) {
 
     }
 
@@ -92,7 +97,7 @@ public class GoogleBooksAPI implements BookAPIAdapter {
     }
 
     private String retrieveAuthor(List<String> authors) {
-        if (authors == null) {
+        if (authors == null || authors.isEmpty()) {
             return null;
         }
         return authors.get(0); // only get the first author :(
@@ -111,11 +116,11 @@ public class GoogleBooksAPI implements BookAPIAdapter {
         return new BookInfos(title, author, publisher, publishedYear, pagesCount, isbn, description, cover, categories);
     }
 
-    private SearchResult convertToSearchResult(QueryInfo queryInfo) {
+    private SearchResult convertToSearchResult(SearchQueryInfo queryInfo) {
         if (queryInfo == null || queryInfo.totalItems == 0 || queryInfo.items == null) {
             return EMPTY_SEARCH_RESULT;
         }
-        var infosList = new ArrayList<BookInfos>(queryInfo.totalItems);
+        var infosList = new ArrayList<BookInfos>(MAX_RESULTS);
         for (var item : queryInfo.items) {
             var bookInfos = retrieveBookInfos(item.volumeInfo);
             infosList.add(bookInfos);
@@ -133,18 +138,16 @@ public class GoogleBooksAPI implements BookAPIAdapter {
                 .queryParam("maxResults", MAX_RESULTS)
                 // Google books doesn't want the space to be encoded with %20 but with +
                 // Otherwise, we don't get the same search results as with curl or a web browser.
-                .build(false)
                 .toUriString()
-                .replace(" ", "+");
-        System.out.println(requestURL);
+                .replace("%20", "+");
+        LOGGER.info(requestURL);
         var infos = webClient.get()
                 .uri(requestURL)
                 .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<QueryInfo>() {})
+                .bodyToMono(new ParameterizedTypeReference<SearchQueryInfo>() {})
                 .timeout(TIMEOUT)
                 .onErrorComplete() // possible error : java.util.concurrent.TimeoutException
                 .block();
-        System.out.println(infos);
         return convertToSearchResult(infos);
     }
 }
