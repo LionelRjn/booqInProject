@@ -13,8 +13,7 @@
 
             const options = {
                 clientSecret: client_secret,
-                // Fully customizable with appearance API.
-                appearance: {/*...*/},
+                appearance: {},
             };
 
             // Set up Stripe.js and Elements to use in checkout form, passing the client secret obtained in a previous step
@@ -50,16 +49,17 @@
 </head>
 <body>
 <div th:insert="~{/navbar::navbar}"></div>
-
-<form id="payment-form" style="margin: 0 auto">
-    <div id="payment-element">
-        <!-- Elements will create form elements here -->
-    </div>
-    <button id="submit">Submit</button>
-    <div id="error-message">
-        <!-- Display error message to your customers here -->
-    </div>
-</form>
+<div style="display: flex">
+    <form id="payment-form" style="margin: 0 auto; padding-top: 150px; width: 30%">
+        <div style="padding-bottom: 20px" id="payment-element">
+            <!-- Elements will create form elements here -->
+        </div>
+        <button type="button" id="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">Pay</button>
+        <div id="error-message">
+            <!-- Display error message to your customers here -->
+        </div>
+    </form>
+</div>
 
 
 </body>

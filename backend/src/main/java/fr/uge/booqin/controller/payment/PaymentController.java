@@ -39,15 +39,16 @@ public class PaymentController {
     public String getPaymentForm( Model model) {
         Stripe.apiKey = stripePrivateKey;
         var params = PaymentIntentCreateParams.builder()
-                .setAmount(50L)
+                .setAmount(50L) // TODO Probably add Auth user to method so you can retrieve user Shopping Cart and with that compute the actual Amount user has to pay
                 .setCurrency("EUR")
+                .addPaymentMethodType("card")
                 .build();
         try {
             var intent = PaymentIntent.create(params);
             model.addAttribute("client_secret", intent.getClientSecret());
             model.addAttribute("stripe_public_key", stripePublicKey);
         } catch (StripeException e) {
-            System.out.println(e.getMessage());
+            System.out.println("Stripe Error " + e.getMessage()); // TODO better Exception handling ?
         }
         return "payment/payment-form";
     }
@@ -61,7 +62,7 @@ public class PaymentController {
             paymentIntent = PaymentIntent.retrieve(paymentIntentId);
 
         } catch (StripeException e) {
-            System.out.println("Error Stripe " + e.getMessage());
+            System.out.println("Stripe Error " + e.getMessage()); // TODO better Exception handling ?
         }
         if (paymentIntent == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found");
