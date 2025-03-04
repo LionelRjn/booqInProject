@@ -58,10 +58,11 @@ public class BookController {
         return "book/book-details";
     }
 
-    @GetMapping("/authors/{id}/collection")
+    @GetMapping("/authors/collection/{id}")
     public String getCollection(@PathVariable long id, Model model) {
         var author = authorService.findByIdFetchBooks(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "author.get.notFound"));
         var collection = new BookCollection(author.getName() + "'s books", true, "", author.getBooks());
+        collection.setUser(null);
         model.addAttribute("collection", collection);
         return "collection/collection-details";
     }

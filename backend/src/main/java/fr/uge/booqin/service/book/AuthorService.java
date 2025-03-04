@@ -1,6 +1,7 @@
 package fr.uge.booqin.service.book;
 
 import fr.uge.booqin.hibernate.entity.book.Author;
+import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.book.AuthorRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
@@ -9,6 +10,7 @@ import jakarta.persistence.PersistenceUnit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -52,5 +54,12 @@ public class AuthorService {
     @Transactional
     public Optional<Author> findByIdFetchBooks(long id) {
         return authorRepository.findByIdFetchBooks(id);
+    }
+
+    public List<Author> search(Search search) {
+        return switch (search.criteria()) {
+            case ALL, AUTHORS, COLLECTIONS -> authorRepository.findByNameContainingIgnoreCase(search.content());
+            case CATEGORIES, BOOKS, USERS -> List.of();
+        };
     }
 }

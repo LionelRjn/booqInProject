@@ -55,7 +55,7 @@
                 <h1 class="text-2xl font-bold mb-2" th:text="${book.title}">Book title</h1>
                 <p class="text-gray-700 text-sm mb-1">
                     <strong th:text="#{book.form.authorName} + ' :'">Author :</strong>
-                    <a th:href="@{/authors/{id}/collection(id=${book.author.id})}"
+                    <a th:href="@{/authors/collection/{id}(id=${book.author.id})}"
                        class="text-blue-600 hover:underline">
                         <span th:text="${book.author.name}">Author</span>
                     </a>
