@@ -38,6 +38,7 @@ public class BookController {
     ///
     /// @param id The identifier of the book to be retrieved.
     /// @param model The model containing the attributes for the view.
+    /// @param principal The currently authenticated user.
     /// @return The view `book/book-details` filled with book information.
     /// @throws ResponseStatusException if the book doesn't exist.
     @GetMapping("/books/{id}")

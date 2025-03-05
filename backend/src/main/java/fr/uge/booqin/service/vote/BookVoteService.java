@@ -24,10 +24,10 @@ public class BookVoteService {
     @Transactional
     public void createOrUpdateVote(String username, Long bookId, VoteType voteType){
         var user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new IllegalStateException("No user with username : " + username));
 
         var book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new IllegalStateException("No book with id : " + bookId));
 
         var existingVote = bookVoteRepository.findByUserAndEntity(user, book);
 

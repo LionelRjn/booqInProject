@@ -23,7 +23,11 @@ public class BookVoteController {
         if (principal == null) {
             return "redirect:/login";
         }
-        bookVoteService.createOrUpdateVote(principal.getName(), bookId, voteType);
+        try{
+            bookVoteService.createOrUpdateVote(principal.getName(), bookId, voteType);
+        } catch (IllegalStateException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        }
         return "redirect:/books/" + bookId;
     }
 
