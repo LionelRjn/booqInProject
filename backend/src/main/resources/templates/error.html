@@ -8,12 +8,12 @@
 </head>
 
 <body class="bg-gray-100 text-gray-900">
-<div class="container mx-auto p-6">
-    <div class="max-w-3xl mx-auto bg-white shadow-lg rounded-lg p-6">
+<div class="w-full p-6">
+    <div class="w-full bg-white shadow-lg rounded-lg p-6">
         <h1 th:text="#{error.page.anErrorOccured}" class="text-3xl font-bold text-red-600">An Error Occurred</h1>
         <p th:text="#{error.page.applicationEncounteredError}" class="mt-2 text-lg text-gray-700">This application has encountered an unexpected error.</p>
 
-        <div class="mt-4 p-4 bg-gray-200 rounded">
+        <div class="mt-4 p-4 bg-gray-200 rounded w-full">
             <p th:text="#{error.page.errorDetails}" class="font-semibold">Error Details:</p>
             <p class="text-gray-800"><strong th:text="#{error.page.status}">Status:</strong> <span th:text="${status}"></span></p>
             <p class="text-gray-800"><strong th:text="#{error.page.error}">Error:</strong> <span th:text="${error}"></span></p>
@@ -24,14 +24,17 @@
 
         <!-- DEBUG infos -->
         <div th:if="${trace}">
-            <div class="mt-6 text-left bg-gray-200 p-4 rounded-lg">
+            <div class="mt-6 text-left bg-gray-200 p-4 rounded-lg w-full">
                 <p class="text-gray-800"><strong>Stacktrace</strong></p>
-                <pre th:text="${trace}" class="text-sm mt-2 overflow-auto"></pre>
+                <pre th:text="${trace}" class="text-sm mt-2 overflow-auto whitespace-pre-wrap bg-gray-900 text-white p-4 rounded-lg w-full"></pre>
             </div>
         </div>
 
         <div class="mt-6 text-center">
-            <a th:href="@{/home}" th:text="#{error.page.homeButton}" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Return to Home</a>
+            <a th:href="@{/home}" th:text="#{error.page.homeButton}"
+               class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2">
+                Return to Home
+            </a>
         </div>
     </div>
 </div>
