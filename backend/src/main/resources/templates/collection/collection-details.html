@@ -9,9 +9,21 @@
 <div class="max-w-3xl mx-auto bg-white p-6 rounded-lg shadow-lg">
     <h1 class="text-2xl font-bold" th:text="${collection.title}"></h1>
     <p class="text-gray-700 mt-2" th:text="${collection.description}"></p>
-    <p class="mt-4 font-semibold">
-        Visibilité : <span th:text="${collection.visible} ? 'Publique' : 'Privée'" class="text-blue-500"></span>
+
+    <p class="mt-4 font-semibold flex items-center">
+        Visibilité : <span th:text="${collection.visible} ? 'Publique' : 'Privée'" class="text-blue-500 ml-1"></span>
     </p>
+
+    <div class="mt-2">
+        <form th:action="@{/subscribeCollection}" method="post">
+            <input type="hidden" name="collectionId" th:value="${collection.id}" />
+            <button type="submit"
+                    class="py-1.5 px-4 rounded-md hover:bg-blue-600 transition duration-200 bg-blue-500 text-white text-sm">
+                <span th:text="${followText}"></span>
+            </button>
+        </form>
+    </div>
+
 
     <h2 class="text-xl font-semibold mt-6">Livres de la collection</h2>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">

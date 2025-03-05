@@ -22,15 +22,11 @@ public class UserFollowController {
         var user = userService.findByUsername(principal.getName()).orElseThrow(() -> new UsernameNotFoundException("User not found during follow"));;
         var followed = userService.findById(followedId).orElseThrow(() -> new UsernameNotFoundException("User not found during follow"));
 
-
         if (userFollowService.isFollowing(user, followed)) {
             userFollowService.unsubscribe(user, followed);  // Désabonnement
         } else {
             userFollowService.subscribe(user, followed);  // Abonnement
         }
-
-
-
         return "redirect:/users/" + followedId;
 
 

@@ -1,26 +1,28 @@
 package fr.uge.booqin.service.follow;
 
+import fr.uge.booqin.hibernate.entity.CompositeKeyUser;
 import fr.uge.booqin.hibernate.entity.follow.UserFollow;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.follow.UserFollowRepository;
 import fr.uge.booqin.repository.user.UserRepository;
-import fr.uge.booqin.service.user.UserService;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.PersistenceUnit;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @AllArgsConstructor
 @Service
 public class UserFollowService {
 
     private UserFollowRepository userFollowRepository;
-    private UserRepository userRepository;
+
 
     @Transactional
     public void subscribe(User user, User entity) {
@@ -29,16 +31,30 @@ public class UserFollowService {
         userFollow.setEntity(entity);
         userFollow.setFollowedAt(LocalDateTime.now());
         userFollowRepository.save(userFollow);
+        user.setFollowingUsers(userFollowRepository.findAllFollowingUsers(user.getUsername()));
         user.getFollowingUsers().add(userFollow);
+
+
+        entity.setFollowers(userFollowRepository.findAllFollowers(entity.getUsername()));
+        entity.getFollowers().add(userFollow);
+        System.out.println("sssiiiiiizzzeeee " + entity.getFollowers().size());
 
     }
 
     @Transactional
     public void unsubscribe(User user, User followed) {
-        UserFollow userFollow = userFollowRepository.findByUserAndEntity(user, followed);
+        UserFollow userFollow = userFollowRepository.findByUserAndEntity(user.getUsername(), followed);
         if (userFollow != null) {
-            userFollowRepository.delete(userFollow);
-            user.getFollowingUsers().remove(userFollow);
+            CompositeKeyUser id = new CompositeKeyUser(user.getId(), followed.getId()); // Clé composite
+            userFollowRepository.deleteById(id);
+            var followingUsers = userFollowRepository.findAllFollowingUsers(user.getUsername());
+            followingUsers.removeIf(uf -> uf.getEntity().equals(followed));
+            user.setFollowingUsers(followingUsers);
+
+            var followers = userFollowRepository.findAllFollowers(followed.getUsername());
+            followers.removeIf(uf -> uf.getEntity().equals(followed));
+            followed.setFollowers(followers);
+            System.out.println("sssiiiiiizzzeeee " + followers.size());
         }
     }
 

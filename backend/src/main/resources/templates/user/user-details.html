@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profil</title>
+    <title>Details</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         function switchTab(tabId) {
@@ -18,48 +18,46 @@
         }
     </script>
 </head>
-<body class="bg-gray-100 h-screen flex items-center justify-center">
+<body class="bg-gray-100">
 
-<!-- Container principal avec informations du profil -->
-<div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md">
+<!-- Barre de navigation en haut -->
+<div th:insert="~{/navbar::navbar}"></div>
 
-    <div class="flex items-center mb-6">
+<!-- Contenu principal -->
+<div class="min-h-screen flex items-center justify-center">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md">
 
-        <img th:src="@{/images/user.svg}" class="w-24 h-24 rounded-full shadow-lg" alt="User image"/>
-
-
-        <h1 class="text-3xl font-bold text-gray-800 ml-4" th:text="${user.username}"></h1>
-    </div>
-
-    <div class="flex justify-center mt-4">
-        <form th:action="@{/subscribe}" method="post">
-            <input type="hidden" th:name="followedId" th:value="${user.id}"/>
-            <button type="submit" class="py-2 px-6 rounded-full hover:bg-blue-600 transition duration-200 bg-blue-500 text-white"
-                    th:text="${followText}"></button>
-        </form>
-    </div>
-
-
-
-
-    <div class="space-y-4 mt-6">
-        <div class="flex justify-between items-center">
-            <span class="text-gray-600 font-medium">Abonnés</span>
-            <span class="text-gray-800 font-semibold" th:text="${user.followers == null ? user.followers.size() : 0}"></span>
+        <div class="flex items-center mb-6">
+            <img th:src="@{/images/user.svg}" class="w-24 h-24 rounded-full shadow-lg" alt="User image"/>
+            <h1 class="text-3xl font-bold text-gray-800 ml-4" th:text="${user.username}"></h1>
         </div>
 
-        <div class="flex justify-between items-center">
-            <span class="text-gray-600 font-medium">Nombre de collections publiques: </span>
-            <span class="text-gray-800 font-semibold" th:text="${#lists.size(collections.?[visible == true])}"></span>
+        <div class="flex justify-center mt-4">
+            <form th:action="@{/subscribe}" method="post">
+                <input type="hidden" th:name="followedId" th:value="${user.id}"/>
+                <button type="submit" class="py-2 px-6 rounded-full hover:bg-blue-600 transition duration-200 bg-blue-500 text-white"
+                        th:text="${followText}"></button>
+            </form>
         </div>
-    </div>
 
+        <div class="space-y-4 mt-6">
+            <div class="flex justify-between items-center">
+                <span class="text-gray-600 font-medium">Abonnés</span>
+                <span class="text-gray-800 font-semibold" th:text="${user.followers == null ? user.followers.size() : 0}"></span>
+            </div>
 
-    <div class="bg-gray-50 p-4 rounded-lg shadow-inner max-h-64 overflow-y-auto mt-6">
-        <div class="space-y-4">
-            <div th:each="collection : ${collections}" th:if="${collection.visible}" class="bg-white rounded-lg shadow-sm p-4 border">
-                <a th:href="@{/collection/{id}(id=${collection.id})}" class="text-lg font-semibold mb-2 text-blue-600 hover:underline" th:text="${collection.title}"></a>
-                <p class="text-gray-600 text-sm" th:text="${collection.description}">Description de la collection</p>
+            <div class="flex justify-between items-center">
+                <span class="text-gray-600 font-medium">Nombre de collections publiques: </span>
+                <span class="text-gray-800 font-semibold" th:text="${#lists.size(collections.?[visible == true])}"></span>
+            </div>
+        </div>
+
+        <div class="bg-gray-50 p-4 rounded-lg shadow-inner max-h-64 overflow-y-auto mt-6">
+            <div class="space-y-4">
+                <div th:each="collection : ${collections}" th:if="${collection.visible}" class="bg-white rounded-lg shadow-sm p-4 border">
+                    <a th:href="@{/collection/{id}(id=${collection.id})}" class="text-lg font-semibold mb-2 text-blue-600 hover:underline" th:text="${collection.title}"></a>
+                    <p class="text-gray-600 text-sm" th:text="${collection.description}">Description de la collection</p>
+                </div>
             </div>
         </div>
     </div>

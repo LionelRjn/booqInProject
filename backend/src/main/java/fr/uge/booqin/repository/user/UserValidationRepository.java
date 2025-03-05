@@ -10,4 +10,6 @@ import java.util.Optional;
 public interface UserValidationRepository extends CrudRepository<UserValidation, Integer> {
 
     Optional<UserValidation> findByCode(String code);
+
+
 }

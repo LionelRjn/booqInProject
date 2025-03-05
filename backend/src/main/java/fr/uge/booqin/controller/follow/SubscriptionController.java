@@ -43,25 +43,26 @@ public class SubscriptionController {
 
 
         System.out.println("fiurhsdfffffffffffffffffffffffffffffffffffffffn   : " + user.getUsername());
-        // Convertir l'utilisateur en DTO
         var userDetailsDTO = UserDetailsDTO.from(user);
-        //System.out.println("ieufgcizuefgiuzegfizeugfiugezigfi "+user.getFollowingUsers().stream().map(::toString).collect(Collectors.joining(",")));
-        // Récupérer les utilisateurs suivis et les convertir en DTOs
+
         var followedUsers = userFollowService.findFollows(user).stream()
                 .map(UserDetailsDTO::from)
                 .toList();
 
 
-        // Récupérer les livres suivis et les convertir en DTOs
+
         var followedBooks = bookFollowService.findFollows(user).stream()
                 .map(BookDetailsDTO::from) // Utilisation de la méthode `from` de BookDetailsDTO
-                .collect(Collectors.toList());
+                .toList();
 
-        // Récupérer les collections suivies et les convertir en DTOs
-        var followedCollections = collectionFollowService.findFollows(user).stream()
+
+        /*var followedCollections = collectionFollowService.findFollows(user).stream()
                 .map(CollectionDTO::from) // Utilisation de la méthode `from` de CollectionDTO
-                .collect(Collectors.toList());
+                .toList();*/
 
+        //var followedBooks = List.of();
+        //var followedUsers = List.of();
+        var followedCollections = List.of();
         // Ajouter les données au modèle
         model.addAttribute("user", userDetailsDTO);
         model.addAttribute("followedUsers", followedUsers);
