@@ -71,6 +71,30 @@
                 <p class="text-gray-700 text-sm mt-1" th:text="${book.description}"></p>
 
 
+                <div class="flex items-center space-x-4 mt-4">
+                    <!-- Bouton UPVOTE (j'aime) -->
+                    <form th:action="@{/voteBook/{bookId}/UPVOTE(bookId=${book.id})}" method="post" class="inline">
+                        <button type="submit"
+                                class="flex items-center space-x-1 transition-colors duration-200"
+                                th:classappend="${userVote == T(fr.uge.booqin.hibernate.entity.vote.VoteType).UPVOTE}
+                    ? 'text-blue-600 font-bold'
+                    : 'text-gray-500 hover:text-blue-500'">
+                            👍 <span th:text="${upvoteCount}">0</span>
+                        </button>
+                    </form>
+
+                    <!-- Bouton DOWNVOTE (j'aime pas) -->
+                    <form th:action="@{/voteBook/{bookId}/DOWNVOTE(bookId=${book.id})}" method="post" class="inline">
+                        <button type="submit"
+                                class="flex items-center space-x-1 transition-colors duration-200"
+                                th:classappend="${userVote == T(fr.uge.booqin.hibernate.entity.vote.VoteType).DOWNVOTE}
+                    ? 'text-red-600 font-bold'
+                    : 'text-gray-500 hover:text-red-500'">
+                            👎 <span th:text="${downvoteCount}">0</span>
+                        </button>
+                    </form>
+                </div>
+
                 <a th:href="@{/get-my-collections/{id}(id=${book.id})}" class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded">Ajouter à une collection</a>
             </div>
         </div>

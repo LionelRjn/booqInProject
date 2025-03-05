@@ -3,6 +3,8 @@ package fr.uge.booqin.controller.book;
 import fr.uge.booqin.api.GoogleBooksAPI;
 import fr.uge.booqin.api.OpenLibraryAPI;
 import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.service.vote.BookVoteService;
+import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -13,6 +15,7 @@ import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.security.Principal;
 import java.util.Base64;
 import java.util.Objects;
 
@@ -26,16 +29,10 @@ import java.util.Objects;
 ///
 /// - {@link BookService} : Service to retrieve book information.
 @Controller
+@AllArgsConstructor
 public class BookController {
     private final BookService bookService;
-
-    /// Initializes the controller with the book management service.
-    ///
-    /// @param bookService Service providing access to books.
-    /// @throws NullPointerException if `bookService` is null.
-    public BookController(BookService bookService) {
-        this.bookService = Objects.requireNonNull(bookService);
-    }
+    private final BookVoteService bookVoteService;
 
     /// Retrieves a book by its identifier and puts its details into a model.
     ///
@@ -44,7 +41,7 @@ public class BookController {
     /// @return The view `book/book-details` filled with book information.
     /// @throws ResponseStatusException if the book doesn't exist.
     @GetMapping("/books/{id}")
-    public String getBook(@PathVariable long id, Model model) {
+    public String getBook(@PathVariable long id, Model model, Principal principal) {
         var optBook = bookService.findById(id);
         if (optBook.isEmpty()) {
             throw new ResponseStatusException(
@@ -56,6 +53,20 @@ public class BookController {
             model.addAttribute("coverImage", coverImage);
         }
         model.addAttribute("book", book);
+
+        // get number of votes
+        var upvoteCount = bookVoteService.upvoteCount(book);
+        var downvoteCount = bookVoteService.downvoteCount(book);
+        model.addAttribute("upvoteCount", upvoteCount);
+        model.addAttribute("downvoteCount", downvoteCount);
+
+        // get the logged-in user's vote (if authenticated)
+        if (principal != null) {
+            model.addAttribute("userVote", bookVoteService.getUserVote(principal.getName(), book).orElse(null));
+        } else {
+            model.addAttribute("userVote", null);
+        }
+
         return "book/book-details";
     }
 
