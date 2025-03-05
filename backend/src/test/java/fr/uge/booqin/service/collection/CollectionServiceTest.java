@@ -1,9 +1,12 @@
 package fr.uge.booqin.service.collection;
 
 
+import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.model.search.SearchCriteria;
 import fr.uge.booqin.repository.collection.CollectionRepository;
+import fr.uge.booqin.service.book.AuthorService;
+import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockCollectionUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -22,6 +25,9 @@ class CollectionServiceTest {
 
     @Mock
     private CollectionRepository collectionRepository;
+
+    @Mock
+    private AuthorService authorService;
 
     @InjectMocks
     private CollectionService collectionService;
@@ -144,5 +150,26 @@ class CollectionServiceTest {
             collectionService.delete(1L);
         });
         Assertions.assertEquals("No collection with id : 1", exception.getMessage());
+    }
+
+    @Test
+    public void findAuthorCollectionByIdShouldReturnCollection() {
+        var mockAuthor = new Author("George Orwell");
+        mockAuthor.setBooks(Set.of(MockBookUtils.fromName("Super Book")));
+        Mockito.when(authorService.findByIdFetchBooks(1L)).thenReturn(Optional.of(mockAuthor));
+        var result = collectionService.findAuthorCollectionById(1L);
+        Assertions.assertTrue(result.isPresent());
+        var collection = result.orElseThrow();
+        Assertions.assertNull(collection.getUser());
+        Assertions.assertTrue(collection.getTitle().contains(mockAuthor.getName()));
+        Assertions.assertEquals(mockAuthor.getBooks(), collection.getBooks());
+        Assertions.assertTrue(collection.isVisible());
+    }
+
+    @Test
+    public void findAuthorCollectionByIdShouldReturnEmpty() {
+        Mockito.when(authorService.findByIdFetchBooks(1L)).thenReturn(Optional.empty());
+        var result = collectionService.findAuthorCollectionById(1L);
+        Assertions.assertFalse(result.isPresent());
     }
 }
