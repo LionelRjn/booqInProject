@@ -20,11 +20,13 @@ public interface CollectionFollowRepository extends CrudRepository<CollectionFol
 
     boolean existsByUserAndEntity(User follower, BookCollection followed);
 
-    @Query("SELECT DISTINCT bc FROM BookCollection bc " +
-            "JOIN FETCH bc.books b " +
+    @Query("SELECT bc FROM BookCollection bc " +
+            "LEFT JOIN FETCH bc.followers f " +  // Charger les followers
+            "LEFT JOIN FETCH f.user fu " +  // Charger les utilisateurs associés aux followers
+            "JOIN FETCH bc.user u " +  // Charger l'utilisateur associé à la collection
             "JOIN CollectionFollow cf ON cf.entity = bc " +
-            "JOIN cf.user u " +
-            "WHERE u.username = :username")
+            "JOIN cf.user cu " +  // Charger l'utilisateur qui suit la collection
+            "WHERE cu.username = :username")
     List<BookCollection> findAllEntityByUser(@Param("username") String username);
 
 

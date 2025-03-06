@@ -2,6 +2,7 @@ package fr.uge.booqin.controller.follow;
 
 import fr.uge.booqin.service.follow.UserFollowService;
 import fr.uge.booqin.service.user.UserService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
@@ -18,17 +19,18 @@ public class UserFollowController {
     private UserService userService;
 
     @PostMapping("/subscribe")
-    public String subscribe(@RequestParam("followedId") Long followedId, Principal principal ) {
-        var user = userService.findByUsername(principal.getName()).orElseThrow(() -> new UsernameNotFoundException("User not found during follow"));;
+    public String subscribe(@RequestParam("followedId") Long followedId, Principal principal, HttpServletRequest request) {
+        var user = userService.findByUsername(principal.getName()).orElseThrow(() -> new UsernameNotFoundException("User not found during follow"));
         var followed = userService.findById(followedId).orElseThrow(() -> new UsernameNotFoundException("User not found during follow"));
 
         if (userFollowService.isFollowing(user, followed)) {
-            userFollowService.unsubscribe(user, followed);  // Désabonnement
+            userFollowService.unsubscribe(user, followed);
         } else {
-            userFollowService.subscribe(user, followed);  // Abonnement
+            userFollowService.subscribe(user, followed);
         }
-        return "redirect:/users/" + followedId;
 
 
+        String currentUrl = request.getHeader("Referer");
+        return "redirect:" + (currentUrl != null ? currentUrl : "/users/" + followedId);  // Redirection vers la page courante ou fallback
     }
 }

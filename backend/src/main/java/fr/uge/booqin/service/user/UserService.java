@@ -84,7 +84,13 @@ public class UserService {
     @Transactional
     public Optional<User> findByUsername(String username) {
         Objects.requireNonNull(username);
-        return userRepository.findByUsernameIgnoreCase(username);
+        return userRepository.findByUsername(username);
+    }
+
+    @Transactional
+    public Optional<User> findByUsernameWithCollection(String username) {
+        Objects.requireNonNull(username);
+        return userRepository.findByUsernameWithCollection(username);
     }
 
     /**

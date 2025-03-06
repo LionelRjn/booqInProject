@@ -42,12 +42,21 @@
     </button>
 </div>
 
-<!-- Section : Utilisateurs suivis -->
+
 <div id="users-section" class="subscription-section" style="display: block;">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div th:each="user : ${followedUsers}" class="bg-white rounded-lg shadow-md p-4 border">
+        <div th:each="user : ${followedUsers}" class="bg-white rounded-lg shadow-md p-4 border relative">
             <a th:href="@{/users/{id}(id=${user.id})}" class="text-xl font-semibold mb-2 text-blue-600 hover:underline" th:text="${user.username}"></a>
             <p class="text-gray-600" th:text="${user.firstname} + ' ' + ${user.lastname}">Nom complet</p>
+
+            <div class="absolute bottom-2 right-2">
+                <form th:action="@{/subscribe}" method="post">
+                    <input type="hidden" name="followedId" th:value="${user.id}" />
+                    <button type="submit" class="bg-red-500 text-white px-3 py-1 rounded-md text-sm hover:bg-red-600 transition duration-200">
+                        Se désabonner
+                    </button>
+                </form>
+            </div>
         </div>
         <div th:if="${followedUsers.isEmpty()}" class="text-gray-600 text-center col-span-full">
             Vous ne suivez aucun utilisateur pour le moment.
@@ -58,10 +67,20 @@
 <!-- Section : Livres suivis -->
 <div id="books-section" class="subscription-section hidden">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div th:each="book : ${followedBooks}" class="bg-white rounded-lg shadow-md p-4 border">
+        <div th:each="book : ${followedBooks}" class="bg-white rounded-lg shadow-md p-4 border relative">
+
             <a th:href="@{/books/{id}(id=${book.id})}" class="text-xl font-semibold mb-2 text-blue-600 hover:underline" th:text="${book.title}"></a>
             <p class="text-gray-600" th:text="${book.author.name}">Auteur du livre</p>
             <img th:if="${book.cover}" th:src="${book.cover}" alt="Couverture du livre" class="mt-2 w-full h-48 object-cover">
+
+            <div class="absolute bottom-2 right-2">
+                <form th:action="@{/subscribeBook}" method="post">
+                    <input type="hidden" name="bookId" th:value="${book.id}" />
+                    <button type="submit" class="bg-red-500 text-white px-3 py-1 rounded-md text-sm hover:bg-red-600 transition duration-200">
+                        Se désabonner
+                    </button>
+                </form>
+            </div>
         </div>
         <div th:if="${followedBooks.isEmpty()}" class="text-gray-600 text-center col-span-full">
             Vous ne suivez aucun livre pour le moment.
@@ -72,19 +91,26 @@
 <!-- Section : Collections suivies -->
 <div id="collections-section" class="subscription-section hidden">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div th:each="collection : ${followedCollections}" class="bg-white rounded-lg shadow-md p-4 border">
+        <div th:each="collection : ${followedCollections}" class="bg-white rounded-lg shadow-md p-4 border relative">
+
             <a th:href="@{/collection/{id}(id=${collection.id})}" class="text-xl font-semibold mb-2 text-blue-600 hover:underline" th:text="${collection.title}"></a>
-            <p class="text-gray-600" th:text="${collection.description}">Description de la collection</p>
+
             <span class="text-sm font-medium"
                   th:text="${collection.visible} ? 'Publique' : 'Privée'"
                   th:classappend="${collection.visible} ? 'text-green-500' : 'text-red-500'">
             </span>
-            <p class="text-gray-600" th:text="'Propriétaire : ' + ${collection.owner.username}"></p>
-            <div class="mt-4">
-                <h4 class="font-semibold">Livres dans cette collection :</h4>
-                <ul>
-                    <li th:each="book : ${collection.books}" th:text="${book.title}"></li>
-                </ul>
+
+
+            <p class="text-gray-600" th:text="'Propriétaire : ' + ${collection.owner}"></p>
+
+
+            <div class="absolute bottom-2 right-2">
+                <form th:action="@{/subscribeCollection}" method="post">
+                    <input type="hidden" name="collectionId" th:value="${collection.id}" />
+                    <button type="submit" class="bg-red-500 text-white px-3 py-1 rounded-md text-sm hover:bg-red-600 transition duration-200">
+                        Se désabonner
+                    </button>
+                </form>
             </div>
         </div>
         <div th:if="${followedCollections.isEmpty()}" class="text-gray-600 text-center col-span-full">

@@ -52,4 +52,6 @@ public class BookCollection {
         this.lastUpdated = LocalDate.now();
         this.books = Objects.requireNonNull(books);
     }
+
+
 }

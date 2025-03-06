@@ -42,11 +42,11 @@ public class AuthenticationRestController {
     @PostMapping("/register")
     public ResponseEntity<UserDetailsDTO> registerUser(@Valid @RequestBody User user) {
         if (userService.findByUsername(user.getUsername()).isPresent()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new UserDetailsDTO(0L,null,null,null,null,null,null,null));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new UserDetailsDTO(0L,null,null,null,null,null,null));
         }
 
         if (userService.findByMail(user.getEmail()).isPresent()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new UserDetailsDTO(1L,null,null,null,null,null,null,null));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new UserDetailsDTO(1L,null,null,null,null,null, null));
         }
 
         userService.registerUser(user);

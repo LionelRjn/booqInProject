@@ -19,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @AllArgsConstructor
@@ -56,14 +57,15 @@ public class SubscriptionController {
                 .toList();
 
 
-        /*var followedCollections = collectionFollowService.findFollows(user).stream()
-                .map(CollectionDTO::from) // Utilisation de la méthode `from` de CollectionDTO
-                .toList();*/
+        var col = collectionFollowService.findFollows(user).stream().map(x -> x.getId() + x.getFollowers().stream().map(y -> y.getUser().getUsername()).collect(Collectors.joining(","))).collect(Collectors.joining(","));
+        System.out.println("collectiooooooooon " + col);
 
-        //var followedBooks = List.of();
-        //var followedUsers = List.of();
-        var followedCollections = List.of();
-        // Ajouter les données au modèle
+
+        var followedCollections = collectionFollowService.findFollows(user).stream()
+                .map(CollectionDTO::from)
+                .toList();/**/
+
+
         model.addAttribute("user", userDetailsDTO);
         model.addAttribute("followedUsers", followedUsers);
         model.addAttribute("followedBooks", followedBooks);

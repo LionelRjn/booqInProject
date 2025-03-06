@@ -8,6 +8,7 @@ import fr.uge.booqin.hibernate.entity.follow.BookFollow;
 import fr.uge.booqin.hibernate.entity.follow.CollectionFollow;
 import fr.uge.booqin.hibernate.entity.follow.UserFollow;
 import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.model.collection.CollectionDTO;
 import fr.uge.booqin.repository.follow.CollectionFollowRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -58,6 +60,11 @@ public class CollectionFollowService {
     @Transactional
     public Set<BookCollection> findFollows(User user) {
         return new HashSet<>(collectionFollowRepository.findAllEntityByUser(user.getUsername()));
+    }
+
+    @Transactional
+    public List<CollectionFollow> findFollowedCollections(String username) {
+        return collectionFollowRepository.findAllFollowingCollections(username);
     }
 
 }
