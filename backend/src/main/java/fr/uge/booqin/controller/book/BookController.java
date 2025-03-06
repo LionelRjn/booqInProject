@@ -1,19 +1,14 @@
 package fr.uge.booqin.controller.book;
 
-import fr.uge.booqin.api.GoogleBooksAPI;
-import fr.uge.booqin.api.OpenLibraryAPI;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.user.UserService;
-import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.reactive.function.client.ExchangeStrategies;
-import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
@@ -53,13 +48,6 @@ public class BookController {
     /// @throws ResponseStatusException if the book doesn't exist.
     @GetMapping("/books/{id}")
     public String getBook(@PathVariable long id, Model model, Principal principal) {
-        var optBook = bookService.findById(id);
-        if (optBook.isEmpty()) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "book.get.notFound");
-        }
-        var book = optBook.orElseThrow();
-    public String getBook(@PathVariable long id, Model model) {
         var book = bookService.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "book.get.notFound"));
         if (book.getCover() != null) {
             var coverImage = "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(book.getCover());
