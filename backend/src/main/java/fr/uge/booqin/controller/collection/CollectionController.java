@@ -7,7 +7,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -30,8 +29,11 @@ public class CollectionController {
             return "redirect:/login";
         }
         var username = principal.getName();
-        var collections = collectionService.findAllByUserUsername(username);
-        model.addAttribute("collections", collections);
+//        var collections = collectionService.findAllByUserUsername(username);
+//        model.addAttribute("collections", collections);
+        var user = userService.findByUsernameFetchCollections(username).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User with username : " + username + " not found"));
+        model.addAttribute("collections", user.getCollections());
+        model.addAttribute("likedCollection", user.getLikedCollection());
         return "collection/my-collections";
     }
 

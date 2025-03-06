@@ -7,13 +7,13 @@ import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.user.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -37,6 +37,10 @@ public class UserService {
         Objects.requireNonNull(user);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setAuthority(new Authority(Authority.AuthorityLevel.USER));
+        // liked collection
+        var likedCollection = new BookCollection("Liked", false, null, new HashSet<>());
+        likedCollection.setOwner(user);
+        user.setLikedCollection(likedCollection);
         user = userRepository.save(user);
         userValidationService.registerValidation(user);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -140,11 +144,16 @@ public class UserService {
     public void addCollectionToUser(String username, BookCollection collection){
         Objects.requireNonNull(username);
         Objects.requireNonNull(collection);
-        var user = userRepository.findByIdFetchCollections(username)
+        var user = userRepository.findByUsernameFetchCollections(username)
                 .orElseThrow(() -> new IllegalArgumentException("No user with username : " + username));
 
         user.getCollections().add(collection);
         collection.setUser(user);
         userRepository.save(user);
+    }
+
+    public Optional<User> findByUsernameFetchCollections(String username) {
+        Objects.requireNonNull(username);
+        return userRepository.findByUsernameFetchCollections(username);
     }
 }

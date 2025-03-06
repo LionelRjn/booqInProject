@@ -96,6 +96,19 @@
                 </button>
             </div>
         </div>
+
+        <!-- Collection Liked -->
+        <div th:if="${likedCollection != null}" class="bg-white rounded-lg shadow-md p-4 border">
+            <a th:href="@{/collection/{id}(id=${likedCollection.id})}"
+               class="text-xl font-semibold mb-2 text-purple-600 hover:underline" th:text="${likedCollection.title}"></a>
+            <span>👍</span>
+            <p class="text-gray-600" th:text="${likedCollection.description}">Description de la collection Liked</p>
+
+            <span class="text-sm font-medium"
+                  th:text="${likedCollection.visible} ? 'Publique' : 'Privée'"
+                  th:classappend="${likedCollection.visible} ? 'text-green-500' : 'text-red-500'">
+            </span>
+        </div>
     </div>
 </div>
 
@@ -147,6 +160,14 @@
                     ✖
                 </button>
             </div>
+        </div>
+
+        <!-- Collection Liked -->
+        <div th:if="${likedCollection != null}" class="bg-red-100 rounded-lg shadow-md p-4 border">
+            <a th:href="@{/collection/{id}(id=${likedCollection.id})}"
+               class="text-xl font-semibold mb-2 text-purple-600 hover:underline" th:text="${likedCollection.title}"></a>
+            <span>👍</span>
+            <p class="text-gray-600" th:text="${likedCollection.description}">Description de la collection Liked</p>
         </div>
     </div>
 </div>

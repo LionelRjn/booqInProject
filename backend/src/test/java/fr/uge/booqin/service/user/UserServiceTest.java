@@ -119,7 +119,7 @@ class UserServiceTest {
     public void whenAddCollectionToUser_thenCollectionShouldBeAdded() {
         var username = "toto";
         var user = MockUserUtils.withUsername(username);
-        Mockito.when(userRepository.findByIdFetchCollections(username)).thenReturn(Optional.of(user));
+        Mockito.when(userRepository.findByUsernameFetchCollections(username)).thenReturn(Optional.of(user));
         var collection = MockCollectionUtils.privateCollectionWithTitle("collection");
         userService.addCollectionToUser(username, collection);
 

@@ -37,6 +37,9 @@ public class BookCollection {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
+
+    @OneToOne(mappedBy = "likedCollection")
+    private User owner;
     
     @ManyToMany
     private Set<Book> books = new HashSet<>();

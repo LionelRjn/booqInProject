@@ -15,8 +15,8 @@ public interface UserRepository extends CrudRepository<User, String> {
 
     Optional<User> findByEmail(String mail);
 
-    @Query("SELECT u FROM User u LEFT JOIN FETCH u.collections WHERE u.username = :username")
-    Optional<User> findByIdFetchCollections(String username);
+    @Query("SELECT u FROM User u LEFT JOIN FETCH u.collections LEFT JOIN FETCH u.likedCollection WHERE u.username = :username")
+    Optional<User> findByUsernameFetchCollections(String username);
 
     Optional<User> findByUsernameIgnoreCase(String username);
 
