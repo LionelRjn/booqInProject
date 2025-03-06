@@ -1,8 +1,6 @@
 package fr.uge.booqin.controller.book;
 
 import fr.uge.booqin.api.BookAPIAdapter;
-import fr.uge.booqin.api.GoogleBooksAPI;
-import fr.uge.booqin.api.OpenLibraryAPI;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.utils.ImageUtils;
 import jakarta.validation.Valid;
