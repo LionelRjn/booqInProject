@@ -1,4 +1,4 @@
-package fr.uge.booqin.api;
+package fr.uge.booqin.api.openlibrary;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -8,8 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-
-import static fr.uge.booqin.api.BookAPIAdapter.PUBLISHED_YEAR_PATTERN;
 
 class OpenLibraryDeserializers {
 
@@ -44,31 +42,6 @@ class OpenLibraryDeserializers {
                 }
             }
             return authorKeys;
-        }
-    }
-
-     static class PublishedYearDeserializer extends JsonDeserializer<Integer> {
-        @Override
-        public Integer deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) throws IOException {
-            JsonNode node = jsonParser.getCodec().readTree(jsonParser);
-            var publishedDate = node.asText();
-            if (publishedDate == null) {
-                return null;
-            }
-            // An english date in open library can be written like :
-            // https://openlibrary.org/help/faq/editing#publication-date
-            // https://openlibrary.org/works/OL257943W/editions.json (publish_date field)
-            // and others links
-            // January 13, 2004
-            // 2003
-            // 26 June 1997
-            // 2005-08
-            // June 2002
-            // 1998 January 5
-            // 1996 August
-            // 2008-12-01
-            var matcher = PUBLISHED_YEAR_PATTERN.matcher(publishedDate);
-            return matcher.find() ? Integer.parseInt(matcher.group(1)) : null;
         }
     }
 }

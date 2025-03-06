@@ -1,5 +1,11 @@
-package fr.uge.booqin.api;
+package fr.uge.booqin.api.googlebooks;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import fr.uge.booqin.api.BookAPIAdapter;
+import fr.uge.booqin.api.Deserializers;
+import fr.uge.booqin.api.QueryParametersStrategy;
+import fr.uge.booqin.api.RetrieverUtils;
 import fr.uge.booqin.controller.book.BookInfos;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,7 +18,6 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 @Service
 public class GoogleBooksAPI implements BookAPIAdapter {
@@ -41,7 +46,9 @@ public class GoogleBooksAPI implements BookAPIAdapter {
             String title,
             List<String> authors,
             String publisher,
-            String publishedDate,
+            @JsonDeserialize(using = Deserializers.PublishedYearDeserializer.class)
+            @JsonProperty("publishedDate")
+            Integer publishedYear,
             String description,
             List<IndustryIdentifier> industryIdentifiers,
             int pageCount,
@@ -60,22 +67,11 @@ public class GoogleBooksAPI implements BookAPIAdapter {
 
     }
 
-    private Set<String> retrieveCategories(List<String> categories) {
-        if (categories == null) {
-            return Set.of();
-        }
-        return Set.copyOf(categories);
-    }
-
     private byte[] retrieveCover(ImageLink imageLinks) {
         if (imageLinks == null || imageLinks.thumbnail == null) {
             return null;
         }
-        return webClient.get()
-                .uri(imageLinks.thumbnail)
-                .retrieve()
-                .bodyToMono(byte[].class)
-                .block();
+        return RetrieverUtils.retrieveCover(webClient, imageLinks.thumbnail).orElse(null);
     }
 
     private String retrieveISBN(List<IndustryIdentifier> industryIdentifiers) {
@@ -91,39 +87,16 @@ public class GoogleBooksAPI implements BookAPIAdapter {
         return null;
     }
 
-    private Integer retrievePublishedYear(String publishedDate) {
-        if (publishedDate == null) {
-            return null;
-        }
-        // possible date format :
-        // 1999-10-01
-        // 1999
-        // 2022-01-05T00:00:00+01:00
-        var matcher = PUBLISHED_YEAR_PATTERN.matcher(publishedDate);
-        return matcher.find() ? Integer.parseInt(matcher.group(1)) : null;
-    }
-
-    private String retrieveAuthor(List<String> authors) {
-        if (authors == null || authors.isEmpty()) {
-            return null;
-        }
-        // We should check every author in the list, because it may not contain the one we searched for
-        // (Google suggests other books by authors with similar names).
-        // We'd have to use Levenshtein's distance or something else to compare it with the name of the author we're looking for.
-        // For example, "Alix André" is written "André, Alix".
-        return authors.get(0);
-    }
-
     private BookInfos retrieveBookInfos(VolumeInfo volumeInfo) {
         var title = volumeInfo.title;
-        var author = retrieveAuthor(volumeInfo.authors);
+        var author = RetrieverUtils.retrieveAuthor(volumeInfo.authors).orElse(null);
         var publisher = volumeInfo.publisher;
-        var publishedYear = retrievePublishedYear(volumeInfo.publishedDate);
+        var publishedYear = volumeInfo.publishedYear;
         var pagesCount = volumeInfo.pageCount;
         var isbn = retrieveISBN(volumeInfo.industryIdentifiers);
         var description = volumeInfo.description;
         var cover = retrieveCover(volumeInfo.imageLinks);
-        var categories = retrieveCategories(volumeInfo.categories);
+        var categories = RetrieverUtils.retrieveCategories(volumeInfo.categories);
         return new BookInfos(title, author, publisher, publishedYear, pagesCount, isbn, description, cover, categories);
     }
 
@@ -142,7 +115,7 @@ public class GoogleBooksAPI implements BookAPIAdapter {
     @Override
     public SearchResult searchBooks(BookCriteria criteria) {
         var requestURL = UriComponentsBuilder.fromUriString(GOOGLE_BOOKS_API_BASE_URL)
-                .queryParam("q", BookAPIAdapter.buildQueryParameters(criteria, QueryParametersStrategy.GOOGLE_BOOKS_QUERY_PARAMETERS))
+                .queryParam("q", BookAPIAdapter.buildQueryRequest(criteria, QueryParametersStrategy.GOOGLE_BOOKS_QUERY_PARAMETERS))
                 .queryParam("langRestrict", "en")
                 .queryParam("printType", "books")
                 .queryParam("startIndex", (criteria.page() - 1) * MAX_RESULTS)

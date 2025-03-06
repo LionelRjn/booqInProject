@@ -15,6 +15,14 @@ import static fr.uge.booqin.hibernate.entity.book.Book.*;
 
 public interface BookAPIAdapter {
 
+    default SearchResult searchByISBN(String isbn) {
+        return searchBooks(new BookCriteria(null, null, null, isbn, 1));
+    }
+
+    default SearchResult searchByAuthor(String author, int page) {
+        return searchBooks(new BookCriteria(null, author, null, null, page));
+    }
+
     SearchResult searchBooks(BookCriteria criteria);
 
     enum Criteria {
@@ -26,8 +34,6 @@ public interface BookAPIAdapter {
     }
 
     SearchResult EMPTY_SEARCH_RESULT = new SearchResult(0, List.of());
-
-    java.util.regex.Pattern PUBLISHED_YEAR_PATTERN = java.util.regex.Pattern.compile("\\b(\\d{4})\\b");
 
     record BookCriteria(
             @Size(max = MAX_TITLE_LENGTH, message = "{bookInfos.name.length}")
@@ -43,7 +49,7 @@ public interface BookAPIAdapter {
 
     }
 
-    static String buildQueryParameters(BookCriteria criteria, QueryParametersStrategy strategy) {
+    static String buildQueryRequest(BookCriteria criteria, QueryParametersStrategy strategy) {
         var title = criteria.title();
         var author = criteria.author();
         var publisher = criteria.publisher();

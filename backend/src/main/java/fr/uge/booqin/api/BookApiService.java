@@ -3,23 +3,32 @@ package fr.uge.booqin.api;
 import fr.uge.booqin.controller.book.BookInfos;
 import org.springframework.stereotype.Service;
 import java.util.List;
-import java.util.ArrayList;
+import java.util.Objects;
 
+/// A service for searching books by author using multiple external book APIs.
+///
+/// @see BookAPIAdapter
+/// @see BookInfos
 @Service
 public class BookApiService {
-    private final GoogleBooksAPI googleBooksAPI;
-    private final OpenLibraryAPI openLibraryAPI;
+    private final List<BookAPIAdapter> apiClients;
 
-    public BookApiService(GoogleBooksAPI googleBooksAPI, OpenLibraryAPI openLibraryAPI) {
-        this.googleBooksAPI = googleBooksAPI;
-        this.openLibraryAPI = openLibraryAPI;
+    /// Initializes the book API service with a list of external API clients.
+    ///
+    /// @param apiClients The list of API clients used to fetch book data.
+    public BookApiService(List<BookAPIAdapter> apiClients) {
+        this.apiClients = Objects.requireNonNull(apiClients);
     }
 
+    /// Searches for books by a given author using multiple external APIs.
+    ///
+    /// @param author The author's name to search for.
+    /// @param page The page number for paginated results.
+    /// @return A list of `BookInfos` containing books found across different APIs.
     public List<BookInfos> searchBooksByAuthor(String author, int page) {
-        var criteria = new BookAPIAdapter.BookCriteria(null, author, null, null, page);
-        var books = new ArrayList<BookInfos>();
-        books.addAll(googleBooksAPI.searchBooks(criteria).bookInfos());
-        books.addAll(openLibraryAPI.searchBooks(criteria).bookInfos());
-        return books;
+        return apiClients.stream()
+                .map(api -> api.searchByAuthor(author, page).bookInfos())
+                .flatMap(List::stream)
+                .toList();
     }
 }
