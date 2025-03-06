@@ -86,9 +86,9 @@ public class CollectionService {
     }
 
     @Transactional
-    public void removeBookFromCollection(long collectionId, long bookId){
-        var collection = collectionRepository.findByIdFetchBooks(collectionId).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collectionId));
-        var book = bookService.findById(bookId).orElseThrow(() -> new IllegalArgumentException("No book with id : " + bookId));
+    public void removeBookFromCollection(Long collectionId, Long bookId){
+        var collection = collectionRepository.findByIdFetchBooks(collectionId).orElseThrow(() -> new IllegalStateException("No collection with id : " + collectionId));
+        var book = bookService.findById(bookId).orElseThrow(() -> new IllegalStateException("No book with id : " + bookId));
         collection.getBooks().remove(book);
         collectionRepository.save(collection);
     }

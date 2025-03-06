@@ -21,4 +21,7 @@ public interface UserRepository extends CrudRepository<User, String> {
     Optional<User> findByUsernameIgnoreCase(String username);
 
     Optional<User> findByUsername(String username);
+
+    @Query("SELECT u FROM User u LEFT JOIN FETCH u.likedCollection WHERE u.username = :username")
+    Optional<User> findByUsernameFetchLikedCollection(String username);
 }

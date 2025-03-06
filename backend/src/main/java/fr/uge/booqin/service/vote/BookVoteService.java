@@ -80,4 +80,19 @@ public class BookVoteService {
         }
         return Optional.empty();
     }
+
+    @Transactional
+    public void removeUpVoteIfBookRemovedFromLikedCollection(String username, Long collectionId, Long bookId) {
+        var user = userRepository.findByUsernameFetchLikedCollection(username)
+                .orElseThrow(() -> new IllegalStateException("No user with username: " + username));
+
+        if (!collectionId.equals(user.getLikedCollection().getId())) {
+            return;
+        }
+
+        var book = bookRepository.findById(bookId)
+                .orElseThrow(() -> new IllegalStateException("No book with id: " + bookId));
+
+        bookVoteRepository.findByUserAndEntity(user, book).filter(vote -> vote.getVoteType() == VoteType.UPVOTE).ifPresent(bookVoteRepository::delete);
+    }
 }

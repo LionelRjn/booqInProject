@@ -3,6 +3,7 @@ package fr.uge.booqin.controller.collection;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.user.UserService;
+import fr.uge.booqin.service.vote.BookVoteService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -22,6 +23,7 @@ public class CollectionController {
 
     private final UserService userService;
     private final CollectionService collectionService;
+    private final BookVoteService bookVoteService;
 
     @GetMapping("/my-collections")
     public String myCollections(Model model, Principal principal) {
@@ -122,10 +124,11 @@ public class CollectionController {
     }
 
     @PostMapping("/delete-book-from-collection/{collectionId}/{bookId}")
-    public String deleteBookFromCollectionProcess(@PathVariable("collectionId") long collectionId, @PathVariable("bookId") long bookId, Principal principal, Model model, HttpServletRequest request) {
+    public String deleteBookFromCollectionProcess(@PathVariable("collectionId") Long collectionId, @PathVariable("bookId") Long bookId, Principal principal, Model model, HttpServletRequest request) {
         try{
             collectionService.removeBookFromCollection(collectionId, bookId);
-        } catch (IllegalArgumentException e){
+            bookVoteService.removeUpVoteIfBookRemovedFromLikedCollection(principal.getName(), collectionId, bookId);
+        } catch (IllegalStateException e){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
         return "redirect:/collection/"+ collectionId;
