@@ -1,0 +1,84 @@
+package fr.uge.booqin.api.openlibrary;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import fr.uge.booqin.api.Deserializers;
+import fr.uge.booqin.api.RetrieverUtils;
+import fr.uge.booqin.hibernate.entity.book.Book;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.web.reactive.function.client.WebClient;
+
+import java.util.List;
+
+import static fr.uge.booqin.api.openlibrary.OpenLibraryAPI.OPEN_LIBRARY_BASE_URL;
+
+class OpenLibraryBookPage {
+    private static final String OPEN_LIBRARY_API_COVER_ID = "https://covers.openlibrary.org/b/id/";
+    private static final String OPEN_LIBRARY_API_ISBN = OPEN_LIBRARY_BASE_URL + "/isbn/";
+
+    record WorksKey (String key) {
+
+    }
+
+    record BookPageInfos(
+            List<Integer> covers,
+            String title,
+            List<String> publishers,
+            @JsonProperty("number_of_pages")
+            int pagesCount,
+            @JsonDeserialize(using = Deserializers.PublishedYearDeserializer.class)
+            @JsonProperty("publish_date")
+            Integer publishedYear,
+            List<WorksKey> works, // when searching for a book by its ISBN
+            @JsonProperty("isbn_10")
+            List<String> isbn10,
+            @JsonProperty("isbn_13")
+            List<String> isbn13) {
+
+    }
+
+    static String retrieveISBN(BookPageInfos bookPageInfos) {
+        if (bookPageInfos.isbn13 != null && !bookPageInfos.isbn13.isEmpty()) {
+            return bookPageInfos.isbn13.get(0);
+        }
+        if (bookPageInfos.isbn10 != null && !bookPageInfos.isbn10.isEmpty()) {
+            return bookPageInfos.isbn10.get(0);
+        }
+        return null;
+    }
+
+    static String retrievePublisher(BookPageInfos bookPageInfos) {
+        if (bookPageInfos.publishers == null || bookPageInfos.publishers.isEmpty()) {
+            return null;
+        }
+        return bookPageInfos.publishers.get(0);
+    }
+
+    static byte[] retrieveCover(WebClient webClient, BookPageInfos bookPageInfos) {
+        if (bookPageInfos.covers == null || bookPageInfos.covers.isEmpty()) {
+            return null;
+        }
+        var coverId = bookPageInfos.covers.get(0);
+        var link = OPEN_LIBRARY_API_COVER_ID + coverId + "-M.jpg"; // -S (small), -M (medium), -L (large)
+        return RetrieverUtils.retrieveCover(webClient, link).orElse(null);
+    }
+
+    static BookPageInfos retrieveByISBN(WebClient webClient, String isbn) {
+        return webClient.get()
+                .uri(OPEN_LIBRARY_API_ISBN + isbn + ".json")
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<BookPageInfos>() {})
+                .block();
+    }
+
+    static BookPageInfos retrieveBookPageInfos(WebClient webClient, String coverEditionKey) {
+        if (!coverEditionKey.startsWith("/books/")) {
+            coverEditionKey = "/books/" + coverEditionKey;
+        }
+        return webClient.get()
+                .uri(OPEN_LIBRARY_BASE_URL + coverEditionKey + ".json")
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<BookPageInfos>() {})
+                .block();
+    }
+}

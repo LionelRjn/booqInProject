@@ -1,6 +1,8 @@
 package fr.uge.booqin.controller.user;
 
 import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.model.book.BorrowingRequestsDetailsDTO;
+import fr.uge.booqin.model.book.BorrowingsDetailsDTO;
 import fr.uge.booqin.security.JwtService;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.collection.CollectionService;
@@ -20,6 +22,9 @@ import java.security.Principal;
 import java.util.Base64;
 import java.util.Objects;
 
+/// <summary>
+/// The `UserController` class is a Spring MVC controller responsible for handling specific to user requests.
+/// </summary>
 @AllArgsConstructor
 @Controller
 public class UserController {
@@ -29,12 +34,13 @@ public class UserController {
 
 
 
-    /**
-     * Displays the user validation page.
-     *
-     * @param model The model for the view.
-     * @return The user validation view.
-     */
+    /// <summary>
+    /// Displays the user profile page for the authenticated user.
+    /// </summary>
+    /// <returns>
+    /// - The view "user/profile" if the user is authenticated.
+    /// - A redirect to the login page if the user is not authenticated.
+    /// </returns>
     @GetMapping("/profile")
     public String getUserDetails(@AuthenticationPrincipal User user, Model model) {
         if (user != null) {
@@ -74,6 +80,37 @@ public class UserController {
 
 
 
+    /// <summary>
+    /// Displays the borrowing requests page for the authenticated user.
+    /// </summary>
+    /// <returns>
+    /// - The view "user/borrowing-requests" if the user is authenticated.
+    /// - A redirect to the login page if the user is not authenticated.
+    /// </returns>
+    @GetMapping("/borrowing-requests")
+    public String getBorrowingRequests(@AuthenticationPrincipal User user, Model model) {
+        if (user == null) {
+            return "redirect:/login";
+        }
+        var borrowingRequests = userService.getBorrowingRequests(user.getUsername()).stream().map(BorrowingRequestsDetailsDTO::from).toList();
+        model.addAttribute("borrowingRequests", borrowingRequests);
+        return "user/borrowing-requests";
+    }
 
-
+    /// <summary>
+    /// Displays the borrowings page for the authenticated user.
+    /// </summary>
+    /// <returns>
+    /// - The view "user/borrowings" if the user is authenticated.
+    /// - A redirect to the login page if the user is not authenticated.
+    /// </returns>
+    @GetMapping("/borrowings")
+    public String getBorrowings(@AuthenticationPrincipal User user, Model model) {
+        if (user == null) {
+            return "redirect:/login";
+        }
+        var borrowingRequests = userService.getBorrowings(user.getUsername()).stream().map(BorrowingsDetailsDTO::from).toList();
+        model.addAttribute("borrowings", borrowingRequests);
+        return "user/borrowings";
+    }
 }

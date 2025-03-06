@@ -196,7 +196,7 @@ const submitForm = async () => {
           </div>
 
           <div v-if="previewImage">
-            <img :src="previewImage" alt="Preview" style="width: 310px; height: 500px;">
+            <img :src="previewImage" alt="Preview" style="width: 190px; height: 310px;">
           </div>
         </div>
 

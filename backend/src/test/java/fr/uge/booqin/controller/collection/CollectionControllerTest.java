@@ -4,6 +4,7 @@ import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.user.UserService;
+import fr.uge.booqin.utils.MockBookUtils;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -166,5 +167,22 @@ public class CollectionControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("collection/edit-collection"))
                 .andExpect(model().attributeHasFieldErrors("collection", "title"));
+    }
+
+    @Test
+    public void shouldReturnAuthorCollection() throws Exception {
+        var collection = new BookCollection("George Orwell's books", true, "", Set.of(MockBookUtils.fromName("Super Book")));
+        Mockito.when(collectionService.findAuthorCollectionById(1L)).thenReturn(Optional.of(collection));
+
+        mockMvc.perform(get("/authors/collection/{id}", 1L))
+                .andExpect(status().isOk())
+                .andExpect(view().name("collection/collection-details"))
+                .andExpect(model().attributeExists("collection"));
+    }
+
+    @Test
+    public void shouldReturn404WhenNonExistentAuthorCollection() throws Exception {
+        mockMvc.perform(get("/authors/collection/{id}", -1L))
+                .andExpect(status().isNotFound());
     }
 }

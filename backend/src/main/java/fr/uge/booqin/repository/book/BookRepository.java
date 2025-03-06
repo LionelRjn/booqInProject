@@ -2,6 +2,7 @@ package fr.uge.booqin.repository.book;
 
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
+import fr.uge.booqin.model.collection.SmartCollectionCriteria;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -15,7 +16,7 @@ import java.util.Optional;
 @Repository
 public interface BookRepository extends CrudRepository<Book, Long> {
 
-    /// Finds a book by a unique combination of title, publisher, and author name, ignoring case.
+    /// Finds a book by a unique combination of title, publisher, author name, and published year, ignoring case.
     ///
     /// @param title The title of the book.
     /// @param publisher The publisher of the book.
@@ -25,14 +26,16 @@ public interface BookRepository extends CrudRepository<Book, Long> {
         SELECT b
         FROM Book b
         LEFT JOIN FETCH b.author
-        WHERE LOWER(b.title) = LOWER(:title)
+        WHERE b.publishedYear = :publishedYear
+            AND LOWER(b.title) = LOWER(:title)
             AND LOWER(b.publisher) = LOWER(:publisher)
             AND LOWER(b.author.name) = LOWER(:authorName)
     """)
     Optional<Book> findByUniqueCombination(
             @Param("title") String title,
             @Param("publisher") String publisher,
-            @Param("authorName") String authorName
+            @Param("authorName") String authorName,
+            @Param("publishedYear") int publishedYear
     );
 
     /// Finds a book by its ISBN.
@@ -68,4 +71,34 @@ public interface BookRepository extends CrudRepository<Book, Long> {
     List<Book> findByCategoriesIsContaining(Category category);
 
     List<Book> findByTitleContainingIgnoreCase(String title);
+
+    /// <summary>
+    /// Recherche des livres en fonction de critères de recherche avancés.
+    /// Cette méthode effectue une requête complexe pour filtrer les livres en fonction de plusieurs paramètres optionnels.
+    /// </summary>
+    /// <param name="title">Le titre du livre à rechercher (insensible à la casse). Si null, ce critère est ignoré.</param>
+    /// <param name="authorName">Le nom de l'auteur du livre à rechercher (insensible à la casse). Si null, ce critère est ignoré.</param>
+    /// <param name="publisher">L'éditeur du livre à rechercher (insensible à la casse). Si null, ce critère est ignoré.</param>
+    /// <param name="category">La catégorie du livre à rechercher (insensible à la casse). Si null, ce critère est ignoré.</param>
+    /// <param name="publishedBefore">L'année maximale de publication du livre. Si null, ce critère est ignoré.</param>
+    /// <param name="publishedAfter">L'année minimale de publication du livre. Si null, ce critère est ignoré.</param>
+    /// <returns>
+    /// Une liste de livres correspondant aux critères de recherche spécifiés.
+    /// Si aucun critère n'est fourni, tous les livres sont retournés.
+    /// </returns>
+    @Query("""
+        SELECT b from Book b LEFT JOIN FETCH b.author LEFT JOIN FETCH b.categories
+        where (:title is null or LOWER(b.title) LIKE LOWER(CONCAT('%', :title, '%')))
+        AND (:authorName is null or LOWER(b.author.name) LIKE LOWER(CONCAT('%',:authorName, '%')))
+        AND (:publisher is null or LOWER(b.publisher) LIKE LOWER(CONCAT('%',:publisher, '%')))
+        AND (:publishedBefore is null or b.publishedYear <= :publishedBefore)
+        AND (:publishedAfter is null or b.publishedYear >= :publishedAfter)
+        AND (:category is null or EXISTS (
+            SELECT 1
+            FROM Category cat
+            WHERE cat MEMBER OF b.categories
+              AND LOWER(cat.name) LIKE LOWER(CONCAT('%', :category, '%'))
+       ))
+    """)
+    List<Book> findByAdvancedSearch(String title, String authorName, String publisher, String category, Integer publishedBefore, Integer publishedAfter);
 }

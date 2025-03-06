@@ -8,18 +8,28 @@ import RegisterComponent from "@/components/AuthAndRegister/RegisterComponent.vu
 import ValidateComponent from "@/components/AuthAndRegister/ValidateComponent.vue";
 import AlreadyLoggedComponent from "@/components/AuthAndRegister/AlreadyLoggedComponent.vue";
 import ProfileComponent from "@/components/User/ProfileComponent.vue";
+import SmartCollectionComponent from "@/components/SmartCollectionComponent.vue";
+import BorrowingRequestsComponent from "@/components/User/BorrowingRequestsComponent.vue";
+import BorrowingsComponent from "@/components/User/BorrowingsComponent.vue";
+import PaymentForm from "@/components/payment/PaymentForm.vue";
+import PaymentStatus from "@/components/payment/PaymentStatus.vue";
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/spa/home',  name: 'home',  component: HomePageComponent },
-    { path: '/spa/books/register-book', name: 'register-book', component: BookRegisterForm },
+    { path: '/spa/register-book-form', name: 'register-book-form', component: BookRegisterForm },
     { path: '/spa/books/:id', component: BookDetailsComponent },
     { path: '/spa/login', name: 'login', component: LoginComponent },
     { path: '/spa/register', name: 'register', component: RegisterComponent },
     { path: '/spa/validate', name: 'validate', component: ValidateComponent },
     { path: '/spa/alreadyLogged', name: 'alreadyLogged', component: AlreadyLoggedComponent },
     { path: '/spa/profile', name: 'profile', component: ProfileComponent },
+    { path: '/spa/smart-collection', name: 'smart-collection', component: SmartCollectionComponent},
+    { path: '/spa/borrowing-requests', name: 'borrowing-requests', component: BorrowingRequestsComponent},
+    { path: '/spa/borrowings', name: 'borrowings', component: BorrowingsComponent},
+    { path: '/spa/payment-form', name: 'payment-form', component: PaymentForm},
+    { path: '/spa/payment-status', name: 'payment-status', component: PaymentStatus},
     { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound }
   ],
 })

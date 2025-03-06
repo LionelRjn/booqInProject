@@ -59,6 +59,8 @@ public class BookController {
                     HttpStatus.NOT_FOUND, "book.get.notFound");
         }
         var book = optBook.orElseThrow();
+    public String getBook(@PathVariable long id, Model model) {
+        var book = bookService.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "book.get.notFound"));
         if (book.getCover() != null) {
             var coverImage = "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(book.getCover());
             model.addAttribute("coverImage", coverImage);
@@ -76,23 +78,5 @@ public class BookController {
         }
 
         return "book/book-details";
-    }
-
-    @Bean
-    WebClient getWebClient(WebClient.Builder defaultBuilder) {
-        return defaultBuilder.exchangeStrategies(ExchangeStrategies.builder()
-                .codecs(configurer -> configurer
-                        .defaultCodecs()
-                        .maxInMemorySize(16 * 1024 * 1024)).build()).build();
-    }
-
-    @Bean
-    public GoogleBooksAPI getGoogleBooksAPI(WebClient webClient) {
-        return new GoogleBooksAPI(webClient);
-    }
-
-    @Bean
-    public OpenLibraryAPI getOpenLibraryAPI(WebClient webClient) {
-        return new OpenLibraryAPI(webClient);
     }
 }

@@ -29,7 +29,8 @@ public class BookRepositoryTest {
         var foundBook = bookRepository.findByUniqueCombination(
                 "Spring Boot",
                 "mockPublisher", // from MockBookUtils
-                "Craig Walls"
+                "Craig Walls",
+                1915 // from MockBookUtils
         );
 
         Assertions.assertTrue(foundBook.isPresent());
@@ -42,7 +43,8 @@ public class BookRepositoryTest {
         var foundBook = bookRepository.findByUniqueCombination(
                 "Non-Existent Book",
                 "Unknown Publisher",
-                "Unknown Author"
+                "Unknown Author",
+                1234
         );
 
         Assertions.assertTrue(foundBook.isEmpty());
@@ -120,5 +122,53 @@ public class BookRepositoryTest {
         Assertions.assertTrue(resultList.containsAll(List.of(b1, b2, b4, b5)));
 
 
+    }
+
+    @Test
+    public void findByAdvancedSearchTest_AllParameters() {
+        var history = categoryRepository.save(new Category("Histoire"));
+        var romance = categoryRepository.save(new Category("Romance"));
+        var b1 =bookRepository.save(MockBookUtils.buildMockBook("Harry Potter", "Sami", "loremploremp ipsum loremp ipsum loremp ipsum loremp ipsum  ipsum", Set.of(romance, history)));
+        var b2 = bookRepository.save( MockBookUtils.buildMockBook("Hunger Games", "Lionel", "Une histoire de fou avec un protagoniste qui s'appelle pas Potter.", Set.of(romance)));
+        var b3 = bookRepository.save( MockBookUtils.buildMockBook("L'Histoire de France avec un grand H", "Samuel Jackson Jr", "Dans cet ouvrage S. Jackson Jr parle de la naissance de la france.", Set.of(romance)));
+        var b4 = bookRepository.save( MockBookUtils.buildMockBook("loremp ipsum loremp ipsum", "Pascal Histoire", "loremp ipsum loremp ipsumloremp ipsum loremp ipsum loremp ipsum loremp ipsum", Set.of()));
+        var b5 = bookRepository.save( MockBookUtils.buildMockBook("loremp ipsum loremp ipsum", "John Smith", "loremp ipsum loremp ipsumloremp ipsum loremp ipsum loremp ipsum loremp ipsum", Set.of()));
+
+        var resultList = bookRepository.findByAdvancedSearch("Histoire", "Samuel Jackson", "mockPublisher", "romance", 1980, 1910);
+
+        Assertions.assertEquals(1, resultList.size());
+        Assertions.assertTrue(resultList.contains(b3));
+    }
+
+    @Test
+    public void findByAdvancedSearchTest_EachParameters() {
+        var params = List.of(new String[] {"Histoire", null, null, null, null, null},
+                            new String[] {null, "Sami", null, null, null, null},
+                            new String[] {null, null, "mockPublisher", null, null, null},
+                            new String[] {null, null, null, "romance", null, null},
+                            new String[] {null, null, null, null, "1980", null},
+                            new String[] {null, null, null, null, null, "1910"});
+        var history = categoryRepository.save(new Category("Histoire"));
+        var romance = categoryRepository.save(new Category("Romance"));
+        var b1 =bookRepository.save(MockBookUtils.buildMockBook("Harry Potter", "Sami", "loremploremp ipsum loremp ipsum loremp ipsum loremp ipsum  ipsum", Set.of()));
+        var b2 = bookRepository.save( MockBookUtils.buildMockBook("Hunger Games", "Lionel", "Une histoire de fou avec un protagoniste qui s'appelle pas Potter.", Set.of(romance)));
+        var b3 = bookRepository.save( MockBookUtils.buildMockBook("L'Histoire de France avec un grand H", "Samuel Jackson Jr", "Dans cet ouvrage S. Jackson Jr parle de la naissance de la france.", Set.of(romance)));
+        var b4 = bookRepository.save( MockBookUtils.buildMockBook("loremp ipsum loremp ipsum", "Pascal Histoire", "loremp ipsum loremp ipsumloremp ipsum loremp ipsum loremp ipsum loremp ipsum", Set.of()));
+        var b5 = bookRepository.save( MockBookUtils.buildMockBook("loremp ipsum loremp ipsum", "John Smith", "loremp ipsum loremp ipsumloremp ipsum loremp ipsum loremp ipsum loremp ipsum", Set.of()));
+
+        var results = List.of(List.of(b3), List.of(b1), List.of(b1, b2,b3,b4,b5), List.of(b2, b3), List.of(b1, b2,b3,b4,b5), List.of(b1, b2,b3,b4,b5));
+        for (int i = 0; i < params.size(); i++) {
+            System.out.println("Iteration : " + i);
+            var p = params.get(i);
+            var r = results.get(i);
+            var before = p[4] == null ? null : Integer.parseInt(p[4]);
+            var after = p[5] == null ? null : Integer.parseInt(p[5]);
+            var resultList = bookRepository.findByAdvancedSearch(p[0], p[1], p[2], p[3], before,after);
+
+            System.out.println("Result : " + resultList);
+            System.out.println("Expected : " + r);
+            Assertions.assertEquals(r.size(), resultList.size());
+            Assertions.assertTrue(resultList.containsAll(r));
+        }
     }
 }

@@ -20,6 +20,16 @@ public class UserRepositoryTest {
     private UserRepository userRepository;
 
     @Test
+    public void findByUsernameReturnsValidResultTest() {
+        var u1 = entityManager.persist(MockUserUtils.withUsername("yann"));
+        var u2 = entityManager.persist(MockUserUtils.withUsername("Yann"));
+        Assertions.assertDoesNotThrow(() -> {
+            var user = userRepository.findByUsername("yann").orElseThrow();
+            Assertions.assertEquals(u1, user);
+        });
+    }
+
+    @Test
     public void findByUsernameContainingIgnoreCaseReturnsValidResultTest() {
         var u1 = userRepository.save(MockUserUtils.withUsername("yann"));
         var u2 = userRepository.save(MockUserUtils.withUsername("Yann"));

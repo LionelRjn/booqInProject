@@ -3,6 +3,7 @@ package fr.uge.booqin.service.collection;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.collection.CollectionRepository;
+import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -22,6 +23,7 @@ public class CollectionService {
 
     private final CollectionRepository collectionRepository;
     private final BookService bookService;
+    private final AuthorService authorService;
 
     /***
      * @param search Search
@@ -79,5 +81,19 @@ public class CollectionService {
         var book = bookService.findById(bookId).orElseThrow(() -> new IllegalArgumentException("No book with id : " + bookId));
         collection.getBooks().remove(book);
         collectionRepository.save(collection);
+    }
+
+    /// Finds the collection containing all the books by an author.
+    ///
+    /// @param authorId The ID of the author whose book collection is being retrieved.
+    /// @return An `Optional<BookCollection>` containing the author's books if found.
+    @Transactional
+    public Optional<BookCollection> findAuthorCollectionById(long authorId) {
+        return authorService.findByIdFetchBooks(authorId)
+                .map(author -> {
+                    var collection = new BookCollection(author.getName() + "'s books", true, "", author.getBooks());
+                    collection.setUser(null);
+                    return collection;
+                });
     }
 }

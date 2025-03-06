@@ -1,0 +1,39 @@
+package fr.uge.booqin.api.openlibrary;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.web.reactive.function.client.WebClient;
+
+import static fr.uge.booqin.api.openlibrary.OpenLibraryAPI.OPEN_LIBRARY_BASE_URL;
+
+class OpenLibraryAuthorPage {
+
+    private record AuthorInfos(
+            @JsonProperty("personal_name")
+            String personalName,
+            @JsonProperty("name")
+            String name) {
+
+    }
+
+    private static AuthorInfos retrieveAuthorInfos(WebClient webClient, String authorPage) {
+        return webClient.get()
+                .uri(OPEN_LIBRARY_BASE_URL + authorPage + ".json")
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<AuthorInfos>() {})
+                .block();
+    }
+
+    static String retrieveAuthorName(WebClient webClient, String authorPage) {
+        var authorInfos = retrieveAuthorInfos(webClient, authorPage);
+        String authorName = null;
+        if (authorInfos != null) {
+            if (authorInfos.name != null) {
+                authorName = authorInfos.name;
+            } else if (authorInfos.personalName != null) {
+                authorName = authorInfos.personalName;
+            }
+        }
+        return authorName;
+    }
+}

@@ -64,38 +64,37 @@
 <div th:insert="~{/navbar::navbar}"></div>
 
 <form action="#" th:action="@{/search-result}" method="post" th:object="${search}" class="max-w-lg mx-auto" style="padding-top: 20px">
-    <div class="flex">
-       <!-- <label for="search-dropdown" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Your Email</label>
-        <label for="dropdown-button" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Search Criteria</label> -->
-        <select th:field="*{criteria}" id="dropdown-button" class="shrink-0 z-10 inline-flex items-center py-2.5 px-4 text-sm font-medium text-center text-gray-900 bg-gray-100 border border-gray-300 rounded-s-lg hover:bg-gray-200 focus:ring-4 focus:outline-none focus:ring-gray-100 dark:bg-gray-700 dark:hover:bg-gray-600 dark:focus:ring-gray-700 dark:text-white dark:border-gray-600">
-            <option th:each="criteria : ${T(fr.uge.booqin.model.search.SearchCriteria).values()}" th:value="${criteria}" th:text="${criteria}"
-                    class="inline-flex w-full px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"></option>
-        </select>
-        <div class="relative w-full">
-            <input th:field="*{content}" type="search" id="search-dropdown" class="block p-2.5 w-full z-20 text-sm text-gray-900 bg-gray-50 rounded-e-lg border-s-gray-50 border-s-2 border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-s-gray-700  dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:border-blue-500" placeholder="Search Books, Collections, Users..." required />
-            <p th:if="${#fields.hasErrors('content')}" th:errors="*{content}">Content Error</p>
-            <button type="submit" class="absolute top-0 end-0 p-2.5 text-sm font-medium h-full text-white bg-blue-700 rounded-e-lg border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-                <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
-                </svg>
-                <span class="sr-only">Search</span>
-            </button>
+        <div class="flex">
+           <!-- <label for="search-dropdown" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Your Email</label>
+            <label for="dropdown-button" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Search Criteria</label> -->
+            <select th:field="*{criteria}" id="dropdown-button" class="shrink-0 z-10 inline-flex items-center py-2.5 px-4 text-sm font-medium text-center text-gray-900 bg-gray-100 border border-gray-300 rounded-s-lg hover:bg-gray-200 focus:ring-4 focus:outline-none focus:ring-gray-100 dark:bg-gray-700 dark:hover:bg-gray-600 dark:focus:ring-gray-700 dark:text-white dark:border-gray-600">
+                <option th:each="criteria : ${T(fr.uge.booqin.model.search.SearchCriteria).values()}" th:value="${criteria}" th:text="${criteria}"
+                        class="inline-flex w-full px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"></option>
+            </select>
+            <div class="relative w-full">
+                <input th:field="*{content}" type="search" id="search-dropdown" class="block p-2.5 w-full z-20 text-sm text-gray-900 bg-gray-50 rounded-e-lg border-s-gray-50 border-s-2 border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-s-gray-700  dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:border-blue-500" placeholder="Search Books, Collections, Users..." required />
+                <p th:if="${#fields.hasErrors('content')}" th:errors="*{content}">Content Error</p>
+                <button type="submit" class="absolute top-0 end-0 p-2.5 text-sm font-medium h-full text-white bg-blue-700 rounded-e-lg border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                    <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
+                    </svg>
+                    <span class="sr-only">Search</span>
+                </button>
+            </div>
         </div>
-    </div>
 </form>
+<div th:if="${books != null || collections != null || users != null || authors != null}">
+    <h1 th:text="#{searchbar.resultpage.noresulttitle}" th:if="${books.isEmpty() && collections.isEmpty() && users.isEmpty() && authors.isEmpty()}">No results were found</h1>
 
-<div th:if="${books != null || collections != null || users != null}">
-    <h1 th:text="#{searchbar.resultpage.noresulttitle}" th:if="${books.isEmpty() && collections.isEmpty() && users.isEmpty()}">No results were found</h1>
+    <div th:if="${!books.isEmpty() || !collections.isEmpty() || !users.isEmpty() || !authors.isEmpty()}" class="flex items-center justify-center py-4 md:py-8 flex-wrap">
 
-    <div th:if="${!books.isEmpty() || !collections.isEmpty() || !users.isEmpty()}" class="flex items-center justify-center py-4 md:py-8 flex-wrap">
+        <button th:onclick="|onAllButtonClick()|" th:text="#{searchbar.filter.all}" type="button" class="text-white bg-blue-700 hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 font-medium rounded-full text-sm px-5 py-2.5 text-center me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">All</button>
 
-        <button th:onclick="|onAllButtonClick()|" type="button" class="text-white bg-blue-700 hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 font-medium rounded-full text-sm px-5 py-2.5 text-center me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">All</button>
+        <button th:onclick="|onBookButtonClick()|" th:if="${books != null && !books.isEmpty()}" th:text="#{searchbar.filter.books}"  type="button" class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-full text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">Books</button>
 
-        <button th:onclick="|onBookButtonClick()|" th:if="${books != null && !books.isEmpty()}"  type="button" class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-full text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">Books</button>
+        <button th:onclick="|onCollectionButtonClick()|" th:if="${(collections != null && !collections.isEmpty()) || (authors != null && !authors.isEmpty())}" th:text="#{searchbar.filter.collections}" type="button" class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-full text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">Collections</button>
 
-        <button th:onclick="|onCollectionButtonClick()|" th:if="${collections != null && !collections.isEmpty()}" type="button" class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-full text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">Collections</button>
-
-        <button th:onclick="|onUserButtonClick()|" th:if="${users != null && !users.isEmpty()}" type="button" class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-full text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">Users</button>
+        <button th:onclick="|onUserButtonClick()|" th:if="${users != null && !users.isEmpty()}" th:text="#{searchbar.filter.users}" type="button" class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-full text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">Users</button>
     </div>
 
     <div th:if="${books != null && !books.isEmpty()}" id="books" class="visible">
@@ -114,10 +113,15 @@
     </div>
 
 
-    <div th:if="${collections != null && !collections.isEmpty()}" id="collections" class="visible">
+    <div th:if="${(collections != null && !collections.isEmpty()) || (authors != null && !authors.isEmpty())}" id="collections" class="visible">
         <h1 th:text="#{searchbar.resultpage.collectionresulttitle}"> Collections : </h1>
         <div class="grid grid-cols-2 md:grid-cols-12 gap-4">
-            <div th:each="collection: ${collections}">
+            <div th:if="${authors != null}" th:each="author: ${authors}">
+                <img th:src="@{images/bookshelf.svg}" class="h-fit w-full rounded-lg" alt="Author Collection Image"
+                     th:onclick="|redirect('${author.getId}', '/authors/collection/')|"/>
+                <p class="mt-2 text-sm text-center text-gray-500 dark:text-gray-400" th:text="${author.getName()} + '\'s books'">Image caption</p>
+            </div>
+            <div th:if="${collections != null}" th:each="collection: ${collections}">
                 <img th:src="@{images/bookshelf.svg}" class="h-fit w-full rounded-lg" alt="Collection Image"
                      th:onclick="|redirect('${collection.getId}', '/collection/')|"/>
                 <p class="mt-2 text-sm text-center text-gray-500 dark:text-gray-400" th:text="${collection.getTitle()}">Image caption</p>

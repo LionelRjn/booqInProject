@@ -1,10 +1,14 @@
 package fr.uge.booqin.service.user;
 
+import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.follow.UserFollow;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.model.collection.SmartCollectionCriteria;
 import fr.uge.booqin.model.search.Search;
+import fr.uge.booqin.repository.book.BookRepository;
+import fr.uge.booqin.repository.book.LoanRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -15,10 +19,16 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+/// <summary>
+/// The `UserService` class provides business logic for user-related operations,
+/// including user registration, authentication, validation, and collection management.
+/// It interacts with the `UserRepository` and `BookRepository` to perform database operations.
+/// </summary>
 @AllArgsConstructor
 @Service
 public class UserService {
@@ -26,13 +36,14 @@ public class UserService {
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final UserValidationService userValidationService;
+    private final BookRepository bookRepository;
+    private final LoanRepository loanRepository;
 
-    /**
-     * Registers a new user.
-     *
-     * @param user The user to register.
-     * @throws NullPointerException if the user is null.
-     */
+    /// <summary>
+    /// Registers a new user in the system.
+    /// The user's password is encoded before being saved, and a default USER authority is assigned.
+    /// </summary>
+    /// <exception cref="NullPointerException">Thrown if the user is null.</exception>
     @Transactional
     public void registerUser(User user) {
         Objects.requireNonNull(user);
@@ -45,10 +56,10 @@ public class UserService {
         //System.out.println("a \n a \n a \n a");
     }
 
-    /**
-     * Checks the authentication status of the current user.
-     * Prints the username if authenticated, otherwise indicates no user is authenticated.
-     */
+    /// <summary>
+    /// Checks the authentication status of the current user.
+    /// Prints the username of the authenticated user, if any.
+    /// </summary>
     public void checkAuthenticationStatus() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null) {
@@ -58,14 +69,13 @@ public class UserService {
         }
     }
 
-    /**
-     * Authenticates a user by verifying the username and password.
-     *
-     * @param username The username.
-     * @param password The password.
-     * @return {@code true} if authentication is successful, otherwise {@code false}.
-     * @throws NullPointerException if either username or password is null.
-     */
+    /// <summary>
+    /// Authenticates a user by verifying the provided username and password.
+    /// </summary>
+    /// <returns>
+    /// {@code true} if the username and password match a registered user, otherwise {@code false}.
+    /// </returns>
+    /// <exception cref="NullPointerException">Thrown if the username or password is null.</exception>
     public boolean authenticate(String username, String password) {
         Objects.requireNonNull(username);
         Objects.requireNonNull(password);
@@ -74,6 +84,13 @@ public class UserService {
                 .orElse(false);
     }
 
+    /// <summary>
+    /// Finds a user by their username.
+    /// </summary>
+    /// <returns>
+    /// An {@code Optional<User>} containing the user if found, otherwise empty.
+    /// </returns>
+    /// <exception cref="NullPointerException">Thrown if the username is null.</exception>
     /**
      * Finds a user by username.
      *
@@ -93,6 +110,13 @@ public class UserService {
         return userRepository.findByUsernameWithCollection(username);
     }
 
+    /// <summary>
+    /// Finds a user by their email.
+    /// </summary>
+    /// <returns>
+    /// An {@code Optional<User>} containing the user if found, otherwise empty.
+    /// </returns>
+    /// <exception cref="NullPointerException">Thrown if the email is null.</exception>
     /**
      * Finds a user by email.
      *
@@ -106,13 +130,13 @@ public class UserService {
         return userRepository.findByEmail(email);
     }
 
-    /**
-     * Validates a user based on a validation code.
-     *
-     * @param validationCode The validation code.
-     * @return {@code true} if validation is successful, otherwise {@code false}.
-     * @throws NullPointerException if the validation code is null.
-     */
+    /// <summary>
+    /// Validates a user based on a validation code.
+    /// </summary>
+    /// <returns>
+    /// {@code true} if the validation is successful, otherwise {@code false}.
+    /// </returns>
+    /// <exception cref="NullPointerException">Thrown if the validation code is null.</exception>
     @Transactional
     public boolean userValidations(String validationCode) {
         Objects.requireNonNull(validationCode);
@@ -132,12 +156,9 @@ public class UserService {
         return true;
     }
 
-    /**
-     * Searches for users based on the search criteria.
-     *
-     * @param search The search object containing the criteria and content.
-     * @return A list of users matching the search criteria.
-     */
+    /// <summary>
+    /// Searches for users based on the provided search criteria.
+    /// </summary>
     public List<User> search(Search search) {
         return switch (search.criteria()) {
             case ALL, USERS -> userRepository.findByUsernameContainingIgnoreCase(search.content());
@@ -145,16 +166,73 @@ public class UserService {
         };
     }
 
+    /// <summary>
+    /// Adds a collection to a user's list of collections.
+    /// </summary>
+    /// <exception cref="NullPointerException">Thrown if the username or collection is null.</exception>
+    /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
     @Transactional
     public void addCollectionToUser(String username, BookCollection collection){
         Objects.requireNonNull(username);
         Objects.requireNonNull(collection);
         var user = userRepository.findByIdFetchCollections(username)
-                .orElseThrow(() -> new IllegalArgumentException("No user with username : " + username));
+                .orElseThrow(() -> new UsernameNotFoundException("No user with username : " + username));
 
         user.getCollections().add(collection);
         collection.setUser(user);
         userRepository.save(user);
+    }
+
+    /// <summary>
+    /// Creates a smart collection for a user based on the provided criteria.
+    /// </summary>
+    /// <returns>
+    /// The created smart collection.
+    /// </returns>
+    /// <exception cref="NullPointerException">Thrown if the username or criteria is null.</exception>
+    /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
+    /// <exception cref="EmptySearchException">Thrown if no books match the search criteria.</exception>
+    @Transactional
+    public BookCollection createSmartCollection(String username, SmartCollectionCriteria criteria) throws EmptySearchException {
+        Objects.requireNonNull(username);
+        Objects.requireNonNull(criteria);
+        var user = userRepository.findByIdFetchCollections(username)
+                .orElseThrow(() -> new UsernameNotFoundException("No user with username : " + username));
+        var collection = new BookCollection();
+        var booksResult = bookRepository.findByAdvancedSearch(criteria.title(), criteria.authorName(), criteria.publisher(), criteria.category(), criteria.publishedBefore(), criteria.publishedAfter());
+        if (booksResult.isEmpty()) {
+            throw new EmptySearchException("No books correspond to the search");
+        }
+        user.getCollections().add(collection);
+        collection.setUser(user);
+        collection.setDescription("Automatically created Smart Collection");
+        collection.setTitle(criteria.collectionName());
+        collection.setBooks(new HashSet<>(booksResult));
+        userRepository.save(user);
+        var collections = user.getCollections();
+        return collections.get(collections.size() - 1);
+    }
+
+    /// <summary>
+    /// Retrieve all the Borrowings of the user with given username
+    /// </summary>
+    /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
+    @Transactional
+    public List<Loan> getBorrowings(String username) {
+        Objects.requireNonNull(username);
+        var user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("No user with username : " + username));
+        return loanRepository.findAllByBorrowerIdFetchBookAndOwner(user.getId());
+    }
+
+    /// <summary>
+    /// Retrieve all the Borrowing Requests of the user with given username
+    /// </summary>
+    /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
+    @Transactional
+    public List<Loan> getBorrowingRequests(String username) {
+        Objects.requireNonNull(username);
+        var user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("No user with username : " + username));
+        return loanRepository.findAllByOwnerIdFetchBookAndBorrower(user.getId());
     }
 
     public Optional<User> findById(long id) {
