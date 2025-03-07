@@ -1,5 +1,6 @@
 package fr.uge.booqin.repository.book;
 
+import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.utils.MockBookUtils;
 import org.junit.jupiter.api.Assertions;
@@ -8,6 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -69,6 +72,19 @@ public class BookRepositoryTest {
     }
 
     @Test
+    public void shouldReturnBooksInsertedOnOrAfterDate() {
+        var books = new ArrayList<Book>();
+        books.add(bookRepository.save(MockBookUtils.buildMockBook("A", "A", null, Set.of())));
+        books.add(bookRepository.save( MockBookUtils.buildMockBook("B", "B", null, Set.of())));
+        books.add(bookRepository.save( MockBookUtils.buildMockBook("C", "C", null, Set.of())));
+        books.add(bookRepository.save( MockBookUtils.buildMockBook("D", "D", null, Set.of())));
+        books.add(bookRepository.save( MockBookUtils.buildMockBook("E", "E", null, Set.of())));
+        var result = bookRepository.findAllInsertedOnOrAfterDate(LocalDateTime.now().minusDays(30));
+        Assertions.assertEquals(books.size(), result.size());
+        Assertions.assertTrue(result.containsAll(books));
+    }
+
+    @Test
     public void findByGlobalSearchTest() {
         var history = categoryRepository.save(new Category("Histoire"));
         var romance = categoryRepository.save(new Category("Romance"));
@@ -109,7 +125,7 @@ public class BookRepositoryTest {
     }
 
     @Test
-    public void findByNameContainingIgnoreCaseTest() {
+    public void findByTitleContainingIgnoreCaseTest() {
         var b1 = bookRepository.save(MockBookUtils.fromName("Harry Potter"));
         var b2 = bookRepository.save(MockBookUtils.fromName("harry potter"));
         var b3 = bookRepository.save(MockBookUtils.fromName("Glee"));

@@ -181,4 +181,12 @@ public class BookServiceTest {
         registered = bookService.registerBooksByAuthorIfNotExists(author, bookInfosList);
         Assertions.assertEquals(0, registered);
     }
+
+    @Test
+    public void shouldReturnBooksInLast30Days() {
+        var books = IntStream.range(0, 10).mapToObj(i -> createFakerBook()).map(bookService::registerBook).toList();
+        var result = bookService.findAllInsertedInLast30Days();
+        Assertions.assertEquals(books.size(), result.size());
+        Assertions.assertTrue(result.containsAll(books));
+    }
 }

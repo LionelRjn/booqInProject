@@ -89,4 +89,16 @@ public class BookControllerTest {
                 .andExpect(model().attributeExists("coverImage"))
                 .andExpect(model().attribute("coverImage", Matchers.startsWith("data:image/jpeg;base64,")));
     }
+
+    @Test
+    public void shouldReturnRecentlyAddedBooks() throws Exception {
+        var book = createMockBook();
+
+        Mockito.when(bookService.findAllInsertedInLast30Days()).thenReturn(Set.of(book));
+
+        mockMvc.perform(get("/recently-added"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("collection"))
+                .andExpect(view().name("collection/collection-details"));
+    }
 }

@@ -8,8 +8,10 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /// Repository interface for managing {@link Book} entities.
 /// This interface provides CRUD operations on books, including a custom methods.
@@ -101,4 +103,11 @@ public interface BookRepository extends CrudRepository<Book, Long> {
        ))
     """)
     List<Book> findByAdvancedSearch(String title, String authorName, String publisher, String category, Integer publishedBefore, Integer publishedAfter);
+
+    /// Finds all books that were inserted into the database on or after a given date.
+    ///
+    /// @param dateThreshold The threshold date for finding recently inserted books.
+    /// @return A set of books inserted on or after the given date.
+    @Query("SELECT b FROM Book b WHERE b.insertionDate >= :dateThreshold")
+    Set<Book> findAllInsertedOnOrAfterDate(LocalDateTime dateThreshold);
 }

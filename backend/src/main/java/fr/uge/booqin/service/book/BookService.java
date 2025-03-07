@@ -14,6 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 
 /// A service for managing books, including searching, registering, and retrieving books.
@@ -166,5 +168,14 @@ public class BookService {
                 yield cat.isEmpty() ? List.of() : bookRepository.findByCategoriesIsContaining(cat.get());
             }
         };
+    }
+
+    /// Retrieves all books that were inserted in the last 30 days.
+    ///
+    /// @return A set of books inserted in the last 30 days.
+    @Transactional
+    public Set<Book> findAllInsertedInLast30Days() {
+        var dateThreshold = LocalDateTime.now().minusDays(30);
+        return bookRepository.findAllInsertedOnOrAfterDate(dateThreshold);
     }
 }
