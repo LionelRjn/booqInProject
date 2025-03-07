@@ -5,9 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.HashSet;
 import java.util.Objects;
-import java.util.Set;
 
 ///  Represents an author entity in the database.
 ///
@@ -17,8 +15,7 @@ import java.util.Set;
 ///
 /// ### Fields
 /// - `id` *(Long, primary key, auto-generated)*: The unique identifier of the author.
-/// - `name` *(String, required, max 100 chars, unique)*: The full name of the author.
-/// - `books` *(Set<Book>)*: The books written by the author.
+/// - `name` *(String, required, max 255 chars, unique)*: The full name of the author.
 @Entity
 @Table(name = "Authors")
 @Getter
@@ -26,7 +23,7 @@ import java.util.Set;
 @NoArgsConstructor
 public class Author {
     /// Maximum author name length allowed.
-    public static final int MAX_AUTHOR_NAME_LENGTH = 100;
+    public static final int MAX_AUTHOR_NAME_LENGTH = 255;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -34,9 +31,6 @@ public class Author {
 
     @Column(length = MAX_AUTHOR_NAME_LENGTH, unique = true)
     private String name;
-
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "author")
-    private Set<Book> books = new HashSet<>();
 
     /// Creates a new `Author` instance with the given name.
     ///

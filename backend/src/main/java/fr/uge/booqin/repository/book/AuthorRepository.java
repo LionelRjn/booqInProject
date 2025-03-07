@@ -1,12 +1,13 @@
 package fr.uge.booqin.repository.book;
 
 import fr.uge.booqin.hibernate.entity.book.Author;
+import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /// Repository interface for managing {@link Author} entities.
 /// This interface provides CRUD operations on authors, including a custom methods.
@@ -19,8 +20,17 @@ public interface AuthorRepository extends CrudRepository<Author, Long> {
     /// @return An `Optional<Author>` containing the author if found.
     Optional<Author> findByNameIgnoreCase(String name);
 
-    List<Author> findByNameContainingIgnoreCase(String name);
+    /// Finds an author's book collection, including the books within it.
+    ///
+    /// @param author The name of the author.
+    /// @return An `Optional<BookCollection>` containing the collection if found.
+    @Query("SELECT c FROM BookCollection c LEFT JOIN FETCH c.books WHERE c.user IS NULL AND c.title = concat(:author, ' books')")
+    Optional<BookCollection> findAuthorCollectionFetchBooks(String author);
 
-    @Query("SELECT a FROM Author a LEFT JOIN FETCH a.books WHERE a.id = :id")
-    Optional<Author> findByIdFetchBooks(long id);
+    /// Finds the ID of an author's book collection.
+    ///
+    /// @param author The name of the author.
+    /// @return An `Optional<Long>` containing the collection ID if found.
+    @Query("SELECT c.id FROM BookCollection c WHERE c.user IS NULL AND c.title = concat(:author, ' books')")
+    Optional<Long> findAuthorCollectionId(String author);
 }

@@ -1,7 +1,7 @@
 package fr.uge.booqin.service.book;
 
 import fr.uge.booqin.hibernate.entity.book.Author;
-import fr.uge.booqin.model.search.Search;
+import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.repository.book.AuthorRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
@@ -10,9 +10,7 @@ import jakarta.persistence.PersistenceUnit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 /// A service for managing authors, including retrieving and inserting new authors.
 ///
@@ -51,15 +49,27 @@ public class AuthorService {
                 });
     }
 
+    /// Retrieves an author's book collection, or creates a new one if it does not exist.
+    ///
+    /// @param author The name of the author.
+    /// @return The found or newly created `BookCollection`.
     @Transactional
-    public Optional<Author> findByIdFetchBooks(long id) {
-        return authorRepository.findByIdFetchBooks(id);
+    public BookCollection getOrInsertAuthorCollection(String author) {
+        return authorRepository.findAuthorCollectionFetchBooks(author)
+                .orElseGet(() -> {
+                    var collection = new BookCollection(author + " books", true, null, new HashSet<>());
+                    collection.setUser(null);
+                    em.persist(collection);
+                    return collection;
+                });
     }
 
-    public List<Author> search(Search search) {
-        return switch (search.criteria()) {
-            case ALL, AUTHORS, COLLECTIONS -> authorRepository.findByNameContainingIgnoreCase(search.content());
-            case CATEGORIES, BOOKS, USERS -> List.of();
-        };
+    /// Finds the ID of an author's book collection.
+    ///
+    /// @param author The name of the author.
+    /// @return An `Optional<Long>` containing the collection ID if found.
+    @Transactional
+    public Optional<Long> findAuthorCollectionId(String author) {
+        return authorRepository.findAuthorCollectionId(author);
     }
 }

@@ -172,9 +172,9 @@ public class CollectionControllerTest {
     @Test
     public void shouldReturnAuthorCollection() throws Exception {
         var collection = new BookCollection("George Orwell's books", true, "", Set.of(MockBookUtils.fromName("Super Book")));
-        Mockito.when(collectionService.findAuthorCollectionById(1L)).thenReturn(Optional.of(collection));
+        Mockito.when(collectionService.findById(1L)).thenReturn(Optional.of(collection));
 
-        mockMvc.perform(get("/authors/collection/{id}", 1L))
+        mockMvc.perform(get("/collection/{id}", 1L))
                 .andExpect(status().isOk())
                 .andExpect(view().name("collection/collection-details"))
                 .andExpect(model().attributeExists("collection"));
@@ -182,7 +182,7 @@ public class CollectionControllerTest {
 
     @Test
     public void shouldReturn404WhenNonExistentAuthorCollection() throws Exception {
-        mockMvc.perform(get("/authors/collection/{id}", -1L))
+        mockMvc.perform(get("/collection/{id}", -1L))
                 .andExpect(status().isNotFound());
     }
 }

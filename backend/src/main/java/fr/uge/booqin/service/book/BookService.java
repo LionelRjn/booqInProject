@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.*;
 
@@ -54,15 +55,27 @@ public class BookService {
     /// @return An `Optional<Book>` containing the found book, if any.
     @Transactional
     public Optional<Book> findByInfos(BookInfos bookInfos) {
+        return findByInfos(bookInfos.author(), bookInfos);
+    }
+
+    /// Finds a book by its author and book information, checking both ISBN and a unique combination of attributes.
+    ///
+    /// @param author The name of the author.
+    /// @param bookInfos The book information containing title, publisher, ISBN, and year.
+    /// @return An `Optional<Book>` containing the found book if it exists.
+    /// @throws NullPointerException If `author` or `bookInfos` is null.
+    @Transactional
+    Optional<Book> findByInfos(String author, BookInfos bookInfos) {
+        Objects.requireNonNull(author);
         Objects.requireNonNull(bookInfos);
-        if (bookInfos.isbn() != null && !bookInfos.isbn().isBlank()) {
+        if (StringUtils.hasText(bookInfos.isbn())) {
             var bookOpt = bookRepository.findByIsbn(bookInfos.isbn());
             // If false, maybe the similar book don't have an isbn
             if (bookOpt.isPresent()) {
                 return bookOpt;
             }
         }
-        return bookRepository.findByUniqueCombination(bookInfos.title(), bookInfos.publisher(), bookInfos.author(), bookInfos.publishedYear());
+        return bookRepository.findByUniqueCombination(bookInfos.title(), bookInfos.publisher(), author, bookInfos.publishedYear());
     }
 
     /// Retrieves a book by its ID, ensuring categories and author are fetched.
@@ -98,21 +111,29 @@ public class BookService {
                 bookInfos.publisher(), bookInfos.publishedYear(), bookInfos.pagesCount(),
                 bookInfos.cover(), persistedCategories);
         em.persist(book);
+        var authorCollection = authorService.getOrInsertAuthorCollection(persistedAuthor.getName());
+        authorCollection.getBooks().add(book);
         // bidirectional mapping
         persistedCategories.forEach(category -> category.getBooks().add(book));
-        persistedAuthor.getBooks().add(book);
         return book;
     }
 
+    /// Registers multiple books for a given author if they are not already registered.
+    ///
+    /// @param author The name of the author.
+    /// @param bookInfosList The list of books to register.
+    /// @return The number of books successfully registered.
+    /// @throws NullPointerException If `author` or `bookInfosList` is null.
     @Transactional
     public int registerBooksByAuthorIfNotExists(String author, List<BookInfos> bookInfosList) {
-        var registered = 0;
         Objects.requireNonNull(author);
         Objects.requireNonNull(bookInfosList);
+        var registered = 0;
         var persistedAuthor = authorService.getOrInsertAuthor(author);
+        var authorCollection = authorService.getOrInsertAuthorCollection(author);
         for (var bookInfos : bookInfosList) {
-            LOGGER.info("Book: {} | {} | {} | {}", bookInfos.title(), bookInfos.author(), bookInfos.publisher(), bookInfos.publishedYear());
-            if (findByInfos(bookInfos).isPresent()) {
+            LOGGER.info("Book: {} | {} | {} | {}", bookInfos.title(), author, bookInfos.publisher(), bookInfos.publishedYear());
+            if (findByInfos(author, bookInfos).isPresent()) {
                 LOGGER.info("status: already registered");
                 continue;
             }
@@ -123,9 +144,9 @@ public class BookService {
             em.persist(book);
             LOGGER.info("status: registered");
             registered++;
+            authorCollection.getBooks().add(book);
             // bidirectional mapping
             persistedCategories.forEach(category -> category.getBooks().add(book));
-            persistedAuthor.getBooks().add(book);
         }
         return registered;
     }

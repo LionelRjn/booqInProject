@@ -1,5 +1,6 @@
 package fr.uge.booqin.controller.book;
 
+import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -20,16 +21,20 @@ import java.util.Objects;
 /// ## Dependencies
 ///
 /// - {@link BookService} : Service to retrieve book information.
+/// - {@link AuthorService} : Service to retrieve author collection information.
 @Controller
 public class BookController {
     private final BookService bookService;
+    private final AuthorService authorService;
 
     /// Initializes the controller with the book management service.
     ///
     /// @param bookService Service providing access to books.
+    /// @param authorService Service providing access to author collections.
     /// @throws NullPointerException if `bookService` is null.
-    public BookController(BookService bookService) {
+    public BookController(BookService bookService, AuthorService authorService) {
         this.bookService = Objects.requireNonNull(bookService);
+        this.authorService = Objects.requireNonNull(authorService);
     }
 
     /// Retrieves a book by its identifier and puts its details into a model.
@@ -42,10 +47,10 @@ public class BookController {
     public String getBook(@PathVariable long id, Model model) {
         var book = bookService.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "book.get.notFound"));
         if (book.getCover() != null) {
-            var coverImage = "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(book.getCover());
-            model.addAttribute("coverImage", coverImage);
+            model.addAttribute("coverImage", book.getCoverImage());
         }
         model.addAttribute("book", book);
+        model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(book.getAuthor().getName()).orElseThrow());
         return "book/book-details";
     }
 }

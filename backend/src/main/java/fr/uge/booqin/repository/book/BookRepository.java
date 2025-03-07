@@ -46,7 +46,7 @@ public interface BookRepository extends CrudRepository<Book, Long> {
         SELECT b
         FROM Book b
         LEFT JOIN FETCH b.author
-        WHERE :isbn IS NOT NULL AND b.isbn = :isbn
+        WHERE b.isbn = :isbn
     """)
     Optional<Book> findByIsbn(String isbn);
 

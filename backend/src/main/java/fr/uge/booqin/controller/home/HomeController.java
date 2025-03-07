@@ -49,10 +49,8 @@ public class HomeController {
         var booksSearchResult = bookService.search(search).stream().map(LazyBase64BookDTO::new).toList();
         var collectionsSearchResult = collectionService.search(search);
         var userSearchResult = userService.search(search);
-        var authorSearchResult = authorService.search(search);
         model.addAttribute("books", booksSearchResult);
         model.addAttribute("collections", collectionsSearchResult);
-        model.addAttribute("authors", authorSearchResult);
         model.addAttribute("users", userSearchResult);
         return "home";
     }
