@@ -3,6 +3,7 @@ package fr.uge.booqin.controller.book;
 import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
+import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
 import net.datafaker.Faker;
 import org.hamcrest.Matchers;
@@ -30,6 +31,9 @@ public class BookControllerTest {
     @MockitoBean
     private BookService bookService;
 
+    @MockitoBean
+    private AuthorService authorService;
+
     private Book createMockBook() {
         var faker = new Faker();
         var fakerBook = faker.book();
@@ -50,6 +54,7 @@ public class BookControllerTest {
         var book = createMockBook();
 
         Mockito.when(bookService.findById(book.getId())).thenReturn(Optional.of(book));
+        Mockito.when(authorService.findAuthorCollectionId(book.getAuthor().getName())).thenReturn(Optional.of(1L));
 
         mockMvc.perform(get("/books/{id}", book.getId()))
                 .andExpect(status().isOk())
@@ -77,6 +82,7 @@ public class BookControllerTest {
         var book = createMockBook();
 
         Mockito.when(bookService.findById(book.getId())).thenReturn(Optional.of(book));
+        Mockito.when(authorService.findAuthorCollectionId(book.getAuthor().getName())).thenReturn(Optional.of(1L));
 
         mockMvc.perform(get("/books/{id}", book.getId()))
                 .andExpect(status().isOk())
