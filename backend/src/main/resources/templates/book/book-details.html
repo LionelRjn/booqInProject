@@ -130,32 +130,37 @@
         /*]]>*/
     </script>
 
-    <div class="bg-white p-6 rounded-lg shadow-lg w-96">
-        <h2 class="text-xl font-bold mb-4">Créer une nouvelle collection</h2>
-        <form th:action="@{'/create-new-collection-and-add-a-book-to-it/' + ${book.id}}" method="post" th:object="${newCollection}">
-            <div>
-                <label for="title">Titre :</label>
-                <input type="text" id="title" th:field="*{title}" placeholder="Entrez le titre">
-                <span th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+    <div class="bg-white p-6 rounded-lg shadow-lg w-96 space-y-4">
+        <h2 class="text-xl font-bold text-gray-800">Créer une nouvelle collection</h2>
+        <form th:action="@{'/create-new-collection-and-add-a-book-to-it/' + ${book.id}}" method="post" th:object="${newCollection}" class="space-y-4">
+
+            <div class="space-y-1">
+                <label for="title" class="block text-sm font-medium text-gray-700">Titre :</label>
+                <input type="text" id="title" th:field="*{title}" placeholder="Entrez le titre"
+                       class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <span th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="text-sm text-red-500"></span>
             </div>
 
-            <div>
-                <label for="description">Description :</label>
-                <textarea id="description" th:field="*{description}" placeholder="Entrez la description"></textarea>
-                <span th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+            <div class="space-y-1">
+                <label for="description" class="block text-sm font-medium text-gray-700">Description :</label>
+                <textarea id="description" th:field="*{description}" placeholder="Entrez la description"
+                          class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+                <span th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="text-sm text-red-500"></span>
             </div>
 
-            <div>
-                <label for="visibility">Visibilité :</label>
-                <select id="visibility" th:field="*{visible}">
+            <div class="space-y-1">
+                <label for="visibility" class="block text-sm font-medium text-gray-700">Visibilité :</label>
+                <select id="visibility" th:field="*{visible}"
+                        class="w-full px-3 py-2 border rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
                     <option value="true">Publique</option>
                     <option value="false" selected>Privée</option>
                 </select>
-                <span th:if="${#fields.hasErrors('visible')}" th:errors="*{visible}"></span>
+                <span th:if="${#fields.hasErrors('visible')}" th:errors="*{visible}" class="text-sm text-red-500"></span>
             </div>
-            <div class="flex justify-end gap-2">
-                <a th:href="@{/books/{id}(id=${book.id})}" class="bg-gray-600 text-white px-4 py-2 rounded">Annuler</a>
-                <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Créer</button>
+
+            <div class="flex justify-end gap-2 pt-4">
+                <a th:href="@{/books/{id}(id=${book.id})}" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition">Annuler</a>
+                <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Créer</button>
             </div>
         </form>
     </div>
