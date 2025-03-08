@@ -40,19 +40,37 @@ class ReservationServiceIntegrationTest {
     private TestEntityManager em;
 
     @Test
-    void testCreateReservationForBook() {
+    void testCreateReservationForBook_Success() {
         Book book = em.persist(MockBookUtils.fromName("Book 1"));
 
         Reservation reservation = reservationService.createReservationForBook(book.getId());
 
         assertNotNull(reservation);
         assertEquals(book.getId(), reservation.getBook().getId());
-        assertNotNull(em.find(Reservation.class ,reservation.getId()));
+        assertTrue(reservationRepository.findById(reservation.getId()).isPresent());
+    }
+
+    @Test
+    void testCreateReservationForBook_BookAlreadyReserved() {
+        Book book = em.persist(MockBookUtils.fromName("Book 1"));
+
+        Reservation existingReservation = new Reservation(book);
+        reservationRepository.save(existingReservation);
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> reservationService.createReservationForBook(book.getId())
+        );
+        assertEquals("Book already reserved", exception.getMessage());
     }
 
     @Test
     void testCreateReservationForBook_BookNotFound() {
-        assertThrows(BookNotFoundException.class, () -> reservationService.createReservationForBook(0L));
+        BookNotFoundException exception = assertThrows(
+                BookNotFoundException.class,
+                () -> reservationService.createReservationForBook(0L)
+        );
+        assertEquals("Could not find book with id " + 0L , exception.getMessage());
     }
 
     @Test

@@ -14,6 +14,7 @@ import java.util.Set;
 @Table(name = "Carts")
 @Getter
 @Setter
+@NoArgsConstructor
 public class Cart {
 
     @Id
@@ -25,4 +26,8 @@ public class Cart {
 
     @OneToOne(fetch = FetchType.LAZY)
     private User owner;
+
+    public Cart(User owner) {
+        this.owner = owner;
+    }
 }

@@ -26,11 +26,12 @@ public interface ReservationRepository extends CrudRepository<Reservation, Long>
     List<Reservation> findAllExpiredReservations();
 
     /// <summary>
-    /// Finds a reservation by the associated book.
+    /// Finds a reservation that is not expired for the given book.
     /// </summary>
     /// <param name="book">The `Book` object associated with the reservation. Must not be null.</param>
     /// <returns>
-    /// An `Optional<Reservation>` containing the reservation if found, otherwise empty.
+    /// An `Optional<Reservation>` containing the valid reservation if found, otherwise empty.
     /// </returns>
+    @Query("Select r from Reservation r where r.expiresAt > NOW() AND r.book = :book")
     Optional<Reservation> findReservationByBook(Book book);
 }

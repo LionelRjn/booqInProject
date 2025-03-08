@@ -43,13 +43,23 @@ class ReservationRepositoryTest {
     }
 
     @Test
-    void testFindReservationByBook() {
-        Book book = MockBookUtils.fromName("Sample Book");
-        book = entityManager.persist(book);
+    void testFindReservationByBook_NotFound() {
+        Book book = MockBookUtils.fromName("Non-existent Book");
+        entityManager.persist(book);
 
-        Reservation reservation = new Reservation();
-        reservation.setBook(book);
-        reservation = entityManager.persist(reservation);
+        Optional<Reservation> foundReservation = reservationRepository.findReservationByBook(book);
+
+        assertTrue(foundReservation.isEmpty());
+    }
+
+    @Test
+    void testFindReservationByBook_ValidReservation() {
+        Book book = entityManager.persist( MockBookUtils.fromName("Book 1"));
+
+        Reservation reservation = new Reservation(book);
+        reservation.setExpiresAt(LocalDateTime.now().plusDays(1)); // Not expired
+        entityManager.persist(reservation);
+
         entityManager.flush();
 
         Optional<Reservation> foundReservation = reservationRepository.findReservationByBook(book);
@@ -60,9 +70,14 @@ class ReservationRepositoryTest {
     }
 
     @Test
-    void testFindReservationByBook_NotFound() {
-        Book book = MockBookUtils.fromName("Non-existent Book");
-        entityManager.persist(book);
+    void testFindReservationByBook_ExpiredReservation() {
+        Book book = entityManager.persist( MockBookUtils.fromName("Book 1"));
+
+        Reservation reservation = new Reservation(book);
+        reservation.setExpiresAt(LocalDateTime.now().minusDays(1)); // Expired
+        entityManager.persist(reservation);
+
+        entityManager.flush();
 
         Optional<Reservation> foundReservation = reservationRepository.findReservationByBook(book);
 

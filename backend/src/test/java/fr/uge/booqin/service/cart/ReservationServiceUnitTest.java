@@ -16,9 +16,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ReservationServiceUnitTest {
@@ -33,21 +32,45 @@ class ReservationServiceUnitTest {
     private ReservationService reservationService;
 
     @Test
-    void testCreateReservationForBook() {
+    void testCreateReservationForBook_Success() {
         Long bookId = 1L;
         Book book = new Book();
         book.setId(bookId);
+
         when(bookRepository.findById(bookId)).thenReturn(Optional.of(book));
+        when(reservationRepository.findReservationByBook(book)).thenReturn(Optional.empty());
 
         Reservation reservation = new Reservation(book);
-        when(reservationRepository.save(Mockito.any())).thenReturn(reservation);
+        when(reservationRepository.save(Mockito.any(Reservation.class))).thenReturn(reservation);
 
         Reservation createdReservation = reservationService.createReservationForBook(bookId);
 
-        Assertions.assertNotNull(createdReservation);
+        assertNotNull(createdReservation);
         assertEquals(book, createdReservation.getBook());
-        Mockito.verify(bookRepository, times(1)).findById(bookId);
-        Mockito.verify(reservationRepository, times(1)).save(Mockito.any());
+        verify(bookRepository, times(1)).findById(bookId);
+        verify(reservationRepository, times(1)).findReservationByBook(book);
+        verify(reservationRepository, times(1)).save(Mockito.any());
+    }
+
+    @Test
+    void testCreateReservationForBook_BookAlreadyReserved() {
+        Long bookId = 1L;
+        Book book = new Book();
+        book.setId(bookId);
+
+        when(bookRepository.findById(bookId)).thenReturn(Optional.of(book));
+        when(reservationRepository.findReservationByBook(book)).thenReturn(Optional.of(new Reservation(book)));
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> reservationService.createReservationForBook(bookId)
+        );
+        assertEquals("Book already reserved", exception.getMessage());
+
+        verify(bookRepository, times(1)).findById(bookId);
+        verify(reservationRepository, times(1)).findReservationByBook(book);
+        verify(reservationRepository, never()).save(Mockito.any());
     }
 
     @Test
@@ -55,8 +78,13 @@ class ReservationServiceUnitTest {
         Long bookId = 1L;
         when(bookRepository.findById(bookId)).thenReturn(Optional.empty());
 
-        Assertions.assertThrows(BookNotFoundException.class, () -> reservationService.createReservationForBook(bookId));
-        Mockito.verify(bookRepository, times(1)).findById(bookId);
-        Mockito.verifyNoInteractions(reservationRepository);
+        BookNotFoundException exception = assertThrows(
+                BookNotFoundException.class,
+                () -> reservationService.createReservationForBook(bookId)
+        );
+        assertEquals("Could not find book with id " + bookId, exception.getMessage());
+
+        verify(bookRepository, times(1)).findById(bookId);
+        verifyNoInteractions(reservationRepository);
     }
 }

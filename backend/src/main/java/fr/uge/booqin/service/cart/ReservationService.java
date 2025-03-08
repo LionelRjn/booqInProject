@@ -27,15 +27,18 @@ public class ReservationService {
     private final BookRepository bookRepository;
 
     /// <summary>
-    /// Creates a reservation for a book identified by its ID.
+    /// Creates a reservation for a book identified by its ID. This method ensures that the book is not already reserved
+    /// before creating a new reservation.
     /// </summary>
     /// <param name="bookId">The ID of the book to reserve. Must not be null.</param>
-    /// <returns>
-    /// The created `Reservation` object.
-    /// </returns>
     /// <exception cref="BookNotFoundException">Thrown if no book is found with the provided ID.</exception>
+    /// <exception cref="IllegalArgumentException">Thrown if the book is already reserved.</exception>
+    @Transactional
     public Reservation createReservationForBook(Long bookId) {
         var book = bookRepository.findById(bookId).orElseThrow(() -> new BookNotFoundException(bookId));
+        if (reservationRepository.findReservationByBook(book).isPresent()) {
+            throw new IllegalArgumentException("Book already reserved");
+        }
         var reservation = new Reservation(book);
         return reservationRepository.save(reservation);
     }
