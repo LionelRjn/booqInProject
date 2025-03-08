@@ -1,0 +1,71 @@
+package fr.uge.booqin.repository.cart;
+
+import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.hibernate.entity.cart.Reservation;
+import fr.uge.booqin.utils.MockBookUtils;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@DataJpaTest
+class ReservationRepositoryTest {
+
+    @Autowired
+    private ReservationRepository reservationRepository;
+
+    @Autowired
+    private TestEntityManager entityManager;
+
+    @Test
+    void testFindAllExpiredReservations() {
+        Reservation expiredReservation = new Reservation();
+        expiredReservation.setExpiresAt(LocalDateTime.now().minusDays(1)); // Expired
+        entityManager.persist(expiredReservation);
+
+        Reservation activeReservation = new Reservation();
+        activeReservation.setExpiresAt(LocalDateTime.now().plusDays(1)); // Not expired
+        entityManager.persist(activeReservation);
+
+        entityManager.flush();
+        List<Reservation> expiredReservations = reservationRepository.findAllExpiredReservations();
+
+        assertEquals(1, expiredReservations.size());
+        assertTrue(expiredReservations.contains(expiredReservation));
+        assertFalse(expiredReservations.contains(activeReservation));
+    }
+
+    @Test
+    void testFindReservationByBook() {
+        Book book = MockBookUtils.fromName("Sample Book");
+        book = entityManager.persist(book);
+
+        Reservation reservation = new Reservation();
+        reservation.setBook(book);
+        reservation = entityManager.persist(reservation);
+        entityManager.flush();
+
+        Optional<Reservation> foundReservation = reservationRepository.findReservationByBook(book);
+
+        assertTrue(foundReservation.isPresent());
+        assertEquals(reservation.getId(), foundReservation.get().getId());
+        assertEquals(book.getId(), foundReservation.get().getBook().getId());
+    }
+
+    @Test
+    void testFindReservationByBook_NotFound() {
+        Book book = MockBookUtils.fromName("Non-existent Book");
+        entityManager.persist(book);
+
+        Optional<Reservation> foundReservation = reservationRepository.findReservationByBook(book);
+
+        assertTrue(foundReservation.isEmpty());
+    }
+}
