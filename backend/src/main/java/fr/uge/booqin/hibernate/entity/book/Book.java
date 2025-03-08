@@ -87,6 +87,9 @@ public class Book {
 
     private int pagesCount;
 
+    private int upVoteCount;
+    private int downVoteCount;
+
     @Column(name = "insertion")
     private LocalDateTime insertionDate;
 

@@ -40,6 +40,12 @@ public class BookVoteService {
                 // annulation du vote
                 bookVoteRepository.delete(vote);
                 likedCollection.getBooks().remove(book);
+
+                if (voteType == VoteType.UPVOTE) {
+                    book.setUpVoteCount(book.getUpVoteCount() - 1);
+                } else if (voteType == VoteType.DOWNVOTE) {
+                    book.setDownVoteCount(book.getDownVoteCount() - 1);
+                }
             } else {
                 // changement du vote
                 vote.setVoteType(voteType);
@@ -47,8 +53,12 @@ public class BookVoteService {
 
                 if (voteType == VoteType.UPVOTE) {
                     likedCollection.getBooks().add(book);
+                    book.setUpVoteCount(book.getUpVoteCount() + 1);
+                    book.setDownVoteCount(book.getDownVoteCount() - 1);
                 } else if (voteType == VoteType.DOWNVOTE) {
                     likedCollection.getBooks().remove(book);
+                    book.setUpVoteCount(book.getUpVoteCount() - 1);
+                    book.setDownVoteCount(book.getDownVoteCount() + 1);
                 }
             }
         } else {
@@ -57,19 +67,22 @@ public class BookVoteService {
 
             if (voteType == VoteType.UPVOTE) {
                 likedCollection.getBooks().add(book);
+                book.setUpVoteCount(book.getUpVoteCount() + 1);
+            } else {
+                book.setDownVoteCount(book.getDownVoteCount() + 1);
             }
         }
-
+        bookRepository.save(book);
         collectionRepository.save(likedCollection);
     }
 
-    public long upvoteCount(Book book){
-        return bookVoteRepository.countByEntityAndVoteType(book, VoteType.UPVOTE);
-    }
-
-    public long downvoteCount(Book book){
-        return bookVoteRepository.countByEntityAndVoteType(book, VoteType.DOWNVOTE);
-    }
+//    public long upvoteCount(Book book){
+//        return bookVoteRepository.countByEntityAndVoteType(book, VoteType.UPVOTE);
+//    }
+//
+//    public long downvoteCount(Book book){
+//        return bookVoteRepository.countByEntityAndVoteType(book, VoteType.DOWNVOTE);
+//    }
 
     @Transactional
     public Optional<VoteType> getUserVote(String username, Book book){
@@ -93,6 +106,11 @@ public class BookVoteService {
         var book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new IllegalStateException("No book with id: " + bookId));
 
-        bookVoteRepository.findByUserAndEntity(user, book).filter(vote -> vote.getVoteType() == VoteType.UPVOTE).ifPresent(bookVoteRepository::delete);
+        bookVoteRepository.findByUserAndEntity(user, book)
+                .filter(vote -> vote.getVoteType() == VoteType.UPVOTE)
+                .ifPresent(vote -> {bookVoteRepository.delete(vote);
+                    book.setUpVoteCount(book.getUpVoteCount() - 1);
+                    bookRepository.save(book);
+                });
     }
 }

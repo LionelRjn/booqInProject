@@ -56,8 +56,8 @@ public class BookController {
         model.addAttribute("book", book);
 
         // get number of votes
-        var upvoteCount = bookVoteService.upvoteCount(book);
-        var downvoteCount = bookVoteService.downvoteCount(book);
+        var upvoteCount = book.getUpVoteCount();
+        var downvoteCount = book.getDownVoteCount();
         model.addAttribute("upvoteCount", upvoteCount);
         model.addAttribute("downvoteCount", downvoteCount);
 
