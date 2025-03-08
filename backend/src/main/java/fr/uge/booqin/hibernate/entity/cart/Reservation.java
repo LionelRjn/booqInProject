@@ -25,6 +25,6 @@ public class Reservation {
 
     public Reservation(Book book) {
         this.book = book;
-        this.expiresAt = LocalDateTime.now();
+        this.expiresAt = LocalDateTime.now().plusMinutes(20); // TODO Makes expirationDelay come from .env maybe ?
     }
 }
