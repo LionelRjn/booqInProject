@@ -2,11 +2,13 @@ package fr.uge.booqin.service.book;
 
 import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.repository.book.AuthorRepository;
 import fr.uge.booqin.repository.book.CategoryRepository;
 import net.datafaker.Faker;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.annotation.DirtiesContext;
 
@@ -14,18 +16,22 @@ import java.util.*;
 import java.util.stream.IntStream;
 
 @DataJpaTest
-@Import({BookService.class, BookServiceWithFailure.class, CategoryService.class, CategoryServiceWithFailure.class, AuthorService.class, AuthorServiceWithFailure.class})
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+@Import({BookService.class, BookServiceWithFailure.class, CategoryService.class, AuthorService.class, AuthorServiceWithFailure.class})
+//@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 public class BookServiceTest {
 
     @Autowired
     private BookService bookService;
 
     @Autowired
-    private AuthorService authorService;
+    private CategoryRepository categoryRepository;
 
     @Autowired
-    private CategoryRepository categoryRepository;
+    private AuthorRepository authorRepository;
+
+    @Autowired
+    private TestEntityManager em;
+
 
     private final Faker faker = new Faker();
     private final Random random = new Random();
@@ -77,13 +83,13 @@ public class BookServiceTest {
         // bidirectional mapping
         savedBook.getCategories().forEach(category -> Assertions.assertTrue(category.getBooks().contains(savedBook)));
         // author collection
-        var collection = authorService.getAuthorCollection(bookInfos.author()).orElseThrow();
+        var collection = authorRepository.findAuthorCollection(bookInfos.author()).orElseThrow();
         Assertions.assertNotNull(collection);
         Assertions.assertNotNull(collection.getId());
         Assertions.assertNotNull(collection.getBooks());
         Assertions.assertEquals(1, collection.getBooks().size());
         Assertions.assertTrue(collection.getBooks().contains(savedBook));
-        Assertions.assertTrue(authorService.findAuthorCollectionId(bookInfos.author()).isPresent());
+        Assertions.assertTrue(authorRepository.findAuthorCollectionId(bookInfos.author()).isPresent());
     }
 
     @Test
@@ -129,6 +135,10 @@ public class BookServiceTest {
     }
 
     @Test
+    // For some reason, there's a book called 'Spring Boot' in the category's book set, surely from another test,
+    // as this problem only occurs when all tests are run together.
+    // Setting this annotation ensures that the test passes when all the tests are run together.
+    @DirtiesContext(methodMode = DirtiesContext.MethodMode.BEFORE_METHOD)
     public void shouldRegisterConcurrentlyDifferentBooksWithSameCategoryAndAuthorSuccessfully() throws InterruptedException {
         var numThreads = 10;
         var threads = new ArrayList<Thread>(numThreads);
@@ -155,10 +165,10 @@ public class BookServiceTest {
         for (var thread : threads) {
             thread.join();
         }
-        var persistedCategory = categoryRepository.findByNameIgnoreCaseFetchBooks(category);
+        var persistedCategory = categoryRepository.findByNameIgnoreCase(category);
         Assertions.assertTrue(persistedCategory.isPresent());
         Assertions.assertEquals(numThreads, persistedCategory.orElseThrow().getBooks().size());
-        var authorCollection = authorService.getAuthorCollection(author);
+        var authorCollection = authorRepository.findAuthorCollection(author);
         Assertions.assertTrue(authorCollection.isPresent());
         Assertions.assertEquals(numThreads, authorCollection.orElseThrow().getBooks().size());
     }
@@ -259,14 +269,14 @@ public class BookServiceTest {
         var threads = new ArrayList<Thread>(numThreads);
         IntStream.range(0, numThreads).forEach(i -> {
             var thread = new Thread(() -> {
-               var books = List.of(createFakerBook());
+               var books = List.of(createFakerBook(Integer.toString(i)));
                var persistedBooks = bookService.registerBooksByAuthorIfNotExists(author, books);
                 Assertions.assertEquals(books.size(), persistedBooks.size());
                 persistedBooks.forEach(persistedBook -> {
                     persistedBook.getCategories().forEach(category -> {
-                        Assertions.assertTrue(categoryRepository.findByNameIgnoreCaseFetchBooks(category.getName()).orElseThrow().getBooks().contains(persistedBook));
+                        Assertions.assertTrue(categoryRepository.findByNameIgnoreCase(category.getName()).orElseThrow().getBooks().contains(persistedBook));
                     });
-                    var authorCollection = authorService.getAuthorCollection(author).orElseThrow();
+                    var authorCollection = authorRepository.findAuthorCollection(author).orElseThrow();
                     Assertions.assertTrue(authorCollection.getBooks().contains(persistedBook));
                 });
             });
@@ -276,7 +286,7 @@ public class BookServiceTest {
         for (var thread : threads) {
             thread.join();
         }
-        var authorCollection = authorService.getAuthorCollection(author).orElseThrow();
+        var authorCollection = authorRepository.findAuthorCollection(author).orElseThrow();
         Assertions.assertEquals(numThreads, authorCollection.getBooks().size());
     }
 

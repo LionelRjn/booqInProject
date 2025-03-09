@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.*;
 
-/// A service for managing books, including searching, registering, and retrieving books.
+/// A service for managing books.
 @Service
 public class BookService {
     private static final Logger LOGGER = LoggerFactory.getLogger(BookService.class);
@@ -34,6 +34,7 @@ public class BookService {
     /// Initializes the book service with necessary dependencies.
     ///
     /// @param bookRepository The repository for accessing book data.
+    /// @param bookServiceWithFailure The service handling concurrent insertions.
     /// @param categoryService the service for managing book categories.
     /// @param authorService the service for handling book authors.
     /// @param emf The entity manager factory.
@@ -76,15 +77,19 @@ public class BookService {
     /// @return The newly registered {@link Book} entity.
     public Book registerBook(BookInfos bookInfos) {
         Objects.requireNonNull(bookInfos);
-        authorService.getOrInsertAuthor(bookInfos.author());
-        categoryService.registerCategoriesByName(bookInfos.categories());
-        try {
-            var book = bookServiceWithFailure.registerBook(bookInfos);
-            authorService.insertBookInAuthorCollection(bookInfos.author(), book);
-            bookInfos.categories().forEach(category -> categoryService.insertBookInCategory(category, book));
-            return book;
-        } catch (DataIntegrityViolationException e) {
-            return findByInfos(bookInfos).orElseThrow();
+        while (true) {
+            var existingBook = findByInfos(bookInfos);
+            if (existingBook.isPresent()) {
+                return existingBook.orElseThrow();
+            }
+            try {
+                var book = bookServiceWithFailure.registerBook(bookInfos, bookInfos.author());
+                authorService.insertBookInAuthorCollection(bookInfos.author(), book);
+                return book;
+            } catch (DataIntegrityViolationException e) {
+                // Existing category or author
+                continue;
+            }
         }
     }
 
@@ -98,21 +103,22 @@ public class BookService {
         Objects.requireNonNull(author);
         Objects.requireNonNull(bookInfosList);
         var registered =  new ArrayList<Book>(bookInfosList.size());
-        authorService.getOrInsertAuthor(author);
         for (var bookInfos : bookInfosList) {
             LOGGER.info("Book: {} | {} | {} | {}", bookInfos.title(), author, bookInfos.publisher(), bookInfos.publishedYear());
-            if (findByInfos(bookInfos).isPresent()) {
-                LOGGER.info("status: already registered (findByInfos)");
-                continue;
-            }
-            categoryService.registerCategoriesByName(bookInfos.categories());
-            try {
-                var book = bookServiceWithFailure.registerBook(bookInfos);
-                bookInfos.categories().forEach(category -> categoryService.insertBookInCategory(category, book));
-                registered.add(book);
-                LOGGER.info("status: persisted");
-            } catch (DataIntegrityViolationException e) {
-                LOGGER.info("status: already registered (DataIntegrityViolationException)");
+            while (true) {
+                if (findByInfos(bookInfos).isPresent()) {
+                    LOGGER.info("status: already registered");
+                    break;
+                }
+                try {
+                    var book = bookServiceWithFailure.registerBook(bookInfos, author);
+                    registered.add(book);
+                    LOGGER.info("status: persisted");
+                    break;
+                } catch (DataIntegrityViolationException e) {
+                    // Existing category or author
+                    continue;
+                }
             }
         }
         authorService.insertBooksInAuthorCollection(author, registered);

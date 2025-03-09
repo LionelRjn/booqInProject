@@ -3,131 +3,127 @@ package fr.uge.booqin.service.book;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.*;
-import java.util.stream.IntStream;
 
 import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
-import fr.uge.booqin.utils.MockBookUtils;
-import org.junit.jupiter.api.Assertions;
+import fr.uge.booqin.repository.book.AuthorRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-@DataJpaTest
-@Import({AuthorService.class, AuthorServiceWithFailure.class})
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+import static org.mockito.Mockito.*;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.dao.OptimisticLockingFailureException;
+
+@SpringBootTest
+@AutoConfigureMockMvc
 public class AuthorServiceTest {
+
+    @MockitoBean
+    private AuthorRepository authorRepository;
+
+    @MockitoBean
+    private AuthorServiceWithFailure authorServiceWithFailure;
 
     @Autowired
     private AuthorService authorService;
 
-    @Autowired
-    private TestEntityManager entityManager;
+    private final String authorName = "J.K. Rowling";
+    private final Book book;
+    private final List<Book> books;
+    private final BookCollection bookCollection = new BookCollection("J.K. Rowling books", true, null, new HashSet<>());
 
-    @Test
-    public void testGetOrInsertAuthorShouldInsertWhenNotFound() {
-        var authorName = "J.K. Rowling";
-        var author = authorService.getOrInsertAuthor(authorName);
+    public AuthorServiceTest() {
+        var book = new Book();
+        book.setId(1L);
+        this.book = book;
+        bookCollection.addBook(book);
 
-        assertNotNull(author);
-        assertEquals(authorName, author.getName());
-
-        var persistedAuthor = entityManager.find(Author.class, author.getId());
-        assertNotNull(persistedAuthor);
-        assertEquals(authorName, persistedAuthor.getName());
+        var book2 = new Book();
+        book2.setId(2L);
+        var book3 = new Book();
+        book3.setId(3L);
+        this.books = List.of(book2, book3);
     }
 
     @Test
-    public void testGetOrInsertAuthorShouldReturnExistingAuthor() {
-        var authorName = "George Orwell";
-        var existingAuthor = new Author(authorName);
-        entityManager.persist(existingAuthor);
-        
-        var foundAuthor = authorService.getOrInsertAuthor(authorName);
-        
-        assertNotNull(foundAuthor);
-        assertEquals(existingAuthor.getId(), foundAuthor.getId());
+    public void findByNameIgnoreCaseShouldReturnAuthorWhenExists() {
+        var author = new Author(authorName);
+        when(authorRepository.findByNameIgnoreCase(authorName)).thenReturn(Optional.of(author));
+
+        var result = authorService.findByNameIgnoreCase(authorName);
+        assertTrue(result.isPresent());
+        assertEquals(authorName, result.get().getName());
     }
 
     @Test
-    public void testConcurrentGetOrInsertAuthorShouldReturnExistingAuthor() throws InterruptedException {
-        var authorName = "George Orwell";
-        var numThreads = 10;
-        var threads = new ArrayList<Thread>(numThreads);
-        IntStream.range(0, numThreads).forEach(i -> {
-            var thread = new Thread(() -> authorService.getOrInsertAuthor(authorName));
-            thread.start();
-            threads.add(thread);
-        });
-        for (var thread : threads) {
-            thread.join();
-        }
-        Assertions.assertEquals(authorName, authorService.getOrInsertAuthor(authorName).getName());
+    public void findByNameIgnoreCaseShouldReturnEmptyWhenNotExists() {
+        when(authorRepository.findByNameIgnoreCase(authorName)).thenReturn(Optional.empty());
+
+        var result = authorService.findByNameIgnoreCase(authorName);
+        assertTrue(result.isEmpty());
     }
 
     @Test
-    public void findAuthorCollectionFetchBooksShouldReturnNewCollection() {
-        var authorName = "George Orwell";
-        authorService.getOrInsertAuthor(authorName);
-        var result = authorService.getAuthorCollection(authorName).orElseThrow();
-        Assertions.assertNotNull(result);
-        Assertions.assertNull(result.getUser());
-        Assertions.assertEquals(authorName + " books", result.getTitle());
-        Assertions.assertEquals(new HashSet<Book>(), result.getBooks());
-        Assertions.assertTrue(result.isVisible());
+    public void findAuthorCollectionIdShouldReturnCollectionIdWhenExists() {
+        when(authorRepository.findAuthorCollectionId(authorName)).thenReturn(Optional.of(123L));
+
+        var result = authorService.findAuthorCollectionId(authorName);
+        assertTrue(result.isPresent());
+        assertEquals(123L, result.get());
     }
 
     @Test
-    public void concurrentAuthorInsertionShouldReturnOneCollection() throws InterruptedException {
-        var authorName = "George Orwell";
-        var numThreads = 10;
-        var threads = new ArrayList<Thread>(numThreads);
-        IntStream.range(0, numThreads).forEach(i -> {
-            var thread = new Thread(() -> authorService.getOrInsertAuthor(authorName));
-            thread.start();
-            threads.add(thread);
-        });
-        for (var thread : threads) {
-            thread.join();
-        }
-        var result = authorService.getAuthorCollection(authorName).orElseThrow();
-        Assertions.assertNotNull(result);
-        Assertions.assertNull(result.getUser());
-        Assertions.assertEquals(authorName + " books", result.getTitle());
-        Assertions.assertEquals(new HashSet<Book>(), result.getBooks());
-        Assertions.assertTrue(result.isVisible());
+    public void findAuthorCollectionIdShouldReturnEmptyWhenNotExists() {
+        when(authorRepository.findAuthorCollectionId(authorName)).thenReturn(Optional.empty());
+
+        var result = authorService.findAuthorCollectionId(authorName);
+        assertTrue(result.isEmpty());
     }
 
     @Test
-    public void findAuthorCollectionFetchBooksShouldReturnExistingCollection() {
-        var persistedBook = entityManager.persist(MockBookUtils.fromName("Super Book"));
-        var persistedCollection = entityManager.persist(new BookCollection("George Orwell books", true, null, Set.of(persistedBook)));
-        var result = authorService.getAuthorCollection("George Orwell").orElseThrow();
-        Assertions.assertNotNull(result);
-        Assertions.assertNotNull(result.getId());
-        Assertions.assertNull(result.getUser());
-        Assertions.assertEquals(persistedCollection.getId(), result.getId());
-        Assertions.assertEquals(persistedCollection.getTitle(), result.getTitle());
-        Assertions.assertEquals(persistedCollection.getBooks(), result.getBooks());
-        Assertions.assertTrue(result.isVisible());
+    public void insertBookInAuthorCollectionShouldReturnCollectionOnSuccess() {
+        when(authorServiceWithFailure.insertBookInAuthorCollection(authorName, book)).thenReturn(bookCollection);
+
+        var result = authorService.insertBookInAuthorCollection(authorName, book);
+        assertNotNull(result);
+        assertEquals(1, result.getBooks().size());
     }
 
     @Test
-    public void findAuthorCollectionIdShouldReturnId() {
-        var collection = new BookCollection("George Orwell books", true, null, Set.of());
-        entityManager.persist(collection);
-        var result = authorService.findAuthorCollectionId("George Orwell");
-        Assertions.assertFalse(result.isEmpty());
-        Assertions.assertEquals(1L, result.orElseThrow());
+    public void insertBookInAuthorCollectionShouldRetryOnOptimisticLockingFailure() {
+        when(authorServiceWithFailure.insertBookInAuthorCollection(authorName, book))
+                .thenThrow(new OptimisticLockingFailureException("Lock issue"))
+                .thenReturn(bookCollection);
+
+        var result = authorService.insertBookInAuthorCollection(authorName, book);
+        assertNotNull(result);
+        assertEquals(1, result.getBooks().size());
+        verify(authorServiceWithFailure, times(2)).insertBookInAuthorCollection(authorName, book);
     }
 
     @Test
-    public void findAuthorCollectionIdShouldReturnEmpty() {
-        var result = authorService.findAuthorCollectionId("George Orwell");
-        Assertions.assertTrue(result.isEmpty());
+    public void insertBooksInAuthorCollectionShouldReturnCollectionOnSuccess() {
+        when(authorServiceWithFailure.insertBooksInAuthorCollection(authorName, books)).thenReturn(bookCollection);
+
+        var result = authorService.insertBooksInAuthorCollection(authorName, books);
+        assertNotNull(result);
+    }
+
+    @Test
+    public void insertBooksInAuthorCollectionShouldRetryOnOptimisticLockingFailure() {
+        when(authorServiceWithFailure.insertBooksInAuthorCollection(authorName, books))
+                .thenThrow(new OptimisticLockingFailureException("Lock issue"))
+                .thenReturn(bookCollection);
+
+        var result = authorService.insertBooksInAuthorCollection(authorName, books);
+        assertNotNull(result);
+        verify(authorServiceWithFailure, times(2)).insertBooksInAuthorCollection(authorName, books);
     }
 }

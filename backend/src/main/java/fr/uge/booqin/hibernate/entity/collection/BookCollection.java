@@ -55,4 +55,12 @@ public class BookCollection {
         this.lastUpdated = LocalDate.now();
         this.books = Objects.requireNonNull(books);
     }
+
+    public void addBook(Book book) {
+        books.add(book);
+    }
+
+    public void addBooks(List<Book> books) {
+        this.books.addAll(books);
+    }
 }

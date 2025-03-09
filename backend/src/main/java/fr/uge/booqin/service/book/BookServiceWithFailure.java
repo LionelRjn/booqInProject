@@ -1,7 +1,10 @@
 package fr.uge.booqin.service.book;
 
 import fr.uge.booqin.controller.book.BookInfos;
+import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.hibernate.entity.book.Category;
+import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.repository.book.BookRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
@@ -11,9 +14,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
+/// A service for managing books.
 @Service
 public class BookServiceWithFailure {
 
@@ -59,15 +65,36 @@ public class BookServiceWithFailure {
         return bookRepository.findByUniqueCombination(bookInfos.title(), bookInfos.publisher(), author, bookInfos.publishedYear());
     }
 
+    /// Registers a new book and ensures the author's collection is created atomically.
+    ///
+    /// @param bookInfos The details of the book to register.
+    /// @param authorName The name of the book's author (to create his book collection).
+    /// @return The newly persisted `Book` entity.
     @Transactional
-    public Book registerBook(BookInfos bookInfos) {
-        var persistedAuthor = authorService.getOrInsertAuthor(bookInfos.author());
-        var persistedCategories = categoryService.registerCategoriesByName(bookInfos.categories());
+    public Book registerBook(BookInfos bookInfos, String authorName) {
+        var persistedAuthor = authorService.findByNameIgnoreCase(authorName).orElseGet(() -> {
+            var author = new Author(authorName);
+            em.persist(author);
+            // A thread safe way to create an author's collection is to create it at the same time as the author entity.
+            // Only one thread is guaranteed to execute this code, as all others will have thrown an exception with the em.persist above
+            // (thanks to the unique constraint on the author name).
 
+            // A unique constraint on the title and user_id in the BookCollection entity did not work with H2 during tests,
+            // this may be because the user_id is always null in an author collection.
+            // @UniqueConstraint(name = "unique_user_collection", columnNames = {"title", "user_id"})
+            var collection = new BookCollection(authorName + " books", true, null, new HashSet<>());
+            collection.setUser(null);
+            em.persist(collection);
+            return author;
+        });
         var book = new Book(bookInfos.title(), persistedAuthor, bookInfos.description(), bookInfos.isbn(),
                 bookInfos.publisher(), bookInfos.publishedYear(), bookInfos.pagesCount(),
-                bookInfos.cover(), persistedCategories);
+                bookInfos.cover());
         em.persist(book);
+        var categories = bookInfos.categories().stream()
+                .map(category -> categoryService.findByNameIgnoreCase(category).orElseGet(() -> new Category(category)))
+                .collect(Collectors.toSet());
+        book.addCategories(categories);
         return book;
     }
 }

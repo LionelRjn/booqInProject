@@ -19,12 +19,12 @@ public interface AuthorRepository extends CrudRepository<Author, Long> {
     /// @return An `Optional<Author>` containing the author if found.
     Optional<Author> findByNameIgnoreCase(String name);
 
-    /// Finds an author's book collection, including the books within it.
+    /// Finds an author's book collection.
     ///
     /// @param author The name of the author.
     /// @return An `Optional<BookCollection>` containing the collection if found.
-    @Query("SELECT c FROM BookCollection c LEFT JOIN FETCH c.books WHERE c.user IS NULL AND c.title = concat(:author, ' books')")
-    Optional<BookCollection> findAuthorCollectionFetchBooks(String author);
+    @Query("SELECT c FROM BookCollection c WHERE c.user IS NULL AND c.title = concat(:author, ' books')")
+    Optional<BookCollection> findAuthorCollection(String author);
 
     /// Finds the ID of an author's book collection.
     ///

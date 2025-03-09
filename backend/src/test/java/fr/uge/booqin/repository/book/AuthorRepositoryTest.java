@@ -48,8 +48,8 @@ public class AuthorRepositoryTest {
     }
 
     @Test
-    public void shouldFindAuthorCollectionFetchBooks() {
-        var foundAuthorCollection = authorRepository.findAuthorCollectionFetchBooks(savedAuthor.getName());
+    public void shouldFindAuthorCollection() {
+        var foundAuthorCollection = authorRepository.findAuthorCollection(savedAuthor.getName());
         Assertions.assertTrue(foundAuthorCollection.isPresent());
         Assertions.assertNull(foundAuthorCollection.orElseThrow().getUser());
         Assertions.assertNotNull(foundAuthorCollection.orElseThrow().getBooks());
@@ -57,7 +57,7 @@ public class AuthorRepositoryTest {
 
     @Test
     public void shouldReturnEmptyCollectionWhenAuthorDoesNotExist() {
-        var foundAuthorCollection = authorRepository.findAuthorCollectionFetchBooks("Unknown Author");
+        var foundAuthorCollection = authorRepository.findAuthorCollection("Unknown Author");
         Assertions.assertTrue(foundAuthorCollection.isEmpty());
     }
 

@@ -129,7 +129,7 @@ public class Book {
     /// @param pagesCount The number of pages in the book.
     /// @param cover The book's cover image as a byte array (optional).
     /// @throws NullPointerException if `title`, `author`, `publisher`, or `categories` are `null`.
-    public Book(String title, Author author, String description, String isbn, String publisher, int publishedYear, int pagesCount, byte[] cover, Set<Category> categories) {
+    public Book(String title, Author author, String description, String isbn, String publisher, int publishedYear, int pagesCount, byte[] cover) {
         this.title = Objects.requireNonNull(title).trim();
         this.author = Objects.requireNonNull(author);
         this.description = description;
@@ -139,7 +139,7 @@ public class Book {
         this.pagesCount = pagesCount;
         this.insertionDate = LocalDateTime.now();
         this.cover = cover;
-        this.categories = Objects.requireNonNull(categories);
+        this.categories = new HashSet<>();
     }
 
     /// Retrieves the book's cover image as a Base64-encoded string.
@@ -174,5 +174,10 @@ public class Book {
     @Override
     public int hashCode() {
         return id != null ? id.hashCode() : super.hashCode();
+    }
+
+    public void addCategories(Set<Category> categories) {
+        this.categories.addAll(categories);
+        categories.forEach(category -> category.getBooks().add(this));
     }
 }
