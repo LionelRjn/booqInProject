@@ -73,4 +73,24 @@ public class CartService {
         cart.getItems().clear();
         cartRepository.save(cart);
     }
+
+    /// <summary>
+    /// Retrieve the cart of a specific user. If the cart does not exist, it creates a new one.
+    /// </summary>
+    /// <param name="username">The username of the user. Must not be null.</param>
+    /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
+    @Transactional
+    public Cart getUserCart(String username) {
+        Objects.requireNonNull(username);
+        var user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
+        var cart = cartRepository.findOwnerCart(user.getId());
+        if (cart.isPresent()) {
+            return cart.orElseThrow();
+        }
+        var newCart = new Cart(user);
+        cartRepository.save(newCart);
+        return newCart;
+    }
+
+
 }

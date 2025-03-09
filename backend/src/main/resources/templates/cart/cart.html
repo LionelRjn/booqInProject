@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+<div th:insert="~{/navbar::body}"></div>
+
+<div class="container mx-auto p-6">
+    <h1 class="text-3xl font-bold mb-6 text-center">🛒 My Cart</h1>
+
+    <div class="bg-white shadow-lg rounded-lg p-6">
+        <table class="w-full text-left border-collapse">
+            <thead>
+            <tr class="bg-gray-200">
+                <th class="p-4" th:text="#{cart.table.book}">Book</th>
+                <th class="p-4" th:text="#{cart.table.price}">Price</th>
+                <th class="p-4" th:text="#{cart.table.actions}">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="book : ${cart.getItems()}" class="border-b">
+                <td class="p-4 flex items-center">
+                    <img th:if="${book.getCoverImage() != null}" th:src="${book.getCoverImage()}" alt="Book Cover"
+                         class="w-48 h-64 object-cover object-center rounded-lg shadow-md flex-shrink-0">
+                    <div th:unless="${book.getCoverImage() != null}" class="w-48 h-64 flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg">
+                        <p th:text="#{book.details.noImage}"></p>
+                    </div>
+                    <span th:text="${book.title}" class="font-semibold" style="padding-left: 10px"></span>
+                </td>
+                <td class="p-4 font-semibold text-green-600" th:text="#{cart.bookprice}"></td>
+                <td class="p-4">
+                    <a th:href="@{/cart/remove/{id}(id=${book.id})}" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded">
+                        ❌ Remove
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="flex justify-between items-center mt-6">
+                <span class="text-xl font-bold">
+                    Total: <span th:text="'$' + ${6 * cart.getItems().size()}" class="text-green-600"></span>
+                </span>
+            <a href="/payment-form" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded font-semibold">
+                ✅ Proceed to Checkout
+            </a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
