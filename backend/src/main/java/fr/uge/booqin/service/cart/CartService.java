@@ -33,14 +33,14 @@ public class CartService {
     /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
     /// <exception cref="BookNotFoundException">Thrown if no book is found with the provided ID.</exception>
     @Transactional
-    public void addBookToUserCart(String username, Long bookId) {
+    public Cart addBookToUserCart(String username, Long bookId) {
         Objects.requireNonNull(username);
         Objects.requireNonNull(bookId);
         var user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
         var reservation = reservationService.createReservationForBook(bookId);
         var cart = cartRepository.findOwnerCart(user.getId()).orElse(new Cart(user));
         cart.getItems().add(reservation.getBook());
-        cartRepository.save(cart);
+        return cartRepository.save(cart);
     }
 
     /// <summary>
@@ -51,13 +51,13 @@ public class CartService {
     /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
     /// <exception cref="BookNotFoundException">Thrown if no book is found with the provided ID.</exception>
     @Transactional
-    public void removeBookFromUserCart(String username, Long bookId) {
+    public Cart removeBookFromUserCart(String username, Long bookId) {
         Objects.requireNonNull(username);
         Objects.requireNonNull(bookId);
         var user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
         var cart = cartRepository.findOwnerCart(user.getId()).orElse(new Cart(user));
         cart.getItems().remove(bookRepository.findById(bookId).orElseThrow(() -> new BookNotFoundException(bookId)));
-        cartRepository.save(cart);
+        return cartRepository.save(cart);
     }
 
     /// <summary>
@@ -66,12 +66,12 @@ public class CartService {
     /// <param name="username">The username of the user. Must not be null.</param>
     /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
     @Transactional
-    public void clearUserCart(String username) {
+    public Cart clearUserCart(String username) {
         Objects.requireNonNull(username);
         var user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
         var cart = cartRepository.findOwnerCart(user.getId()).orElse(new Cart(user));
         cart.getItems().clear();
-        cartRepository.save(cart);
+        return cartRepository.save(cart);
     }
 
     /// <summary>

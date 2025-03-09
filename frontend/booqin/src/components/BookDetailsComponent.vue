@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {useRoute} from "vue-router";
 import {ref, watch} from "vue";
-import type {BookDetails} from "@/models/book/BookDetails.ts";
-import {API_BOOK_DETAILS} from "@/url.ts";
+import {type BookDetails, Status} from "@/models/book/BookDetails.ts";
+import {API_ADD_TO_CART, API_BOOK_DETAILS} from "@/url.ts";
 
 const route = useRoute()
 const bookDetails = ref<BookDetails | null>(null)
@@ -19,6 +19,17 @@ const fetchBookDetails = (newId: string) => {
 }
 
 fetchBookDetails(route.params.id.toString())
+
+const borrowBook = (id:string) => {
+  fetch(API_ADD_TO_CART(id), {
+    method: "POST",
+    headers: {"Content-Type": "application/json" }
+  })
+      .then(resp => resp.json())
+      .then(data => {
+        bookDetails.value = data
+      })
+}
 
 watch(
     () => route.params.id,
@@ -64,6 +75,9 @@ watch(
 
           <p class="text-gray-600 text-sm"><strong >{{ $t('book.form.description') }}</strong></p>
           <p class="text-gray-700 text-sm mt-1" >{{bookDetails.description}}</p>
+
+          <button v-if="bookDetails.status != Status.NOT_FOR_LOAN" @click="borrowBook(''+bookDetails.id)" th:text="#{book.detailspage.buttons.borrow}" class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded">Borrow</button>
+
         </div>
       </div>
     </div>

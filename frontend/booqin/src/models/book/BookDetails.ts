@@ -11,5 +11,10 @@ export interface BookDetails {
     publishedYear:number,
     pagesCount:number,
     cover:string,
-    categories:Category[]
+    categories:Category[],
+    status: Status
+}
+
+export enum Status {
+    NOT_FOR_LOAN, LOANABLE, SHIPPING, LOANED, RETURNED_OR_NEED_TO_BE_RETURNED
 }
