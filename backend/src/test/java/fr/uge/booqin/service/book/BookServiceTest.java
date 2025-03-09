@@ -2,20 +2,20 @@ package fr.uge.booqin.service.book;
 
 import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.repository.book.CategoryRepository;
 import net.datafaker.Faker;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.annotation.DirtiesContext;
 
-import java.util.List;
-import java.util.Random;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.IntStream;
 
 @DataJpaTest
-@Import({BookService.class, CategoryService.class, AuthorService.class})
+@Import({BookService.class, BookServiceWithFailure.class, CategoryService.class, CategoryServiceWithFailure.class, AuthorService.class, AuthorServiceWithFailure.class})
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 public class BookServiceTest {
 
     @Autowired
@@ -25,7 +25,7 @@ public class BookServiceTest {
     private AuthorService authorService;
 
     @Autowired
-    private TestEntityManager em;
+    private CategoryRepository categoryRepository;
 
     private final Faker faker = new Faker();
     private final Random random = new Random();
@@ -45,18 +45,22 @@ public class BookServiceTest {
     }
 
     private BookInfos createFakerBook() {
+        return createFakerBook("");
+    }
+
+    private BookInfos createFakerBook(String suffix) {
         var fakerBook = faker.book();
         var category = fakerBook.genre();
         return new BookInfos(
-                fakerBook.title(),
-                fakerBook.author(),
-                fakerBook.publisher(),
+                fakerBook.title() + suffix,
+                fakerBook.author() + suffix,
+                fakerBook.publisher() + suffix,
                 random.nextInt(Book.MIN_PUBLISHED_YEAR, Book.MAX_PUBLISHED_YEAR + 1),
                 random.nextInt(1, Book.MAX_PAGES_COUNT + 1),
                 null,
                 null,
                 null,
-                Set.of(category, category + "2", category + "3")
+                Set.of(category + suffix, category + "2" + suffix, category + "3" + suffix)
         );
     }
 
@@ -69,17 +73,94 @@ public class BookServiceTest {
         Assertions.assertNotNull(savedBook.getId());
         Assertions.assertEquals(bookInfos.title(), savedBook.getTitle());
         Assertions.assertEquals(bookInfos.author(), savedBook.getAuthor().getName());
-        Assertions.assertEquals(2, savedBook.getCategories().size());
+        Assertions.assertEquals(bookInfos.categories().size(), savedBook.getCategories().size());
         // bidirectional mapping
         savedBook.getCategories().forEach(category -> Assertions.assertTrue(category.getBooks().contains(savedBook)));
         // author collection
-        var collection = authorService.getOrInsertAuthorCollection(bookInfos.author());
+        var collection = authorService.getAuthorCollection(bookInfos.author()).orElseThrow();
         Assertions.assertNotNull(collection);
         Assertions.assertNotNull(collection.getId());
         Assertions.assertNotNull(collection.getBooks());
         Assertions.assertEquals(1, collection.getBooks().size());
         Assertions.assertTrue(collection.getBooks().contains(savedBook));
         Assertions.assertTrue(authorService.findAuthorCollectionId(bookInfos.author()).isPresent());
+    }
+
+    @Test
+    public void shouldRegisterConcurrentlySameBookSuccessfully() throws InterruptedException {
+        var bookInfos = createBookInfos();
+        var numThreads = 10;
+        var threads = new ArrayList<Thread>(numThreads);
+        IntStream.range(0, numThreads).forEach(i -> {
+            var thread = new Thread(() -> {
+                bookService.registerBook(bookInfos);
+            });
+            thread.start();
+            threads.add(thread);
+        });
+        for (var thread : threads) {
+            thread.join();
+        }
+        // one copy of the book must be registered
+        var book = bookService.findByInfos(bookInfos);
+        Assertions.assertTrue(book.isPresent());
+    }
+
+    @Test
+    public void shouldRegisterConcurrentlyDifferentBookSuccessfully() throws InterruptedException {
+        var numThreads = 10;
+        var threads = new ArrayList<Thread>(numThreads);
+        var books = IntStream.range(0, numThreads).mapToObj(i -> createFakerBook(Integer.toString(i))).toList();
+        IntStream.range(0, numThreads).forEach(i -> {
+            var thread = new Thread(() -> {
+                var book = books.get(i);
+                bookService.registerBook(book);
+            });
+            thread.start();
+            threads.add(thread);
+        });
+        for (var thread : threads) {
+            thread.join();
+        }
+        books.forEach(book -> {
+           var persistedBook = bookService.findByInfos(book);
+           Assertions.assertTrue(persistedBook.isPresent());
+        });
+    }
+
+    @Test
+    public void shouldRegisterConcurrentlyDifferentBooksWithSameCategoryAndAuthorSuccessfully() throws InterruptedException {
+        var numThreads = 10;
+        var threads = new ArrayList<Thread>(numThreads);
+        var category = "Programming";
+        var author = "Craig Walls";
+        IntStream.range(0, numThreads).forEach(i -> {
+            var thread = new Thread(() -> {
+                var book = new BookInfos(
+                        "Spring Boot in Action" + i,
+                        author,
+                        "Manning",
+                        2016,
+                        264,
+                        null,
+                        null,
+                        null,
+                        Set.of(category)
+                );
+                bookService.registerBook(book);
+            });
+            thread.start();
+            threads.add(thread);
+        });
+        for (var thread : threads) {
+            thread.join();
+        }
+        var persistedCategory = categoryRepository.findByNameIgnoreCaseFetchBooks(category);
+        Assertions.assertTrue(persistedCategory.isPresent());
+        Assertions.assertEquals(numThreads, persistedCategory.orElseThrow().getBooks().size());
+        var authorCollection = authorService.getAuthorCollection(author);
+        Assertions.assertTrue(authorCollection.isPresent());
+        Assertions.assertEquals(numThreads, authorCollection.orElseThrow().getBooks().size());
     }
 
     @Test
@@ -168,7 +249,35 @@ public class BookServiceTest {
         var author = "Author";
         var bookInfosList = IntStream.range(0, 10).mapToObj(i -> createFakerBook()).toList();
         var registered = bookService.registerBooksByAuthorIfNotExists(author, bookInfosList);
-        Assertions.assertEquals(bookInfosList.size(), registered);
+        Assertions.assertEquals(bookInfosList.size(), registered.size());
+    }
+
+    @Test
+    public void shouldRegisterConcurrentlyBookInfosInBatchByAuthor() throws InterruptedException {
+        var author = "Author";
+        var numThreads = 10;
+        var threads = new ArrayList<Thread>(numThreads);
+        IntStream.range(0, numThreads).forEach(i -> {
+            var thread = new Thread(() -> {
+               var books = List.of(createFakerBook());
+               var persistedBooks = bookService.registerBooksByAuthorIfNotExists(author, books);
+                Assertions.assertEquals(books.size(), persistedBooks.size());
+                persistedBooks.forEach(persistedBook -> {
+                    persistedBook.getCategories().forEach(category -> {
+                        Assertions.assertTrue(categoryRepository.findByNameIgnoreCaseFetchBooks(category.getName()).orElseThrow().getBooks().contains(persistedBook));
+                    });
+                    var authorCollection = authorService.getAuthorCollection(author).orElseThrow();
+                    Assertions.assertTrue(authorCollection.getBooks().contains(persistedBook));
+                });
+            });
+            thread.start();
+            threads.add(thread);
+        });
+        for (var thread : threads) {
+            thread.join();
+        }
+        var authorCollection = authorService.getAuthorCollection(author).orElseThrow();
+        Assertions.assertEquals(numThreads, authorCollection.getBooks().size());
     }
 
     @Test
@@ -177,9 +286,9 @@ public class BookServiceTest {
         var author = book.author();
         var bookInfosList = List.of(book);
         var registered = bookService.registerBooksByAuthorIfNotExists(author, bookInfosList);
-        Assertions.assertEquals(bookInfosList.size(), registered);
+        Assertions.assertEquals(bookInfosList.size(), registered.size());
         registered = bookService.registerBooksByAuthorIfNotExists(author, bookInfosList);
-        Assertions.assertEquals(0, registered);
+        Assertions.assertEquals(0, registered.size());
     }
 
     @Test

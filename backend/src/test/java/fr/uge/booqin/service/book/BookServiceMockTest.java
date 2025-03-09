@@ -76,7 +76,7 @@ public class BookServiceMockTest {
     public void whenSearchCategoriesThenShouldReturnEmptyListIfCategoryIsNotFound() {
         var books = List.of(MockBookUtils.fromName("Histoire de la france"), MockBookUtils.fromAuthor("Jack Histoire"),
                 MockBookUtils.withCategories(Set.of(new Category("Histoire"), new Category("Romance"))));
-        Mockito.when(categoryRepository.findByName("bad")).thenReturn(Optional.empty());
+        Mockito.when(categoryRepository.findByNameIgnoreCase("bad")).thenReturn(Optional.empty());
 
         var search = new Search("bad", SearchCriteria.CATEGORIES);
         var result = bookService.search(search);
@@ -88,7 +88,7 @@ public class BookServiceMockTest {
     public void whenSearchCategoriesThenShouldReturnBooksIfCategoryIsFound() {
         var books = List.of(MockBookUtils.fromName("Histoire de la france"), MockBookUtils.fromAuthor("Jack Histoire"),
                 MockBookUtils.withCategories(Set.of(new Category("Histoire"), new Category("Romance"))));
-        Mockito.when(categoryRepository.findByName("good")).thenReturn(Optional.of(new Category("good")));
+        Mockito.when(categoryRepository.findByNameIgnoreCase("good")).thenReturn(Optional.of(new Category("good")));
         Mockito.when(bookRepository.findByCategoriesIsContaining(Mockito.any(Category.class))).thenReturn(books);
 
         var search = new Search("good", SearchCriteria.CATEGORIES);

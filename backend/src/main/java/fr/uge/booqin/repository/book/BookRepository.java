@@ -14,7 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /// Repository interface for managing {@link Book} entities.
-/// This interface provides CRUD operations on books, including a custom methods.
+/// This interface provides CRUD operations on books.
 @Repository
 public interface BookRepository extends CrudRepository<Book, Long> {
 
@@ -110,4 +110,11 @@ public interface BookRepository extends CrudRepository<Book, Long> {
     /// @return A set of books inserted on or after the given date.
     @Query("SELECT b FROM Book b WHERE b.insertionDate >= :dateThreshold")
     Set<Book> findAllInsertedOnOrAfterDate(LocalDateTime dateThreshold);
+
+    /// Retrieves a book by its ID, ensuring categories and author are fetched.
+    ///
+    /// @param id The ID of the book to retrieve.
+    /// @return An `Optional<Book>` containing the book if found.
+    @Query("SELECT b FROM Book b LEFT JOIN FETCH b.categories LEFT JOIN FETCH b.author WHERE b.id= :id")
+    Optional<Book> findById(long id);
 }

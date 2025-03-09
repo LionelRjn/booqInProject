@@ -41,11 +41,14 @@ public class Category {
     @ManyToMany(mappedBy = "categories")
     private Set<Book> books = new HashSet<>();
 
-    /// Creates a new `Category` instance with the given name.
+    @Version
+    private Long version;
+
+    /// Creates a new `Category` instance with the given name trimmed and in upper case.
     ///
     /// @param name The name of the category.
     /// @throws NullPointerException if `name` is `null`.
     public Category(String name) {
-        this.name = Objects.requireNonNull(name);
+        this.name = Objects.requireNonNull(name).trim().toUpperCase();
     }
 }

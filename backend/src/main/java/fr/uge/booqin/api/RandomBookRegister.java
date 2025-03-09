@@ -68,7 +68,7 @@ public class RandomBookRegister {
                     break;
                 }
                 var bookBatch = books.stream().map(bookInfos -> sanitizeBookInfos(author, bookInfos)).toList();
-                registered += bookService.registerBooksByAuthorIfNotExists(author, bookBatch);
+                registered += bookService.registerBooksByAuthorIfNotExists(author, bookBatch).size();
             }
         }
     }

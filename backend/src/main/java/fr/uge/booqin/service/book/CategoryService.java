@@ -1,26 +1,24 @@
 package fr.uge.booqin.service.book;
 
+import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.repository.book.CategoryRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceUnit;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
-/// A service for managing book categories, including retrieval and insertion.
-///
-/// @see CategoryRepository for managing book categories.
-/// @see Category
+/// A service for managing book categories.
 @Service
 public class CategoryService {
     private final CategoryRepository categoryRepository;
+    private final CategoryServiceWithFailure categoryServiceWithFailure;
     @PersistenceUnit
     private final EntityManagerFactory emf;
     @PersistenceContext
@@ -31,8 +29,9 @@ public class CategoryService {
     /// @param categoryRepository The repository for category management.
     /// @param emf The entity manager factory.
     /// @param em The entity manager for database interactions.
-    public CategoryService(CategoryRepository categoryRepository, EntityManagerFactory emf, EntityManager em) {
+    public CategoryService(CategoryRepository categoryRepository, CategoryServiceWithFailure categoryServiceWithFailure, EntityManagerFactory emf, EntityManager em) {
         this.categoryRepository = Objects.requireNonNull(categoryRepository);
+        this.categoryServiceWithFailure = Objects.requireNonNull(categoryServiceWithFailure);
         this.emf = Objects.requireNonNull(emf);
         this.em = Objects.requireNonNull(em);
     }
@@ -41,22 +40,22 @@ public class CategoryService {
     ///
     /// @param name The name of the category.
     /// @return The existing or newly created `Category` entity.
-    @Transactional
     public Category getOrInsertCategory(String name) {
-        return categoryRepository.findByNameIgnoreCase(name)
-                .orElseGet(() -> {
-                    var newCategory = new Category(name);
-                    em.persist(newCategory);
-                    return newCategory;
-                });
+        Objects.requireNonNull(name);
+        while (true) {
+            try {
+                return categoryServiceWithFailure.getOrInsertCategory(name);
+            } catch (DataIntegrityViolationException e) {
+                continue;
+            }
+        }
     }
 
-    @Transactional
     public Set<Category> registerCategoriesByName(Set<String> categories) {
+        Objects.requireNonNull(categories);
         var persistedCategories = new HashSet<Category>();
         for (var categoryName : categories) {
-            var nameSanitized = categoryName.trim().toUpperCase();
-            var category = getOrInsertCategory(nameSanitized);
+            var category = getOrInsertCategory(categoryName);
             persistedCategories.add(category);
         }
         return persistedCategories;
@@ -67,7 +66,29 @@ public class CategoryService {
     /// @param name The name of the category.
     /// @return An `Optional<Category>` containing the category if found.
     @Transactional
-    public Optional<Category> findByName(String name) {
-        return categoryRepository.findByName(name);
+    Optional<Category> findByNameIgnoreCase(String name) {
+        Objects.requireNonNull(name);
+        return categoryRepository.findByNameIgnoreCase(name);
+    }
+
+    public Category insertBookInCategory(String category, Book book) {
+        Objects.requireNonNull(book.getId());
+        while (true) {
+            try {
+                return categoryServiceWithFailure.insertBookInCategory(category, book);
+            } catch (OptimisticLockingFailureException e) {
+                continue;
+            }
+        }
+    }
+
+    public Category insertBooksInAuthorCollection(String category, Collection<Book> books) {
+        while (true) {
+            try {
+                return categoryServiceWithFailure.insertBooksInCategory(category, books);
+            } catch (OptimisticLockingFailureException e) {
+                continue;
+            }
+        }
     }
 }

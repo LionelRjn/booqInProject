@@ -26,11 +26,14 @@ public class Author {
     public static final int MAX_AUTHOR_NAME_LENGTH = 255;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue
     private Long id;
 
     @Column(length = MAX_AUTHOR_NAME_LENGTH, unique = true)
     private String name;
+
+    @Version
+    private Long version;
 
     /// Creates a new `Author` instance with the given name.
     ///

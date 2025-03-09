@@ -7,10 +7,9 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
-import java.util.OptionalLong;
 
 /// Repository interface for managing {@link Author} entities.
-/// This interface provides CRUD operations on authors, including a custom methods.
+/// This interface provides CRUD operations on authors.
 @Repository
 public interface AuthorRepository extends CrudRepository<Author, Long> {
 

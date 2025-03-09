@@ -6,7 +6,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -39,7 +38,10 @@ import java.util.*;
 /// @see WaitingListEntry
 /// @see BookFollow
 @Entity
-@Table(name = "Books")
+@Table(
+        name = "Books",
+        uniqueConstraints = {@UniqueConstraint(name = "unique_book", columnNames = {"title", "author_id", "publisher", "published_year"})}
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -126,7 +128,6 @@ public class Book {
     /// @param publishedYear The year the book was published.
     /// @param pagesCount The number of pages in the book.
     /// @param cover The book's cover image as a byte array (optional).
-    /// @param categories The book's categories (required).
     /// @throws NullPointerException if `title`, `author`, `publisher`, or `categories` are `null`.
     public Book(String title, Author author, String description, String isbn, String publisher, int publishedYear, int pagesCount, byte[] cover, Set<Category> categories) {
         this.title = Objects.requireNonNull(title).trim();
