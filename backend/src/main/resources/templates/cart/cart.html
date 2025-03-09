@@ -9,8 +9,8 @@
 <body class="bg-gray-100">
 <div th:insert="~{/navbar::body}"></div>
 
-<div class="container mx-auto p-6">
-    <h1 class="text-3xl font-bold mb-6 text-center">🛒 My Cart</h1>
+<div class="container mx-auto p-6" th:if="${cart != null}">
+    <h1 class="text-3xl font-bold mb-6 text-center" th:text="#{cart.page.present}">🛒 My Cart</h1>
 
     <div class="bg-white shadow-lg rounded-lg p-6">
         <table class="w-full text-left border-collapse">
@@ -50,6 +50,10 @@
             </a>
         </div>
     </div>
+</div>
+
+<div class="container mx-auto p-6" th:if="${cart == null}">
+    <h1 class="text-3xl font-bold mb-6 text-center" th:text="#{cart.page.empty}">Empty Cart</h1>
 </div>
 </body>
 </html>

@@ -128,4 +128,56 @@ class CartServiceUnitTest {
         verify(cartRepository, times(1)).save(cart);
         assertTrue(cart.getItems().isEmpty());
     }
+
+    @Test
+    void testGetUserCart_ExistingCart() {
+        String username = "john_doe";
+
+        User user = MockUserUtils.withUsername(username);
+        user.setId(1L);
+
+        Cart existingCart = new Cart(user);
+
+        when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
+        when(cartRepository.findOwnerCart(user.getId())).thenReturn(Optional.of(existingCart));
+
+        Cart result = cartService.getUserCart(username);
+
+        assertNotNull(result);
+        assertEquals(existingCart, result);
+        verify(userRepository, times(1)).findByUsername(username);
+        verify(cartRepository, times(1)).findOwnerCart(user.getId());
+        verify(cartRepository, never()).save(any(Cart.class));
+    }
+
+    @Test
+    void testGetUserCart_NewCart() {
+        String username = "john_doe";
+
+        User user = MockUserUtils.withUsername(username);
+        user.setId(1L);
+
+        when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
+        when(cartRepository.findOwnerCart(user.getId())).thenReturn(Optional.empty());
+
+        Cart result = cartService.getUserCart(username);
+
+        assertNotNull(result);
+        assertEquals(user, result.getOwner());
+        verify(userRepository, times(1)).findByUsername(username);
+        verify(cartRepository, times(1)).findOwnerCart(user.getId());
+        verify(cartRepository, times(1)).save(any(Cart.class));
+    }
+
+    @Test
+    void testGetUserCart_UserNotFound() {
+        String username = "non_existent_user";
+
+        when(userRepository.findByUsername(username)).thenReturn(Optional.empty());
+
+        assertThrows(UsernameNotFoundException.class, () -> cartService.getUserCart(username));
+        verify(userRepository, times(1)).findByUsername(username);
+        verify(cartRepository, never()).findOwnerCart(anyLong());
+        verify(cartRepository, never()).save(any(Cart.class));
+    }
 }
