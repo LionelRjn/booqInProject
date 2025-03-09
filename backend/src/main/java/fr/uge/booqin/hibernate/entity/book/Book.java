@@ -44,6 +44,11 @@ import java.util.*;
 @Setter
 @NoArgsConstructor
 public class Book {
+
+    public enum Status {
+        NOT_FOR_LOAN, LOANABLE, SHIPPING, LOANED, RETURNED_OR_NEED_TO_BE_RETURNED
+    }
+
     /// Maximum title length allowed.
     public static final int MAX_TITLE_LENGTH = 512;
 
@@ -100,6 +105,8 @@ public class Book {
     @Column(name = "insertion")
     private LocalDateTime insertionDate;
 
+    private Status status;
+
     @Lob
     private byte[] cover;
 
@@ -139,6 +146,7 @@ public class Book {
         this.insertionDate = LocalDateTime.now();
         this.cover = cover;
         this.categories = Objects.requireNonNull(categories);
+        this.status = Status.NOT_FOR_LOAN; // All books are not for loan until they get added to a "TO LEND" collection
     }
 
     /// Retrieves the book's cover image as a Base64-encoded string.

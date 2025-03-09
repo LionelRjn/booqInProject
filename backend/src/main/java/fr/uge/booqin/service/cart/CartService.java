@@ -14,7 +14,7 @@ import java.util.Objects;
 
 /// <summary>
 /// The `CartService` class is a service layer component responsible for managing
-/// operations related to user shopping carts. 
+/// operations related to user shopping carts.
 /// </summary>
 @Service
 @AllArgsConstructor()
@@ -37,9 +37,9 @@ public class CartService {
         Objects.requireNonNull(username);
         Objects.requireNonNull(bookId);
         var user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
-        reservationService.createReservationForBook(bookId);
+        var reservation = reservationService.createReservationForBook(bookId);
         var cart = cartRepository.findOwnerCart(user.getId()).orElse(new Cart(user));
-        cart.getItems().add(bookRepository.findById(bookId).orElseThrow(() -> new BookNotFoundException(bookId)));
+        cart.getItems().add(reservation.getBook());
         cartRepository.save(cart);
     }
 

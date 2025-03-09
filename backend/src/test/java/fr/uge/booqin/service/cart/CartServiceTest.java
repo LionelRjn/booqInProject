@@ -2,6 +2,7 @@ package fr.uge.booqin.service.cart;
 
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.cart.Cart;
+import fr.uge.booqin.hibernate.entity.cart.Reservation;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.cart.CartRepository;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -54,9 +56,10 @@ class CartServiceUnitTest {
 
         Cart cart = new Cart(user);
 
+        var reservation = new Reservation(book);
         when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
-        when(bookRepository.findById(bookId)).thenReturn(Optional.of(book));
         when(cartRepository.findOwnerCart(user.getId())).thenReturn(Optional.of(cart));
+        when(reservationService.createReservationForBook(Mockito.anyLong())).thenReturn(reservation);
 
         cartService.addBookToUserCart(username, bookId);
 
@@ -73,22 +76,6 @@ class CartServiceUnitTest {
         when(userRepository.findByUsername(username)).thenReturn(Optional.empty());
 
         assertThrows(UsernameNotFoundException.class, () -> cartService.addBookToUserCart(username, bookId));
-        verify(reservationService, never()).createReservationForBook(anyLong());
-        verify(cartRepository, never()).save(any(Cart.class));
-    }
-
-    @Test
-    void testAddBookToUserCart_BookNotFound() {
-        String username = "john_doe";
-        Long bookId = 1L;
-
-        User user = MockUserUtils.withUsername(username);
-        user.setId(1L);
-
-        when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
-        when(bookRepository.findById(bookId)).thenReturn(Optional.empty());
-
-        assertThrows(BookNotFoundException.class, () -> cartService.addBookToUserCart(username, bookId));
         verify(reservationService, never()).createReservationForBook(anyLong());
         verify(cartRepository, never()).save(any(Cart.class));
     }

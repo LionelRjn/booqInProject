@@ -37,9 +37,6 @@ const fetchUserBorrowingRequests = () => {
             {{ $t('user.borrowingrequests.table.bookName')}}
           </th>
           <th scope="col" class="px-6 py-3">
-            {{ $t('user.borrowingrequests.table.status')}}
-          </th>
-          <th scope="col" class="px-6 py-3">
             {{ $t('user.borrowingrequests.table.startDate')}}
           </th>
           <th scope="col" class="px-6 py-3">
@@ -51,7 +48,6 @@ const fetchUserBorrowingRequests = () => {
         <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200" v-for="b in borrowingRequestsResponse.borrowingRequests">
           <td class="px-6 py-4"> {{ b.borrower.username }} </td>
           <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white"> {{ b.bookName }} </th>
-          <td class="px-6 py-4"> {{ b.loanStatus }} </td>
           <td class="px-6 py-4"> {{b.startDate}} </td>
           <td class="px-6 py-4"> {{b.endDate}} </td>
         </tr>
