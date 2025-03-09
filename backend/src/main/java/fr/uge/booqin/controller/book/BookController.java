@@ -58,12 +58,10 @@ public class BookController {
     /// Retrieves and displays the collection of books added in the last 30 days.
     ///
     /// @param model The model used to store attributes for rendering the view.
-    /// @return The view `collection/collection-details` displaying the recently added books..
+    /// @return The view `collection/collection-details` displaying the recently added books.
     @GetMapping("/recently-added")
     public String getRecentlyAddedBooks(Model model) {
         var books = bookService.findAllInsertedInLast30Days();
-        // TODO Implement a @Scheduled method that updates a persisted collection of recently added books every 24 hours.
-        //  The collection must also be updated by the BookService registerBook methods
         var collectionTitle = messageSource.getMessage("home.navbar.button.recentlyAdded", null, LocaleContextHolder.getLocale());
         var collection = new BookCollection(collectionTitle, true, null, books);
         model.addAttribute("collection", collection);
