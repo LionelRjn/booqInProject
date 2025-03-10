@@ -4,21 +4,10 @@ import com.stripe.Stripe;
 import com.stripe.exception.StripeException;
 import com.stripe.model.PaymentIntent;
 import com.stripe.param.PaymentIntentCreateParams;
-import fr.uge.booqin.hibernate.entity.collection.BookCollection;
-import fr.uge.booqin.model.search.Search;
-import fr.uge.booqin.repository.collection.CollectionRepository;
-import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.cart.CartService;
 import jakarta.transaction.Transactional;
-import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
 
 @Service
 public class PaymentService {
@@ -44,13 +33,18 @@ public class PaymentService {
     }
 
     @Transactional
-    public PaymentIntent retrievePaymentIntent(String username, String paymentIntentId) throws StripeException {
+    public boolean attemptToConfirmPayment(String username, String paymentIntentId) throws StripeException {
         Stripe.apiKey = stripePrivateKey;
         var intent = PaymentIntent.retrieve(paymentIntentId);
+        if (intent == null) {
+            return false;
+        }
         if (intent.getStatus().equals("succeeded")) {
             // TODO Payment confirmed and succeeded so clear user cart and store in db of that payment record and perform actions on books to mark them as loaned etc...
+            System.err.println("Payment confirmation successful");
             cartService.clearUserCart(username);
+            return true;
         }
-        return intent;
+        return false;
     }
 }

@@ -3,25 +3,12 @@ package fr.uge.booqin.controller.payment;
 import com.stripe.Stripe;
 import com.stripe.exception.StripeException;
 import com.stripe.model.PaymentIntent;
-import com.stripe.param.PaymentIntentCreateParams;
-import com.stripe.param.PaymentIntentRetrieveParams;
-import fr.uge.booqin.hibernate.entity.user.User;
-import fr.uge.booqin.model.book.BorrowingRequestsDetailsDTO;
-import fr.uge.booqin.model.book.BorrowingsDetailsDTO;
-import fr.uge.booqin.security.JwtService;
 import fr.uge.booqin.service.payment.PaymentService;
-import fr.uge.booqin.service.user.UserService;
-import fr.uge.booqin.service.user.UserValidationService;
-import jakarta.servlet.http.HttpSession;
-import lombok.AllArgsConstructor;
-import org.hibernate.cfg.Environment;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -84,20 +71,15 @@ public class PaymentController {
             return "redirect:/login";
         }
         Stripe.apiKey = stripePrivateKey;
-        PaymentIntent paymentIntent = null;
         try {
-            paymentIntent = paymentService.retrievePaymentIntent(principal.getName(), paymentIntentId);
-
+            var paymentConfirmationSuccess = paymentService.attemptToConfirmPayment(principal.getName(), paymentIntentId);
+            if (paymentConfirmationSuccess) {
+                model.addAttribute("success", true);
+            } else {
+                model.addAttribute("success", false);
+            }
         } catch (StripeException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
-        }
-        if (paymentIntent == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found");
-        }
-        if (paymentIntent.getStatus().equals("succeeded")) {
-            model.addAttribute("success", true);
-        } else {
-            model.addAttribute("success", false);
         }
         return "payment/payment-status";
     }
