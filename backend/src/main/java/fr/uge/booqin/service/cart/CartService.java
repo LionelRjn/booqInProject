@@ -86,7 +86,7 @@ public class CartService {
         var user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
         var cart = cartRepository.findOwnerCart(user.getId());
         if (cart.isPresent()) {
-            return cart.orElseThrow();
+            return cart.get();
         }
         var newCart = new Cart(user);
         cartRepository.save(newCart);

@@ -17,7 +17,7 @@ import java.util.Set;
 public interface LoanableBookRepository extends CrudRepository<LoanableBook, Long> {
 
     @Override
-    @Query("Select l from LoanableBook l left join fetch l.book left join fetch l.owner")
+    @Query("Select l from LoanableBook l left join fetch l.book left join fetch l.owner where l.id = :id")
     Optional<LoanableBook> findById(Long id);
 
     Set<LoanableBook> findAllByBookId(Long bookId);

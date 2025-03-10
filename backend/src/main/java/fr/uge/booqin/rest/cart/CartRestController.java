@@ -30,7 +30,10 @@ public class CartRestController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Authentication is required");
         }
         var cart = cartService.getUserCart(user.getUsername());
-        return CartDetailsDTO.from(cart);
+        System.err.println(cart.getItems());
+        var c = CartDetailsDTO.from(cart);
+        System.err.println(c.items());
+        return c;
     }
 
     @PostMapping("/cart/remove/{id}")

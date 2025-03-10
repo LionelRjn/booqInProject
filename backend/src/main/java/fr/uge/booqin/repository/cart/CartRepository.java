@@ -16,7 +16,7 @@ public interface CartRepository extends CrudRepository<Cart, Long> {
 
     /// <summary>
     /// Retrieves the cart associated with a specific owner by their ID.
-    /// The query fetches the cart along with its owner and items in a single query.
+    /// The query fetches the cart along with its owner and items (fetching items' books also) in a single query.
     /// </summary>
     /// <param name="ownerId">The ID of the cart owner. Must not be null.</param>
     /// <returns>

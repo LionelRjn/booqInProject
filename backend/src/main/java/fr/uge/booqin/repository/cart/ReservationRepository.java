@@ -29,7 +29,7 @@ public interface ReservationRepository extends CrudRepository<Reservation, Long>
     /// <summary>
     /// Finds a reservation that is not expired for the given book.
     /// </summary>
-    /// <param name="book">The `Book` object associated with the reservation. Must not be null.</param>
+    /// <param name="book">The `LoanableBook` object associated with the reservation. Must not be null.</param>
     /// <returns>
     /// An `Optional<Reservation>` containing the valid reservation if found, otherwise empty.
     /// </returns>
