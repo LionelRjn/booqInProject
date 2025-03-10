@@ -25,6 +25,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.util.Collections;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -45,13 +46,12 @@ public class PaymentControllerTest {
     @Test
     public void testGetPaymentForm_Success() throws Exception {
         String clientSecret = "test_client_secret";
-
         PaymentIntent paymentIntent = Mockito.mock(PaymentIntent.class);
         when(paymentIntent.getClientSecret()).thenReturn(clientSecret);
 
-        when(paymentService.createPaymentIntent()).thenReturn(paymentIntent);
+        when(paymentService.createPaymentIntent(Mockito.anyString())).thenReturn(paymentIntent);
 
-        mockMvc.perform(get("/payment-form"))
+        mockMvc.perform(get("/payment-form").with(user("yann").password("pswd")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("payment/payment-form"))
                 .andExpect(model().attribute("client_secret", clientSecret))
@@ -67,9 +67,10 @@ public class PaymentControllerTest {
         PaymentIntent paymentIntent = Mockito.mock(PaymentIntent.class);
         when(paymentIntent.getStatus()).thenReturn("succeeded");
 
-        when(paymentService.retrievePaymentIntent(paymentIntentId)).thenReturn(paymentIntent);
+        when(paymentService.retrievePaymentIntent(Mockito.anyString(), Mockito.anyString())).thenReturn(paymentIntent);
 
         mockMvc.perform(get("/payment-status")
+                        .with(user("yann").password("pswd"))
                         .param("payment_intent", paymentIntentId)
                         .param("payment_intent_client_secret", clientSecret))
                 .andExpect(status().isOk())
@@ -86,9 +87,10 @@ public class PaymentControllerTest {
         PaymentIntent paymentIntent = Mockito.mock(PaymentIntent.class);
         when(paymentIntent.getStatus()).thenReturn("failed");
 
-        when(paymentService.retrievePaymentIntent(paymentIntentId)).thenReturn(paymentIntent);
+        when(paymentService.retrievePaymentIntent(Mockito.anyString(), Mockito.anyString())).thenReturn(paymentIntent);
 
         mockMvc.perform(get("/payment-status")
+                        .with(user("yann").password("pswd"))
                         .param("payment_intent", paymentIntentId)
                         .param("payment_intent_client_secret", clientSecret))
                 .andExpect(status().isOk())
@@ -102,9 +104,10 @@ public class PaymentControllerTest {
         String paymentIntentId = "test_payment_intent_id";
         String clientSecret = "test_client_secret";
 
-        when(paymentService.retrievePaymentIntent(paymentIntentId)).thenReturn(null);
+        when(paymentService.retrievePaymentIntent(Mockito.anyString(), Mockito.anyString())).thenReturn(null);
 
         mockMvc.perform(get("/payment-status")
+                        .with(user("yann").password("pswd"))
                         .param("payment_intent", paymentIntentId)
                         .param("payment_intent_client_secret", clientSecret))
                 .andExpect(status().isNotFound());

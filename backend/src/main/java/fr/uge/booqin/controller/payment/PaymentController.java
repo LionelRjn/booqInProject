@@ -25,6 +25,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.security.Principal;
+
 /// <summary>
 /// The `PaymentController` class is a Spring MVC controller responsible for handling payment-related requests.
 /// </summary>
@@ -49,9 +51,12 @@ public class PaymentController {
     /// The view "payment/payment-form" with the necessary Stripe client secret and public key.
     /// </returns>
     @GetMapping("/payment-form")
-    public String getPaymentForm( Model model) {
+    public String getPaymentForm( Model model, Principal principal) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
         try {
-            var intent = paymentService.createPaymentIntent();
+            var intent = paymentService.createPaymentIntent(principal.getName());
             model.addAttribute("client_secret", intent.getClientSecret());
             model.addAttribute("stripe_public_key", stripePublicKey);
         } catch (StripeException e) {
@@ -74,11 +79,14 @@ public class PaymentController {
     /// </exception>
     @GetMapping("/payment-status")
     public String getPaymentStatus(@RequestParam(name = "payment_intent") String paymentIntentId,
-                                   @RequestParam(name = "payment_intent_client_secret") String clientSecret, Model model) {
+                                   @RequestParam(name = "payment_intent_client_secret") String clientSecret, Model model, Principal principal) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
         Stripe.apiKey = stripePrivateKey;
         PaymentIntent paymentIntent = null;
         try {
-            paymentIntent = paymentService.retrievePaymentIntent(paymentIntentId);
+            paymentIntent = paymentService.retrievePaymentIntent(principal.getName(), paymentIntentId);
 
         } catch (StripeException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
@@ -89,7 +97,6 @@ public class PaymentController {
         if (paymentIntent.getStatus().equals("succeeded")) {
             model.addAttribute("success", true);
         } else {
-            System.out.println("Payment failed : " + paymentIntent.getStatus());
             model.addAttribute("success", false);
         }
         return "payment/payment-status";

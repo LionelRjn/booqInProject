@@ -8,6 +8,7 @@ import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.service.cart.CartService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,25 +22,35 @@ import java.util.Set;
 
 @Service
 public class PaymentService {
+    private static final int DELIVERY_AMOUNT = 6;
 
     private final String stripePrivateKey;
+    private final CartService cartService;
 
-    public PaymentService(@Value("${STRIPE_PRIVATE_KEY}") String stripePrivateKey) {
+    public PaymentService(@Value("${STRIPE_PRIVATE_KEY}") String stripePrivateKey, CartService cartService) {
         this.stripePrivateKey = stripePrivateKey;
+        this.cartService = cartService;
     }
 
-    public PaymentIntent createPaymentIntent() throws StripeException {
+    public PaymentIntent createPaymentIntent(String username) throws StripeException {
         Stripe.apiKey = stripePrivateKey;
+        long amount = cartService.getUserCart(username).getItems().size() * DELIVERY_AMOUNT * 100L;
         var params = PaymentIntentCreateParams.builder()
-                .setAmount(50L) // TODO Probably add Auth user to method so you can retrieve user Shopping Cart and with that compute the actual Amount user has to pay
+                .setAmount(amount)
                 .setCurrency("EUR")
                 .addPaymentMethodType("card")
                 .build();
         return PaymentIntent.create(params);
     }
 
-    public PaymentIntent retrievePaymentIntent(String paymentIntentId) throws StripeException {
+    @Transactional
+    public PaymentIntent retrievePaymentIntent(String username, String paymentIntentId) throws StripeException {
         Stripe.apiKey = stripePrivateKey;
-        return PaymentIntent.retrieve(paymentIntentId);
+        var intent = PaymentIntent.retrieve(paymentIntentId);
+        if (intent.getStatus().equals("succeeded")) {
+            // TODO Payment confirmed and succeeded so clear user cart and store in db of that payment record and perform actions on books to mark them as loaned etc...
+            cartService.clearUserCart(username);
+        }
+        return intent;
     }
 }

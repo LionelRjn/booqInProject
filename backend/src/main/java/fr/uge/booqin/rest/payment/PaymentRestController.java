@@ -24,9 +24,12 @@ public class PaymentRestController {
     public record PaymentCreation(String clientSecret) {}
 
     @GetMapping("/create-intent")
-    public PaymentCreation createIntent() {
+    public PaymentCreation createIntent(@AuthenticationPrincipal User user) {
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized");
+        }
         try {
-            return new PaymentCreation( paymentService.createPaymentIntent().getClientSecret());
+            return new PaymentCreation( paymentService.createPaymentIntent(user.getUsername()).getClientSecret());
         } catch (StripeException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         }
