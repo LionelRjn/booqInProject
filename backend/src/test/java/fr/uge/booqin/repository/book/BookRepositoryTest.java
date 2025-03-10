@@ -79,7 +79,7 @@ public class BookRepositoryTest {
         books.add(bookRepository.save( MockBookUtils.buildMockBook("C", "C", null, Set.of())));
         books.add(bookRepository.save( MockBookUtils.buildMockBook("D", "D", null, Set.of())));
         books.add(bookRepository.save( MockBookUtils.buildMockBook("E", "E", null, Set.of())));
-        var result = bookRepository.findAllInsertedOnOrAfterDate(LocalDateTime.now().minusDays(30));
+        var result = bookRepository.findByDateAddedAfter(LocalDateTime.now().minusDays(30));
         Assertions.assertEquals(books.size(), result.size());
         Assertions.assertTrue(result.containsAll(books));
     }

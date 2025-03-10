@@ -42,7 +42,7 @@ public class BookControllerTest {
         var publisher = fakerBook.publisher();
         var description = String.join(" ", faker.lorem().words());
         var cover = "super-image".getBytes();
-        var categories = Set.of(new Category(fakerBook.genre()), new Category(fakerBook.genre()), new Category(fakerBook.genre()));
+        var categories = Set.of(new Category(fakerBook.genre() + "1"), new Category(fakerBook.genre() + "2"), new Category(fakerBook.genre() + "3"));
 
         var book = new Book(title, author, description, null, publisher, 2013, 100, cover);
         book.addCategories(categories);

@@ -46,32 +46,13 @@ public class BookServiceWithFailure {
         this.em = Objects.requireNonNull(em);
     }
 
-    /// Finds a book by its author and book information, checking both ISBN and a unique combination of attributes.
-    ///
-    /// @param author The name of the author.
-    /// @param bookInfos The book information containing title, publisher, ISBN, and year.
-    /// @return An `Optional<Book>` containing the found book if it exists.
-    /// @throws NullPointerException If `author` or `bookInfos` is null.
-    Optional<Book> findByInfos(String author, BookInfos bookInfos) {
-        Objects.requireNonNull(author);
-        Objects.requireNonNull(bookInfos);
-        if (StringUtils.hasText(bookInfos.isbn())) {
-            var bookOpt = bookRepository.findByIsbn(bookInfos.isbn());
-            // If false, maybe the similar book don't have an isbn
-            if (bookOpt.isPresent()) {
-                return bookOpt;
-            }
-        }
-        return bookRepository.findByUniqueCombination(bookInfos.title(), bookInfos.publisher(), author, bookInfos.publishedYear());
-    }
-
     /// Registers a new book and ensures the author's collection is created atomically.
     ///
     /// @param bookInfos The details of the book to register.
-    /// @param authorName The name of the book's author (to create his book collection).
     /// @return The newly persisted `Book` entity.
     @Transactional
-    public Book registerBook(BookInfos bookInfos, String authorName) {
+    public Book registerBook(BookInfos bookInfos) {
+        var authorName = bookInfos.author();
         var persistedAuthor = authorService.findByNameIgnoreCase(authorName).orElseGet(() -> {
             var author = new Author(authorName);
             em.persist(author);

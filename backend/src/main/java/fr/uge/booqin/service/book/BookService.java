@@ -11,9 +11,9 @@ import jakarta.persistence.PersistenceUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -58,8 +58,17 @@ public class BookService {
     ///
     /// @param bookInfos The book information to search for.
     /// @return An `Optional<Book>` containing the found book, if any.
+    /// /// @throws NullPointerException If `bookInfos` is null.
     public Optional<Book> findByInfos(BookInfos bookInfos) {
-        return bookServiceWithFailure.findByInfos(bookInfos.author(), bookInfos);
+        Objects.requireNonNull(bookInfos);
+        if (StringUtils.hasText(bookInfos.isbn())) {
+            var bookOpt = bookRepository.findByIsbn(bookInfos.isbn());
+            // If false, maybe the similar book don't have an isbn
+            if (bookOpt.isPresent()) {
+                return bookOpt;
+            }
+        }
+        return bookRepository.findByUniqueCombination(bookInfos.title(), bookInfos.publisher(), bookInfos.author(), bookInfos.publishedYear());
     }
 
     /// Retrieves a book by its ID, ensuring categories and author are fetched.
@@ -83,40 +92,44 @@ public class BookService {
                 return existingBook.orElseThrow();
             }
             try {
-                var book = bookServiceWithFailure.registerBook(bookInfos, bookInfos.author());
+                var book = bookServiceWithFailure.registerBook(bookInfos);
                 authorService.insertBookInAuthorCollection(bookInfos.author(), book);
                 return book;
             } catch (DataIntegrityViolationException e) {
-                // Existing category or author
+                // Existing category, author, book
                 continue;
             }
         }
     }
 
-    /// Registers multiple books for a given author if they are not already registered.
+    /// Registers multiple books by a given author, ensuring consistency in author names and handling concurrent insertions.
     ///
-    /// @param author The name of the author.
+    /// @param author The name of the author for whom books are being registered.
     /// @param bookInfosList The list of books to register.
-    /// @return The list of books successfully registered.
+    /// @return A list of successfully registered `Book` entities.
+    /// @throws IllegalStateException If a book's author does not match the provided `author`.
     /// @throws NullPointerException If `author` or `bookInfosList` is null.
-    public List<Book> registerBooksByAuthorIfNotExists(String author, List<BookInfos> bookInfosList) {
+    public List<Book> registerBooksByAuthor(String author, List<BookInfos> bookInfosList) {
         Objects.requireNonNull(author);
         Objects.requireNonNull(bookInfosList);
         var registered =  new ArrayList<Book>(bookInfosList.size());
         for (var bookInfos : bookInfosList) {
-            LOGGER.info("Book: {} | {} | {} | {}", bookInfos.title(), author, bookInfos.publisher(), bookInfos.publishedYear());
+            LOGGER.info("Book: {} | {} | {} | {}", bookInfos.title(), bookInfos.author(), bookInfos.publisher(), bookInfos.publishedYear());
+            if (!bookInfos.author().equals(author)) {
+                throw new IllegalStateException(bookInfos.author() + " != " + author);
+            }
             while (true) {
                 if (findByInfos(bookInfos).isPresent()) {
                     LOGGER.info("status: already registered");
                     break;
                 }
                 try {
-                    var book = bookServiceWithFailure.registerBook(bookInfos, author);
+                    var book = bookServiceWithFailure.registerBook(bookInfos);
                     registered.add(book);
                     LOGGER.info("status: persisted");
                     break;
                 } catch (DataIntegrityViolationException e) {
-                    // Existing category or author
+                    // Existing category, author, book
                     continue;
                 }
             }
@@ -148,6 +161,6 @@ public class BookService {
     @Transactional
     public Set<Book> findAllInsertedInLast30Days() {
         var dateThreshold = LocalDateTime.now().minusDays(30);
-        return bookRepository.findAllInsertedOnOrAfterDate(dateThreshold);
+        return bookRepository.findByDateAddedAfter(dateThreshold);
     }
 }
