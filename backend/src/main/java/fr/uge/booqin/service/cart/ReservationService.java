@@ -7,6 +7,7 @@ import com.stripe.param.PaymentIntentCreateParams;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.cart.Reservation;
 import fr.uge.booqin.repository.book.BookRepository;
+import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.cart.ReservationRepository;
 import fr.uge.booqin.rest.book.BookNotFoundException;
 import lombok.AllArgsConstructor;
@@ -24,7 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 @AllArgsConstructor()
 public class ReservationService {
     private final ReservationRepository reservationRepository;
-    private final BookRepository bookRepository;
+    private final LoanableBookRepository loanableBookRepository;
 
     /// <summary>
     /// Creates a reservation for a book identified by its ID. This method ensures that the book is not already reserved
@@ -35,11 +36,16 @@ public class ReservationService {
     /// <exception cref="IllegalArgumentException">Thrown if the book is already reserved.</exception>
     @Transactional
     public Reservation createReservationForBook(Long bookId) {
-        var book = bookRepository.findById(bookId).orElseThrow(() -> new BookNotFoundException(bookId));
-        if (reservationRepository.findReservationByBook(book).isPresent()) {
+        var loanableBooks = loanableBookRepository.findAllByBookId(bookId);
+        // Compute attributed loaner
+        var loanableBook = loanableBooks.stream().findFirst();
+        if (loanableBook.isEmpty()) {
+            throw new IllegalArgumentException("Book not for loan at the moment");
+        }
+        if (reservationRepository.findReservationByBook(loanableBook.get()).isPresent()) {
             throw new IllegalArgumentException("Book already reserved");
         }
-        var reservation = new Reservation(book);
+        var reservation = new Reservation(loanableBook.get());
         return reservationRepository.save(reservation);
     }
 

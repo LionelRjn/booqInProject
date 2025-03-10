@@ -1,8 +1,11 @@
 package fr.uge.booqin.repository.cart;
 
 import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.cart.Reservation;
+import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.utils.MockBookUtils;
+import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,25 +47,27 @@ class ReservationRepositoryTest {
 
     @Test
     void testFindReservationByBook_NotFound() {
-        Book book = MockBookUtils.fromName("Non-existent Book");
-        entityManager.persist(book);
+        Book book = entityManager.persist( MockBookUtils.fromName("Non-existent Book"));
+        User user = entityManager.persist( MockUserUtils.withUsername("yann"));
+        var loanBook = entityManager.persist(new LoanableBook(book, user));
 
-        Optional<Reservation> foundReservation = reservationRepository.findReservationByBook(book);
+        Optional<Reservation> foundReservation = reservationRepository.findReservationByBook(loanBook);
 
         assertTrue(foundReservation.isEmpty());
     }
 
     @Test
     void testFindReservationByBook_ValidReservation() {
-        Book book = entityManager.persist( MockBookUtils.fromName("Book 1"));
-
-        Reservation reservation = new Reservation(book);
+        Book book = entityManager.persist( MockBookUtils.fromName("Java Programming"));
+        User user = entityManager.persist( MockUserUtils.withUsername("yann"));
+        var loanBook = entityManager.persist(new LoanableBook(book, user));
+        Reservation reservation = new Reservation(loanBook);
         reservation.setExpiresAt(LocalDateTime.now().plusDays(1)); // Not expired
         entityManager.persist(reservation);
 
         entityManager.flush();
 
-        Optional<Reservation> foundReservation = reservationRepository.findReservationByBook(book);
+        Optional<Reservation> foundReservation = reservationRepository.findReservationByBook(loanBook);
 
         assertTrue(foundReservation.isPresent());
         assertEquals(reservation.getId(), foundReservation.get().getId());
@@ -71,15 +76,17 @@ class ReservationRepositoryTest {
 
     @Test
     void testFindReservationByBook_ExpiredReservation() {
-        Book book = entityManager.persist( MockBookUtils.fromName("Book 1"));
 
-        Reservation reservation = new Reservation(book);
+        Book book = entityManager.persist( MockBookUtils.fromName("Java Programming"));
+        User user = entityManager.persist( MockUserUtils.withUsername("yann"));
+        var loanBook = entityManager.persist(new LoanableBook(book, user));
+        Reservation reservation = new Reservation(loanBook);
         reservation.setExpiresAt(LocalDateTime.now().minusDays(1)); // Expired
         entityManager.persist(reservation);
 
         entityManager.flush();
 
-        Optional<Reservation> foundReservation = reservationRepository.findReservationByBook(book);
+        Optional<Reservation> foundReservation = reservationRepository.findReservationByBook(loanBook);
 
         assertTrue(foundReservation.isEmpty());
     }

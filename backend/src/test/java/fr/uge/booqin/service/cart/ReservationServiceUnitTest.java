@@ -2,11 +2,13 @@ package fr.uge.booqin.service.cart;
 
 
 import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.cart.Reservation;
 import fr.uge.booqin.repository.book.BookRepository;
+import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.cart.ReservationRepository;
 import fr.uge.booqin.rest.book.BookNotFoundException;
-import org.junit.jupiter.api.Assertions;
+import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -15,6 +17,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -26,65 +29,69 @@ class ReservationServiceUnitTest {
     private ReservationRepository reservationRepository;
 
     @Mock
-    private BookRepository bookRepository;
+    private LoanableBookRepository loanableBookRepository;
 
     @InjectMocks
     private ReservationService reservationService;
 
     @Test
     void testCreateReservationForBook_Success() {
-        Long bookId = 1L;
+        Long id = 1L;
         Book book = new Book();
-        book.setId(bookId);
+        var user = MockUserUtils.withUsername("yann");
+        var loanableBook = new LoanableBook(book, user);
+        loanableBook.setId(id);
 
-        when(bookRepository.findById(bookId)).thenReturn(Optional.of(book));
-        when(reservationRepository.findReservationByBook(book)).thenReturn(Optional.empty());
+        when(loanableBookRepository.findAllByBookId(id)).thenReturn(Set.of(loanableBook));
+        when(reservationRepository.findReservationByBook(loanableBook)).thenReturn(Optional.empty());
 
-        Reservation reservation = new Reservation(book);
+        Reservation reservation = new Reservation(loanableBook);
         when(reservationRepository.save(Mockito.any(Reservation.class))).thenReturn(reservation);
 
-        Reservation createdReservation = reservationService.createReservationForBook(bookId);
+        Reservation createdReservation = reservationService.createReservationForBook(id);
 
         assertNotNull(createdReservation);
-        assertEquals(book, createdReservation.getBook());
-        verify(bookRepository, times(1)).findById(bookId);
-        verify(reservationRepository, times(1)).findReservationByBook(book);
+        assertEquals(loanableBook, createdReservation.getBook());
+        verify(loanableBookRepository, times(1)).findAllByBookId(id);
+        verify(reservationRepository, times(1)).findReservationByBook(loanableBook);
         verify(reservationRepository, times(1)).save(Mockito.any());
     }
 
     @Test
     void testCreateReservationForBook_BookAlreadyReserved() {
-        Long bookId = 1L;
+        Long id = 1L;
         Book book = new Book();
-        book.setId(bookId);
+        var user = MockUserUtils.withUsername("yann");
+        var loanableBook = new LoanableBook(book, user);
+        loanableBook.setId(id);
 
-        when(bookRepository.findById(bookId)).thenReturn(Optional.of(book));
-        when(reservationRepository.findReservationByBook(book)).thenReturn(Optional.of(new Reservation(book)));
+        when(loanableBookRepository.findAllByBookId(id)).thenReturn(Set.of(loanableBook));
+        when(reservationRepository.findReservationByBook(loanableBook)).thenReturn(Optional.of(new Reservation(loanableBook)));
 
         // Act & Assert
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> reservationService.createReservationForBook(bookId)
+                () -> reservationService.createReservationForBook(id)
         );
         assertEquals("Book already reserved", exception.getMessage());
 
-        verify(bookRepository, times(1)).findById(bookId);
-        verify(reservationRepository, times(1)).findReservationByBook(book);
+        verify(loanableBookRepository, times(1)).findAllByBookId(id);
+        verify(reservationRepository, times(1)).findReservationByBook(loanableBook);
         verify(reservationRepository, never()).save(Mockito.any());
     }
 
     @Test
-    void testCreateReservationForBook_BookNotFound() {
-        Long bookId = 1L;
-        when(bookRepository.findById(bookId)).thenReturn(Optional.empty());
+    void testCreateReservationForBook_LoanableBookNotFound() {
+        Long id = 1L;
+        when(loanableBookRepository.findAllByBookId(id)).thenReturn(Set.of());
 
-        BookNotFoundException exception = assertThrows(
-                BookNotFoundException.class,
-                () -> reservationService.createReservationForBook(bookId)
+        var exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> reservationService.createReservationForBook(id)
         );
-        assertEquals("Could not find book with id " + bookId, exception.getMessage());
+        assertEquals("Book not for loan at the moment", exception.getMessage());
 
-        verify(bookRepository, times(1)).findById(bookId);
+        verify(loanableBookRepository, times(1)).findAllByBookId(id);
         verifyNoInteractions(reservationRepository);
     }
 }

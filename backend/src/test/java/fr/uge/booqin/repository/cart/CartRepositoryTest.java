@@ -1,6 +1,7 @@
 package fr.uge.booqin.repository.cart;
 
 import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.cart.Cart;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.utils.MockBookUtils;
@@ -32,7 +33,10 @@ class CartRepositoryTest {
         cart.setOwner(owner);
         Book book1 = entityManager.persist(MockBookUtils.fromName("Java Programming"));
         Book book2 = entityManager.persist(MockBookUtils.fromName("C# Programming"));
-        cart.setItems(Set.of(book1, book2));
+        User user = entityManager.persist(MockUserUtils.withUsername("Yann"));
+        var loanableBook1 = entityManager.persist(new LoanableBook(book1, user));
+        var loanableBook2 = entityManager.persist(new LoanableBook(book2, user));
+        cart.setItems(Set.of(loanableBook1, loanableBook2));
 
         cart = entityManager.persist(cart);
         entityManager.flush();
@@ -43,7 +47,7 @@ class CartRepositoryTest {
         assertEquals(cart.getId(), foundCart.get().getId());
         assertEquals(owner.getId(), foundCart.get().getOwner().getId());
         assertEquals(2, foundCart.get().getItems().size());
-        assertTrue(foundCart.get().getItems().containsAll(Set.of(book1, book2)));
+        assertTrue(foundCart.get().getItems().containsAll(Set.of(loanableBook1, loanableBook2)));
     }
 
     @Test

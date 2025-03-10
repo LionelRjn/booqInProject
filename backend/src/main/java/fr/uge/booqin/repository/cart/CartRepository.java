@@ -22,6 +22,6 @@ public interface CartRepository extends CrudRepository<Cart, Long> {
     /// <returns>
     /// An `Optional<Cart>` containing the cart if found, otherwise empty.
     /// </returns>
-    @Query("Select c from Cart c LEFT join fetch c.owner LEFT join fetch c.items where c.owner.id = :ownerId")
+    @Query("Select c from Cart c LEFT join fetch c.owner LEFT join fetch c.items i left join fetch i.book where c.owner.id = :ownerId")
     Optional<Cart> findOwnerCart(Long ownerId);
 }

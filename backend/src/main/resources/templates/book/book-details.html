@@ -80,7 +80,6 @@
 
 
                 <a th:href="@{/get-my-collections/{id}(id=${book.id})}" class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded">Ajouter à une collection</a>
-                <a th:if="${book.status != T(fr.uge.booqin.hibernate.entity.book.Book.Status).NOT_FOR_LOAN}" th:href="@{/cart/add-to-cart/{id}(id=${book.id})}" th:text="#{book.detailspage.buttons.borrow}" class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded">Borrow</a>
             </div>
         </div>
     </div>

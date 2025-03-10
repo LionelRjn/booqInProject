@@ -1,6 +1,7 @@
 package fr.uge.booqin.hibernate.entity.cart;
 
 import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.user.User;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -22,7 +23,7 @@ public class Cart {
     private Long id;
 
     @OneToMany(fetch = FetchType.LAZY)
-    private Set<Book> items = new HashSet<>();
+    private Set<LoanableBook> items = new HashSet<>();
 
     @OneToOne(fetch = FetchType.LAZY)
     private User owner;

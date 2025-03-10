@@ -20,17 +20,6 @@ const fetchBookDetails = (newId: string) => {
 
 fetchBookDetails(route.params.id.toString())
 
-const borrowBook = (id:string) => {
-  fetch(API_ADD_TO_CART(id), {
-    method: "POST",
-    headers: {"Content-Type": "application/json" }
-  })
-      .then(resp => resp.json())
-      .then(data => {
-        bookDetails.value = data
-      })
-}
-
 watch(
     () => route.params.id,
     (newId, oldId) => {
@@ -76,7 +65,6 @@ watch(
           <p class="text-gray-600 text-sm"><strong >{{ $t('book.form.description') }}</strong></p>
           <p class="text-gray-700 text-sm mt-1" >{{bookDetails.description}}</p>
 
-          <button v-if="bookDetails.status != Status.NOT_FOR_LOAN" @click="borrowBook(''+bookDetails.id)" th:text="#{book.detailspage.buttons.borrow}" class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded">Borrow</button>
 
         </div>
       </div>

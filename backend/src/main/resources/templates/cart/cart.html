@@ -24,12 +24,12 @@
             <tbody>
             <tr th:each="book : ${cart.getItems()}" class="border-b">
                 <td class="p-4 flex items-center">
-                    <img th:if="${book.getCoverImage() != null}" th:src="${book.getCoverImage()}" alt="Book Cover"
+                    <img th:if="${book.getBook().getCoverImage() != null}" th:src="${book.getBook().getCoverImage()}" alt="Book Cover"
                          class="w-48 h-64 object-cover object-center rounded-lg shadow-md flex-shrink-0">
-                    <div th:unless="${book.getCoverImage() != null}" class="w-48 h-64 flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg">
+                    <div th:unless="${book.getBook().getCoverImage() != null}" class="w-48 h-64 flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg">
                         <p th:text="#{book.details.noImage}"></p>
                     </div>
-                    <span th:text="${book.title}" class="font-semibold" style="padding-left: 10px"></span>
+                    <span th:text="${book.getBook().title}" class="font-semibold" style="padding-left: 10px"></span>
                 </td>
                 <td class="p-4 font-semibold text-green-600" th:text="#{cart.bookprice}"></td>
                 <td class="p-4">

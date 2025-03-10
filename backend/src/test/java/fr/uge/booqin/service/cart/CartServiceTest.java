@@ -1,22 +1,21 @@
 package fr.uge.booqin.service.cart;
 
 import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.cart.Cart;
 import fr.uge.booqin.hibernate.entity.cart.Reservation;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.book.BookRepository;
+import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.cart.CartRepository;
 import fr.uge.booqin.repository.user.UserRepository;
-import fr.uge.booqin.rest.book.BookNotFoundException;
 import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockUserUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
@@ -32,7 +31,7 @@ class CartServiceUnitTest {
     private CartRepository cartRepository;
 
     @Mock
-    private BookRepository bookRepository;
+    private LoanableBookRepository loanableBookRepository;
 
     @Mock
     private UserRepository userRepository;
@@ -55,8 +54,8 @@ class CartServiceUnitTest {
         book.setId(bookId);
 
         Cart cart = new Cart(user);
-
-        var reservation = new Reservation(book);
+        var loanableBook = new LoanableBook(book, user);
+        var reservation = new Reservation(loanableBook);
         when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
         when(cartRepository.findOwnerCart(user.getId())).thenReturn(Optional.of(cart));
         when(reservationService.createReservationForBook(Mockito.anyLong())).thenReturn(reservation);
@@ -65,7 +64,7 @@ class CartServiceUnitTest {
 
         verify(reservationService, times(1)).createReservationForBook(bookId);
         verify(cartRepository, times(1)).save(cart);
-        assertTrue(cart.getItems().contains(book));
+        assertTrue(cart.getItems().contains(loanableBook));
     }
 
     @Test
@@ -83,25 +82,25 @@ class CartServiceUnitTest {
     @Test
     void testRemoveBookFromUserCart_Success() {
         String username = "john_doe";
-        Long bookId = 1L;
-
+        Long id = 1L;
         User user = MockUserUtils.withUsername(username);
-        user.setId(1L);
-
+        user.setId(id);
         Book book = MockBookUtils.fromName("Java Programming");
-        book.setId(bookId);
+        book.setId(id);
+        LoanableBook loanableBook = new LoanableBook(book, user);
+        loanableBook.setId(id);
 
         Cart cart = new Cart(user);
-        cart.getItems().add(book);
+        cart.getItems().add(loanableBook);
 
         when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
-        when(bookRepository.findById(bookId)).thenReturn(Optional.of(book));
+        when(loanableBookRepository.findById(id)).thenReturn(Optional.of(loanableBook));
         when(cartRepository.findOwnerCart(user.getId())).thenReturn(Optional.of(cart));
 
-        cartService.removeBookFromUserCart(username, bookId);
+        cartService.removeBookFromUserCart(username, id);
 
         verify(cartRepository, times(1)).save(cart);
-        assertFalse(cart.getItems().contains(book));
+        assertFalse(cart.getItems().contains(loanableBook));
     }
 
     @Test
@@ -116,9 +115,12 @@ class CartServiceUnitTest {
         Book book2 = MockBookUtils.fromName("C# Programming");
         book2.setId(2L);
 
+        LoanableBook loanableBook1 = new LoanableBook(book1, user);
+        LoanableBook loanableBook2 = new LoanableBook(book2, user);
+
         Cart cart = new Cart(user);
-        cart.getItems().add(book1);
-        cart.getItems().add(book2);
+        cart.getItems().add(loanableBook1);
+        cart.getItems().add(loanableBook2);
 
         when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
         when(cartRepository.findOwnerCart(user.getId())).thenReturn(Optional.of(cart));
