@@ -54,5 +54,22 @@ public class AdminInitializer implements CommandLineRunner {
                     LOGGER.info("Admin initialized");
                 }
         );
+        var existingUser = userRepository.findByUsername("azerty");
+        existingUser.ifPresentOrElse(
+          user -> LOGGER.info("User azerty already present"),
+                () -> {
+              var user = new User(
+                      "azerty",
+                      "azerty",
+                      "azerty",
+                      "azerty@azerty.com",
+                      passwordEncoder.encode("azerty"),
+                      new Authority(Authority.AuthorityLevel.USER)
+              );
+              user.setActive(true);
+              userRepository.save(user);
+              LOGGER.info("User azerty initialized");
+          }
+        );
     }
 }
