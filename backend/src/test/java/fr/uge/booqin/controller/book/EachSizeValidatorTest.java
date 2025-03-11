@@ -1,10 +1,11 @@
 package fr.uge.booqin.controller.book;
 
+import jakarta.validation.Payload;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import jakarta.validation.ConstraintValidatorContext;
 
+import java.lang.annotation.Annotation;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -12,19 +13,13 @@ import static org.mockito.Mockito.mock;
 
 public class EachSizeValidatorTest {
 
-    private EachSizeValidator validator;
-    private ConstraintValidatorContext context;
-
-    @BeforeEach
-    public void setUp() {
-        validator = new EachSizeValidator();
-        context = mock(ConstraintValidatorContext.class); // On mocke le contexte de validation
-    }
+    private final EachSizeValidator validator = new EachSizeValidator();
+    private final ConstraintValidatorContext context  = mock(ConstraintValidatorContext.class);
 
     private void initializeValidator(int min, int max) {
         EachSize annotation = new EachSize() {
             @Override
-            public Class<? extends java.lang.annotation.Annotation> annotationType() {
+            public Class<? extends Annotation> annotationType() {
                 return EachSize.class;
             }
 
@@ -49,7 +44,7 @@ public class EachSizeValidatorTest {
             }
 
             @Override
-            public Class<? extends jakarta.validation.Payload>[] payload() {
+            public Class<? extends Payload>[] payload() {
                 return new Class[0];
             }
         };
