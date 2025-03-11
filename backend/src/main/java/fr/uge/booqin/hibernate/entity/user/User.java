@@ -68,13 +68,12 @@ public class User implements UserDetails {
     @OneToOne(cascade = CascadeType.ALL)
     private Authority authority;
 
-    public User(String username, String firstname, String lastname, String email, String password, Address address,Authority authority) {
+    public User(String username, String firstname, String lastname, String email, String password, Authority authority) {
         this.username = Objects.requireNonNull(username);
         this.firstname = Objects.requireNonNull(firstname);
         this.lastname = Objects.requireNonNull(lastname);
         this.email = Objects.requireNonNull(email);
         this.password = Objects.requireNonNull(password);
-        this.address = Objects.requireNonNull(address);
         this.authority = authority;
     }
 
