@@ -59,6 +59,12 @@ public class BookServiceWithFailure {
             // A thread safe way to create an author's collection is to create it at the same time as the author entity.
             // Only one thread is guaranteed to execute this code, as all others will have thrown an exception with the em.persist above
             // (thanks to the unique constraint on the author name).
+            // Why persist an author collection instead of using a bidirectional mapping with Book in the Author entity ?
+            // @OneToMany(mappedBy = "author")
+            // private Set<Book> books = new HashSet<>();
+            // author collections must appear in the search result, and not persisting them means splitting the collections into two
+            // groups (user collection and author collection) in the client, with their own endpoints
+            // (/collections/{collectionId} and /authors/collection/{authorId}) to visualize them, since they are not the same entity.
 
             // A unique constraint on the title and user_id in the BookCollection entity did not work with H2 during tests,
             // this may be because the user_id is always null in an author collection.
