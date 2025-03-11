@@ -44,7 +44,7 @@ public class RandomBookRegister {
                 .author(author)
                 .publisher(bookInfos.publisher())
                 .publishedYear(bookInfos.publishedYear())
-                .pagesCount(bookInfos.publishedYear())
+                .pagesCount(bookInfos.pagesCount())
                 .isbn(bookInfos.isbn())
                 .description(bookInfos.description())
                 .cover(bookInfos.cover())

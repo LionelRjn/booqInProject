@@ -93,7 +93,7 @@ public class OpenLibraryAPI implements BookAPIAdapter {
                 infosList.add(bookInfos);
             }
         }
-        return new SearchResult(queryInfo.numFound, infosList);
+        return new SearchResult(infosList.size(), infosList);
     }
 
     @Override
