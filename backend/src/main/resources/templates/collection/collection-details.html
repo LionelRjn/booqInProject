@@ -23,7 +23,7 @@
             <p class="text-center mt-2 text-sm font-medium" th:text="${book.title}"></p>
 
             <!-- Bouton de suppression -->
-            <button th:if="${collection.user != null}" class="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 text-xs" onclick="openModal(this)" th:data-book-id="${book.id}" th:data-collection-id="${collection.id}">X</button>
+            <button th:if="${editable}" class="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 text-xs" onclick="openModal(this)" th:data-book-id="${book.id}" th:data-collection-id="${collection.id}">X</button>
         </div>
     </div>
 </div>

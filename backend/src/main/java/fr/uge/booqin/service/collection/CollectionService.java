@@ -6,8 +6,11 @@ import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.service.book.BookService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.security.Principal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -65,7 +68,7 @@ public class CollectionService {
 
     @Transactional
     public void addBookToCollection(long collectionId, long bookId){
-        var collection = collectionRepository.findByIdFetchBooks(collectionId).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collectionId));
+        var collection = collectionRepository.findByIdFetchBooksAndUser(collectionId).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collectionId));
         var book = bookService.findById(bookId).orElseThrow(() -> new IllegalArgumentException("No book with id : " + bookId));
         collection.getBooks().add(book);
         collectionRepository.save(collection);
@@ -73,9 +76,23 @@ public class CollectionService {
 
     @Transactional
     public void removeBookToCollection(long collectionId, long bookId){
-        var collection = collectionRepository.findByIdFetchBooks(collectionId).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collectionId));
+        var collection = collectionRepository.findByIdFetchBooksAndUser(collectionId).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collectionId));
         var book = bookService.findById(bookId).orElseThrow(() -> new IllegalArgumentException("No book with id : " + bookId));
         collection.getBooks().remove(book);
         collectionRepository.save(collection);
+    }
+
+    public static boolean isAdminOrOwnerOfCollection(Principal principal, BookCollection collection) {
+        if (principal == null) {
+            return false;
+        }
+        var currentUser = principal.getName();
+        var owner = collection.getUser();
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        return owner != null &&
+                (currentUser.equals(owner.getUsername()) ||
+                        authentication.getAuthorities().stream()
+                                .map(GrantedAuthority::getAuthority)
+                                .anyMatch(role -> role.equals("ROLE_ADMIN")));
     }
 }

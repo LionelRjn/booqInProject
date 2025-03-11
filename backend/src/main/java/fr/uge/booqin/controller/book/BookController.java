@@ -65,6 +65,7 @@ public class BookController {
         var collectionTitle = messageSource.getMessage("home.navbar.button.recentlyAdded", null, LocaleContextHolder.getLocale());
         var collection = new BookCollection(collectionTitle, true, null, books);
         model.addAttribute("collection", collection);
+        model.addAttribute("editable", false);
         return "collection/collection-details";
     }
 }

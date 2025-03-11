@@ -3,16 +3,13 @@ package fr.uge.booqin.controller.collection;
 import fr.uge.booqin.controller.book.BookController;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.repository.collection.CollectionRepository;
-import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.service.book.AuthorService;
-import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.user.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -141,8 +138,9 @@ public class CollectionController {
 
     @GetMapping("/collection/{id}")
     public String getCollection(@PathVariable long id, Principal principal, Model model) {
-        var collection = collectionRepository.findByIdFetchBooks(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
+        var collection = collectionRepository.findByIdFetchBooksAndUser(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
         model.addAttribute("collection", collection);
+        model.addAttribute("editable", CollectionService.isAdminOrOwnerOfCollection(principal, collection));
         return "collection/collection-details";
     }
 }

@@ -19,8 +19,8 @@ public interface CollectionRepository extends CrudRepository<BookCollection, Lon
     @Query("SELECT c FROM BookCollection c LEFT JOIN FETCH c.user WHERE c.id = :id")
     public Optional<BookCollection> findById(Long id);
 
-    @Query("SELECT c FROM BookCollection c LEFT JOIN FETCH c.books WHERE c.id = :id")
-    public Optional<BookCollection> findByIdFetchBooks(Long id);
+    @Query("SELECT c FROM BookCollection c LEFT JOIN FETCH c.books LEFT JOIN FETCH c.user WHERE c.id = :id")
+    public Optional<BookCollection> findByIdFetchBooksAndUser(Long id);
 
     @Query("SELECT c FROM BookCollection c LEFT JOIN FETCH c.books WHERE c.user.username = :username")
     public Set<BookCollection> findAllByUserUsernameFetchBooks(String username);
