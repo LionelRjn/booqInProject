@@ -145,12 +145,41 @@
                         .then(html => {
                             repliesDiv.innerHTML = html;
                             repliesDiv.classList.remove("hidden");
+
+                            // Met à jour le format des dates en "il y a X temps" après l'ajout des replies
+                            document.querySelectorAll(".relative-time").forEach(span => {
+                                const dateStr = span.getAttribute("data-created-at");
+                                span.textContent = timeAgo(dateStr);
+                            });
                         })
                         .catch(error => console.error("Erreur :", error));
                 } else {
                     repliesDiv.classList.toggle("hidden");
                 }
             }
+
+            function timeAgo(dateString) {
+                const date = new Date(dateString);
+                const now = new Date();
+                const seconds = Math.floor((now - date) / 1000);
+
+                if (seconds < 60) return `il y a ${seconds} secondes`;
+                const minutes = Math.floor(seconds / 60);
+                if (minutes < 60) return `il y a ${minutes} minutes`;
+                const hours = Math.floor(minutes / 60);
+                if (hours < 24) return `il y a ${hours} heures`;
+                const days = Math.floor(hours / 24);
+                if (days < 30) return `il y a ${days} jours`;
+                const months = Math.floor(days / 30);
+                if (months < 12) return `il y a ${months} mois`;
+                const years = Math.floor(months / 12);
+                return `il y a ${years} ans`;
+            }
+
+            document.querySelectorAll(".relative-time").forEach(span => {
+                const dateStr = span.getAttribute("data-created-at");
+                span.textContent = timeAgo(dateStr);
+            });
         </script>
     </div>
 </div>

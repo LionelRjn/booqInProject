@@ -1,5 +1,8 @@
 <div th:fragment="commentBlock(comment)">
-    <p class="font-bold" th:text="${comment.user.username}"></p>
+    <p class="font-bold">
+        <span th:text="${comment.user.username}"></span> •
+        <span th:data-created-at="${comment.createdAt}" class="text-gray-500 text-sm relative-time"></span>
+    </p>
     <p th:text="${comment.content}"></p>
 
     <!-- Bouton "n réponses" -->

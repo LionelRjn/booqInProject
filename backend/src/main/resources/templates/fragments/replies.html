@@ -1,6 +1,9 @@
 <div th:fragment="repliesList">
     <div th:each="reply : ${replies}" class="ml-4 p-2 bg-gray-200 rounded">
-        <p class="font-bold" th:text="${reply.user.username}"></p>
+        <p class="font-bold">
+            <span th:text="${reply.user.username}"></span> •
+            <span th:data-created-at="${reply.createdAt}" class="text-gray-500 text-sm relative-time"></span>
+        </p>
         <p th:text="${reply.content}"></p>
 
         <!-- Bouton "n réponses" pour les sous-commentaires -->
