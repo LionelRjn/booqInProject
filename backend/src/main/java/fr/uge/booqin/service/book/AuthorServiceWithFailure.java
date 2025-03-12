@@ -41,7 +41,7 @@ public class AuthorServiceWithFailure {
     /// @throws IllegalStateException If the author's collection is not found.
     @Transactional
     public BookCollection insertBookInAuthorCollection(String author, Book book) {
-        var collection = authorRepository.findAuthorCollection(author).orElseThrow(() -> new IllegalStateException("Author collection '" + author + "' should exist"));
+        var collection = authorRepository.findAuthorCollection(author).orElseThrow(() -> new IllegalArgumentException("Author collection '" + author + "' should exist"));
         collection.addBook(book);
         return collection;
     }
@@ -54,7 +54,7 @@ public class AuthorServiceWithFailure {
     /// @throws IllegalStateException If the author's collection is not found.
     @Transactional
     public BookCollection insertBooksInAuthorCollection(String author, List<Book> books) {
-        var collection = authorRepository.findAuthorCollection(author).orElseThrow(() -> new IllegalStateException("Author collection '" + author + "' should exist"));
+        var collection = authorRepository.findAuthorCollection(author).orElseThrow(() -> new IllegalArgumentException("Author collection '" + author + "' should exist"));
         collection.addBooks(books);
         return collection;
     }

@@ -54,10 +54,6 @@ public class AuthorService {
         return authorRepository.findAuthorCollectionId(author);
     }
 
-    public Optional<BookCollection> findAuthorCollection(String author) {
-        return authorRepository.findAuthorCollection(author);
-    }
-
     /// Inserts a book into an author's book collection, retrying in case of concurrent updates.
     ///
     /// @param author The name of the author.

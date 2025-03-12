@@ -26,7 +26,7 @@ import java.util.Set;
 @NoArgsConstructor
 public class Category {
     /// Minimum category name length allowed.
-    public static final int MIN_CATEGORY_NAME_LENGTH = 3;
+    public static final int MIN_CATEGORY_NAME_LENGTH = 2;
 
     /// Maximum category name length allowed.
     public static final int MAX_CATEGORY_NAME_LENGTH = 100;

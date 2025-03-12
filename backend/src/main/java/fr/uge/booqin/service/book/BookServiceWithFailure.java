@@ -98,8 +98,6 @@ public class BookServiceWithFailure {
         var book = bookRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Book with id " + id + " does not exist"));
         // TODO: other entities (comments, follows, ...)
         book.removeCategories(book.getCategories());
-        var authorCollection = authorService.findAuthorCollection(book.getAuthor().getName()).orElseThrow();
-        authorCollection.removeBook(book);
         var collections = collectionRepository.findCollectionsContainingBook(book);
         for (var collection : collections) {
             collection.removeBook(book);
