@@ -2,6 +2,7 @@ package fr.uge.booqin.api;
 
 import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.utils.ImageUtils;
 import org.slf4j.Logger;
@@ -144,7 +145,9 @@ public class RandomBookRegister {
             if (categories == null) {
                 this.categories = Set.of();
             } else {
-                this.categories = categories.stream().limit(Book.MAX_CATEGORY_NUMBER).collect(Collectors.toUnmodifiableSet());
+                this.categories = categories.stream()
+                        .filter(category -> category.length() >= Category.MIN_CATEGORY_NAME_LENGTH && category.length() <= Category.MAX_CATEGORY_NAME_LENGTH)
+                        .limit(Book.MAX_CATEGORY_NUMBER).collect(Collectors.toUnmodifiableSet());
             }
             return this;
         }
