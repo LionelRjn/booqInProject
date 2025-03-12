@@ -139,8 +139,12 @@ public class CollectionController {
     @GetMapping("/collection/{id}")
     public String getCollection(@PathVariable long id, Principal principal, Model model) {
         var collection = collectionRepository.findByIdFetchBooksAndUser(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
+        var isAdminOrOwner = CollectionService.isAdminOrOwnerOfCollection(principal, collection);
+        if (!isAdminOrOwner && !collection.isVisible()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "collection.private.forbidden");
+        }
         model.addAttribute("collection", collection);
-        model.addAttribute("editable", CollectionService.isAdminOrOwnerOfCollection(principal, collection));
+        model.addAttribute("editable", isAdminOrOwner);
         return "collection/collection-details";
     }
 }
