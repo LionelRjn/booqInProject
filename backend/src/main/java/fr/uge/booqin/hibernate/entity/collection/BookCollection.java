@@ -44,6 +44,9 @@ public class BookCollection {
     @ManyToMany
     private Set<Book> books;
 
+    @Version
+    private Long version;
+
     public BookCollection(String title, boolean visible, String description, Set<Book> books) {
         this.title = Objects.requireNonNull(title);
         this.visible = visible;
@@ -53,5 +56,11 @@ public class BookCollection {
         this.books = Objects.requireNonNull(books);
     }
 
+    public void addBook(Book book) {
+        books.add(book);
+    }
 
+    public void addBooks(List<Book> books) {
+        this.books.addAll(books);
+    }
 }

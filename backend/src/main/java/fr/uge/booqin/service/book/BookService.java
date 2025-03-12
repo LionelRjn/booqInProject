@@ -10,20 +10,20 @@ import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
-/// A service for managing books, including searching, registering, and retrieving books.
-///
-/// @see BookRepository
-/// @see Book
+/// A service for managing books.
 @Service
 public class BookService {
     private static final Logger LOGGER = LoggerFactory.getLogger(BookService.class);
-
     private final BookRepository bookRepository;
+    private final BookServiceWithFailure bookServiceWithFailure;
     private final CategoryService categoryService;
     private final AuthorService authorService;
     @PersistenceUnit
@@ -34,35 +34,32 @@ public class BookService {
     /// Initializes the book service with necessary dependencies.
     ///
     /// @param bookRepository The repository for accessing book data.
+    /// @param bookServiceWithFailure The service handling concurrent insertions.
     /// @param categoryService the service for managing book categories.
     /// @param authorService the service for handling book authors.
     /// @param emf The entity manager factory.
     /// @param em The entity manager for database interactions.
-    public BookService(BookRepository bookRepository, CategoryService categoryService, AuthorService authorService, EntityManagerFactory emf, EntityManager em) {
+    public BookService(
+            BookRepository bookRepository,
+            BookServiceWithFailure bookServiceWithFailure,
+            CategoryService categoryService,
+            AuthorService authorService,
+            EntityManagerFactory emf,
+            EntityManager em) {
         this.bookRepository = Objects.requireNonNull(bookRepository);
+        this.bookServiceWithFailure = Objects.requireNonNull(bookServiceWithFailure);
         this.categoryService = Objects.requireNonNull(categoryService);
         this.authorService = Objects.requireNonNull(authorService);
         this.emf = Objects.requireNonNull(emf);
         this.em = Objects.requireNonNull(em);
     }
 
-    // TODO concurrency (BookServiceWithFailure)
-
     /// Finds a book by its ISBN or by its unique combination of title, publisher, author and published year.
     ///
     /// @param bookInfos The book information to search for.
     /// @return An `Optional<Book>` containing the found book, if any.
-    @Transactional
     public Optional<Book> findByInfos(BookInfos bookInfos) {
-        Objects.requireNonNull(bookInfos);
-        if (bookInfos.isbn() != null && !bookInfos.isbn().isBlank()) {
-            var bookOpt = bookRepository.findByIsbn(bookInfos.isbn());
-            // If false, maybe the similar book don't have an isbn
-            if (bookOpt.isPresent()) {
-                return bookOpt;
-            }
-        }
-        return bookRepository.findByUniqueCombination(bookInfos.title(), bookInfos.publisher(), bookInfos.author(), bookInfos.publishedYear());
+        return bookServiceWithFailure.findByInfos(bookInfos.author(), bookInfos);
     }
 
     /// Retrieves a book by its ID, ensuring categories and author are fetched.
@@ -71,62 +68,60 @@ public class BookService {
     /// @return An `Optional<Book>` containing the book if found.
     @Transactional
     public Optional<Book> findById(long id) {
-        var q = """
-                SELECT b
-                FROM Book b
-                LEFT JOIN FETCH b.categories
-                LEFT JOIN FETCH b.author
-                WHERE b.id= :id
-                """;
-        var query = em.createQuery(q, Book.class);
-        query.setParameter("id", id);
-        return query.getResultList().stream().findAny();
+        return bookRepository.findById(id);
     }
 
     /// Persists a new book in the database, ensuring author and categories exist or are created.
     ///
     /// @param bookInfos The book information to register.
     /// @return The newly registered {@link Book} entity.
-    @Transactional
     public Book registerBook(BookInfos bookInfos) {
         Objects.requireNonNull(bookInfos);
-
-        var persistedAuthor = authorService.getOrInsertAuthor(bookInfos.author());
-        var persistedCategories = categoryService.registerCategoriesByName(bookInfos.categories());
-
-        var book = new Book(bookInfos.title(), persistedAuthor, bookInfos.description(), bookInfos.isbn(),
-                bookInfos.publisher(), bookInfos.publishedYear(), bookInfos.pagesCount(),
-                bookInfos.cover(), persistedCategories);
-        em.persist(book);
-        // bidirectional mapping
-        persistedCategories.forEach(category -> category.getBooks().add(book));
-        persistedAuthor.getBooks().add(book);
-        return book;
-    }
-
-    @Transactional
-    public int registerBooksByAuthorIfNotExists(String author, List<BookInfos> bookInfosList) {
-        var registered = 0;
-        Objects.requireNonNull(author);
-        Objects.requireNonNull(bookInfosList);
-        var persistedAuthor = authorService.getOrInsertAuthor(author);
-        for (var bookInfos : bookInfosList) {
-            LOGGER.info("Book: {} | {} | {} | {}", bookInfos.title(), bookInfos.author(), bookInfos.publisher(), bookInfos.publishedYear());
-            if (findByInfos(bookInfos).isPresent()) {
-                LOGGER.info("status: already registered");
+        while (true) {
+            var existingBook = findByInfos(bookInfos);
+            if (existingBook.isPresent()) {
+                return existingBook.orElseThrow();
+            }
+            try {
+                var book = bookServiceWithFailure.registerBook(bookInfos, bookInfos.author());
+                authorService.insertBookInAuthorCollection(bookInfos.author(), book);
+                return book;
+            } catch (DataIntegrityViolationException e) {
+                // Existing category or author
                 continue;
             }
-            var persistedCategories = categoryService.registerCategoriesByName(bookInfos.categories());
-            var book = new Book(bookInfos.title(), persistedAuthor, bookInfos.description(), bookInfos.isbn(),
-                    bookInfos.publisher(), bookInfos.publishedYear(), bookInfos.pagesCount(),
-                    bookInfos.cover(), persistedCategories);
-            em.persist(book);
-            LOGGER.info("status: registered");
-            registered++;
-            // bidirectional mapping
-            persistedCategories.forEach(category -> category.getBooks().add(book));
-            persistedAuthor.getBooks().add(book);
         }
+    }
+
+    /// Registers multiple books for a given author if they are not already registered.
+    ///
+    /// @param author The name of the author.
+    /// @param bookInfosList The list of books to register.
+    /// @return The list of books successfully registered.
+    /// @throws NullPointerException If `author` or `bookInfosList` is null.
+    public List<Book> registerBooksByAuthorIfNotExists(String author, List<BookInfos> bookInfosList) {
+        Objects.requireNonNull(author);
+        Objects.requireNonNull(bookInfosList);
+        var registered =  new ArrayList<Book>(bookInfosList.size());
+        for (var bookInfos : bookInfosList) {
+            LOGGER.info("Book: {} | {} | {} | {}", bookInfos.title(), author, bookInfos.publisher(), bookInfos.publishedYear());
+            while (true) {
+                if (findByInfos(bookInfos).isPresent()) {
+                    LOGGER.info("status: already registered");
+                    break;
+                }
+                try {
+                    var book = bookServiceWithFailure.registerBook(bookInfos, author);
+                    registered.add(book);
+                    LOGGER.info("status: persisted");
+                    break;
+                } catch (DataIntegrityViolationException e) {
+                    // Existing category or author
+                    continue;
+                }
+            }
+        }
+        authorService.insertBooksInAuthorCollection(author, registered);
         return registered;
     }
 
@@ -141,9 +136,18 @@ public class BookService {
             case USERS, COLLECTIONS -> List.of();
             case AUTHORS -> bookRepository.findByAuthor_NameContainingIgnoreCase(search.content());
             case CATEGORIES -> {
-                var cat = categoryService.findByName(search.content());
+                var cat = categoryService.findByNameIgnoreCase(search.content());
                 yield cat.isEmpty() ? List.of() : bookRepository.findByCategoriesIsContaining(cat.get());
             }
         };
+    }
+
+    /// Retrieves all books that were inserted in the last 30 days.
+    ///
+    /// @return A set of books inserted in the last 30 days.
+    @Transactional
+    public Set<Book> findAllInsertedInLast30Days() {
+        var dateThreshold = LocalDateTime.now().minusDays(30);
+        return bookRepository.findAllInsertedOnOrAfterDate(dateThreshold);
     }
 }

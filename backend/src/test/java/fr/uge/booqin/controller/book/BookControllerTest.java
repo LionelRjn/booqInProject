@@ -3,6 +3,7 @@ package fr.uge.booqin.controller.book;
 import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
+import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
 import net.datafaker.Faker;
 import org.hamcrest.Matchers;
@@ -30,6 +31,9 @@ public class BookControllerTest {
     @MockitoBean
     private BookService bookService;
 
+    @MockitoBean
+    private AuthorService authorService;
+
     private Book createMockBook() {
         var faker = new Faker();
         var fakerBook = faker.book();
@@ -40,7 +44,8 @@ public class BookControllerTest {
         var cover = "super-image".getBytes();
         var categories = Set.of(new Category(fakerBook.genre()), new Category(fakerBook.genre()), new Category(fakerBook.genre()));
 
-        var book = new Book(title, author, description, null, publisher, 2013, 100, cover, categories);
+        var book = new Book(title, author, description, null, publisher, 2013, 100, cover);
+        book.addCategories(categories);
         book.setId(1L);
         return book;
     }
@@ -50,6 +55,7 @@ public class BookControllerTest {
         var book = createMockBook();
 
         Mockito.when(bookService.findById(book.getId())).thenReturn(Optional.of(book));
+        Mockito.when(authorService.findAuthorCollectionId(book.getAuthor().getName())).thenReturn(Optional.of(1L));
 
         mockMvc.perform(get("/books/{id}", book.getId()))
                 .andExpect(status().isOk())
@@ -77,10 +83,23 @@ public class BookControllerTest {
         var book = createMockBook();
 
         Mockito.when(bookService.findById(book.getId())).thenReturn(Optional.of(book));
+        Mockito.when(authorService.findAuthorCollectionId(book.getAuthor().getName())).thenReturn(Optional.of(1L));
 
         mockMvc.perform(get("/books/{id}", book.getId()))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("coverImage"))
                 .andExpect(model().attribute("coverImage", Matchers.startsWith("data:image/jpeg;base64,")));
+    }
+
+    @Test
+    public void shouldReturnRecentlyAddedBooks() throws Exception {
+        var book = createMockBook();
+
+        Mockito.when(bookService.findAllInsertedInLast30Days()).thenReturn(Set.of(book));
+
+        mockMvc.perform(get("/recently-added"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("collection"))
+                .andExpect(view().name("collection/collection-details"));
     }
 }

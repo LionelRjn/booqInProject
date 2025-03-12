@@ -18,17 +18,17 @@ import java.util.*;
 ///
 /// ## Fields
 /// - `id` *(Long, primary key)*: The unique identifier of the book.
-/// - `title` *(String, required, max 100 chars)*: The title of the book.
+/// - `title` *(String, required, max 512 chars)*: The title of the book.
 /// - `author` *(Author, required)*: The author of the book.
 /// - `isbn` *(String, optional, max 13 chars)*: The book's ISBN (ISBN-10 or ISBN-13).
-/// - `description` *(String, optional, max 1000 chars)*: A short description of the book.
-/// - `publisher` *(String, required, max 100 chars)*: The name of the book's publisher.
-/// - `publishedYear` *(int, required)*: The year the book was published.
-/// - `pagesCount` *(int, required)*: The total number of pages in the book.
+/// - `description` *(String, optional, max 2500 chars)*: A short description of the book.
+/// - `publisher` *(String, required, max 255 chars)*: The name of the book's publisher.
+/// - `publishedYear` *(int, required, min 1800, max 9999)*: The year the book was published.
+/// - `pagesCount` *(int, required, min 1, max 10000)*: The total number of pages in the book.
 /// - `insertionDate` *(LocalDateTime, auto-generated)*: The timestamp of when the book was added.
 /// - `cover` *(byte[], optional)*: The book cover image stored as a byte array.
 /// - `comments` *(List<BookComment>)*: The list of comments associated with the book.
-/// - `categories` *(Set<Category>, required)*: The categories this book belongs to.
+/// - `categories` *(Set<Category>, required, min 1, max 20)*: The categories this book belongs to.
 /// - `entries` *(List<WaitingListEntry>)*: The waiting list entries associated with this book.
 /// - `followers` *(List<BookFollow>)*: The list of users following this book.
 ///
@@ -38,7 +38,10 @@ import java.util.*;
 /// @see WaitingListEntry
 /// @see BookFollow
 @Entity
-@Table(name = "Books")
+@Table(
+        name = "Books",
+        uniqueConstraints = {@UniqueConstraint(name = "unique_book", columnNames = {"title", "author_id", "publisher", "published_year"})}
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -47,7 +50,7 @@ public class Book {
     public static final int MAX_TITLE_LENGTH = 512;
 
     /// Maximum publisher name length allowed.
-    public static final int MAX_PUBLISHER_LENGTH = 100;
+    public static final int MAX_PUBLISHER_LENGTH = 255;
 
     /// Minimum published year allowed.
     public static final int MIN_PUBLISHED_YEAR = 1800;
@@ -125,23 +128,18 @@ public class Book {
     /// @param publishedYear The year the book was published.
     /// @param pagesCount The number of pages in the book.
     /// @param cover The book's cover image as a byte array (optional).
-    /// @param categories The book's categories (required).
     /// @throws NullPointerException if `title`, `author`, `publisher`, or `categories` are `null`.
-    public Book(String title, Author author, String description, String isbn, String publisher, int publishedYear, int pagesCount, byte[] cover, Set<Category> categories) {
+    public Book(String title, Author author, String description, String isbn, String publisher, int publishedYear, int pagesCount, byte[] cover) {
         this.title = Objects.requireNonNull(title).trim();
         this.author = Objects.requireNonNull(author);
-        if (description != null && !description.isEmpty()) {
-            this.description = description.trim();
-        }
-        if (isbn != null && !isbn.isEmpty()) {
-            this.isbn = isbn;
-        }
+        this.description = description;
+        this.isbn = isbn;
         this.publisher = Objects.requireNonNull(publisher).trim();
         this.publishedYear = publishedYear;
         this.pagesCount = pagesCount;
         this.insertionDate = LocalDateTime.now();
         this.cover = cover;
-        this.categories = Set.copyOf(Objects.requireNonNull(categories));
+        this.categories = new HashSet<>();
     }
 
     /// Retrieves the book's cover image as a Base64-encoded string.
@@ -176,5 +174,10 @@ public class Book {
     @Override
     public int hashCode() {
         return id != null ? id.hashCode() : super.hashCode();
+    }
+
+    public void addCategories(Set<Category> categories) {
+        this.categories.addAll(categories);
+        categories.forEach(category -> category.getBooks().add(this));
     }
 }

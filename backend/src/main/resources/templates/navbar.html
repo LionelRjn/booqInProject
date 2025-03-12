@@ -1,5 +1,5 @@
 <!DOCTYPE HTML>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
   <title>Navigation Bar</title>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
@@ -12,6 +12,64 @@
     <a href="/home" class="flex items-center space-x-3 rtl:space-x-reverse">
       <span class="self-center text-2xl font-semibold whitespace-nowrap dark:text-white">BooqIn</span>
     </a>
+    <div class="flex-1 flex justify-end items-center space-x-8">
+      <div class="hidden md:flex space-x-8">
+        <a th:href="@{/login}" th:text="#{home.navbar.button.login}" class="text-gray-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-500">Login</a>
+        <a th:href="@{/register}" th:text="#{home.navbar.button.register}" class="text-gray-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-500">Register</a>
+      </div>
+      <button id="sidebarToggle" class="text-gray-500 dark:text-white p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg">
+        ☰
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div id="sidebar" class="fixed top-0 right-0 w-64 h-full bg-gray-800 text-white transform translate-x-full transition-transform ease-in-out duration-300">
+  <div class="p-4">
+    <button id="closeSidebar" class="text-white text-lg">✖</button>
+    <ul class="mt-4">
+      <li>
+        <button class="w-full text-left py-2 px-3 flex justify-between items-center hover:bg-gray-700" onclick="toggleDropdown('submenu1')">
+          <span th:text="#{home.navbar.category.book}"></span>
+          <span>▼</span>
+        </button>
+        <ul id="submenu1" class="hidden pl-4">
+          <li><a th:href="@{/register-book-form}" th:text="#{home.navbar.button.addBook}" class="block py-2 px-3 hover:bg-gray-700">Add a book</a></li>
+          <li><a th:href="@{/recently-added}" th:text="#{home.navbar.button.recentlyAdded}" class="block py-2 px-3 hover:bg-gray-700">Add a book</a></li>
+          <li><a th:href="@{/smart-collection}" th:text="#{smartcollection.button.title}" class="block py-2 px-3 hover:bg-gray-700">Smart Collection</a></li>
+        </ul>
+      </li>
+      <li>
+        <button class="w-full text-left py-2 px-3 flex justify-between items-center hover:bg-gray-700" onclick="toggleDropdown('submenu2')">
+          <span th:text="#{home.navbar.category.profile}"></span>
+          <span>▼</span>
+        </button>
+        <ul id="submenu2" class="hidden pl-4">
+          <li><a href="#" th:text="#{home.navbar.button.profile}" class="block py-2 px-3 hover:bg-gray-700">Profile</a></li>
+          <li><a th:href="@{/borrowing-requests}" th:text="#{home.navbar.button.borrowingRequests}" class="block py-2 px-3 hover:bg-gray-700">Borrowing Requests</a></li>
+          <li><a th:href="@{/borrowings}" th:text="#{home.navbar.button.borrowings}" class="block py-2 px-3 hover:bg-gray-700">Borrowings</a></li>
+          <li><a th:href="@{/my-collections}" th:text="#{home.navbar.button.myCollections}" class="block py-2 px-3 hover:bg-gray-700">My collections</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  document.getElementById('sidebarToggle').addEventListener('click', function() {
+    document.getElementById('sidebar').classList.toggle('translate-x-full');
+    document.getElementById('sidebar').classList.toggle('translate-x-0');
+  });
+
+  document.getElementById('closeSidebar').addEventListener('click', function() {
+    document.getElementById('sidebar').classList.add('translate-x-full');
+    document.getElementById('sidebar').classList.remove('translate-x-0');
+  });
+
+  function toggleDropdown(id) {
+    document.getElementById(id).classList.toggle('hidden');
+  }
+</script>
     <button data-collapse-toggle="navbar-default" type="button" class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600" aria-controls="navbar-default" aria-expanded="false">
       <span class="sr-only">Open main menu</span>
       <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">

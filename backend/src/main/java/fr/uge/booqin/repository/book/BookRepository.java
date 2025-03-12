@@ -8,11 +8,13 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /// Repository interface for managing {@link Book} entities.
-/// This interface provides CRUD operations on books, including a custom methods.
+/// This interface provides CRUD operations on books.
 @Repository
 public interface BookRepository extends CrudRepository<Book, Long> {
 
@@ -46,7 +48,7 @@ public interface BookRepository extends CrudRepository<Book, Long> {
         SELECT b
         FROM Book b
         LEFT JOIN FETCH b.author
-        WHERE :isbn IS NOT NULL AND b.isbn = :isbn
+        WHERE b.isbn = :isbn
     """)
     Optional<Book> findByIsbn(String isbn);
 
@@ -101,4 +103,18 @@ public interface BookRepository extends CrudRepository<Book, Long> {
        ))
     """)
     List<Book> findByAdvancedSearch(String title, String authorName, String publisher, String category, Integer publishedBefore, Integer publishedAfter);
+
+    /// Finds all books that were inserted into the database on or after a given date.
+    ///
+    /// @param dateThreshold The threshold date for finding recently inserted books.
+    /// @return A set of books inserted on or after the given date.
+    @Query("SELECT b FROM Book b WHERE b.insertionDate >= :dateThreshold")
+    Set<Book> findAllInsertedOnOrAfterDate(LocalDateTime dateThreshold);
+
+    /// Retrieves a book by its ID, ensuring categories and author are fetched.
+    ///
+    /// @param id The ID of the book to retrieve.
+    /// @return An `Optional<Book>` containing the book if found.
+    @Query("SELECT b FROM Book b LEFT JOIN FETCH b.categories LEFT JOIN FETCH b.author WHERE b.id= :id")
+    Optional<Book> findById(long id);
 }

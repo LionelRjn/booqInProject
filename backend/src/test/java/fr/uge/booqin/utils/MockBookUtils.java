@@ -11,7 +11,9 @@ public class MockBookUtils {
     private static int i = 0;
 
     public static Book buildMockBook(String title, String author, String description, Set<Category> categories) {
-        return new Book(title, new Author(author), description, "9781617292545", "mockPublisher", 1915, 78, null, categories);
+        var book = new Book(title, new Author(author), description, "9781617292545", "mockPublisher", 1915, 78, null);
+        book.addCategories(categories);
+        return book;
     }
 
     public static Book fromName(String title) {

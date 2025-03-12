@@ -1,10 +1,13 @@
 package fr.uge.booqin.controller.book;
 
+import fr.uge.booqin.hibernate.entity.collection.BookCollection;
+import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.user.UserService;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,42 +23,45 @@ import java.util.Objects;
 /// ## Endpoints
 ///
 /// - `GET /books/{id}` : Retrieves book details by book identifier.
-///
-/// ## Dependencies
-///
-/// - {@link BookService} : Service to retrieve book information.
+/// - `GET /recently-added` : Retrieves books that were inserted into the database in the last 30 days.
 @Controller
 public class BookController {
     private final BookService bookService;
+    private final AuthorService authorService;
+    private final MessageSource messageSource;
     private final UserService  userService;
     private final BookFollowService bookFollowService;
 
     /// Initializes the controller with the book management service.
     ///
     /// @param bookService Service providing access to books.
+    /// @param authorService Service providing access to author collections.
+    /// @param messageSource The message source for localization.
+    /// @throws NullPointerException if any parameter is null.
+    public BookController(BookService bookService, AuthorService authorService, MessageSource messageSource) {
     /// @throws NullPointerException if `bookService` is null.
     public BookController(BookService bookService, UserService  userService, BookFollowService bookFollowService) {
         this.bookService = Objects.requireNonNull(bookService);
         this.userService = Objects.requireNonNull(userService);
         this.bookFollowService = Objects.requireNonNull(bookFollowService);
+        this.authorService = Objects.requireNonNull(authorService);
+        this.messageSource = Objects.requireNonNull(messageSource);
     }
 
     /// Retrieves a book by its identifier and puts its details into a model.
     ///
     /// @param id The identifier of the book to be retrieved.
-    /// @param model The model containing the attributes for the view.
+    /// @param model The model used to store attributes for rendering the view.
     /// @return The view `book/book-details` filled with book information.
     /// @throws ResponseStatusException if the book doesn't exist.
     @GetMapping("/books/{id}")
     public String getBook(@PathVariable long id, Model model, Principal principal) {
         var book = bookService.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "book.get.notFound"));
         if (book.getCover() != null) {
-            var coverImage = "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(book.getCover());
-            model.addAttribute("coverImage", coverImage);
+            model.addAttribute("coverImage", book.getCoverImage());
         }
-
-
         model.addAttribute("book", book);
+        model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(book.getAuthor().getName()).orElseThrow());
 
         if (principal != null) {
             var user = userService.findByUsername(principal.getName())
@@ -69,5 +75,18 @@ public class BookController {
         model.addAttribute("isFollowing", false);
         model.addAttribute("followText","S'abonner");
         return "book/book-details";
+    }
+
+    /// Retrieves and displays the collection of books added in the last 30 days.
+    ///
+    /// @param model The model used to store attributes for rendering the view.
+    /// @return The view `collection/collection-details` displaying the recently added books.
+    @GetMapping("/recently-added")
+    public String getRecentlyAddedBooks(Model model) {
+        var books = bookService.findAllInsertedInLast30Days();
+        var collectionTitle = messageSource.getMessage("home.navbar.button.recentlyAdded", null, LocaleContextHolder.getLocale());
+        var collection = new BookCollection(collectionTitle, true, null, books);
+        model.addAttribute("collection", collection);
+        return "collection/collection-details";
     }
 }

@@ -1,63 +1,40 @@
 package fr.uge.booqin.service.book;
 
 import fr.uge.booqin.hibernate.entity.book.Category;
+import fr.uge.booqin.repository.book.CategoryRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
-import org.springframework.context.annotation.Import;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-@DataJpaTest
-@Import({CategoryService.class})
-class CategoryServiceTest {
+import java.util.Optional;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+public class CategoryServiceTest {
 
     @Autowired
     private CategoryService categoryService;
 
-    @Autowired
-    private TestEntityManager entityManager;
+    @MockitoBean
+    private CategoryRepository categoryRepository;
 
     @Test
-    void testGetOrInsertCategoryShouldInsertWhenNotFound() {
-        var categoryName = "Science";
-        var category = categoryService.getOrInsertCategory(categoryName);
-
-        Assertions.assertNotNull(category);
-        Assertions.assertEquals(categoryName, category.getName());
-
-        var persistedCategory = entityManager.find(Category.class, category.getId());
-        Assertions.assertNotNull(persistedCategory);
-        Assertions.assertEquals(categoryName, persistedCategory.getName());
-    }
-
-    @Test
-    void testGetOrInsertCategoryShouldReturnExistingCategory() {
-        var categoryName = "History";
-        var existingCategory = new Category(categoryName);
-        entityManager.persist(existingCategory);
-
-        var foundCategory = categoryService.getOrInsertCategory(categoryName);
-
-        Assertions.assertNotNull(foundCategory);
-        Assertions.assertEquals(existingCategory.getId(), foundCategory.getId());
-    }
-
-    @Test
-    void testFindByNameShouldReturnCategoryIfExists() {
-        var categoryName = "Technology";
-        var category = new Category(categoryName);
-        entityManager.persist(category);
-
-        var foundCategory = categoryService.findByName(categoryName);
+    public void shouldFindByNameIgnoreCase() {
+        var category = "Programming";
+        Mockito.when(categoryRepository.findByNameIgnoreCase(category)).thenReturn(Optional.of(new Category(category)));
+        var foundCategory = categoryService.findByNameIgnoreCase(category);
 
         Assertions.assertTrue(foundCategory.isPresent());
-        Assertions.assertEquals(categoryName, foundCategory.get().getName());
+        Assertions.assertTrue(category.equalsIgnoreCase(foundCategory.orElseThrow().getName()));
     }
 
     @Test
-    void testFindByNameShouldReturnEmptyIfNotFound() {
-        var foundCategory = categoryService.findByName("NonExistingCategory");
+    public void shouldReturnEmptyWhenAuthorDoesNotExist() {
+        var foundCategory = categoryService.findByNameIgnoreCase("Unknown Category");
 
         Assertions.assertTrue(foundCategory.isEmpty());
     }

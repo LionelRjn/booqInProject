@@ -161,17 +161,4 @@ public class CollectionController {
         model.addAttribute("followText","S'abonner");
         return "collection/collection-details";
     }
-
-    /// Retrieves all the book for a given author into a collection and puts its details into a model.
-    ///
-    /// @param id The ID of the author.
-    /// @param model The model containing the attributes for the view.
-    /// @return The view `"collection/collection-details"` filled with collection information.
-    /// @throws ResponseStatusException If the author or collection is not found.
-    @GetMapping("/authors/collection/{id}")
-    public String getAuthorCollection(@PathVariable long id, Model model) {
-        var collection = collectionService.findAuthorCollectionById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "author.get.notFound"));
-        model.addAttribute("collection", collection);
-        return "collection/collection-details";
-    }
 }

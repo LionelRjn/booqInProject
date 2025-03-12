@@ -2,6 +2,7 @@ package fr.uge.booqin.controller.collection;
 
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.utils.MockBookUtils;
@@ -33,6 +34,8 @@ public class CollectionControllerTest {
 
     @MockitoBean
     private CollectionService collectionService;
+    @MockitoBean
+    private CollectionRepository collectionRepository;
 
     private BookCollection createMockCollection(String username) {
         var user = new User();
@@ -171,10 +174,10 @@ public class CollectionControllerTest {
 
     @Test
     public void shouldReturnAuthorCollection() throws Exception {
-        var collection = new BookCollection("George Orwell's books", true, "", Set.of(MockBookUtils.fromName("Super Book")));
-        Mockito.when(collectionService.findAuthorCollectionById(1L)).thenReturn(Optional.of(collection));
+        var collection = new BookCollection("George Orwell books", true, "", Set.of(MockBookUtils.fromName("Super Book")));
+        Mockito.when(collectionRepository.findByIdFetchBooks(1L)).thenReturn(Optional.of(collection));
 
-        mockMvc.perform(get("/authors/collection/{id}", 1L))
+        mockMvc.perform(get("/collection/{id}", 1L))
                 .andExpect(status().isOk())
                 .andExpect(view().name("collection/collection-details"))
                 .andExpect(model().attributeExists("collection"));
@@ -182,7 +185,7 @@ public class CollectionControllerTest {
 
     @Test
     public void shouldReturn404WhenNonExistentAuthorCollection() throws Exception {
-        mockMvc.perform(get("/authors/collection/{id}", -1L))
+        mockMvc.perform(get("/collection/{id}", -1L))
                 .andExpect(status().isNotFound());
     }
 }
