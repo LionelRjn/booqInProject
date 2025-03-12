@@ -43,7 +43,6 @@ public class SubscriptionController {
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
 
 
-        System.out.println("fiurhsdfffffffffffffffffffffffffffffffffffffffn   : " + user.getUsername());
         var userDetailsDTO = UserDetailsDTO.from(user);
 
         var followedUsers = userFollowService.findFollows(user).stream()
@@ -55,10 +54,9 @@ public class SubscriptionController {
         var followedBooks = bookFollowService.findFollows(user).stream()
                 .map(BookDetailsDTO::from) // Utilisation de la méthode `from` de BookDetailsDTO
                 .toList();
-
+        System.out.println("number of books " + followedBooks.size());
 
         var col = collectionFollowService.findFollows(user).stream().map(x -> x.getId() + x.getFollowers().stream().map(y -> y.getUser().getUsername()).collect(Collectors.joining(","))).collect(Collectors.joining(","));
-        System.out.println("collectiooooooooon " + col);
 
 
         var followedCollections = collectionFollowService.findFollows(user).stream()

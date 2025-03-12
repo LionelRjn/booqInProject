@@ -23,6 +23,11 @@ public class BookFollowController {
 
     @PostMapping("/subscribeBook")
     public String subscribe(@RequestParam("bookId") Long bookId, Principal principal, HttpServletRequest request) {
+        if (principal == null) {
+            System.out.println("enter in condition");
+            return "redirect:/login";
+        }
+
         var user = userService.findByUsername(principal.getName()).orElseThrow(() -> new UsernameNotFoundException("User not found during book follow"));
         var book = bookService.findById(bookId).orElseThrow(() -> new RuntimeException("Book not found"));
 

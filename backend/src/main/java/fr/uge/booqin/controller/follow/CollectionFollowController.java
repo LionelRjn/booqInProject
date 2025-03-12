@@ -22,7 +22,12 @@ public class CollectionFollowController {
 
     @PostMapping("/subscribeCollection")
     public String subscribe(@RequestParam("collectionId") Long collectionId, Principal principal, HttpServletRequest request) {
+        if (principal == null) {
+            System.out.println("enter in condition");
+            return "redirect:/login";
+        }
         var user = userService.findByUsername(principal.getName()).orElseThrow(() -> new UsernameNotFoundException("User not found during collection follow"));
+
         var collection = collectionService.findById(collectionId).orElseThrow(() -> new RuntimeException("Collection not found"));
 
         if (collectionFollowService.isFollowing(user, collection)) {

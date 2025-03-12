@@ -67,8 +67,16 @@ public class UserController {
                     HttpStatus.NOT_FOUND, "user.get.notFound");
         }
         var user = optUser.orElseThrow();
-        User loggedInUser = userService.findByUsername(principal.getName()).orElseThrow(() -> new RuntimeException("User not found"));
         var collections = collectionService.findAllByUserUsername(user.getUsername());
+
+        if (principal == null) {
+            model.addAttribute("followText", "S'abonner");
+            model.addAttribute("collections",collections);
+            model.addAttribute("user", user);
+            return "user/user-details";
+        }
+
+        User loggedInUser = userService.findByUsername(principal.getName()).orElseThrow(() -> new RuntimeException("User not found"));
         boolean isFollowing = userFollowService.isFollowing(loggedInUser, user);
 
         String followText = isFollowing ? "Se désabonner" : "S'abonner";

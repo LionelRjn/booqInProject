@@ -63,8 +63,11 @@ public class BookController {
             boolean isFollowing = bookFollowService.isFollowing(user, book);
             model.addAttribute("isFollowing", isFollowing);
             model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
+            return "book/book-details";
         }
 
+        model.addAttribute("isFollowing", false);
+        model.addAttribute("followText","S'abonner");
         return "book/book-details";
     }
 }

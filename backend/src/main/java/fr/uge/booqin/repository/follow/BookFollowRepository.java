@@ -21,8 +21,8 @@ public interface BookFollowRepository extends CrudRepository<BookFollow, Composi
     boolean existsByUserAndEntity(User follower, Book followed);
 
 
-    @Query("SELECT b FROM Book b JOIN FETCH b.author JOIN FETCH b.categories WHERE b IN (SELECT bf.entity FROM BookFollow bf WHERE bf.user.username = :username)")
-    List<Book> findAllEntityByUser(@Param("username") String username);
+    @Query("SELECT bf.entity FROM BookFollow bf LEFT JOIN FETCH bf.entity.author LEFT JOIN FETCH bf.entity.categories WHERE bf.user.username = :username")
+    List<Book> findAllEntityByUser(@Param("username") String username); //LazyBase64BookDTO
 
 
 

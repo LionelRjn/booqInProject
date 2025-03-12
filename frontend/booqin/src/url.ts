@@ -10,6 +10,7 @@ export const API_SMART_COLLECTION = `${API_URL}/smart-collection`;
 export const API_BORROWING_REQUESTS = `${API_URL}/borrowing-requests`;
 export const API_BORROWINGS = `${API_URL}/borrowings`;
 export const API_CREATE_INTENT = `${API_URL}/create-intent`;
+export const API_SUBSCRIBE_BOOK = `${API_URL}/subscribeBook`;
 
 export const SPA_URL = "/spa";
 

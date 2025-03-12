@@ -1,0 +1,149 @@
+<script setup lang="ts">
+import {useRoute} from "vue-router";
+import {ref, watch} from "vue";
+import type {BookResponseDTO} from "@/models/book/BookResponseDTO.ts";
+import {API_BOOK_DETAILS, API_SUBSCRIBE_BOOK} from "@/url.ts";
+
+
+
+const route = useRoute();
+const bookResponse = ref<BookResponseDTO | null>(null);
+
+const fetchBookDetails = (newId: string) => {
+  fetch(API_BOOK_DETAILS(newId), {
+    method: "GET",
+    headers: { "Content-Type": "application/json" },
+  })
+      .then((resp) => resp.json())
+      .then((data) => {
+        bookResponse.value = data;
+      });
+};
+
+const toggleSubscription = async () => {
+  if (!bookResponse.value) return;
+
+  const bookId = bookResponse.value.book.id;
+  const url = `${API_SUBSCRIBE_BOOK}?bookId=${bookId}`; // Envoie bookId en tant que paramètre de requête
+
+  const response = await fetch(url, {
+    method: "POST",  // La méthode POST est correcte ici
+    headers: { "Content-Type": "application/json" }, // Tu peux garder cette ligne, mais ce n'est pas nécessaire si tu n'envoies rien dans le body
+    // Pas besoin de body si tu envoies uniquement un paramètre dans l'URL
+  });
+
+  if (response.ok) {
+    // MAJ manuelle sans recharger
+    bookResponse.value.isFollowing = !bookResponse.value.isFollowing;
+    bookResponse.value.followText = bookResponse.value.isFollowing ? "Se désabonner" : "S'abonner";
+  }
+};
+
+
+fetchBookDetails(route.params.id.toString());
+
+watch(
+    () => route.params.id,
+    (newId) => {
+      fetchBookDetails(newId.toString());
+    }
+);
+
+function toggleModal() {
+  document.getElementById("collectionModal")?.classList.toggle("hidden");
+}
+</script>
+
+<template>
+  <div class="bg-gray-100 min-h-screen py-10 px-4">
+    <div v-if="bookResponse === null" />
+    <div v-else class="max-w-4xl mx-auto bg-white shadow-lg rounded-lg overflow-hidden">
+      <div class="flex flex-col md:flex-row">
+        <!-- Colonne gauche : Image et actions -->
+        <div class="md:w-1/3 p-6 flex flex-col items-center">
+          <img
+              v-if="bookResponse.coverImage"
+              :src="bookResponse.coverImage"
+              alt="Book Cover"
+              class="w-48 h-auto rounded-lg shadow-md"
+          />
+          <div v-else class="w-48 h-64 flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg">
+            <p>Pas d'image</p>
+          </div>
+
+          <button
+              class="w-full mt-4 py-2 rounded-full bg-blue-500 text-white hover:bg-blue-600 transition duration-200"
+              @click="toggleSubscription"
+          >
+            {{ bookResponse.followText }}
+          </button>
+
+          <button
+              class="w-full mt-2 text-center bg-gray-600 text-white px-4 py-2 rounded"
+              @click="toggleModal"
+          >
+            Ajouter à une collection
+          </button>
+        </div>
+
+        <!-- Colonne droite : Infos du livre -->
+        <div class="md:w-2/3 p-6">
+          <h1 class="text-2xl font-bold mb-2">{{ bookResponse.book.title }}</h1>
+          <p class="text-gray-700 text-sm mb-1">
+            <strong>Auteur :</strong> {{ bookResponse.book.author.name }}
+          </p>
+          <p class="text-gray-700 text-sm mb-1">
+            <strong>ISBN :</strong> {{ bookResponse.book.isbn }}
+          </p>
+          <p class="text-gray-700 text-sm mb-1">
+            <strong>Éditeur :</strong> {{ bookResponse.book.publisher }}
+          </p>
+          <p class="text-gray-700 text-sm mb-3">
+            <strong>Année de publication :</strong> {{ bookResponse.book.publishedYear }}
+          </p>
+          <p class="text-gray-700 text-sm mb-3">
+            <strong>Nombre de pages :</strong> {{ bookResponse.book.pagesCount }}
+          </p>
+
+          <div class="mb-4">
+            <strong class="text-gray-800">Catégories :</strong>
+            <div class="flex flex-wrap gap-2 mt-1">
+              <span
+                  v-for="category in bookResponse.book.categories"
+                  :key="category.name"
+                  class="bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-lg"
+              >
+                {{ category.name }}
+              </span>
+            </div>
+          </div>
+
+          <p class="text-gray-600 text-sm">
+            <strong>Description :</strong>
+          </p>
+          <p class="text-gray-700 text-sm mt-1">{{ bookResponse.book.description }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal pour ajouter à une collection -->
+    <div id="collectionModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden">
+      <div class="bg-white p-6 rounded-lg shadow-lg w-96">
+        <h2 class="text-xl font-bold mb-4">Ajouter à une collection</h2>
+        <div class="mb-4">
+          <label class="flex items-center space-x-2">
+            <input type="checkbox" class="form-checkbox text-blue-600" />
+            <span class="text-gray-800">Nom de la collection</span>
+          </label>
+        </div>
+        <button class="mt-4 bg-gray-600 text-white px-4 py-2 rounded" @click="toggleModal">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+
+
+<style scoped></style>

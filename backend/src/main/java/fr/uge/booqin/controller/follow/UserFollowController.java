@@ -20,6 +20,10 @@ public class UserFollowController {
 
     @PostMapping("/subscribe")
     public String subscribe(@RequestParam("followedId") Long followedId, Principal principal, HttpServletRequest request) {
+        if (principal == null) {
+            System.out.println("enter in condition");
+            return "redirect:/login";
+        }
         var user = userService.findByUsername(principal.getName()).orElseThrow(() -> new UsernameNotFoundException("User not found during follow"));
         var followed = userService.findById(followedId).orElseThrow(() -> new UsernameNotFoundException("User not found during follow"));
 

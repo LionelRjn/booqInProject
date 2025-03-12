@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import BookDetailsComponent from "@/components/BookDetailsComponent.vue";
+import BookDetailsComponent from "@/components/book/BookDetailsComponent.vue";
 import HomePageComponent from "@/components/HomePageComponent.vue";
 import NotFound from "@/components/NotFound.vue";
 import BookRegisterForm from "@/components/book/BookRegisterForm.vue";

@@ -154,8 +154,11 @@ public class CollectionController {
             boolean isFollowing = collectionFollowService.isFollowing(user, collection);
             model.addAttribute("isFollowing", isFollowing);
             model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
+            return "collection/collection-details";
         }
 
+        model.addAttribute("isFollowing", false);
+        model.addAttribute("followText","S'abonner");
         return "collection/collection-details";
     }
 
