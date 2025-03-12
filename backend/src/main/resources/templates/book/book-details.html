@@ -98,6 +98,60 @@
                 <a th:href="@{/get-my-collections/{id}(id=${book.id})}" class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded">Ajouter à une collection</a>
             </div>
         </div>
+
+        <div class="max-w-2xl mx-auto bg-white p-4 rounded-lg shadow-md">
+
+            <!-- Formulaire d'ajout de commentaire -->
+            <form th:action="@{/books/{bookId}/comment(bookId=${book.id})}" method="post" class="mb-4">
+                <textarea name="content" class="w-full p-2 border rounded" placeholder="Ajoutez un commentaire..." required></textarea>
+                <input type="hidden" name="parentCommentId" id="parentCommentId">
+                <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded mt-2">Commenter</button>
+            </form>
+
+            <!-- Liste des commentaires -->
+            <div id="comments">
+                <div th:each="comment : ${comments}" class="mb-4 p-3 bg-gray-50 rounded">
+                    <div th:replace="~{fragments/comment :: commentBlock(${comment})}"></div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function showReplyForm(button) {
+                const commentId = button.getAttribute("data-comment-id");
+                const replyForm = document.getElementById("reply-form-" + commentId);
+
+                // Cache tous les autres formulaires avant d'afficher celui qu'on veut
+                document.querySelectorAll("[id^='reply-form-']").forEach(form => {
+                    form.classList.add("hidden");
+                });
+
+                // Affiche le formulaire de réponse sous le commentaire ou reply
+                replyForm.classList.remove("hidden");
+                replyForm.querySelector("textarea").focus();
+            }
+
+            function hideReplyForm(button) {
+                button.closest("div").classList.add("hidden");
+            }
+
+            function toggleReplies(button) {
+                const commentId = button.getAttribute("data-comment-id");
+                const repliesDiv = document.getElementById('replies-' + commentId);
+
+                if (repliesDiv.children.length === 0) {
+                    fetch(`/books/comments/${commentId}/replies`)
+                        .then(response => response.text())
+                        .then(html => {
+                            repliesDiv.innerHTML = html;
+                            repliesDiv.classList.remove("hidden");
+                        })
+                        .catch(error => console.error("Erreur :", error));
+                } else {
+                    repliesDiv.classList.toggle("hidden");
+                }
+            }
+        </script>
     </div>
 </div>
 

@@ -3,6 +3,7 @@ package fr.uge.booqin.controller.book;
 import fr.uge.booqin.api.GoogleBooksAPI;
 import fr.uge.booqin.api.OpenLibraryAPI;
 import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.service.comment.BookCommentService;
 import fr.uge.booqin.service.vote.BookVoteService;
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -33,6 +34,7 @@ import java.util.Objects;
 public class BookController {
     private final BookService bookService;
     private final BookVoteService bookVoteService;
+    private final BookCommentService bookCommentService;
 
     /// Retrieves a book by its identifier and puts its details into a model.
     ///
@@ -68,6 +70,8 @@ public class BookController {
             model.addAttribute("userVote", null);
         }
 
+        var comments = bookCommentService.getCommentsForBook(id);
+        model.addAttribute("comments", comments);
         return "book/book-details";
     }
 
