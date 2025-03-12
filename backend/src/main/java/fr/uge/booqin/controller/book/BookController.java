@@ -8,6 +8,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.user.UserService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,14 +39,14 @@ public class BookController {
     /// @param authorService Service providing access to author collections.
     /// @param messageSource The message source for localization.
     /// @throws NullPointerException if any parameter is null.
-    public BookController(BookService bookService, AuthorService authorService, MessageSource messageSource) {
     /// @throws NullPointerException if `bookService` is null.
-    public BookController(BookService bookService, UserService  userService, BookFollowService bookFollowService) {
+    public BookController(BookService bookService, AuthorService authorService, MessageSource messageSource, UserService  userService, BookFollowService bookFollowService) {
         this.bookService = Objects.requireNonNull(bookService);
+        this.authorService = authorService;
+        this.messageSource = messageSource;
         this.userService = Objects.requireNonNull(userService);
         this.bookFollowService = Objects.requireNonNull(bookFollowService);
-        this.authorService = Objects.requireNonNull(authorService);
-        this.messageSource = Objects.requireNonNull(messageSource);
+
     }
 
     /// Retrieves a book by its identifier and puts its details into a model.
