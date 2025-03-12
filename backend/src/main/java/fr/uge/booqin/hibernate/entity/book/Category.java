@@ -51,4 +51,30 @@ public class Category {
     public Category(String name) {
         this.name = Objects.requireNonNull(name).trim().toUpperCase();
     }
+
+    /// Determines equality based on the `id` field.
+    ///
+    /// @param o The object to compare.
+    /// @return `true` if the objects are equal, otherwise `false`.
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Category category)) {
+            return false;
+        }
+        if (id == null) {
+            return false;
+        }
+        return id.equals(category.id);
+    }
+
+    /// Computes the hash code based on the `id` field.
+    ///
+    /// @return The hash code of the book.
+    @Override
+    public int hashCode() {
+        return id != null ? id.hashCode() : super.hashCode();
+    }
 }
