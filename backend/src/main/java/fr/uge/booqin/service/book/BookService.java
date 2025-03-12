@@ -11,10 +11,14 @@ import jakarta.persistence.PersistenceUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -162,5 +166,26 @@ public class BookService {
     public Set<Book> findAllInsertedInLast30Days() {
         var dateThreshold = LocalDateTime.now().minusDays(30);
         return bookRepository.findByDateAddedAfter(dateThreshold);
+    }
+
+    public void removeBook(long id) {
+        while (true) {
+            try {
+                bookServiceWithFailure.removeBook(id);
+                return;
+            } catch (OptimisticLockingFailureException e) {
+                throw e; // TODO
+            }
+        }
+    }
+
+    public static boolean userCanDeleteBook(Principal principal) {
+        if (principal == null) {
+            return false;
+        }
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(role -> role.equals("ROLE_ADMIN"));
     }
 }

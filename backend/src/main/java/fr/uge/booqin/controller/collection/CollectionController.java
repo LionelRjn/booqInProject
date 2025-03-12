@@ -111,7 +111,7 @@ public class CollectionController {
 //        var collections = collectionService.findAllByUserUsername(username);
         var collections = collectionRepository.findAllByUserUsernameFetchBooks(username);
         model.addAttribute("myCollectionsAdd", collections);
-        return bookController.getBook(id, model);
+        return bookController.getBook(id, principal, model);
     }
 
     @PostMapping("/add-book-to-collection/{collectionId}/{bookId}")

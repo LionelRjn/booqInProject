@@ -6,12 +6,14 @@ import fr.uge.booqin.service.book.BookService;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.security.Principal;
 import java.util.Objects;
 
 /// Spring controller to manage the book details.
@@ -45,13 +47,14 @@ public class BookController {
     /// @return The view `book/book-details` filled with book information.
     /// @throws ResponseStatusException if the book doesn't exist.
     @GetMapping("/books/{id}")
-    public String getBook(@PathVariable long id, Model model) {
+    public String getBook(@PathVariable long id, Principal principal, Model model) {
         var book = bookService.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "book.get.notFound"));
         if (book.getCover() != null) {
             model.addAttribute("coverImage", book.getCoverImage());
         }
         model.addAttribute("book", book);
         model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(book.getAuthor().getName()).orElseThrow());
+        model.addAttribute("removable", BookService.userCanDeleteBook(principal));
         return "book/book-details";
     }
 
@@ -67,5 +70,13 @@ public class BookController {
         model.addAttribute("collection", collection);
         model.addAttribute("editable", false);
         return "collection/collection-details";
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/admin/remove-book/{id}")
+    public String adminAccess(@PathVariable long id) {
+        bookService.removeBook(id);
+        // TODO: where to redirect the user ?
+        return "home";
     }
 }

@@ -6,17 +6,17 @@ import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.repository.book.BookRepository;
+import fr.uge.booqin.repository.collection.CollectionRepository;
+import fr.uge.booqin.service.collection.CollectionService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceUnit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
 import java.util.HashSet;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 /// A service for managing books.
@@ -26,6 +26,7 @@ public class BookServiceWithFailure {
     private final BookRepository bookRepository;
     private final CategoryService categoryService;
     private final AuthorService authorService;
+    private final CollectionRepository collectionRepository;
     @PersistenceUnit
     private final EntityManagerFactory emf;
     @PersistenceContext
@@ -38,10 +39,17 @@ public class BookServiceWithFailure {
     /// @param authorService the service for handling book authors.
     /// @param emf The entity manager factory.
     /// @param em The entity manager for database interactions.
-    public BookServiceWithFailure(BookRepository bookRepository, CategoryService categoryService, AuthorService authorService, EntityManagerFactory emf, EntityManager em) {
+    public BookServiceWithFailure(
+            BookRepository bookRepository,
+            CategoryService categoryService,
+            AuthorService authorService,
+            CollectionRepository collectionRepository,
+            EntityManagerFactory emf,
+            EntityManager em) {
         this.bookRepository = Objects.requireNonNull(bookRepository);
         this.categoryService = Objects.requireNonNull(categoryService);
         this.authorService = Objects.requireNonNull(authorService);
+        this.collectionRepository = Objects.requireNonNull(collectionRepository);
         this.emf = Objects.requireNonNull(emf);
         this.em = Objects.requireNonNull(em);
     }
@@ -83,5 +91,19 @@ public class BookServiceWithFailure {
                 .collect(Collectors.toSet());
         book.addCategories(categories);
         return book;
+    }
+
+    @Transactional
+    public void removeBook(long id) {
+        var book = bookRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Book with id " + id + " does not exist"));
+        // TODO: other entities (comments, follows, ...)
+        book.removeCategories(book.getCategories());
+        var authorCollection = authorService.findAuthorCollection(book.getAuthor().getName()).orElseThrow();
+        authorCollection.removeBook(book);
+        var collections = collectionRepository.findCollectionsContainingBook(book);
+        for (var collection : collections) {
+            collection.removeBook(book);
+        }
+        em.remove(book);
     }
 }

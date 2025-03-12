@@ -1,5 +1,6 @@
 package fr.uge.booqin.repository.collection;
 
+import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -24,4 +25,7 @@ public interface CollectionRepository extends CrudRepository<BookCollection, Lon
 
     @Query("SELECT c FROM BookCollection c LEFT JOIN FETCH c.books WHERE c.user.username = :username")
     public Set<BookCollection> findAllByUserUsernameFetchBooks(String username);
+
+    @Query("SELECT c FROM BookCollection c LEFT JOIN FETCH c.books WHERE :book MEMBER OF c.books")
+    Set<BookCollection> findCollectionsContainingBook(Book book);
 }

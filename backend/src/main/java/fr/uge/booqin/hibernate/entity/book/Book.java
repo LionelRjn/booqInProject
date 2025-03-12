@@ -118,6 +118,9 @@ public class Book {
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<BookFollow> followers = new ArrayList<>();
 
+    @Version
+    private Long version;
+
     /// Creates a new `Book` instance with the given attributes.
     ///
     /// @param title The book's title (required).
@@ -179,5 +182,10 @@ public class Book {
     public void addCategories(Set<Category> categories) {
         this.categories.addAll(categories);
         categories.forEach(category -> category.getBooks().add(this));
+    }
+
+    public void removeCategories(Set<Category> categories) {
+        this.categories.removeAll(categories);
+        categories.forEach(category -> category.getBooks().remove(this));
     }
 }

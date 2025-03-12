@@ -63,4 +63,8 @@ public class BookCollection {
     public void addBooks(List<Book> books) {
         this.books.addAll(books);
     }
+
+    public void removeBook(Book book) {
+        books.remove(book);
+    }
 }
