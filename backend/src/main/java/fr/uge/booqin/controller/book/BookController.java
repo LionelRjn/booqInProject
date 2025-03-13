@@ -1,6 +1,8 @@
 package fr.uge.booqin.controller.book;
 
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
+import fr.uge.booqin.model.search.Search;
+import fr.uge.booqin.model.search.SearchCriteria;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
 import org.springframework.context.MessageSource;
@@ -9,8 +11,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
@@ -73,10 +77,12 @@ public class BookController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/admin/remove-book/{id}")
-    public String adminAccess(@PathVariable long id) {
-        bookService.removeBook(id);
-        // TODO: where to redirect the user ?
+    @PostMapping("/admin/remove-book/{id}") // Request method 'DELETE' is not supported
+    public String removeBook(@PathVariable long id, Model model) {
+        if (!bookService.removeBook(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "book.get.notFound");
+        }
+        model.addAttribute("search", new Search("", SearchCriteria.ALL));
         return "home";
     }
 }

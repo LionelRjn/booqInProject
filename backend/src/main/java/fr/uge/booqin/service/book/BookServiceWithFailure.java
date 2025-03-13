@@ -7,6 +7,7 @@ import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.collection.CollectionRepository;
+import fr.uge.booqin.repository.vote.BookVoteRepository;
 import fr.uge.booqin.service.collection.CollectionService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
@@ -27,6 +28,7 @@ public class BookServiceWithFailure {
     private final CategoryService categoryService;
     private final AuthorService authorService;
     private final CollectionRepository collectionRepository;
+    private final BookVoteRepository bookVoteRepository;
     @PersistenceUnit
     private final EntityManagerFactory emf;
     @PersistenceContext
@@ -44,12 +46,14 @@ public class BookServiceWithFailure {
             CategoryService categoryService,
             AuthorService authorService,
             CollectionRepository collectionRepository,
+            BookVoteRepository bookVoteRepository,
             EntityManagerFactory emf,
             EntityManager em) {
         this.bookRepository = Objects.requireNonNull(bookRepository);
         this.categoryService = Objects.requireNonNull(categoryService);
         this.authorService = Objects.requireNonNull(authorService);
         this.collectionRepository = Objects.requireNonNull(collectionRepository);
+        this.bookVoteRepository = Objects.requireNonNull(bookVoteRepository);
         this.emf = Objects.requireNonNull(emf);
         this.em = Objects.requireNonNull(em);
     }
@@ -94,14 +98,24 @@ public class BookServiceWithFailure {
     }
 
     @Transactional
-    public void removeBook(long id) {
-        var book = bookRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Book with id " + id + " does not exist"));
-        // TODO: other entities (comments, follows, ...)
+    public boolean removeBook(long id) {
+        var bookOpt = bookRepository.findById(id);
+        if (bookOpt.isEmpty()) {
+            return false;
+        }
+        var book = bookOpt.orElseThrow();
+        // TODO: other entities
         book.removeCategories(book.getCategories());
         var collections = collectionRepository.findCollectionsContainingBook(book);
         for (var collection : collections) {
             collection.removeBook(book);
         }
+        // Cascade waitingList, comments, followers
+        var votes = bookVoteRepository.findByEntity(book);
+        for (var vote : votes) {
+            em.remove(vote);
+        }
         em.remove(book);
+        return true;
     }
 }

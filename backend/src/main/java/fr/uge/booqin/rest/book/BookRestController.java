@@ -11,9 +11,11 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -125,5 +127,14 @@ public class BookRestController {
         }
         var persistedBook = bookService.registerBook(bookInfos);
         return ResponseEntity.ok(Map.of("id", persistedBook.getId()));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("admin/remove-book/{id}")
+    public ResponseEntity<?> removeBook(@PathVariable long id) {
+        if (!bookService.removeBook(id)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("book.get.notFound");
+        }
+        return ResponseEntity.noContent().build();
     }
 }

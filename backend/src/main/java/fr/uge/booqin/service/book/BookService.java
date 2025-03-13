@@ -168,11 +168,10 @@ public class BookService {
         return bookRepository.findByDateAddedAfter(dateThreshold);
     }
 
-    public void removeBook(long id) {
+    public boolean removeBook(long id) {
         while (true) {
             try {
-                bookServiceWithFailure.removeBook(id);
-                return;
+                return bookServiceWithFailure.removeBook(id);
             } catch (OptimisticLockingFailureException e) {
                 throw e; // TODO
             }
