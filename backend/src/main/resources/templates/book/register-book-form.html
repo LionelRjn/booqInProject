@@ -9,9 +9,9 @@
 
 <div th:insert="~{/navbar::body}"></div>
 
-<section class="bg-white dark:bg-gray-900">
+<section class="bg-gray-100 text-gray-900">
     <div class="py-8 px-4 mx-auto max-w-2xl lg:py-16">
-        <h2 th:text="#{book.form.register.title}" class="mb-4 text-xl font-bold text-gray-900 dark:text-white">Register a book</h2>
+        <h2 th:text="#{book.form.register.title}" class="mb-4 text-xl font-bold">Register a book</h2>
         <div th:if="${similarBook != null}">
             <p th:text="#{book.form.register.similarBook}"></p>
             <a th:href="@{/books/{id}(id=${similarBook.getId()})}" th:text="#{book.form.register.similarBook.infos(${similarBook.getTitle()}, ${similarBook.getAuthor()}, ${similarBook.getPublisher()})}"></a>
@@ -19,37 +19,37 @@
         <form action="#" th:action="@{/register-book-form}" th:object="${bookInfos}" method="post" enctype="multipart/form-data">
             <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
                 <div class="sm:col-span-2">
-                    <label for="title" th:text="#{book.form.title}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Title</label>
+                    <label for="title" th:text="#{book.form.title}" class="block mb-2 text-sm font-medium">Title</label>
                     <input id="title" type="text" th:field="*{title}" name="title" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
                     <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="mt-2 text-sm text-red-600 dark:text-red-500">Title Error</p>
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label for="author" th:text="#{book.form.authorName}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Author</label>
+                    <label for="author" th:text="#{book.form.authorName}" class="block mb-2 text-sm font-medium">Author</label>
                     <input id="author" type="text" th:field="*{author}" name="author" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
                     <p th:if="${#fields.hasErrors('author')}" th:errors="*{author}" class="mt-2 text-sm text-red-600 dark:text-red-500">Author Error</p>
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label for="publisher" th:text="#{book.form.publisher}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Publisher</label>
+                    <label for="publisher" th:text="#{book.form.publisher}" class="block mb-2 text-sm font-medium">Publisher</label>
                     <input id="publisher" type="text" th:field="*{publisher}" name="publisher" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
                     <p th:if="${#fields.hasErrors('publisher')}" th:errors="*{publisher}" class="mt-2 text-sm text-red-600 dark:text-red-500">Publisher Error</p>
                 </div>
 
                 <div class="w-full">
-                    <label for="publishedYear" th:text="#{book.form.publishedYear}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Published year</label>
+                    <label for="publishedYear" th:text="#{book.form.publishedYear}" class="block mb-2 text-sm font-medium">Published year</label>
                     <input id="publishedYear" th:field="*{publishedYear}" name="publishedYear" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
                     <p th:if="${#fields.hasErrors('publishedYear')}" th:errors="*{publishedYear}" class="mt-2 text-sm text-red-600 dark:text-red-500">Published year Error</p>
                 </div>
 
                 <div class="w-full">
-                    <label for="pagesCount" th:text="#{book.form.pagesCount}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Pages count</label>
+                    <label for="pagesCount" th:text="#{book.form.pagesCount}" class="block mb-2 text-sm font-medium">Pages count</label>
                     <input id="pagesCount" th:field="*{pagesCount}" name="pagesCount" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
                     <p th:if="${#fields.hasErrors('pagesCount')}" th:errors="*{pagesCount}" class="mt-2 text-sm text-red-600 dark:text-red-500">Pages count Error</p>
                 </div>
 
                 <div>
-                    <label th:text="#{book.form.categories}" for="category-input" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Category</label>
+                    <label th:text="#{book.form.categories}" for="category-input" class="block mb-2 text-sm font-medium">Category</label>
                     <div class="flex items-center space-x-2">
                         <input type="text" id="category-input" th:placeholder="#{book.form.addCategory.placeHolder}" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
                         <button type="button" onclick="addCategory()" th:text="#{book.form.addCategory}" class="px-4 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-800 focus:outline-none focus:ring focus:ring-blue-200">Add</button>
@@ -67,19 +67,19 @@
                 </div>
 
                 <div>
-                    <label for="isbn" th:text="#{book.form.isbn}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">ISBN</label>
+                    <label for="isbn" th:text="#{book.form.isbn}" class="block mb-2 text-sm font-medium">ISBN</label>
                     <input id="isbn" type="text" th:field="*{isbn}" name="isbn" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
                     <p th:if="${#fields.hasErrors('isbn')}" th:errors="*{isbn}" class="mt-2 text-sm text-red-600 dark:text-red-500">ISBN Error</p>
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label for="description" th:text="#{book.form.description}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description</label>
+                    <label for="description" th:text="#{book.form.description}" class="block mb-2 text-sm font-medium">Description</label>
                     <textarea id="description" th:field="*{description}" name="description" rows="8" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" th:placeholder="#{book.form.description.placeholder}"></textarea>
                     <p th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="mt-2 text-sm text-red-600 dark:text-red-500">Description Error</p>
                 </div>
 
                 <div>
-                    <label for="cover-input" th:text="#{book.form.cover}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Cover</label>
+                    <label for="cover-input" th:text="#{book.form.cover}" class="block mb-2 text-sm font-medium">Cover</label>
                     <input type="file" name="file" accept="image/*" id="cover-input" onchange="previewImage(this)" aria-describedby="cover_help"
                            class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400
                            focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 file:mr-4 file:py-2 file:px-4

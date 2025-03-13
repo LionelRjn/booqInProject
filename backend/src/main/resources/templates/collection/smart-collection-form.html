@@ -31,48 +31,48 @@
 
 <div th:insert="~{/navbar::body}"></div>
 
-<section class="bg-white dark:bg-gray-900">
+<section class="bg-gray-100 text-gray-900">
     <div class="py-8 px-4 mx-auto max-w-2xl lg:py-41">
         <form action="#" th:action="@{/smart-collection}" th:object="${criteria}" method="post">
             <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
 
                 <div class="sm:col-span-2">
-                    <label for="collectionname" th:text="#{smartcollection.form.smartcollectionname}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Title</label>
+                    <label for="collectionname" th:text="#{smartcollection.form.smartcollectionname}" class="block mb-2 text-sm font-medium">Title</label>
                     <input id="collectionname" type="text" th:field="*{collectionName}" name="collectionname" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
                     <p th:if="${#fields.hasErrors('collectionName')}" th:errors="*{collectionName}" class="mt-2 text-sm text-red-600 dark:text-red-500">COllection name Error</p>
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label for="title" th:text="#{smartcollection.form.title}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Title</label>
+                    <label for="title" th:text="#{smartcollection.form.title}" class="block mb-2 text-sm font-medium">Title</label>
                     <input id="title" type="text" th:field="*{title}" name="title" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
                     <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="mt-2 text-sm text-red-600 dark:text-red-500">Title Error</p>
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label for="author" th:text="#{smartcollection.form.authorName}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Author</label>
+                    <label for="author" th:text="#{smartcollection.form.authorName}" class="block mb-2 text-sm font-medium">Author</label>
                     <input id="author" type="text" th:field="*{authorName}" name="author" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
                     <p th:if="${#fields.hasErrors('authorName')}" th:errors="*{authorName}" class="mt-2 text-sm text-red-600 dark:text-red-500">Author Error</p>
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label for="publisher" th:text="#{smartcollection.form.publisher}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Publisher</label>
+                    <label for="publisher" th:text="#{smartcollection.form.publisher}" class="block mb-2 text-sm font-medium">Publisher</label>
                     <input id="publisher" type="text" th:field="*{publisher}" name="publisher" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
                     <p th:if="${#fields.hasErrors('publisher')}" th:errors="*{publisher}" class="mt-2 text-sm text-red-600 dark:text-red-500">Publisher Error</p>
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label for="category" th:text="#{smartcollection.form.category}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Published year</label>
+                    <label for="category" th:text="#{smartcollection.form.category}" class="block mb-2 text-sm font-medium">Published year</label>
                     <input id="category" th:field="*{category}" name="category" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
                     <p th:if="${#fields.hasErrors('category')}" th:errors="*{category}" class="mt-2 text-sm text-red-600 dark:text-red-500">Published year Error</p>
                 </div>
 
                 <div class="w-full">
-                    <label for="publishedAfter" th:text="#{smartcollection.form.publishedAfter}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Published year</label>
+                    <label for="publishedAfter" th:text="#{smartcollection.form.publishedAfter}" class="block mb-2 text-sm font-medium">Published year</label>
                     <input id="publishedAfter" th:field="*{publishedAfter}" name="publishedAfter" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
                     <p th:if="${#fields.hasErrors('publishedAfter')}" th:errors="*{publishedAfter}" class="mt-2 text-sm text-red-600 dark:text-red-500">Published year Error</p>
                 </div>
                 <div class="w-full">
-                    <label for="publishedBefore" th:text="#{smartcollection.form.publishedBefore}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Published year</label>
+                    <label for="publishedBefore" th:text="#{smartcollection.form.publishedBefore}" class="block mb-2 text-sm font-medium">Published year</label>
                     <input id="publishedBefore" th:field="*{publishedBefore}" name="publishedBefore" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
                     <p th:if="${#fields.hasErrors('publishedBefore')}" th:errors="*{publishedBefore}" class="mt-2 text-sm text-red-600 dark:text-red-500">Published year Error</p>
                 </div>
