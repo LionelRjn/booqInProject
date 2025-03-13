@@ -73,4 +73,11 @@ public class ReservationService {
         var expiredReservations = reservationRepository.findAllExpiredReservations();
         reservationRepository.deleteAll(expiredReservations);
     }
+
+    /// <summary>
+    /// Deletes the reservation associated with a specific loanable book, if such a reservation exists.
+    /// </summary>
+    public void deleteReservationForLoanableBook(LoanableBook loanableBook) {
+        reservationRepository.findReservationByBook(loanableBook).ifPresent(reservationRepository::delete);
+    }
 }

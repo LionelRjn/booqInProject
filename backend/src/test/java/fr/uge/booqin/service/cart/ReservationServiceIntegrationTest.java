@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
@@ -123,5 +124,17 @@ class ReservationServiceIntegrationTest {
 
         assertNotNull(reservation);
         assertEquals(reservation.getBook(), loanableBook2, "Expect to choose the user with the highest count of borrowings");
+    }
+
+    @Test
+    void testDeleteReservationForLoanableBook_ReservationExists() {
+        LoanableBook loanableBook = em.persist(new LoanableBook());
+        var reservation = em.persist(new Reservation(loanableBook));
+        em.flush();
+
+        reservationService.deleteReservationForLoanableBook(loanableBook);
+
+        Optional<Reservation> deletedReservation = reservationRepository.findReservationByBook(loanableBook);
+        assertFalse(deletedReservation.isPresent());
     }
 }

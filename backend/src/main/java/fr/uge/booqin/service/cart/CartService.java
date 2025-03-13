@@ -4,6 +4,7 @@ import fr.uge.booqin.hibernate.entity.cart.Cart;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.cart.CartRepository;
+import fr.uge.booqin.repository.cart.ReservationRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.rest.book.BookNotFoundException;
 import lombok.AllArgsConstructor;
@@ -33,13 +34,13 @@ public class CartService {
     /// <param name="bookId">The ID of the book to add to the cart. Must not be null.</param>
     /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
     /// <exception cref="BookNotFoundException">Thrown if no book is found with the provided ID.</exception>
+    /// <exception cref="IllegalArgumentException">Thrown if no loanable books are available for the specified book.</exception>
     @Transactional
     public Cart addBookToUserCart(String username, Long bookId) {
         Objects.requireNonNull(username);
         Objects.requireNonNull(bookId);
-        var user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
+        var cart = getUserCart(username);
         var reservation = reservationService.createReservationForBook(bookId);
-        var cart = cartRepository.findOwnerCart(user.getId()).orElse(new Cart(user));
         cart.getItems().add(reservation.getBook());
         return cartRepository.save(cart);
     }
@@ -55,9 +56,10 @@ public class CartService {
     public Cart removeBookFromUserCart(String username, Long itemId) {
         Objects.requireNonNull(username);
         Objects.requireNonNull(itemId);
-        var user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
-        var cart = cartRepository.findOwnerCart(user.getId()).orElse(new Cart(user));
-        cart.getItems().remove(loanableBookRepository.findById(itemId).orElseThrow(() -> new IllegalArgumentException("No Item found with id " + itemId)));
+        var cart = getUserCart(username);
+        var loanableBook = loanableBookRepository.findById(itemId).orElseThrow(() -> new IllegalArgumentException("No Item found with id " + itemId));
+        reservationService.deleteReservationForLoanableBook(loanableBook);
+        cart.getItems().remove(loanableBook);
         return cartRepository.save(cart);
     }
 
@@ -69,8 +71,7 @@ public class CartService {
     @Transactional
     public Cart clearUserCart(String username) {
         Objects.requireNonNull(username);
-        var user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
-        var cart = cartRepository.findOwnerCart(user.getId()).orElse(new Cart(user));
+        var cart = getUserCart(username);
         cart.getItems().clear();
         return cartRepository.save(cart);
     }

@@ -80,7 +80,7 @@ class ReservationServiceUnitTest {
         Long bookId = 1L;
         LoanableBook loanableBook = new LoanableBook();
         when(loanableBookRepository.findAllAvailableLoanableBook(bookId)).thenReturn(Set.of(loanableBook));
-        when(reservationRepository.findReservationByBook(loanableBook)).thenReturn(Optional.of(new Reservation()));
+        when(reservationRepository.findReservationByBook(loanableBook)).thenReturn(Optional.of(new Reservation(loanableBook)));
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
@@ -88,5 +88,28 @@ class ReservationServiceUnitTest {
         );
         assertEquals("Book not for loan at the moment", exception.getMessage());
         verify(reservationRepository, never()).save(any(Reservation.class));
+    }
+
+    @Test
+    void testDeleteReservationForLoanableBook_ReservationExists() {
+        LoanableBook loanableBook = new LoanableBook();
+        Reservation reservation = new Reservation();
+        when(reservationRepository.findReservationByBook(loanableBook)).thenReturn(Optional.of(reservation));
+
+        reservationService.deleteReservationForLoanableBook(loanableBook);
+
+        verify(reservationRepository, times(1)).findReservationByBook(loanableBook);
+        verify(reservationRepository, times(1)).delete(reservation);
+    }
+
+    @Test
+    void testDeleteReservationForLoanableBook_ReservationDoesNotExist() {
+        LoanableBook loanableBook = new LoanableBook();
+        when(reservationRepository.findReservationByBook(loanableBook)).thenReturn(Optional.empty());
+
+        reservationService.deleteReservationForLoanableBook(loanableBook);
+
+        verify(reservationRepository, times(1)).findReservationByBook(loanableBook);
+        verify(reservationRepository, never()).delete(any(Reservation.class));
     }
 }
