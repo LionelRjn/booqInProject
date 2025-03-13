@@ -9,7 +9,7 @@
 
 <nav th:fragment="navbar" class="bg-white border-gray-200 dark:bg-gray-900">
   <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
-    <a href="/home" class="flex items-center space-x-3 rtl:space-x-reverse">
+    <a th:href="@{/home}" class="flex items-center space-x-3 rtl:space-x-reverse">
       <span class="self-center text-2xl font-semibold whitespace-nowrap dark:text-white">BooqIn</span>
     </a>
     <div class="flex-1 flex justify-end items-center space-x-8">
@@ -34,40 +34,37 @@
       <button id="sidebarToggle" class="text-gray-500 dark:text-white p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg">
         ☰
       </button>
-
-
-
     </div>
   </div>
 </nav>
 
-<div id="sidebar" class="fixed top-0 right-0 w-64 h-full bg-gray-800 text-white transform translate-x-full transition-transform ease-in-out duration-300">
+<div id="sidebarOverlay" class="z-40 fixed inset-0 bg-black/50 hidden"></div>
+
+<div id="sidebar" class="z-50 fixed top-0 right-0 w-64 h-full bg-gray-800 text-white transform translate-x-full transition-transform ease-in-out duration-300">
   <div class="p-4">
-    <button id="closeSidebar" class="text-white text-lg">✖</button>
     <ul class="mt-4">
       <li>
-        <button class="w-full text-left py-2 px-3 flex justify-between items-center hover:bg-gray-700" onclick="toggleDropdown('submenu1')">
+        <div class="w-full text-left py-2 px-3 font-semibold">
           <span th:text="#{home.navbar.category.book}"></span>
-          <span>▼</span>
-        </button>
-        <ul id="submenu1" class="hidden pl-4">
+        </div>
+        <hr class="border-gray-600">
+        <ul class="pl-4">
           <li><a th:href="@{/register-book-form}" th:text="#{home.navbar.button.addBook}" class="block py-2 px-3 hover:bg-gray-700">Add a book</a></li>
-          <li><a th:href="@{/recently-added}" th:text="#{home.navbar.button.recentlyAdded}" class="block py-2 px-3 hover:bg-gray-700">Add a book</a></li>
+          <li><a th:href="@{/recently-added}" th:text="#{home.navbar.button.recentlyAdded}" class="block py-2 px-3 hover:bg-gray-700">Recently Added</a></li>
           <li><a th:href="@{/smart-collection}" th:text="#{smartcollection.button.title}" class="block py-2 px-3 hover:bg-gray-700">Smart Collection</a></li>
         </ul>
       </li>
-      <li>
-        <button class="w-full text-left py-2 px-3 flex justify-between items-center hover:bg-gray-700" onclick="toggleDropdown('submenu2')">
+      <li class="mt-4">
+        <div class="w-full text-left py-2 px-3 font-semibold">
           <span th:text="#{home.navbar.category.profile}"></span>
-          <span>▼</span>
-        </button>
-        <ul id="submenu2" class="hidden pl-4">
+        </div>
+        <hr class="border-gray-600">
+        <ul class="pl-4">
           <li><a th:href="@{/profile}" th:text="#{home.navbar.button.profile}" class="block py-2 px-3 hover:bg-gray-700">Profile</a></li>
           <li><a th:href="@{/borrowing-requests}" th:text="#{home.navbar.button.borrowingRequests}" class="block py-2 px-3 hover:bg-gray-700">Borrowing Requests</a></li>
           <li><a th:href="@{/borrowings}" th:text="#{home.navbar.button.borrowings}" class="block py-2 px-3 hover:bg-gray-700">Borrowings</a></li>
           <li><a th:href="@{/my-collections}" th:text="#{home.navbar.button.myCollections}" class="block py-2 px-3 hover:bg-gray-700">My collections</a></li>
-          <li><a th:href="@{/my-subscriptions}" th:text="#{home.navbar.button.mySubscriptions}" class="block py-2 px-3 hover:bg-gray-700">My Follows</a>
-          </li>
+          <li><a th:href="@{/my-subscriptions}" th:text="#{home.navbar.button.mySubscriptions}" class="block py-2 px-3 hover:bg-gray-700">My Follows</a></li>
         </ul>
       </li>
     </ul>
@@ -75,19 +72,25 @@
 </div>
 
 <script>
-  document.getElementById('sidebarToggle').addEventListener('click', function() {
-    document.getElementById('sidebar').classList.toggle('translate-x-full');
-    document.getElementById('sidebar').classList.toggle('translate-x-0');
+  const sidebar = document.getElementById('sidebar');
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+  // Ouvrir la sidebar
+  sidebarToggle.addEventListener('click', function() {
+    sidebar.classList.remove('translate-x-full');
+    sidebar.classList.add('translate-x-0');
+    sidebarOverlay.classList.remove('hidden'); // Afficher l'overlay (le fond noir transparent)
   });
 
-  document.getElementById('closeSidebar').addEventListener('click', function() {
-    document.getElementById('sidebar').classList.add('translate-x-full');
-    document.getElementById('sidebar').classList.remove('translate-x-0');
-  });
-
-  function toggleDropdown(id) {
-    document.getElementById(id).classList.toggle('hidden');
+  // Fermer la sidebar
+  function closeSidebarMenu() {
+    sidebar.classList.add('translate-x-full');
+    sidebar.classList.remove('translate-x-0');
+    sidebarOverlay.classList.add('hidden'); // Cacher l'overlay (le fond noir transparent)
   }
+
+  sidebarOverlay.addEventListener('click', closeSidebarMenu); // Clic en dehors = fermeture
 </script>
 </body>
 </html>
