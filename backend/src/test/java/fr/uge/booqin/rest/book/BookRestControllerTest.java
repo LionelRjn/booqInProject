@@ -47,31 +47,34 @@ public class BookRestControllerTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
-    public void testGetBookById_found() throws Exception {
+    public void shouldReturnBookDetailsWhenBookExists() throws Exception {
         var book = MockBookUtils.buildMockBook("Harry Potter", "J.K Rowling", "Harry potter book", Set.of());
-        long bookId = 1L;
+        var bookId = 1L;
         book.setId(bookId);
         when(bookService.findById(bookId)).thenReturn(Optional.of(book));
 
         mockMvc.perform(get("/api/v1/books/{id}", bookId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(bookId))
-                .andExpect(jsonPath("$.title").value(book.getTitle()))
-                .andExpect(jsonPath("$.author.id").value(book.getAuthor().getId()))
-                .andExpect(jsonPath("$.author.name").value(book.getAuthor().getName()))
-                .andExpect(jsonPath("$.description").value(book.getDescription()))
-                .andExpect(jsonPath("$.isbn").value(book.getIsbn()))
-                .andExpect(jsonPath("$.publisher").value(book.getPublisher()))
-                .andExpect(jsonPath("$.publishedYear").value(book.getPublishedYear()))
-                .andExpect(jsonPath("$.pagesCount").value(book.getPagesCount()))
-                .andExpect(jsonPath("$.cover").value(book.getCover()))
-                .andExpect(jsonPath("$.categories").isEmpty());
+                .andExpect(jsonPath("$.book.id").value(bookId))
+                .andExpect(jsonPath("$.book.title").value(book.getTitle()))
+                .andExpect(jsonPath("$.book.author.id").value(book.getAuthor().getId()))
+                .andExpect(jsonPath("$.book.author.name").value(book.getAuthor().getName()))
+                .andExpect(jsonPath("$.book.description").value(book.getDescription()))
+                .andExpect(jsonPath("$.book.isbn").value(book.getIsbn()))
+                .andExpect(jsonPath("$.book.publisher").value(book.getPublisher()))
+                .andExpect(jsonPath("$.book.publishedYear").value(book.getPublishedYear()))
+                .andExpect(jsonPath("$.book.pagesCount").value(book.getPagesCount()))
+                .andExpect(jsonPath("$.book.cover").value(book.getCover()))
+                .andExpect(jsonPath("$.book.categories").isEmpty())
+                .andExpect(jsonPath("$.coverImage").isEmpty());
+                //.andExpect(jsonPath("$.isFollowing").value(false))
+                //.andExpect(jsonPath("$.followText").value("S'abonner"))
     }
 
     @Test
-    public void testGetBookById_notFound() throws Exception {
-        long bookId = 1L;
+    public void shouldReturn404WhenBookDoesNotExist() throws Exception {
+        var bookId = 1L;
         when(bookService.findById(bookId)).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/api/v1/books/{id}", bookId)
