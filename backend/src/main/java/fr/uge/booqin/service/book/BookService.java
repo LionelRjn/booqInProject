@@ -168,16 +168,25 @@ public class BookService {
         return bookRepository.findByDateAddedAfter(dateThreshold);
     }
 
+    /// Attempts to remove a book by its ID, retrying in case of concurrent update failures.
+    ///
+    ///
+    /// @param id The ID of the book to remove.
+    /// @return `true` if the book was deleted, `false` otherwise.
     public boolean removeBook(long id) {
         while (true) {
             try {
                 return bookServiceWithFailure.removeBook(id);
             } catch (OptimisticLockingFailureException e) {
-                throw e; // TODO
+                continue;
             }
         }
     }
 
+    /// Checks if a user has the necessary role to delete a book.
+    ///
+    /// @param principal The currently authenticated user.
+    /// @return `true` if the user can delete books, `false` otherwise.
     public static boolean userCanDeleteBook(Principal principal) {
         if (principal == null) {
             return false;

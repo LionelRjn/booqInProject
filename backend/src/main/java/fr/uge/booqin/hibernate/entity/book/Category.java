@@ -19,6 +19,7 @@ import java.util.Set;
 /// - `id` *(Long, primary key, auto-generated)*: The unique identifier of the category.
 /// - `name` *(String, required, max 100 chars, unique)*: The name of the category.
 /// - `books` *(Set<Book>)*: The set of books associated with this category.
+/// - `version`: The version field for optimistic locking.
 @Entity
 @Table(name = "Categories")
 @Getter

@@ -97,6 +97,10 @@ public class BookServiceWithFailure {
         return book;
     }
 
+    /// Removes a book by its ID, ensuring all related entities are properly handled.
+    ///
+    /// @param id The ID of the book to remove.
+    /// @return `true` if the book was deleted, `false` otherwise.
     @Transactional
     public boolean removeBook(long id) {
         var bookOpt = bookRepository.findById(id);
@@ -110,7 +114,7 @@ public class BookServiceWithFailure {
         for (var collection : collections) {
             collection.removeBook(book);
         }
-        // Cascade waitingList, comments, followers
+        // remove cascade => waitingList, comments, followers
         var votes = bookVoteRepository.findByEntity(book);
         for (var vote : votes) {
             em.remove(vote);

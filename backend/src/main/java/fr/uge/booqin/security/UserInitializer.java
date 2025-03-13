@@ -13,8 +13,8 @@ import org.springframework.stereotype.Component;
 import java.util.Objects;
 
 @Component
-public class AdminInitializer implements CommandLineRunner {
-    private static final Logger LOGGER = LoggerFactory.getLogger(AdminInitializer.class);
+public class UserInitializer implements CommandLineRunner {
+    private static final Logger LOGGER = LoggerFactory.getLogger(UserInitializer.class);
 
     private final BCryptPasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
@@ -22,7 +22,7 @@ public class AdminInitializer implements CommandLineRunner {
     private final String email;
     private final String password;
 
-    public AdminInitializer(
+    public UserInitializer(
             UserRepository userRepository,
             @Value("${admin.username}") String username,
             @Value("${admin.email}") String email,

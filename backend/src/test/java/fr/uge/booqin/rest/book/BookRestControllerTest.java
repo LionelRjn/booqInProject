@@ -14,6 +14,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -28,7 +29,7 @@ import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -794,4 +795,50 @@ public class BookRestControllerTest {
                 .andExpect(jsonPath("$.cover").exists())
                 .andExpect(jsonPath("$.categories").exists());
     }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    public void shouldReturnNoContent_WhenBookIsDeleted() throws Exception {
+        var bookId = 1L;
+        when(bookService.removeBook(bookId)).thenReturn(true);
+
+        mockMvc.perform(post("/api/v1/admin/remove-book/{id}", bookId))
+                .andExpect(status().isNoContent());
+
+        verify(bookService, times(1)).removeBook(bookId);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    public void shouldReturnNotFound_WhenBookDoesNotExist() throws Exception {
+        var bookId = 99L;
+        when(bookService.removeBook(bookId)).thenReturn(false);
+
+        mockMvc.perform(post("/api/v1/admin/remove-book/{id}", bookId))
+                .andExpect(status().isNotFound())
+                .andExpect(content().string("book.get.notFound"));
+
+        verify(bookService, times(1)).removeBook(bookId);
+    }
+
+//    @Test
+//    @WithMockUser(roles = "USER")
+//    public void shouldReturnForbiddenWhenUserIsNotAdmin() throws Exception {
+//        var bookId = 1L;
+//
+//        mockMvc.perform(post("/api/v1/admin/remove-book/{id}", bookId))
+//                .andExpect(status().isForbidden());
+//
+//        verify(bookService, never()).removeBook(anyLong());
+//    }
+//
+//    @Test
+//    public void shouldReturnUnauthorizedWhenUserIsNotAuthenticated() throws Exception {
+//        var bookId = 1L;
+//
+//        mockMvc.perform(post("/api/v1/admin/remove-book/{id}", bookId))
+//                .andExpect(status().is3xxRedirection());
+//
+//        verify(bookService, never()).removeBook(anyLong());
+//    }
 }

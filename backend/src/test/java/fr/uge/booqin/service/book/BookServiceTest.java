@@ -3,7 +3,9 @@ package fr.uge.booqin.service.book;
 import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.repository.book.AuthorRepository;
+import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.CategoryRepository;
+import fr.uge.booqin.repository.collection.CollectionRepository;
 import net.datafaker.Faker;
 import org.assertj.core.util.Streams;
 import org.junit.jupiter.api.*;
@@ -36,6 +38,7 @@ public class BookServiceTest {
 
     private final Faker faker = new Faker();
     private final Random random = new Random();
+    private BookRepository bookRepository;
 
     private BookInfos createBookInfos() {
         return new BookInfos(
@@ -311,5 +314,41 @@ public class BookServiceTest {
         var result = bookService.findAllInsertedInLast30Days();
         Assertions.assertEquals(books.size(), result.size());
         Assertions.assertTrue(result.containsAll(books));
+    }
+
+    @Test
+    public void shouldDeleteBook() {
+        var book = createFakerBook();
+        var persistedBook = bookService.registerBook(book);
+        Assertions.assertNotNull(persistedBook.getId());
+        Assertions.assertTrue(bookService.removeBook(persistedBook.getId()));
+        // TODO check other entities (comments, votes, etc.)
+        Assertions.assertTrue(bookService.findById(persistedBook.getId()).isEmpty());
+    }
+
+    @Test
+    public void shouldDeleteBookConcurrently() throws InterruptedException {
+        var book = createFakerBook();
+        var numThreads = 10;
+        var threads = new ArrayList<Thread>(numThreads);
+        IntStream.range(0, numThreads).forEach(i -> {
+            var thread = new Thread(() -> {
+                var persistedBook = bookService.registerBook(book);
+                Assertions.assertTrue(bookService.findById(persistedBook.getId()).isPresent());
+                try {
+                    Thread.sleep(500);
+                } catch (InterruptedException e) {
+                    throw new AssertionError(e);
+                }
+                var a = bookService.removeBook(persistedBook.getId());
+                Assertions.assertTrue(bookService.findById(persistedBook.getId()).isEmpty());
+                System.out.println(a);
+            });
+            threads.add(thread);
+        });
+        threads.forEach(Thread::start);
+        for (var thread : threads) {
+            thread.join();
+        }
     }
 }

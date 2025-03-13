@@ -31,6 +31,7 @@ import java.util.*;
 /// - `categories` *(Set<Category>, required, min 1, max 20)*: The categories this book belongs to.
 /// - `entries` *(List<WaitingListEntry>)*: The waiting list entries associated with this book.
 /// - `followers` *(List<BookFollow>)*: The list of users following this book.
+/// - `version`: The version field for optimistic locking.
 ///
 /// @see Author
 /// @see Category
@@ -179,11 +180,17 @@ public class Book {
         return id != null ? id.hashCode() : super.hashCode();
     }
 
+    /// Adds a set of categories to this book and ensures bidirectional mapping.
+    ///
+    /// @param categories The set of categories to add.
     public void addCategories(Set<Category> categories) {
         this.categories.addAll(categories);
         categories.forEach(category -> category.getBooks().add(this));
     }
 
+    /// Removes a set of categories from this book and ensures bidirectional mapping.
+    ///
+    /// @param categories The set of categories to remove.
     public void removeCategories(Set<Category> categories) {
         this.categories.removeAll(categories);
         categories.forEach(category -> category.getBooks().remove(this));

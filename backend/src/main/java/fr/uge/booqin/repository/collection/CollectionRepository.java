@@ -26,6 +26,10 @@ public interface CollectionRepository extends CrudRepository<BookCollection, Lon
     @Query("SELECT c FROM BookCollection c LEFT JOIN FETCH c.books WHERE c.user.username = :username")
     public Set<BookCollection> findAllByUserUsernameFetchBooks(String username);
 
+    /// Finds all collections that contain a specific book.
+    ///
+    /// @param book The book whose collections are being retrieved.
+    /// @return A set of `BookCollection` entities containing the book.
     @Query("SELECT c FROM BookCollection c LEFT JOIN FETCH c.books WHERE :book MEMBER OF c.books")
     Set<BookCollection> findCollectionsContainingBook(Book book);
 }

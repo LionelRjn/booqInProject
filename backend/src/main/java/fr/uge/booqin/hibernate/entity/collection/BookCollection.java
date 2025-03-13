@@ -16,6 +16,22 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+/// Represents a collection of books, which may be associated with a user or an author.
+///
+/// ## Fields
+/// - `id`: The unique identifier of the collection.
+/// - `title`: The title of the collection (required).
+/// - `visible`: Indicates if the collection is publicly visible.
+/// - `description`: An optional description of the collection.
+/// - `createdAt`: The date the collection was created.
+/// - `lastUpdated`: The date the collection was last updated.
+/// - `comments`: A list of comments related to the collection.
+/// - `followers`: A list of users following the collection.
+/// - `user`: The user who owns the collection (may be `null` for author-based collections).
+/// - `books`: A set of books contained in the collection.
+/// - `version`: A version field for optimistic locking.
+///
+/// @see Book
 @Entity
 @Table(name = "Collections")
 @Getter
@@ -47,6 +63,12 @@ public class BookCollection {
     @Version
     private Long version;
 
+    /// Creates a new `BookCollection` instance with the specified parameters.
+    ///
+    /// @param title The title of the collection (required).
+    /// @param visible Whether the collection is public (required).
+    /// @param description An optional description of the collection.
+    /// @param books The initial set of books in the collection (required).
     public BookCollection(String title, boolean visible, String description, Set<Book> books) {
         this.title = Objects.requireNonNull(title);
         this.visible = visible;
@@ -56,14 +78,23 @@ public class BookCollection {
         this.books = Objects.requireNonNull(books);
     }
 
+    /// Adds a book to the collection.
+    ///
+    /// @param book The book to add.
     public void addBook(Book book) {
         books.add(book);
     }
 
+    /// Adds multiple books to the collection.
+    ///
+    /// @param books The books to add.
     public void addBooks(List<Book> books) {
         this.books.addAll(books);
     }
 
+    /// Removes a book from the collection.
+    ///
+    /// @param book The book to remove.
     public void removeBook(Book book) {
         books.remove(book);
     }

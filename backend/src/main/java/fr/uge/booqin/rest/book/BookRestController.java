@@ -15,7 +15,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -29,6 +28,7 @@ import java.util.stream.Collectors;
 ///
 /// - `GET /api/v1/books/{id}`: Retrieves the details of a book based on its ID.
 /// - `POST /api/v1/books/register-book` (Multipart Form-Data): Registers a new book.
+/// - `POST /admin/remove-book/{id}`: Removes a book with the specified ID.
 @RestController
 @RequestMapping("/api/v1")
 @Validated
@@ -129,6 +129,14 @@ public class BookRestController {
         return ResponseEntity.ok(Map.of("id", persistedBook.getId()));
     }
 
+    /// Deletes a book by its ID, accessible only to administrators.
+    ///
+    /// ## Returns
+    /// - `204 No Content` if the book was successfully removed.
+    /// - `404 Not Found` if the book does not exist.
+    ///
+    /// @param id The ID of the book to remove.
+    /// @return A `ResponseEntity` indicating the result of the deletion.
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("admin/remove-book/{id}")
     public ResponseEntity<?> removeBook(@PathVariable long id) {
