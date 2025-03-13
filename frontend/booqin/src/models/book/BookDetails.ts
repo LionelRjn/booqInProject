@@ -12,9 +12,5 @@ export interface BookDetails {
     pagesCount:number,
     cover:string,
     categories:Category[],
-    status: Status
-}
-
-export enum Status {
-    NOT_FOR_LOAN, LOANABLE, SHIPPING, LOANED, RETURNED_OR_NEED_TO_BE_RETURNED
+    loanableBooksQuantity: number
 }

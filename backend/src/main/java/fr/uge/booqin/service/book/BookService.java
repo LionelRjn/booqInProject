@@ -91,6 +91,7 @@ public class BookService {
                 FROM Book b
                 LEFT JOIN FETCH b.categories
                 LEFT JOIN FETCH b.author
+                LEFT JOIN FETCH b.loanableBooks
                 WHERE b.id= :id
                 """;
         var query = em.createQuery(q, Book.class);

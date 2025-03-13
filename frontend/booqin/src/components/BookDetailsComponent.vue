@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import {useRoute} from "vue-router";
 import {ref, watch} from "vue";
-import {type BookDetails, Status} from "@/models/book/BookDetails.ts";
+import {type BookDetails} from "@/models/book/BookDetails.ts";
 import {API_ADD_TO_CART, API_BOOK_DETAILS} from "@/url.ts";
 
 const route = useRoute()
 const bookDetails = ref<BookDetails | null>(null)
+const error = ref<string | null>(null)
 
 const fetchBookDetails = (newId: string) => {
   fetch(API_BOOK_DETAILS(newId), {
@@ -16,6 +17,26 @@ const fetchBookDetails = (newId: string) => {
       .then(data => {
         bookDetails.value = data
       })
+}
+
+const addToCart = () => {
+  fetch(API_ADD_TO_CART(bookDetails.value!.id.toString()), {
+    method: "POST",
+    headers: {"Content-Type": "application/json" }
+  })
+      .then(resp => {
+        if (resp.status !== 201) {
+          error.value = "Code : " + resp.status.toString() + (resp.statusText.length > 0) ? " Status text : " + resp.statusText : ""
+          return bookDetails.value
+        } else{
+          // TODO Toast for success
+          return resp.json()
+        }
+      })
+      .then(data => {
+        bookDetails.value = data
+      })
+
 }
 
 fetchBookDetails(route.params.id.toString())
@@ -65,6 +86,12 @@ watch(
           <p class="text-gray-600 text-sm"><strong >{{ $t('book.form.description') }}</strong></p>
           <p class="text-gray-700 text-sm mt-1" >{{bookDetails.description}}</p>
 
+          <div v-if="bookDetails.loanableBooksQuantity > 0">
+            <button v-if="bookDetails.loanableBooksQuantity > 0" @click="addToCart" class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded">
+              {{ $t('book.detailspage.buttons.borrow')}}
+            </button>
+            <p v-if="error != null" style="color: red"> An error has occurred : {{error}}</p>
+          </div>
 
         </div>
       </div>

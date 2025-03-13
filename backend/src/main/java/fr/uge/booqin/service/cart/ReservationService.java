@@ -36,6 +36,7 @@ public class ReservationService {
     /// <exception cref="IllegalArgumentException">Thrown if the book is already reserved.</exception>
     @Transactional
     public Reservation createReservationForBook(Long bookId) {
+        // TODO the function was made for previous setup of entities => Needs to make it work with new setup
         var loanableBooks = loanableBookRepository.findAllByBookId(bookId);
         // Compute attributed loaner
         var loanableBook = loanableBooks.stream().findFirst();
