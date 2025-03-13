@@ -5,6 +5,7 @@ import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.repository.book.AuthorRepository;
 import fr.uge.booqin.repository.book.CategoryRepository;
 import net.datafaker.Faker;
+import org.assertj.core.util.Streams;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -190,7 +191,8 @@ public class BookServiceTest {
         );
         var savedBook2 = bookService.registerBook(bookInfos2);
         Assertions.assertEquals(savedBook.getAuthor().getId(), savedBook2.getAuthor().getId());
-        Assertions.assertTrue(savedBook2.getCategories().containsAll(savedBook.getCategories()));
+        var allCategories = Streams.stream(categoryRepository.findAll()).toList();
+        Assertions.assertEquals(2, allCategories.size());
     }
 
     @Test
