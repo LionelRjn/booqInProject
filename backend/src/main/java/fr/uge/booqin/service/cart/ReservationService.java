@@ -1,21 +1,17 @@
 package fr.uge.booqin.service.cart;
 
-import com.stripe.Stripe;
-import com.stripe.exception.StripeException;
-import com.stripe.model.PaymentIntent;
-import com.stripe.param.PaymentIntentCreateParams;
-import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.cart.Reservation;
-import fr.uge.booqin.repository.book.BookRepository;
+import fr.uge.booqin.repository.book.LoanRepository;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.cart.ReservationRepository;
-import fr.uge.booqin.rest.book.BookNotFoundException;
 import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 /// <summary>
 /// The `ReservationService` class is a service layer component responsible for managing
@@ -26,28 +22,45 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReservationService {
     private final ReservationRepository reservationRepository;
     private final LoanableBookRepository loanableBookRepository;
+    private final LoanRepository loanRepository;
 
     /// <summary>
     /// Creates a reservation for a book identified by its ID. This method ensures that the book is not already reserved
-    /// before creating a new reservation.
+    /// and selects the most suitable loanable book based on the owner's borrowing history.
     /// </summary>
-    /// <param name="bookId">The ID of the book to reserve. Must not be null.</param>
-    /// <exception cref="BookNotFoundException">Thrown if no book is found with the provided ID.</exception>
-    /// <exception cref="IllegalArgumentException">Thrown if the book is already reserved.</exception>
+    /// <exception cref="IllegalArgumentException">Thrown if no loanable books are available for the specified book.</exception>
     @Transactional
     public Reservation createReservationForBook(Long bookId) {
-        // TODO the function was made for previous setup of entities => Needs to make it work with new setup
-        var loanableBooks = loanableBookRepository.findAllByBookId(bookId);
-        // Compute attributed loaner
-        var loanableBook = loanableBooks.stream().findFirst();
-        if (loanableBook.isEmpty()) {
+        var loanableBooks = loanableBookRepository.findAllAvailableLoanableBook(bookId).stream()
+                .filter(l -> {
+                    var res = reservationRepository.findReservationByBook(l);
+                    return res.isEmpty() ||
+                        res.get().getExpiresAt().isBefore(LocalDateTime.now()); // If so reservation collection will take place in few time and delete it so counts it as empty !
+                }).toList();
+        var chosenLoanableBook = computeLoanableBookSelection(loanableBooks);
+        var reservation = new Reservation(chosenLoanableBook);
+        return reservationRepository.save(reservation);
+    }
+
+    /// <summary>
+    /// Computes the most suitable loanable book from a list of available loanable books.
+    /// The selection is based on the owner's borrowing history, prioritizing owners with a higher count of borrowed books.
+    /// </summary>
+    /// <exception cref="IllegalArgumentException">Thrown if the list of loanable books is empty.</exception>
+    private LoanableBook computeLoanableBookSelection(List<LoanableBook> loanableBooks) {
+        if (loanableBooks.isEmpty()) {
             throw new IllegalArgumentException("Book not for loan at the moment");
         }
-        if (reservationRepository.findReservationByBook(loanableBook.get()).isPresent()) {
-            throw new IllegalArgumentException("Book already reserved");
+        var chosenLoanableBook = loanableBooks.get(0); // Valid since checked set size prior to this
+        var chosenOwnerBookBorrowedCount = loanRepository.findAllByBorrowerIdFetchBookAndOwner(chosenLoanableBook.getOwner().getId()).size();
+        for (var loanableBook : loanableBooks) {
+            var ownerBookBorrowedCount = loanRepository.findAllByBorrowerIdFetchBookAndOwner(loanableBook.getOwner().getId()).size();
+            if (ownerBookBorrowedCount > chosenOwnerBookBorrowedCount) {
+                chosenOwnerBookBorrowedCount = ownerBookBorrowedCount;
+                chosenLoanableBook = loanableBook;
+            }
         }
-        var reservation = new Reservation(loanableBook.get());
-        return reservationRepository.save(reservation);
+        return chosenLoanableBook;
     }
 
     /// <summary>

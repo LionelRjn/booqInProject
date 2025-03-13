@@ -21,4 +21,6 @@ public interface LoanRepository extends CrudRepository<Loan, Long> {
                     Where l.owner.id = :id
             """)
     List<Loan> findAllByOwnerIdFetchBookAndBorrower(Long id);
+
+    List<Loan> findAllByBorrowerId(Long id);
 }

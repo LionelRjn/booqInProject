@@ -34,4 +34,30 @@ public class LoanableBook {
         this.owner = owner;
         this.status = Status.LOANABLE;
     }
+
+    /// Determines equality based on the `id` field.
+    ///
+    /// @param o The object to compare.
+    /// @return `true` if the objects are equal, otherwise `false`.
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof LoanableBook book)) {
+            return false;
+        }
+        if (id == null) {
+            return false;
+        }
+        return id.equals(book.id);
+    }
+
+    /// Computes the hash code based on the `id` field.
+    ///
+    /// @return The hash code of the book.
+    @Override
+    public int hashCode() {
+        return id != null ? id.hashCode() : super.hashCode();
+    }
 }

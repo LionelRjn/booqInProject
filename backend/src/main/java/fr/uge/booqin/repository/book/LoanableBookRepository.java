@@ -1,26 +1,31 @@
 package fr.uge.booqin.repository.book;
 
-import fr.uge.booqin.hibernate.entity.book.Book;
-import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+/// <summary>
+/// The `LoanableBookRepository` interface is a Spring Data repository responsible for managing
+/// database operations related to loanable books.
+/// </summary>
 @Repository
 public interface LoanableBookRepository extends CrudRepository<LoanableBook, Long> {
 
+    /// <summary>
+    /// Retrieves a loanable book by its ID, fetching associated book and owner details in a single query.
+    /// </summary>
     @Override
     @Query("Select l from LoanableBook l left join fetch l.book left join fetch l.owner where l.id = :id")
     Optional<LoanableBook> findById(Long id);
 
-    Set<LoanableBook> findAllByBookId(Long bookId);
-
-    Set<LoanableBook> findAllByOwnerId(Long ownerId);
+    /// <summary>
+    /// Retrieves all available loanable books for a specific book ID.
+    /// A loanable book is considered available if its status is `LOANABLE`.
+    /// </summary>
+    @Query("Select l from LoanableBook l left join fetch l.book left join fetch l.owner where l.book.id = :bookId AND l.status = fr.uge.booqin.hibernate.entity.book.LoanableBook.Status.LOANABLE")
+    Set<LoanableBook> findAllAvailableLoanableBook(Long bookId);
 }
