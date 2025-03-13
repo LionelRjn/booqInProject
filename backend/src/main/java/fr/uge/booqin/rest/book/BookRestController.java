@@ -3,6 +3,7 @@ package fr.uge.booqin.rest.book;
 import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.service.book.LoanableBookService;
 import fr.uge.booqin.utils.ImageUtils;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
@@ -34,6 +35,7 @@ public class BookRestController {
     private final BookService bookService;
     private final MessageSource messageSource;
     private final Validator validator;
+    private final LoanableBookService loanableBookService;
 
     /// Initializes the REST controller with necessary dependencies.
     ///
@@ -41,10 +43,11 @@ public class BookRestController {
     /// @param messageSource The message source for localization.
     /// @param validator The validator to validate values in the book register form.
     /// @throws NullPointerException if any parameter is null.
-    public BookRestController(BookService bookService, MessageSource messageSource, Validator validator) {
+    public BookRestController(BookService bookService, MessageSource messageSource, Validator validator, LoanableBookService loanableBookService) {
         this.bookService = Objects.requireNonNull(bookService);
         this.messageSource = Objects.requireNonNull(messageSource);
         this.validator = Objects.requireNonNull(validator);
+        this.loanableBookService = Objects.requireNonNull(loanableBookService);
     }
 
     /// Retrieves a book by its identifier.
@@ -54,8 +57,7 @@ public class BookRestController {
     /// @throws BookNotFoundException if the book with the given ID doesn't exist.
     @GetMapping("books/{id}")
     public BookDetailsDTO getBookById(@PathVariable long id) {
-        var book = bookService.findById(id).orElseThrow(() -> new BookNotFoundException(id));
-        return BookDetailsDTO.from(book);
+        return bookService.getBookDetails(id);
     }
 
     /// Validates and extracts the uploaded book cover image.

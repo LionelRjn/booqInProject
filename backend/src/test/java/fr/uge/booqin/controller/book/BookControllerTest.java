@@ -3,6 +3,8 @@ package fr.uge.booqin.controller.book;
 import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
+import fr.uge.booqin.model.book.BookDetailsDTO;
+import fr.uge.booqin.rest.book.BookNotFoundException;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
 import net.datafaker.Faker;
@@ -52,42 +54,24 @@ public class BookControllerTest {
     @Test
     public void shouldReturnBookDetailsWhenBookExists() throws Exception {
         var book = createMockBook();
-
-        Mockito.when(bookService.findById(book.getId())).thenReturn(Optional.of(book));
+        var bookDetails = BookDetailsDTO.from(book, 0);
+        Mockito.when(bookService.getBookDetails(book.getId())).thenReturn(bookDetails);
         Mockito.when(authorService.findAuthorCollectionId(book.getAuthor().getName())).thenReturn(Optional.of(1L));
 
         mockMvc.perform(get("/books/{id}", book.getId()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("book/book-details"))
                 .andExpect(model().attributeExists("book"))
-                .andExpect(model().attribute("book", Matchers.hasProperty("title", Matchers.is(book.getTitle()))))
-                .andExpect(model().attribute("book", Matchers.hasProperty("author", Matchers.is(book.getAuthor()))))
-                .andExpect(model().attribute("book", Matchers.hasProperty("publishedYear", Matchers.is(book.getPublishedYear()))))
-                .andExpect(model().attribute("book", Matchers.hasProperty("pagesCount", Matchers.is(book.getPagesCount()))))
-                .andExpect(model().attribute("book", Matchers.hasProperty("categories", Matchers.is(book.getCategories()))))
-                .andExpect(model().attribute("book", Matchers.hasProperty("description", Matchers.is(book.getDescription()))));
+                .andExpect(model().attribute("book", Matchers.is(bookDetails)));
     }
 
     @Test
     public void shouldReturn404WhenBookDoesNotExist() throws Exception {
         var bookId = -1L;
-        Mockito.when(bookService.findById(bookId)).thenReturn(Optional.empty());
+        Mockito.when(bookService.getBookDetails(bookId)).thenThrow(BookNotFoundException.class);
 
         mockMvc.perform(get("/books/{id}", bookId))
                 .andExpect(status().isNotFound());
-    }
-
-    @Test
-    public void shouldAddBase64CoverWhenBookHasCover() throws Exception {
-        var book = createMockBook();
-
-        Mockito.when(bookService.findById(book.getId())).thenReturn(Optional.of(book));
-        Mockito.when(authorService.findAuthorCollectionId(book.getAuthor().getName())).thenReturn(Optional.of(1L));
-
-        mockMvc.perform(get("/books/{id}", book.getId()))
-                .andExpect(status().isOk())
-                .andExpect(model().attributeExists("coverImage"))
-                .andExpect(model().attribute("coverImage", Matchers.startsWith("data:image/jpeg;base64,")));
     }
 
     @Test

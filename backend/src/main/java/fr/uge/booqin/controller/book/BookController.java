@@ -3,6 +3,7 @@ package fr.uge.booqin.controller.book;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.service.book.LoanableBookService;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
@@ -25,6 +26,7 @@ public class BookController {
     private final BookService bookService;
     private final AuthorService authorService;
     private final MessageSource messageSource;
+    private final LoanableBookService loanableBookService;
 
     /// Initializes the controller with the book management service.
     ///
@@ -32,10 +34,11 @@ public class BookController {
     /// @param authorService Service providing access to author collections.
     /// @param messageSource The message source for localization.
     /// @throws NullPointerException if any parameter is null.
-    public BookController(BookService bookService, AuthorService authorService, MessageSource messageSource) {
+    public BookController(BookService bookService, AuthorService authorService, MessageSource messageSource, LoanableBookService loanableBookService) {
         this.bookService = Objects.requireNonNull(bookService);
         this.authorService = Objects.requireNonNull(authorService);
         this.messageSource = Objects.requireNonNull(messageSource);
+        this.loanableBookService = loanableBookService;
     }
 
     /// Retrieves a book by its identifier and puts its details into a model.
@@ -46,12 +49,9 @@ public class BookController {
     /// @throws ResponseStatusException if the book doesn't exist.
     @GetMapping("/books/{id}")
     public String getBook(@PathVariable long id, Model model) {
-        var book = bookService.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "book.get.notFound"));
-        if (book.getCover() != null) {
-            model.addAttribute("coverImage", book.getCoverImage());
-        }
-        model.addAttribute("book", book);
-        model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(book.getAuthor().getName()).orElseThrow());
+        var bookDetails = bookService.getBookDetails(id);
+        model.addAttribute("book", bookDetails);
+        model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(bookDetails.author().name()).orElseThrow());
         return "book/book-details";
     }
 

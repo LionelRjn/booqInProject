@@ -23,7 +23,7 @@ public interface ReservationRepository extends CrudRepository<Reservation, Long>
     /// <summary>
     /// Retrieves all reservations that have expired (where the expiration date is less than or equal to the current time).
     /// </summary>
-    @Query("Select r from Reservation r left join fetch r.book where r.expiresAt <= NOW()")
+    @Query("Select r from Reservation r left join fetch r.book lb left join fetch lb.book b left join fetch b.loanableBooks where r.expiresAt <= NOW()")
     List<Reservation> findAllExpiredReservations();
 
     /// <summary>

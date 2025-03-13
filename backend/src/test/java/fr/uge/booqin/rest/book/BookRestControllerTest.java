@@ -5,6 +5,7 @@ import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
+import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.utils.MockBookUtils;
 import org.junit.jupiter.api.Test;
@@ -50,7 +51,7 @@ public class BookRestControllerTest {
         var book = MockBookUtils.buildMockBook("Harry Potter", "J.K Rowling", "Harry potter book", Set.of());
         long bookId = 1L;
         book.setId(bookId);
-        when(bookService.findById(bookId)).thenReturn(Optional.of(book));
+        when(bookService.getBookDetails(bookId)).thenReturn(BookDetailsDTO.from(book, 0));
 
         mockMvc.perform(get("/api/v1/books/{id}", bookId)
                         .accept(MediaType.APPLICATION_JSON))
@@ -65,13 +66,14 @@ public class BookRestControllerTest {
                 .andExpect(jsonPath("$.publishedYear").value(book.getPublishedYear()))
                 .andExpect(jsonPath("$.pagesCount").value(book.getPagesCount()))
                 .andExpect(jsonPath("$.cover").value(book.getCover()))
-                .andExpect(jsonPath("$.categories").isEmpty());
+                .andExpect(jsonPath("$.categories").isEmpty())
+                .andExpect(jsonPath("$.availableCopies").value(0));
     }
 
     @Test
     public void testGetBookById_notFound() throws Exception {
         long bookId = 1L;
-        when(bookService.findById(bookId)).thenReturn(Optional.empty());
+        when(bookService.getBookDetails(bookId)).thenThrow(BookNotFoundException.class);
 
         mockMvc.perform(get("/api/v1/books/{id}", bookId)
                         .accept(MediaType.APPLICATION_JSON))

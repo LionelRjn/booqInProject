@@ -12,6 +12,7 @@ import fr.uge.booqin.rest.book.BookNotFoundException;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.book.CategoryService;
+import fr.uge.booqin.service.book.LoanableBookService;
 import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Test;
@@ -32,7 +33,7 @@ import java.util.stream.StreamSupport;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
-@Import({ReservationService.class})
+@Import({ReservationService.class, LoanableBookService.class})
 class ReservationServiceIntegrationTest {
 
     @Autowired
@@ -51,11 +52,11 @@ class ReservationServiceIntegrationTest {
         User user = em.persist(MockUserUtils.withUsername("user"));
         LoanableBook loanableBook = em.persist(new LoanableBook(book, user));
         LoanableBook loanableBook1 = em.persist(new LoanableBook(book2, user));
-        Reservation expiredReservation = new Reservation(loanableBook);
+        Reservation expiredReservation = new Reservation(loanableBook, user);
         expiredReservation.setExpiresAt(LocalDateTime.now().minusDays(1)); // Expired
         expiredReservation= em.persist(expiredReservation);
 
-        Reservation activeReservation = new Reservation(loanableBook1);
+        Reservation activeReservation = new Reservation(loanableBook1, user);
         activeReservation.setExpiresAt(LocalDateTime.now().plusDays(1)); // Not expired
         activeReservation= em.persist(activeReservation);
 
@@ -73,7 +74,7 @@ class ReservationServiceIntegrationTest {
         var loanableBook = em.persist(new LoanableBook(book, owner));
         em.flush();
 
-        Reservation reservation = reservationService.createReservationForBook(book.getId());
+        Reservation reservation = reservationService.createReservationForBook(book.getId(), owner);
 
         assertNotNull(reservation);
         assertEquals(loanableBook, reservation.getBook());
@@ -83,11 +84,12 @@ class ReservationServiceIntegrationTest {
     @Test
     void testCreateReservationForBook_NoAvailableLoanableBooks() {
         Book book = em.persist(MockBookUtils.fromName("Java Programming"));
+        User user = em.persist(MockUserUtils.withUsername("Sami"));
         em.flush();
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> reservationService.createReservationForBook(book.getId())
+                () -> reservationService.createReservationForBook(book.getId(), user)
         );
         assertEquals("Book not for loan at the moment", exception.getMessage());
     }
@@ -97,12 +99,12 @@ class ReservationServiceIntegrationTest {
         Book book = em.persist(MockBookUtils.fromName("Java Programming"));
         User owner = em.persist(MockUserUtils.withUsername("Sami"));
         var loanableBook = em.persist(new LoanableBook(book, owner));
-        Reservation existingReservation = em.persist( new Reservation(loanableBook));
+        Reservation existingReservation = em.persist( new Reservation(loanableBook, owner));
         em.flush();
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> reservationService.createReservationForBook(book.getId())
+                () -> reservationService.createReservationForBook(book.getId(), owner)
         );
         assertEquals("Book not for loan at the moment", exception.getMessage());
     }
@@ -120,7 +122,7 @@ class ReservationServiceIntegrationTest {
 
         em.flush();
 
-        Reservation reservation = reservationService.createReservationForBook(book.getId());
+        Reservation reservation = reservationService.createReservationForBook(book.getId(), owner1);
 
         assertNotNull(reservation);
         assertEquals(reservation.getBook(), loanableBook2, "Expect to choose the user with the highest count of borrowings");
@@ -129,7 +131,8 @@ class ReservationServiceIntegrationTest {
     @Test
     void testDeleteReservationForLoanableBook_ReservationExists() {
         LoanableBook loanableBook = em.persist(new LoanableBook());
-        var reservation = em.persist(new Reservation(loanableBook));
+        User user = em.persist(MockUserUtils.withUsername("Sami"));
+        var reservation = em.persist(new Reservation(loanableBook, user));
         em.flush();
 
         reservationService.deleteReservationForLoanableBook(loanableBook);

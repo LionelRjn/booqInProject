@@ -2,6 +2,7 @@ package fr.uge.booqin.hibernate.entity.cart;
 
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
+import fr.uge.booqin.hibernate.entity.user.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -24,8 +25,12 @@ public class Reservation {
 
     private LocalDateTime expiresAt;
 
-    public Reservation(LoanableBook book) {
+    @ManyToOne(fetch = FetchType.LAZY)
+    private User user;
+
+    public Reservation(LoanableBook book, User user) {
         this.book = book;
+        this.user = user;
         this.expiresAt = LocalDateTime.now().plusMinutes(20); // TODO Makes expirationDelay come from .env maybe ?
     }
 }

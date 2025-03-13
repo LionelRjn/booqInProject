@@ -86,8 +86,8 @@ watch(
           <p class="text-gray-600 text-sm"><strong >{{ $t('book.form.description') }}</strong></p>
           <p class="text-gray-700 text-sm mt-1" >{{bookDetails.description}}</p>
 
-          <div v-if="bookDetails.loanableBooksQuantity > 0">
-            <button v-if="bookDetails.loanableBooksQuantity > 0" @click="addToCart" class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded">
+          <div v-if="bookDetails.availableCopies > 0">
+            <button @click="addToCart" class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded">
               {{ $t('book.detailspage.buttons.borrow')}}
             </button>
             <p v-if="error != null" style="color: red"> An error has occurred : {{error}}</p>

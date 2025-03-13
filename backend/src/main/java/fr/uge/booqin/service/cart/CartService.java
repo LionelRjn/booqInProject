@@ -1,6 +1,8 @@
 package fr.uge.booqin.service.cart;
 
+import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.cart.Cart;
+import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.cart.CartRepository;
@@ -40,7 +42,7 @@ public class CartService {
         Objects.requireNonNull(username);
         Objects.requireNonNull(bookId);
         var cart = getUserCart(username);
-        var reservation = reservationService.createReservationForBook(bookId);
+        var reservation = reservationService.createReservationForBook(bookId, cart.getOwner());
         cart.getItems().add(reservation.getBook());
         return cartRepository.save(cart);
     }
@@ -92,6 +94,22 @@ public class CartService {
         var newCart = new Cart(user);
         cartRepository.save(newCart);
         return newCart;
+    }
+
+    @Transactional
+    public boolean validateUserCart(String username) {
+        Objects.requireNonNull(username);
+        var cart = getUserCart(username);
+        for (var item : cart.getItems()) {
+            if (!validateCartItem(item, cart.getOwner())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean validateCartItem(LoanableBook item, User user) {
+        return item.isLoanable() && reservationService.isLoanableBookAvailableForUser(item, user);
     }
 
 

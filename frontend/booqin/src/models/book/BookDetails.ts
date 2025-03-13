@@ -12,5 +12,5 @@ export interface BookDetails {
     pagesCount:number,
     cover:string,
     categories:Category[],
-    loanableBooksQuantity: number
+    availableCopies: number
 }

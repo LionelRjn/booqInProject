@@ -55,14 +55,14 @@ class CartServiceUnitTest {
 
         Cart cart = new Cart(user);
         var loanableBook = new LoanableBook(book, user);
-        var reservation = new Reservation(loanableBook);
+        var reservation = new Reservation(loanableBook, user);
         when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
         when(cartRepository.findOwnerCart(user.getId())).thenReturn(Optional.of(cart));
-        when(reservationService.createReservationForBook(Mockito.anyLong())).thenReturn(reservation);
+        when(reservationService.createReservationForBook(Mockito.anyLong(), Mockito.any())).thenReturn(reservation);
 
         cartService.addBookToUserCart(username, bookId);
 
-        verify(reservationService, times(1)).createReservationForBook(bookId);
+        verify(reservationService, times(1)).createReservationForBook(bookId, user);
         verify(cartRepository, times(1)).save(cart);
         assertTrue(cart.getItems().contains(loanableBook));
     }
@@ -75,7 +75,7 @@ class CartServiceUnitTest {
         when(userRepository.findByUsername(username)).thenReturn(Optional.empty());
 
         assertThrows(UsernameNotFoundException.class, () -> cartService.addBookToUserCart(username, bookId));
-        verify(reservationService, never()).createReservationForBook(anyLong());
+        verify(reservationService, never()).createReservationForBook(anyLong(), any());
         verify(cartRepository, never()).save(any(Cart.class));
     }
 

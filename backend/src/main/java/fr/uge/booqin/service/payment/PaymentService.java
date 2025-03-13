@@ -3,7 +3,9 @@ package fr.uge.booqin.service.payment;
 import com.stripe.Stripe;
 import com.stripe.exception.StripeException;
 import com.stripe.model.PaymentIntent;
+import com.stripe.model.Refund;
 import com.stripe.param.PaymentIntentCreateParams;
+import com.stripe.param.RefundCreateParams;
 import fr.uge.booqin.service.cart.CartService;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Value;
@@ -40,6 +42,11 @@ public class PaymentService {
             return false;
         }
         if (intent.getStatus().equals("succeeded")) {
+            if (!cartService.validateUserCart(username)) {
+                RefundCreateParams refundCreateParams = RefundCreateParams.builder().setPaymentIntent(paymentIntentId).build();
+                Refund.create(refundCreateParams);
+                return false;
+            }
             // TODO Payment confirmed and succeeded so clear user cart and store in db of that payment record and perform actions on books to mark them as loaned etc...
             System.err.println("Payment confirmation successful");
             cartService.clearUserCart(username);

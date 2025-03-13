@@ -2,8 +2,10 @@ package fr.uge.booqin.service.book;
 
 import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.book.BookRepository;
+import fr.uge.booqin.rest.book.BookNotFoundException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;
@@ -33,6 +35,7 @@ public class BookService {
     private final EntityManagerFactory emf;
     @PersistenceContext
     private final EntityManager em;
+    private final LoanableBookService loanableBookService;
 
     /// Initializes the book service with necessary dependencies.
     ///
@@ -41,12 +44,13 @@ public class BookService {
     /// @param authorService the service for handling book authors.
     /// @param emf The entity manager factory.
     /// @param em The entity manager for database interactions.
-    public BookService(BookRepository bookRepository, CategoryService categoryService, AuthorService authorService, EntityManagerFactory emf, EntityManager em) {
+    public BookService(BookRepository bookRepository, CategoryService categoryService, AuthorService authorService, EntityManagerFactory emf, EntityManager em, LoanableBookService loanableBookService) {
         this.bookRepository = Objects.requireNonNull(bookRepository);
         this.categoryService = Objects.requireNonNull(categoryService);
         this.authorService = Objects.requireNonNull(authorService);
         this.emf = Objects.requireNonNull(emf);
         this.em = Objects.requireNonNull(em);
+        this.loanableBookService = loanableBookService;
     }
 
     // TODO concurrency (BookServiceWithFailure)
@@ -91,12 +95,18 @@ public class BookService {
                 FROM Book b
                 LEFT JOIN FETCH b.categories
                 LEFT JOIN FETCH b.author
-                LEFT JOIN FETCH b.loanableBooks
                 WHERE b.id= :id
                 """;
         var query = em.createQuery(q, Book.class);
         query.setParameter("id", id);
         return query.getResultList().stream().findAny();
+    }
+
+    @Transactional
+    public BookDetailsDTO getBookDetails(long id) {
+        var book = findById(id).orElseThrow(() -> new BookNotFoundException(id));
+        var availableCopies = loanableBookService.retrieveAllAvailableLoanableBooks(id).size();
+        return BookDetailsDTO.from(book, availableCopies);
     }
 
     /// Persists a new book in the database, ensuring author and categories exist or are created.

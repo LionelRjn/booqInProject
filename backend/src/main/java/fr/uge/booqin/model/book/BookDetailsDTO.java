@@ -16,9 +16,9 @@ public record BookDetailsDTO(
         int publishedYear,
         int pagesCount,
         String cover,
-        Set<CategoryDetailsDTO> categories, int loanableBooksQuantity) {
+        Set<CategoryDetailsDTO> categories, int availableCopies) {
 
-    public static BookDetailsDTO from(Book book) {
+    public static BookDetailsDTO from(Book book, int availableCopies) {
         var cover = book.getCover() != null ? "data:image/jpg;base64," + Base64.getEncoder().encodeToString(book.getCover()) : null;
         return new BookDetailsDTO(
                 book.getId(),
@@ -30,7 +30,7 @@ public record BookDetailsDTO(
                 book.getPublishedYear(),
                 book.getPagesCount(), cover ,
                 book.getCategories().stream().map(CategoryDetailsDTO::from).collect(Collectors.toSet()),
-                book.getLoanableBooks().size()
+                availableCopies
         );
     }
 }

@@ -60,4 +60,8 @@ public class LoanableBook {
     public int hashCode() {
         return id != null ? id.hashCode() : super.hashCode();
     }
+
+    public boolean isLoanable() {
+        return status == Status.LOANABLE;
+    }
 }

@@ -6,6 +6,7 @@ import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.cart.CartDetailsDTO;
 import fr.uge.booqin.rest.book.BookNotFoundException;
 import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.service.book.LoanableBookService;
 import fr.uge.booqin.service.cart.CartService;
 import fr.uge.booqin.service.payment.PaymentService;
 import lombok.AllArgsConstructor;
@@ -23,6 +24,7 @@ public class CartRestController {
 
     private final CartService cartService;
     private final BookService bookService;
+    private final LoanableBookService loanableBookService;
 
     @GetMapping("/cart")
     @ResponseStatus(HttpStatus.OK)
@@ -50,6 +52,6 @@ public class CartRestController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required");
         }
         cartService.addBookToUserCart(user.getUsername(), id);
-        return BookDetailsDTO.from(bookService.findById(id).orElseThrow(() -> new BookNotFoundException(id)));
+        return bookService.getBookDetails(id);
     }
 }

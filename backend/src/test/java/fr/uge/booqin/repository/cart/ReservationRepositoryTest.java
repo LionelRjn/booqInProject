@@ -61,7 +61,7 @@ class ReservationRepositoryTest {
         Book book = entityManager.persist( MockBookUtils.fromName("Java Programming"));
         User user = entityManager.persist( MockUserUtils.withUsername("yann"));
         var loanBook = entityManager.persist(new LoanableBook(book, user));
-        Reservation reservation = new Reservation(loanBook);
+        Reservation reservation = new Reservation(loanBook, user);
         reservation.setExpiresAt(LocalDateTime.now().plusDays(1)); // Not expired
         entityManager.persist(reservation);
 
@@ -71,7 +71,7 @@ class ReservationRepositoryTest {
 
         assertTrue(foundReservation.isPresent());
         assertEquals(reservation.getId(), foundReservation.get().getId());
-        assertEquals(book.getId(), foundReservation.get().getBook().getId());
+        assertEquals(loanBook.getId(), foundReservation.get().getBook().getId());
     }
 
     @Test
@@ -80,7 +80,7 @@ class ReservationRepositoryTest {
         Book book = entityManager.persist( MockBookUtils.fromName("Java Programming"));
         User user = entityManager.persist( MockUserUtils.withUsername("yann"));
         var loanBook = entityManager.persist(new LoanableBook(book, user));
-        Reservation reservation = new Reservation(loanBook);
+        Reservation reservation = new Reservation(loanBook, user);
         reservation.setExpiresAt(LocalDateTime.now().minusDays(1)); // Expired
         entityManager.persist(reservation);
 

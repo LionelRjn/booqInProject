@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.stream.IntStream;
 
 @DataJpaTest
-@Import({BookService.class, CategoryService.class, AuthorService.class})
+@Import({BookService.class, CategoryService.class, AuthorService.class, LoanableBookService.class})
 public class BookServiceTest {
 
     @Autowired
