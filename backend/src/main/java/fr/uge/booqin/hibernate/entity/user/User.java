@@ -2,6 +2,8 @@ package fr.uge.booqin.hibernate.entity.user;
 
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
+import fr.uge.booqin.hibernate.entity.follow.BookFollow;
+import fr.uge.booqin.hibernate.entity.follow.CollectionFollow;
 import fr.uge.booqin.hibernate.entity.follow.UserFollow;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
@@ -57,10 +59,16 @@ public class User implements UserDetails {
     @OneToMany(mappedBy = "borrower")
     private List<Loan> loansReceived = new ArrayList<>();
 
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<UserFollow> followingUsers = new ArrayList<>();
 
-    @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<BookFollow> followingBooks = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<CollectionFollow> followingCollections = new ArrayList<>();
+
+    @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL , fetch = FetchType.LAZY)
     private List<UserFollow> followers = new ArrayList<>();
 
     private boolean active = false;

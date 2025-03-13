@@ -2,7 +2,10 @@ package fr.uge.booqin.rest.book;
 
 import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.model.book.BookDetailsDTO;
+import fr.uge.booqin.model.book.BookResponseDTO;
 import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.service.follow.BookFollowService;
+import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.utils.ImageUtils;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
@@ -12,11 +15,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
+import java.security.Principal;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Objects;
 import java.util.Map;
@@ -34,6 +41,8 @@ import java.util.stream.Collectors;
 @Validated
 public class BookRestController {
     private final BookService bookService;
+    private final BookFollowService bookFollowService;
+    private final UserService userService;
     private final MessageSource messageSource;
     private final Validator validator;
 
@@ -43,8 +52,10 @@ public class BookRestController {
     /// @param messageSource The message source for localization.
     /// @param validator The validator to validate values in the book register form.
     /// @throws NullPointerException if any parameter is null.
-    public BookRestController(BookService bookService, MessageSource messageSource, Validator validator) {
+    public BookRestController(BookService bookService, BookFollowService bookFollowService, UserService userService, MessageSource messageSource, Validator validator) {
         this.bookService = Objects.requireNonNull(bookService);
+        this.bookFollowService = bookFollowService;
+        this.userService = userService;
         this.messageSource = Objects.requireNonNull(messageSource);
         this.validator = Objects.requireNonNull(validator);
     }
@@ -55,9 +66,26 @@ public class BookRestController {
     /// @return A {@link BookDetailsDTO} containing the book's details.
     /// @throws BookNotFoundException if the book with the given ID doesn't exist.
     @GetMapping("books/{id}")
-    public BookDetailsDTO getBookById(@PathVariable long id) {
-        var book = bookService.findById(id).orElseThrow(() -> new BookNotFoundException(id));
-        return BookDetailsDTO.from(book);
+    public ResponseEntity<BookResponseDTO> getBookById(@PathVariable long id, Principal principal) {
+        var book = bookService.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "book.get.notFound"));
+
+        String coverImage = null;
+        if (book.getCover() != null) {
+            coverImage = book.getCoverImage();
+        }
+
+        boolean isFollowing = false;
+        String followText = "S'abonner";
+        if (principal != null) {
+            var user = userService.findByUsername(principal.getName())
+                    .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+            isFollowing = bookFollowService.isFollowing(user, book);
+            followText = isFollowing ? "Se désabonner" : "S'abonner";
+        }
+
+        var response = new BookResponseDTO(BookDetailsDTO.from(book), coverImage, isFollowing, followText);
+        return ResponseEntity.ok(response);
     }
 
     /// Validates and extracts the uploaded book cover image.

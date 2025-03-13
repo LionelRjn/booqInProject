@@ -7,8 +7,11 @@ import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import fr.uge.booqin.service.follow.BookFollowService;
+import fr.uge.booqin.service.user.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,6 +34,8 @@ public class BookController {
     private final BookService bookService;
     private final AuthorService authorService;
     private final MessageSource messageSource;
+    private final UserService  userService;
+    private final BookFollowService bookFollowService;
 
     /// Initializes the controller with the book management service.
     ///
@@ -38,10 +43,18 @@ public class BookController {
     /// @param authorService Service providing access to author collections.
     /// @param messageSource The message source for localization.
     /// @throws NullPointerException if any parameter is null.
-    public BookController(BookService bookService, AuthorService authorService, MessageSource messageSource) {
+    /// @throws NullPointerException if `bookService` is null.
+    public BookController(
+            BookService bookService,
+            AuthorService authorService,
+            MessageSource messageSource,
+            UserService  userService,
+            BookFollowService bookFollowService) {
         this.bookService = Objects.requireNonNull(bookService);
         this.authorService = Objects.requireNonNull(authorService);
         this.messageSource = Objects.requireNonNull(messageSource);
+        this.userService = Objects.requireNonNull(userService);
+        this.bookFollowService = Objects.requireNonNull(bookFollowService);
     }
 
     /// Retrieves a book by its identifier and puts its details into a model.
@@ -59,6 +72,18 @@ public class BookController {
         model.addAttribute("book", book);
         model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(book.getAuthor().getName()).orElseThrow());
         model.addAttribute("removable", BookService.userCanDeleteBook(principal));
+
+        if (principal != null) {
+            var user = userService.findByUsername(principal.getName())
+                    .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+            boolean isFollowing = bookFollowService.isFollowing(user, book);
+            model.addAttribute("isFollowing", isFollowing);
+            model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
+            return "book/book-details";
+        }
+
+        model.addAttribute("isFollowing", false);
+        model.addAttribute("followText","S'abonner");
         return "book/book-details";
     }
 

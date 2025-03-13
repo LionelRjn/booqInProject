@@ -5,11 +5,13 @@ import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.collection.CollectionService;
+import fr.uge.booqin.service.follow.CollectionFollowService;
 import fr.uge.booqin.service.user.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -28,6 +30,7 @@ public class CollectionController {
     private final AuthorService authorService;
     private final BookController bookController;
     private final CollectionRepository collectionRepository;
+    private final CollectionFollowService collectionFollowService;
 
     @GetMapping("/my-collections")
     public String myCollections(Model model, Principal principal) {
@@ -145,6 +148,18 @@ public class CollectionController {
         }
         model.addAttribute("collection", collection);
         model.addAttribute("editable", isAdminOrOwner);
+
+        if (principal != null) {
+            var user = userService.findByUsername(principal.getName())
+                    .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+            boolean isFollowing = collectionFollowService.isFollowing(user, collection);
+            model.addAttribute("isFollowing", isFollowing);
+            model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
+            return "collection/collection-details";
+        }
+
+        model.addAttribute("isFollowing", false);
+        model.addAttribute("followText","S'abonner");
         return "collection/collection-details";
     }
 }

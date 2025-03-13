@@ -2,66 +2,73 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Inscription</title>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-100 h-screen flex items-center justify-center">
+<body>
+<div th:insert="~{/navbar::body}"></div>
+<div class="bg-gray-100 h-screen flex items-center justify-center">
 
-<div class="bg-white p-8 rounded-lg shadow-lg w-96">
-    <h1 class="text-2xl font-semibold text-gray-700 text-center">Inscription</h1>
+    <div class="bg-white p-8 rounded-lg shadow-lg w-96">
+        <h1 class="text-2xl font-semibold text-gray-700 text-center">Inscription</h1>
 
-    <form th:action="@{/register}" method="post" th:object="${user}" class="mt-6">
-        <!-- Champ Nom d'utilisateur -->
-        <div class="mb-4">
-            <label for="username" class="block text-left text-gray-600">Nom d'utilisateur :</label>
-            <input type="text" id="username" th:field="*{username}" required
-                   class="w-full p-2 border border-gray-300 rounded mt-1 focus:ring-2 focus:ring-blue-400">
-            <span th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="text-red-500 text-sm"></span>
+        <form th:action="@{/register}" method="post" th:object="${user}" class="mt-6">
+            <!-- Champ Nom d'utilisateur -->
+            <div class="mb-4">
+                <label for="username" class="block text-left text-gray-600">Nom d'utilisateur :</label>
+                <input type="text" id="username" th:field="*{username}" required
+                       class="w-full p-2 border border-gray-300 rounded mt-1 focus:ring-2 focus:ring-blue-400">
+                <span th:if="${#fields.hasErrors('username')}" th:errors="*{username}"
+                      class="text-red-500 text-sm"></span>
+            </div>
+
+            <!-- Champ Prénom -->
+            <div class="mb-4">
+                <label for="firstname" class="block text-left text-gray-600">Prénom :</label>
+                <input type="text" id="firstname" th:field="*{firstname}" required
+                       class="w-full p-2 border border-gray-300 rounded mt-1 focus:ring-2 focus:ring-blue-400">
+                <span th:if="${#fields.hasErrors('firstname')}" th:errors="*{firstname}"
+                      class="text-red-500 text-sm"></span>
+            </div>
+
+            <!-- Champ Nom -->
+            <div class="mb-4">
+                <label for="lastname" class="block text-left text-gray-600">Nom :</label>
+                <input type="text" id="lastname" th:field="*{lastname}" required
+                       class="w-full p-2 border border-gray-300 rounded mt-1 focus:ring-2 focus:ring-blue-400">
+                <span th:if="${#fields.hasErrors('lastname')}" th:errors="*{lastname}"
+                      class="text-red-500 text-sm"></span>
+            </div>
+
+            <!-- Champ Email -->
+            <div class="mb-4">
+                <label for="email" class="block text-left text-gray-600">Email :</label>
+                <input type="email" id="email" th:field="*{email}" required
+                       class="w-full p-2 border border-gray-300 rounded mt-1 focus:ring-2 focus:ring-blue-400">
+                <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-red-500 text-sm"></span>
+            </div>
+
+            <!-- Champ Mot de passe -->
+            <div class="mb-4">
+                <label for="password" class="block text-left text-gray-600">Mot de passe :</label>
+                <input type="password" id="password" th:field="*{password}" required
+                       class="w-full p-2 border border-gray-300 rounded mt-1 focus:ring-2 focus:ring-blue-400">
+                <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}"
+                      class="text-red-500 text-sm"></span>
+            </div>
+
+            <!-- Message d'erreur -->
+            <p th:if="${error}" class="text-red-500 text-sm mt-2" th:text="${error}"></p>
+
+            <!-- Bouton d'inscription -->
+            <button type="submit" class="w-full bg-blue-500 text-white p-2 rounded mt-4 hover:bg-blue-600">S'inscrire
+            </button>
+        </form>
+
+        <div class="mt-4 text-sm text-gray-600 text-center">
+            <p>Déjà un compte ? <a href="/login" class="text-blue-500 hover:underline">Connexion</a></p>
         </div>
-
-        <!-- Champ Prénom -->
-        <div class="mb-4">
-            <label for="firstname" class="block text-left text-gray-600">Prénom :</label>
-            <input type="text" id="firstname" th:field="*{firstname}" required
-                   class="w-full p-2 border border-gray-300 rounded mt-1 focus:ring-2 focus:ring-blue-400">
-            <span th:if="${#fields.hasErrors('firstname')}" th:errors="*{firstname}" class="text-red-500 text-sm"></span>
-        </div>
-
-        <!-- Champ Nom -->
-        <div class="mb-4">
-            <label for="lastname" class="block text-left text-gray-600">Nom :</label>
-            <input type="text" id="lastname" th:field="*{lastname}" required
-                   class="w-full p-2 border border-gray-300 rounded mt-1 focus:ring-2 focus:ring-blue-400">
-            <span th:if="${#fields.hasErrors('lastname')}" th:errors="*{lastname}" class="text-red-500 text-sm"></span>
-        </div>
-
-        <!-- Champ Email -->
-        <div class="mb-4">
-            <label for="email" class="block text-left text-gray-600">Email :</label>
-            <input type="email" id="email" th:field="*{email}" required
-                   class="w-full p-2 border border-gray-300 rounded mt-1 focus:ring-2 focus:ring-blue-400">
-            <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-red-500 text-sm"></span>
-        </div>
-
-        <!-- Champ Mot de passe -->
-        <div class="mb-4">
-            <label for="password" class="block text-left text-gray-600">Mot de passe :</label>
-            <input type="password" id="password" th:field="*{password}" required
-                   class="w-full p-2 border border-gray-300 rounded mt-1 focus:ring-2 focus:ring-blue-400">
-            <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-red-500 text-sm"></span>
-        </div>
-
-        <!-- Message d'erreur -->
-        <p th:if="${error}" class="text-red-500 text-sm mt-2" th:text="${error}"></p>
-
-        <!-- Bouton d'inscription -->
-        <button type="submit" class="w-full bg-blue-500 text-white p-2 rounded mt-4 hover:bg-blue-600">S'inscrire</button>
-    </form>
-
-    <div class="mt-4 text-sm text-gray-600 text-center">
-        <p>Déjà un compte ? <a href="/login" class="text-blue-500 hover:underline">Connexion</a></p>
     </div>
 </div>
-
 </body>
 </html>

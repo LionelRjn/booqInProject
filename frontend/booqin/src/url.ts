@@ -11,6 +11,7 @@ export const API_BORROWING_REQUESTS = `${API_URL}/borrowing-requests`;
 export const API_BORROWINGS = `${API_URL}/borrowings`;
 export const API_CREATE_INTENT = `${API_URL}/create-intent`;
 export const API_ADMIN_REMOVE_BOOK = (id: string) => `${API_URL}/admin/remove-book/${id}`
+export const API_SUBSCRIBE_BOOK = `${API_URL}/subscribeBook`;
 
 export const SPA_URL = "/spa";
 

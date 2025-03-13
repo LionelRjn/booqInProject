@@ -11,11 +11,11 @@ import fr.uge.booqin.repository.book.LoanRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import java.time.Instant;
 import java.util.HashSet;
@@ -90,9 +90,23 @@ public class UserService {
     /// An {@code Optional<User>} containing the user if found, otherwise empty.
     /// </returns>
     /// <exception cref="NullPointerException">Thrown if the username is null.</exception>
+    /**
+     * Finds a user by username.
+     *
+     * @param username The username to search for.
+     * @return An {@code Optional<User>} containing the user if found, otherwise empty.
+     * @throws NullPointerException if the username is null.
+     */
+    @Transactional
     public Optional<User> findByUsername(String username) {
         Objects.requireNonNull(username);
-        return userRepository.findByUsernameIgnoreCase(username);
+        return userRepository.findByUsername(username);
+    }
+
+    @Transactional
+    public Optional<User> findByUsernameWithCollection(String username) {
+        Objects.requireNonNull(username);
+        return userRepository.findByUsernameWithCollection(username);
     }
 
     /// <summary>
@@ -102,6 +116,14 @@ public class UserService {
     /// An {@code Optional<User>} containing the user if found, otherwise empty.
     /// </returns>
     /// <exception cref="NullPointerException">Thrown if the email is null.</exception>
+    /**
+     * Finds a user by email.
+     *
+     * @param email The email to search for.
+     * @return An {@code Optional<User>} containing the user if found, otherwise empty.
+     * @throws NullPointerException if the email is null.
+     */
+    @Transactional
     public Optional<User> findByMail(String email) {
         Objects.requireNonNull(email);
         return userRepository.findByEmail(email);
@@ -211,4 +233,9 @@ public class UserService {
         var user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("No user with username : " + username));
         return loanRepository.findAllByOwnerIdFetchBookAndBorrower(user.getId());
     }
+
+    public Optional<User> findById(long id) {
+        return userRepository.findById(id);
+    }
+
 }
