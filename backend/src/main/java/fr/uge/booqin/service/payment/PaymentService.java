@@ -3,43 +3,52 @@ package fr.uge.booqin.service.payment;
 import com.stripe.Stripe;
 import com.stripe.exception.StripeException;
 import com.stripe.model.PaymentIntent;
+import com.stripe.model.Refund;
 import com.stripe.param.PaymentIntentCreateParams;
-import fr.uge.booqin.hibernate.entity.collection.BookCollection;
-import fr.uge.booqin.model.search.Search;
-import fr.uge.booqin.repository.collection.CollectionRepository;
-import fr.uge.booqin.service.book.BookService;
+import com.stripe.param.RefundCreateParams;
+import fr.uge.booqin.service.cart.CartService;
 import jakarta.transaction.Transactional;
-import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-
 @Service
 public class PaymentService {
+    private static final int DELIVERY_AMOUNT = 6;
 
     private final String stripePrivateKey;
+    private final CartService cartService;
 
-    public PaymentService(@Value("${STRIPE_PRIVATE_KEY}") String stripePrivateKey) {
+    public PaymentService(@Value("${STRIPE_PRIVATE_KEY}") String stripePrivateKey, CartService cartService) {
         this.stripePrivateKey = stripePrivateKey;
+        this.cartService = cartService;
     }
 
-    public PaymentIntent createPaymentIntent() throws StripeException {
+    public PaymentIntent createPaymentIntent(String username) throws StripeException {
         Stripe.apiKey = stripePrivateKey;
+        long amount = cartService.getUserCart(username).getItems().size() * DELIVERY_AMOUNT * 100L;
         var params = PaymentIntentCreateParams.builder()
-                .setAmount(50L) // TODO Probably add Auth user to method so you can retrieve user Shopping Cart and with that compute the actual Amount user has to pay
+                .setAmount(amount)
                 .setCurrency("EUR")
                 .addPaymentMethodType("card")
                 .build();
         return PaymentIntent.create(params);
     }
 
-    public PaymentIntent retrievePaymentIntent(String paymentIntentId) throws StripeException {
+    @Transactional
+    public boolean attemptToConfirmPayment(String username, String paymentIntentId) throws StripeException {
         Stripe.apiKey = stripePrivateKey;
-        return PaymentIntent.retrieve(paymentIntentId);
+        var intent = PaymentIntent.retrieve(paymentIntentId);
+        if (intent == null || !intent.getStatus().equals("succeeded")) {
+            return false;
+        }
+        if (!cartService.validateUserCart(username)) {
+            RefundCreateParams refundCreateParams = RefundCreateParams.builder().setPaymentIntent(paymentIntentId).build();
+            Refund.create(refundCreateParams);
+            return false;
+        }
+
+        // TODO Cart validation succeeded => store in db that payment record
+        System.err.println("Payment confirmation successful");
+        return true;
     }
 }

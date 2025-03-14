@@ -19,7 +19,7 @@ import java.util.*;
 import java.util.stream.IntStream;
 
 @DataJpaTest
-@Import({BookService.class, BookServiceWithFailure.class, CategoryService.class, AuthorService.class, AuthorServiceWithFailure.class})
+@Import({BookService.class, BookServiceWithFailure.class, CategoryService.class, AuthorService.class, AuthorServiceWithFailure.class, LoanableBookService.class})
 //@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 public class BookServiceTest {
 

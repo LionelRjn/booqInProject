@@ -96,8 +96,8 @@ public class BookServiceWithFailure {
                     return persistedCategory;
                 }))
                 .collect(Collectors.toSet());
-        book.addCategories(categories);
         em.persist(book);
+        book.addCategories(categories);
         return book;
     }
 

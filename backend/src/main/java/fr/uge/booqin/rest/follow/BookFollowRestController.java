@@ -38,12 +38,9 @@ public class BookFollowRestController {
         var book = bookService.findById(bookId)
                 .orElseThrow(() -> new RuntimeException("Book not found"));
 
-        if (bookFollowService.isFollowing(user, book)) {
-            bookFollowService.unsubscribe(user, book);
+        if (bookFollowService.subscribeOrUnsubscribeToBook(user, bookId)) {
             return ResponseEntity.ok(Map.of("message", "Unsubscribed successfully"));
-        } else {
-            bookFollowService.subscribe(user, book);
-            return ResponseEntity.ok(Map.of("message", "Subscribed successfully"));
         }
+        return ResponseEntity.ok(Map.of("message", "Subscribed successfully"));
     }
 }

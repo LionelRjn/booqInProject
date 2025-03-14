@@ -127,6 +127,9 @@ public class Book {
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<BookFollow> followers = new ArrayList<>();
 
+    @OneToMany(mappedBy = "book", cascade = CascadeType.ALL)
+    private Set<LoanableBook> loanableBooks = new HashSet<>();
+
     @Version
     private Long version;
 
