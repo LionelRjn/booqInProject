@@ -2,7 +2,8 @@ export interface BookResponseDTO {
     book: {
         id: number;
         title: string;
-        isbn: string;
+        isbn10:string,
+        isbn13:string,
         publisher: string;
         publishedYear: number;
         pagesCount: number;

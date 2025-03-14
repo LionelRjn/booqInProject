@@ -42,7 +42,7 @@ public interface BookAPIAdapter {
             String author,
             @Size(max = MAX_PUBLISHER_LENGTH, message = "{bookInfos.publisher.length}")
             String publisher,
-            @Pattern(regexp = ISBN_PATTERN, message = "{isbn.pattern}")
+            @Pattern(regexp = "\\d{9}[0-9X]|\\d{13}|^$", message = "{isbn.pattern}")
             String isbn,
             @Positive
             int page) {

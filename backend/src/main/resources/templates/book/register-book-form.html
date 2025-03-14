@@ -48,7 +48,19 @@
                     <p th:if="${#fields.hasErrors('pagesCount')}" th:errors="*{pagesCount}" class="mt-2 text-sm text-red-600 dark:text-red-500">Pages count Error</p>
                 </div>
 
-                <div>
+                <div class="w-full">
+                    <label for="isbn10" th:text="#{book.form.isbn10}" class="block mb-2 text-sm font-medium">ISBN-10</label>
+                    <input id="isbn10" type="text" th:field="*{isbn10}" name="isbn" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                    <p th:if="${#fields.hasErrors('isbn10')}" th:errors="*{isbn10}" class="mt-2 text-sm text-red-600 dark:text-red-500">ISBN-10 Error</p>
+                </div>
+
+                <div class="w-full">
+                    <label for="isbn13" th:text="#{book.form.isbn13}" class="block mb-2 text-sm font-medium">ISBN-13</label>
+                    <input id="isbn13" type="text" th:field="*{isbn13}" name="isbn" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                    <p th:if="${#fields.hasErrors('isbn13')}" th:errors="*{isbn13}" class="mt-2 text-sm text-red-600 dark:text-red-500">ISBN-13 Error</p>
+                </div>
+
+                <div class="sm:col-span-2">
                     <label th:text="#{book.form.categories}" for="category-input" class="block mb-2 text-sm font-medium">Category</label>
                     <div class="flex items-center space-x-2">
                         <input type="text" id="category-input" th:placeholder="#{book.form.addCategory.placeHolder}" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
@@ -66,12 +78,6 @@
                     <p th:if="${#fields.hasErrors('categories')}" th:errors="*{categories}" class="mt-2 text-sm text-red-600 dark:text-red-500">Category Error</p>
                 </div>
 
-                <div>
-                    <label for="isbn" th:text="#{book.form.isbn}" class="block mb-2 text-sm font-medium">ISBN</label>
-                    <input id="isbn" type="text" th:field="*{isbn}" name="isbn" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
-                    <p th:if="${#fields.hasErrors('isbn')}" th:errors="*{isbn}" class="mt-2 text-sm text-red-600 dark:text-red-500">ISBN Error</p>
-                </div>
-
                 <div class="sm:col-span-2">
                     <label for="description" th:text="#{book.form.description}" class="block mb-2 text-sm font-medium">Description</label>
                     <textarea id="description" th:field="*{description}" name="description" rows="8" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" th:placeholder="#{book.form.description.placeholder}"></textarea>
@@ -85,7 +91,7 @@
                            focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 file:mr-4 file:py-2 file:px-4
                            file:rounded-l-lg file:border-0 file:text-sm file:font-medium
                            file:bg-gray-600 file:text-white hover:file:bg-gray-500">
-                    <div th:text="#{book.form.register.cover.resize}" id="cover_help" class="mt-1 text-sm text-gray-500 dark:text-gray-300">The image will be resized to 310x500</div>
+                    <div th:text="#{book.form.register.cover.resize}" id="cover_help" class="mt-1 text-sm text-gray-500">The image will be resized to 310x500</div>
                     <button id="remove-image-button" style="display:none;" type="button" th:text="#{book.form.register.cover.delete}" onclick="removeImage()" class="px-4 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-800 focus:outline-none focus:ring focus:ring-blue-200">Remove</button>
                     <p th:if="${#fields.hasErrors('cover')}" th:errors="*{cover}" class="mt-2 text-sm text-red-600 dark:text-red-500">Cover Error</p>
                     <p th:if="${fileSizeError}" th:text="${fileSizeError}" class="mt-2 text-sm text-red-600 dark:text-red-500"></p>

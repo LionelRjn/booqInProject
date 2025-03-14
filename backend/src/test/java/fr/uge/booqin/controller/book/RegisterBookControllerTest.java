@@ -27,7 +27,6 @@ import java.util.Set;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.hamcrest.Matchers.*;
 
@@ -64,7 +63,7 @@ public class RegisterBookControllerTest {
                         .param("title", "Spring Boot")
                         .param("author", "Craig Walls")
                         .param("publisher", "Manning")
-                        .param("isbn", "9781617292545")
+                        .param("isbn13", "9781617292545")
                         .param("page", "1"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("book/register-book-search"))
@@ -78,7 +77,7 @@ public class RegisterBookControllerTest {
                         .with(user("testUser").password("password"))
                         .param("title", "Spring Boot")
                         .param("page", "1")
-                        .param("isbn", "invalid_isbn"))
+                        .param("isbn13", "invalid_isbn"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("book/register-book-search"));
                 //.andExpect(model().attributeHasFieldErrors("criteria", "isbn"));
@@ -247,7 +246,7 @@ public class RegisterBookControllerTest {
                         .param("publishedYear", "2020")
                         .param("pagesCount", "300")
                         .param("categories", "Programming")
-                        .param("isbn", "9781617292545")
+                        .param("isbn13", "9781617292545")
                         .param("description", "A great book about Spring Boot"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("book/register-book-form"))
@@ -552,10 +551,10 @@ public class RegisterBookControllerTest {
                             .param("publishedYear", "2020")
                             .param("pagesCount", "300")
                             .param("categories", "Programming")
-                            .param("isbn", "1".repeat(i)))
+                            .param("isbn10", "1".repeat(i)))
                     .andExpect(status().isOk())
                     .andExpect(view().name("book/register-book-form"))
-                    .andExpect(model().attributeHasFieldErrors("bookInfos", "isbn"));
+                    .andExpect(model().attributeHasFieldErrors("bookInfos", "isbn10"));
         }
         for (var i = 11; i <= 12; i++) {
             mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
@@ -567,10 +566,10 @@ public class RegisterBookControllerTest {
                             .param("publishedYear", "2020")
                             .param("pagesCount", "300")
                             .param("categories", "Programming")
-                            .param("isbn", "1".repeat(i)))
+                            .param("isbn13", "1".repeat(i)))
                     .andExpect(status().isOk())
                     .andExpect(view().name("book/register-book-form"))
-                    .andExpect(model().attributeHasFieldErrors("bookInfos", "isbn"));
+                    .andExpect(model().attributeHasFieldErrors("bookInfos", "isbn13"));
         }
     }
 
@@ -594,7 +593,7 @@ public class RegisterBookControllerTest {
     @Test
     public void shouldRecognizeValidISBN10Format() throws Exception {
         var bookInfos = new BookInfos("Spring Boot", "Craig Walls", "Manning", 2020,
-                300, "0" + "1".repeat(8) + "X", null, null, Set.of("Programming"));
+                300, "0" + "1".repeat(8) + "X", null, null, null, Set.of("Programming"));
 
         var savedBook = new Book();
         savedBook.setId(1L);
@@ -618,7 +617,7 @@ public class RegisterBookControllerTest {
     @Test
     public void shouldRecognizeValidISBN13Format() throws Exception {
         var bookInfos = new BookInfos("Spring Boot", "Craig Walls", "Manning", 2020,
-                300, "1".repeat(13), null, null, Set.of("Programming"));
+                300, null, "1".repeat(13), null, null, Set.of("Programming"));
 
         var savedBook = new Book();
         savedBook.setId(1L);
@@ -642,7 +641,7 @@ public class RegisterBookControllerTest {
     @Test
     public void shouldRedirectWhenProvidingMinimumBookInfos() throws Exception {
         var bookInfos = new BookInfos("Spring Boot", "Craig Walls", "Manning", 2020,
-                300, null, null, null, Set.of("Programming"));
+                300, null, null, null, null, Set.of("Programming"));
 
         var savedBook = new Book();
         savedBook.setId(1L);
@@ -666,7 +665,7 @@ public class RegisterBookControllerTest {
     @Test
     public void shouldRedirectWhenBookIsRegistered() throws Exception {
         var bookInfos = new BookInfos("Spring Boot", "Craig Walls", "Manning", 2020,
-                300, "9781617292545", "A book", null, Set.of("Programming", "Spring", "Java"));
+                300, "1617292540", "9781617292545", "A book", null, Set.of("Programming", "Spring", "Java"));
 
         var savedBook = new Book();
         savedBook.setId(1L);
@@ -683,7 +682,8 @@ public class RegisterBookControllerTest {
                         .param("publishedYear", String.valueOf(bookInfos.publishedYear()))
                         .param("pagesCount", String.valueOf(bookInfos.pagesCount()))
                         .param("categories", bookInfos.categories().toArray(String[]::new))
-                        .param("isbn", bookInfos.isbn())
+                        .param("isbn10", bookInfos.isbn10())
+                        .param("isbn13", bookInfos.isbn13())
                         .param("description", bookInfos.description()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/books/1"));
@@ -692,7 +692,7 @@ public class RegisterBookControllerTest {
     @Test
     public void shouldReturnFormWithSimilarBookWhenBookExists() throws Exception {
         var bookInfos = new BookInfos("Spring Boot", "Craig Walls", "Manning", 2020,
-                300, "9781617292545", "A book", null, Set.of("Programming", "Spring", "Java"));
+                300, "1617292540", "9781617292545", "A book", null, Set.of("Programming", "Spring", "Java"));
 
         var existingBook = new Book();
         existingBook.setId(1L);
@@ -711,7 +711,8 @@ public class RegisterBookControllerTest {
                         .param("publishedYear", String.valueOf(bookInfos.publishedYear()))
                         .param("pagesCount", String.valueOf(bookInfos.pagesCount()))
                         .param("categories", bookInfos.categories().toArray(String[]::new))
-                        .param("isbn", bookInfos.isbn())
+                        .param("isbn10", bookInfos.isbn10())
+                        .param("isbn13", bookInfos.isbn13())
                         .param("description", bookInfos.description()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("book/register-book-form"))
@@ -730,7 +731,7 @@ public class RegisterBookControllerTest {
 
         var bookInfos = new BookInfos("a".repeat(Book.MAX_TITLE_LENGTH + 1), "a".repeat(Author.MAX_AUTHOR_NAME_LENGTH + 1),
                 "a".repeat(Book.MAX_PUBLISHER_LENGTH + 1), 1,
-                -1, "invalid", "a".repeat(Book.MAX_DESCRIPTION_LENGTH + 1), null, categories);
+                -1, "invalidISBN10", "invalidISBN13", "a".repeat(Book.MAX_DESCRIPTION_LENGTH + 1), null, categories);
 
 
         mockMvc.perform(multipart(REGISTER_BOOK_FORM_ROUTE)
@@ -742,12 +743,13 @@ public class RegisterBookControllerTest {
                         .param("publishedYear", String.valueOf(bookInfos.publishedYear()))
                         .param("pagesCount", String.valueOf(bookInfos.pagesCount()))
                         .param("categories", bookInfos.categories().toArray(String[]::new))
-                        .param("isbn", bookInfos.isbn())
+                        .param("isbn10", bookInfos.isbn10())
+                        .param("isbn13", bookInfos.isbn13())
                         .param("description", bookInfos.description()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("book/register-book-form"))
                 .andExpect(model().attributeHasFieldErrors(
-                "bookInfos", "title", "author", "publisher", "publishedYear", "pagesCount", "isbn", "description", "categories"
+                "bookInfos", "title", "author", "publisher", "publishedYear", "pagesCount", "isbn10", "isbn13", "description", "categories"
                 ))
                 .andExpect(model().attribute("bookInfos", Matchers.hasToString(bookInfos.toString())));
     }

@@ -2,9 +2,9 @@ package fr.uge.booqin.model.search;
 
 import fr.uge.booqin.hibernate.entity.book.Book;
 
-public record BookSearchDTO(Long id, String title, String isbn, byte[] cover) {
+public record BookSearchDTO(Long id, String title, String isbn10, String isbn13, byte[] cover) {
 
     public static BookSearchDTO from(Book book) {
-        return new BookSearchDTO(book.getId(), book.getTitle(), book.getIsbn(), book.getCover());
+        return new BookSearchDTO(book.getId(), book.getTitle(), book.getIsbn10(), book.getIsbn13(), book.getCover());
     }
 }

@@ -10,7 +10,8 @@ interface BookInfos {
   publisher: string;
   publishedYear: number | null;
   pagesCount: number | null;
-  isbn: string;
+  isbn10: string;
+  isbn13: string;
   description: string;
   cover: string | null;
   categories: string[];
@@ -22,7 +23,8 @@ const book = reactive<BookInfos>({
   publisher: "",
   publishedYear: null,
   pagesCount: null,
-  isbn: "",
+  isbn10: "",
+  isbn13: "",
   description: "",
   cover: null,
   categories: [],
@@ -155,6 +157,18 @@ const submitForm = async () => {
           </div>
 
           <div>
+            <label for="isbn10" class="block mb-2 text-sm font-medium">{{ $t('book.form.isbn10') }}</label>
+            <input v-model="book.isbn10" id="isbn10" type="text" name="isbn10" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+            <p v-if="errors.isbn10" class="mt-2 text-sm text-red-600 dark:text-red-500">{{ errors.isbn10 }}</p>
+          </div>
+
+          <div>
+            <label for="isbn" class="block mb-2 text-sm font-medium">{{ $t('book.form.isbn13') }}</label>
+            <input v-model="book.isbn13" id="isbn" type="text" name="isbn" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+            <p v-if="errors.isbn13" class="mt-2 text-sm text-red-600 dark:text-red-500">{{ errors.isbn13 }}</p>
+          </div>
+
+          <div class="sm:col-span-2">
             <label class="block mb-2 text-sm font-medium">{{ $t('book.form.categories') }}</label>
             <div class="flex items-center space-x-2">
               <input v-model="newCategory" :placeholder="$t('book.form.addCategory.placeHolder')" type="text" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"/>
@@ -167,12 +181,6 @@ const submitForm = async () => {
               <button type="button" @click="removeCategory(category)" class="text-red-600">&times;</button>
             </div>
             <p v-if="errors.categories" class="mt-2 text-sm text-red-600 dark:text-red-500">{{ errors.categories }}</p>
-          </div>
-
-          <div>
-            <label for="isbn" class="block mb-2 text-sm font-medium">{{ $t('book.form.isbn') }}</label>
-            <input v-model="book.isbn" id="isbn" type="text" name="isbn" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
-            <p v-if="errors.isbn" class="mt-2 text-sm text-red-600 dark:text-red-500">{{ errors.isbn }}</p>
           </div>
 
           <div class="sm:col-span-2">

@@ -49,7 +49,7 @@ public class BookControllerTest {
         var cover = "super-image".getBytes();
         var categories = Set.of(new Category(fakerBook.genre() + "1"), new Category(fakerBook.genre() + "2"), new Category(fakerBook.genre() + "3"));
 
-        var book = new Book(title, author, description, null, publisher, 2013, 100, cover);
+        var book = new Book(title, author, description, null, null, publisher, 2013, 100, cover);
         book.addCategories(categories);
         book.setId(1L);
         return book;

@@ -86,8 +86,8 @@ public class BookServiceWithFailure {
             em.persist(collection);
             return author;
         });
-        var book = new Book(bookInfos.title(), persistedAuthor, bookInfos.description(), bookInfos.isbn(),
-                bookInfos.publisher(), bookInfos.publishedYear(), bookInfos.pagesCount(),
+        var book = new Book(bookInfos.title(), persistedAuthor, bookInfos.description(), bookInfos.isbn10(),
+                bookInfos.isbn13(), bookInfos.publisher(), bookInfos.publishedYear(), bookInfos.pagesCount(),
                 bookInfos.cover());
         em.persist(book);
         var categories = bookInfos.categories().stream()

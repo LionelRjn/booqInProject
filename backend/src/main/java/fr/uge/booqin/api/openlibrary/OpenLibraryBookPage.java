@@ -37,14 +37,15 @@ class OpenLibraryBookPage {
 
     }
 
-    static String retrieveISBN(BookPageInfos bookPageInfos) {
-        if (bookPageInfos.isbn13 != null && !bookPageInfos.isbn13.isEmpty()) {
-            return bookPageInfos.isbn13.get(0);
-        }
+    static String[] retrieveISBN(BookPageInfos bookPageInfos) {
+        var isbn = new String[2];
         if (bookPageInfos.isbn10 != null && !bookPageInfos.isbn10.isEmpty()) {
-            return bookPageInfos.isbn10.get(0);
+            isbn[0] = bookPageInfos.isbn10.get(0);
         }
-        return null;
+        if (bookPageInfos.isbn13 != null && !bookPageInfos.isbn13.isEmpty()) {
+            isbn[1] = bookPageInfos.isbn13.get(0);
+        }
+        return isbn;
     }
 
     static String retrievePublisher(BookPageInfos bookPageInfos) {

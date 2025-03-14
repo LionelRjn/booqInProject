@@ -47,6 +47,7 @@ public class BookServiceTest {
                 "Manning",
                 2020,
                 300,
+                null,
                 "9781617292545",
                 "A great book about Spring Boot",
                 null,
@@ -67,6 +68,7 @@ public class BookServiceTest {
                 fakerBook.publisher() + suffix,
                 random.nextInt(Book.MIN_PUBLISHED_YEAR, Book.MAX_PUBLISHED_YEAR + 1),
                 random.nextInt(1, Book.MAX_PAGES_COUNT + 1),
+                null,
                 null,
                 null,
                 null,
@@ -159,6 +161,7 @@ public class BookServiceTest {
                         null,
                         null,
                         null,
+                        null,
                         Set.of(category)
                 );
                 bookService.registerBook(book);
@@ -187,6 +190,7 @@ public class BookServiceTest {
                 "Manning",
                 2016,
                 264,
+                null,
                 "9781617292545",
                 null,
                 null,
@@ -219,7 +223,8 @@ public class BookServiceTest {
         bookService.registerBook(bookInfos);
         var foundBook = bookService.findByInfos(bookInfos);
         Assertions.assertTrue(foundBook.isPresent());
-        Assertions.assertEquals(bookInfos.isbn(), foundBook.get().getIsbn());
+        Assertions.assertEquals(bookInfos.isbn10(), foundBook.get().getIsbn10());
+        Assertions.assertEquals(bookInfos.isbn13(), foundBook.get().getIsbn13());
     }
 
     @Test
@@ -232,7 +237,8 @@ public class BookServiceTest {
                 "Manning",
                 2020,
                 300,
-                null, // ISBN absent
+                null, // ISBN10
+                null, // ISBN13 absent
                 null,
                 null,
                 Set.of()
@@ -250,6 +256,7 @@ public class BookServiceTest {
                 "Unknown Publisher",
                 1234,
                 300,
+                null,
                 null,
                 null,
                 null,

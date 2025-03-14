@@ -67,7 +67,7 @@ public class BookController {
     public String getBook(@PathVariable long id, Principal principal, Model model) {
         var book = bookService.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "book.get.notFound"));
         if (book.getCover() != null) {
-            model.addAttribute("coverImage", book.getCoverImage());
+            model.addAttribute("coverImage", book.getCoverImageAsBase64());
         }
         model.addAttribute("book", book);
         model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(book.getAuthor().getName()).orElseThrow());

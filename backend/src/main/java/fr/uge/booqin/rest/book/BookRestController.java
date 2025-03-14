@@ -72,7 +72,7 @@ public class BookRestController {
 
         String coverImage = null;
         if (book.getCover() != null) {
-            coverImage = book.getCoverImage();
+            coverImage = book.getCoverImageAsBase64();
         }
 
         boolean isFollowing = false;

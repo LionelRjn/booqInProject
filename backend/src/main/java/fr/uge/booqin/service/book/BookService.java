@@ -65,8 +65,8 @@ public class BookService {
     /// /// @throws NullPointerException If `bookInfos` is null.
     public Optional<Book> findByInfos(BookInfos bookInfos) {
         Objects.requireNonNull(bookInfos);
-        if (StringUtils.hasText(bookInfos.isbn())) {
-            var bookOpt = bookRepository.findByIsbn(bookInfos.isbn());
+        if (StringUtils.hasText(bookInfos.isbn10()) || StringUtils.hasText(bookInfos.isbn13())) {
+            var bookOpt = bookRepository.findByIsbn(bookInfos.isbn10(), bookInfos.isbn13());
             // If false, maybe the similar book don't have an isbn
             if (bookOpt.isPresent()) {
                 return bookOpt;

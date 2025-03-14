@@ -147,23 +147,26 @@ const deleteBook = async (id: number) => {
         <div class="md:w-2/3 p-6">
           <h1 class="text-2xl font-bold mb-2">{{ bookResponse.book.title }}</h1>
           <p class="text-gray-700 text-sm mb-1">
-            <strong>Auteur :</strong> {{ bookResponse.book.author.name }}
+            <strong>{{ $t('book.form.authorName') }} :</strong> {{ bookResponse.book.author.name }}
           </p>
           <p class="text-gray-700 text-sm mb-1">
-            <strong>ISBN :</strong> {{ bookResponse.book.isbn }}
+            <strong>{{ $t('book.form.isbn10') }} :</strong> {{ bookResponse.book.isbn10 }}
           </p>
           <p class="text-gray-700 text-sm mb-1">
-            <strong>Éditeur :</strong> {{ bookResponse.book.publisher }}
+            <strong>{{ $t('book.form.isbn13') }} :</strong> {{ bookResponse.book.isbn13 }}
+          </p>
+          <p class="text-gray-700 text-sm mb-1">
+            <strong>{{ $t('book.form.publisher') }} :</strong> {{ bookResponse.book.publisher }}
           </p>
           <p class="text-gray-700 text-sm mb-3">
-            <strong>Année de publication :</strong> {{ bookResponse.book.publishedYear }}
+            <strong>{{ $t('book.form.publishedYear') }} :</strong> {{ bookResponse.book.publishedYear }}
           </p>
           <p class="text-gray-700 text-sm mb-3">
-            <strong>Nombre de pages :</strong> {{ bookResponse.book.pagesCount }}
+            <strong>{{ $t('book.form.pagesCount') }} :</strong> {{ bookResponse.book.pagesCount }}
           </p>
 
           <div class="mb-4">
-            <strong class="text-gray-800">Catégories :</strong>
+            <strong class="text-gray-800">{{ $t('book.form.categories') }}</strong>
             <div class="flex flex-wrap gap-2 mt-1">
               <span
                   v-for="category in bookResponse.book.categories"
@@ -176,7 +179,7 @@ const deleteBook = async (id: number) => {
           </div>
 
           <p class="text-gray-600 text-sm">
-            <strong>Description :</strong>
+            <strong>{{ $t('book.form.description') }}</strong>
           </p>
           <p class="text-gray-700 text-sm mt-1">{{ bookResponse.book.description }}</p>
         </div>

@@ -46,7 +46,8 @@ public class RandomBookRegister {
                 .publisher(bookInfos.publisher())
                 .publishedYear(bookInfos.publishedYear())
                 .pagesCount(bookInfos.pagesCount())
-                .isbn(bookInfos.isbn())
+                .isbn10(bookInfos.isbn10())
+                .isbn13(bookInfos.isbn13())
                 .description(bookInfos.description())
                 .cover(bookInfos.cover())
                 .categories(bookInfos.categories())
@@ -87,7 +88,8 @@ public class RandomBookRegister {
         private String publisher;
         private Integer publishedYear;
         private Integer pagesCount;
-        private String isbn;
+        private String isbn10;
+        private String isbn13;
         private String description;
         private byte[] cover;
         private Set<String> categories;
@@ -117,8 +119,13 @@ public class RandomBookRegister {
             return this;
         }
 
-        private BookInfosSanitizer isbn(String isbn) {
-            this.isbn = isbn;
+        private BookInfosSanitizer isbn10(String isbn10) {
+            this.isbn10 = isbn10;
+            return this;
+        }
+
+        private BookInfosSanitizer isbn13(String isbn13) {
+            this.isbn13 = isbn13;
             return this;
         }
 
@@ -153,7 +160,7 @@ public class RandomBookRegister {
         }
 
         private BookInfos sanitize() {
-            return new BookInfos(title, author, publisher, publishedYear, pagesCount, isbn, description, cover, categories);
+            return new BookInfos(title, author, publisher, publishedYear, pagesCount, isbn10, isbn13, description, cover, categories);
         }
 
         private static BookInfosSanitizer with() {

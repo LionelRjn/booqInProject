@@ -51,10 +51,12 @@ public class OpenLibraryAPI implements BookAPIAdapter {
         var publishedYear = bookPageInfos.publishedYear();
         var pagesCount = bookPageInfos.pagesCount();
         var isbn = OpenLibraryBookPage.retrieveISBN(bookPageInfos);
+        var isbn10 = isbn[0];
+        var isbn13 = isbn[1];
         var description = worksInfos.description();
         var cover = OpenLibraryBookPage.retrieveCover(webClient, bookPageInfos);
         var categories = RetrieverUtils.retrieveCategories(worksInfos.categories());
-        return new BookInfos(title, author, publisher, publishedYear, pagesCount, isbn, description, cover, categories);
+        return new BookInfos(title, author, publisher, publishedYear, pagesCount, isbn10, isbn13, description, cover, categories);
     }
 
     private BookInfos retrieveBookInfos(List<String> authors, String bookEditionPageKey, String worksKey) {
@@ -70,7 +72,7 @@ public class OpenLibraryAPI implements BookAPIAdapter {
         var title = doc.title;
         var author = RetrieverUtils.retrieveAuthor(doc.authors).orElseThrow();
         LOGGER.warn("Creating partial book infos title={} author={}", title, author);
-        return new BookInfos(title, author, null, null, null, null, null, null, Set.of());
+        return new BookInfos(title, author, null, null, null, null, null, null, null, Set.of());
     }
 
     private SearchResult retrieveSearchResult(SearchQueryInfo queryInfo) {
