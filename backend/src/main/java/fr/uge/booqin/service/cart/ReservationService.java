@@ -34,41 +34,12 @@ public class ReservationService {
     /// Creates a reservation for a book identified by its ID. This method ensures that the book is not already reserved
     /// and selects the most suitable loanable book based on the owner's borrowing history.
     /// </summary>
-    /// <returns>
-    /// The created `Reservation` object.
-    /// </returns>
     /// <exception cref="IllegalArgumentException">Thrown if no loanable books are available for the specified book.</exception>
-    /// <exception cref="BookNotFoundException">Thrown if no book is found with the provided ID.</exception>
     @Transactional
     public Reservation createReservationForBook(Long bookId, User user) {
-        var loanableBooks = loanableBookService.retrieveAllAvailableLoanableBooks(bookId);
-        var chosenLoanableBook = computeLoanableBookSelection(loanableBooks);
+        var chosenLoanableBook = loanableBookService.findBestLoanableBookCandidate(bookId).orElseThrow(() -> new IllegalArgumentException("Book not for loan at the moment"));
         var reservation = new Reservation(chosenLoanableBook, user);
         return reservationRepository.save(reservation);
-    }
-
-    /// <summary>
-    /// Computes the most suitable loanable book from a list of available loanable books.
-    /// The selection is based on the owner's borrowing history, prioritizing owners with a higher count of borrowed books.
-    /// </summary>
-    /// <returns>
-    /// The selected `LoanableBook` object.
-    /// </returns>
-    /// <exception cref="IllegalArgumentException">Thrown if the list of loanable books is empty.</exception>
-    private LoanableBook computeLoanableBookSelection(List<LoanableBook> loanableBooks) {
-        if (loanableBooks.isEmpty()) {
-            throw new IllegalArgumentException("Book not for loan at the moment");
-        }
-        var chosenLoanableBook = loanableBooks.get(0); // Valid since checked set size prior to this
-        var chosenOwnerBookBorrowedCount = loanRepository.findAllByBorrowerIdFetchBookAndOwner(chosenLoanableBook.getOwner().getId()).size();
-        for (var loanableBook : loanableBooks) {
-            var ownerBookBorrowedCount = loanRepository.findAllByBorrowerIdFetchBookAndOwner(loanableBook.getOwner().getId()).size();
-            if (ownerBookBorrowedCount > chosenOwnerBookBorrowedCount) {
-                chosenOwnerBookBorrowedCount = ownerBookBorrowedCount;
-                chosenLoanableBook = loanableBook;
-            }
-        }
-        return chosenLoanableBook;
     }
 
     /// <summary>

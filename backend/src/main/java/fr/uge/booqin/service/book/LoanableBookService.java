@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor()
@@ -20,6 +21,7 @@ public class LoanableBookService {
 
     private final LoanableBookRepository loanableBookRepository;
     private final ReservationRepository reservationRepository;
+    private final LoanRepository loanRepository;
 
     @Transactional
     public List<LoanableBook> retrieveAllAvailableLoanableBooks(Long bookId) {
@@ -30,4 +32,44 @@ public class LoanableBookService {
                             res.get().getExpiresAt().isBefore(LocalDateTime.now())); // If so reservation collection will take place in few time and delete it so counts it as empty !
                 }).toList();
     }
+
+    /// <summary>
+    /// Selects the best Loanable Book from the provided list based on the owner's borrowing history.
+    /// The owner with the highest number of borrowed books is prioritized to ensure fairness and encourage participation.
+    /// </summary>
+    /// <param name="loanableBooks">The list of Loanable Books to evaluate.</param>
+    /// <returns>The Loanable Book whose owner has the highest number of borrowed books.</returns>
+    /// <exception cref="IllegalArgumentException">Thrown if the input list is empty or invalid.</exception>
+    private LoanableBook selectLoanableBookByOwnerBorrowingHistory(List<LoanableBook> loanableBooks) {
+        if (loanableBooks.isEmpty()) {
+            return null;
+        }
+        // Initialize with the first book as the default candidate
+        var chosenLoanableBook = loanableBooks.get(0); // Valid since the list size is checked prior to this
+        var chosenOwnerBookBorrowedCount = loanRepository.findAllByBorrowerIdFetchBookAndOwner(chosenLoanableBook.getOwner().getId()).size();
+
+        for (var loanableBook : loanableBooks) {
+            var ownerBookBorrowedCount = loanRepository.findAllByBorrowerIdFetchBookAndOwner(loanableBook.getOwner().getId()).size();
+            if (ownerBookBorrowedCount > chosenOwnerBookBorrowedCount) {
+                chosenOwnerBookBorrowedCount = ownerBookBorrowedCount;
+                chosenLoanableBook = loanableBook;
+            }
+        }
+
+        return chosenLoanableBook;
+    }
+
+    /// <summary>
+    /// Finds the best Loanable Book candidate for the specified Book based on the owner's borrowing history.
+    /// The selection prioritizes owners who have borrowed more books, ensuring fairness and encouraging participation.
+    /// </summary>
+    /// <param name="bookId">The ID of the book for which a loanable candidate is being searched.</param>
+    /// <returns>An Optional containing the best Loanable Book candidate, or empty if no candidates are available.</returns>
+    @Transactional
+    public Optional<LoanableBook> findBestLoanableBookCandidate(Long bookId) {
+        var loanableBooks = retrieveAllAvailableLoanableBooks(bookId);
+        return Optional.ofNullable(selectLoanableBookByOwnerBorrowingHistory(loanableBooks));
+    }
+
+
 }

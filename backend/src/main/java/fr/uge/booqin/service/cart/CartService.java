@@ -3,17 +3,17 @@ package fr.uge.booqin.service.cart;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.cart.Cart;
 import fr.uge.booqin.hibernate.entity.user.User;
-import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.cart.CartRepository;
-import fr.uge.booqin.repository.cart.ReservationRepository;
 import fr.uge.booqin.repository.user.UserRepository;
-import fr.uge.booqin.rest.book.BookNotFoundException;
+import fr.uge.booqin.service.book.LoanableBookService;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.ArrayList;
 import java.util.Objects;
 
 /// <summary>
@@ -27,6 +27,7 @@ public class CartService {
     private final ReservationService reservationService;
     private final UserRepository userRepository;
     private final LoanableBookRepository loanableBookRepository;
+    private final LoanableBookService loanableBookService;
 
     /// <summary>
     /// Adds a book to the cart of a specific user. If the cart does not exist, it creates a new one.
@@ -100,12 +101,32 @@ public class CartService {
     public boolean validateUserCart(String username) {
         Objects.requireNonNull(username);
         var cart = getUserCart(username);
+        var validatedItems = validateCartItems(cart);
+        if (validatedItems.size() < cart.getItems().size()) {
+            return false;
+        }
+        markItemsAsShipping(validatedItems);
+        clearUserCart(username);
+        return true;
+    }
+
+    private void markItemsAsShipping(List<LoanableBook> validatedItems) {
+        for (LoanableBook loanableBook : validatedItems) {
+            loanableBook.setStatus(LoanableBook.Status.SHIPPING);
+            loanableBookRepository.save(loanableBook);
+        }
+    }
+
+    private List<LoanableBook> validateCartItems(Cart cart) {
+        var validatedItems = new ArrayList<LoanableBook>();
         for (var item : cart.getItems()) {
             if (!validateCartItem(item, cart.getOwner())) {
-                return false;
+                loanableBookService.findBestLoanableBookCandidate(item.getBook().getId()).ifPresent(validatedItems::add);
+            } else {
+                validatedItems.add(item);
             }
         }
-        return true;
+        return validatedItems;
     }
 
     private boolean validateCartItem(LoanableBook item, User user) {

@@ -47,9 +47,8 @@ public class PaymentService {
                 Refund.create(refundCreateParams);
                 return false;
             }
-            // TODO Payment confirmed and succeeded so clear user cart and store in db of that payment record and perform actions on books to mark them as loaned etc...
+            // TODO Cart validation succeeded => store in db that payment record
             System.err.println("Payment confirmation successful");
-            cartService.clearUserCart(username);
             return true;
         }
         return false;
