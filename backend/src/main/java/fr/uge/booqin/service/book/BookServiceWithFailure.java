@@ -89,11 +89,15 @@ public class BookServiceWithFailure {
         var book = new Book(bookInfos.title(), persistedAuthor, bookInfos.description(), bookInfos.isbn10(),
                 bookInfos.isbn13(), bookInfos.publisher(), bookInfos.publishedYear(), bookInfos.pagesCount(),
                 bookInfos.cover());
-        em.persist(book);
         var categories = bookInfos.categories().stream()
-                .map(category -> categoryService.findByNameIgnoreCase(category).orElseGet(() -> new Category(category)))
+                .map(category -> categoryService.findByNameIgnoreCase(category).orElseGet(() -> {
+                    var persistedCategory = new Category(category);
+                    em.persist(persistedCategory);
+                    return persistedCategory;
+                }))
                 .collect(Collectors.toSet());
         book.addCategories(categories);
+        em.persist(book);
         return book;
     }
 
