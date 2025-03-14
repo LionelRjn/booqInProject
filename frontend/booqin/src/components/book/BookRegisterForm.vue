@@ -163,8 +163,8 @@ const submitForm = async () => {
           </div>
 
           <div>
-            <label for="isbn" class="block mb-2 text-sm font-medium">{{ $t('book.form.isbn13') }}</label>
-            <input v-model="book.isbn13" id="isbn" type="text" name="isbn" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+            <label for="isbn13" class="block mb-2 text-sm font-medium">{{ $t('book.form.isbn13') }}</label>
+            <input v-model="book.isbn13" id="isbn" type="text" name="isbn13" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
             <p v-if="errors.isbn13" class="mt-2 text-sm text-red-600 dark:text-red-500">{{ errors.isbn13 }}</p>
           </div>
 

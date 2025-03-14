@@ -76,10 +76,10 @@ public class Book {
     /// The maximum number of categories a book can have.
     public static final int MAX_CATEGORY_NUMBER = 20;
 
-    /// The pattern corresponding to an ISBN-10 nothing
+    /// The pattern corresponding to an ISBN-10 or nothing
     public static final String ISBN10_PATTERN = "\\d{9}[0-9X]|^$";
 
-    /// The pattern corresponding to an ISBN-13 nothing
+    /// The pattern corresponding to an ISBN-13 or nothing
     public static final String ISBN13_PATTERN = "\\d{13}|^$";
 
     @Id
@@ -93,10 +93,10 @@ public class Book {
     private Author author;
 
     @Column(length = 10)
-    private String isbn10; // contains numbers possibly '0' in front and 'X' at the end
+    private String isbn10; // contains 10 digits possibly '0' in front and 'X' at the end
 
     @Column(length = 13)
-    private String isbn13; // contains only numbers
+    private String isbn13; // contains only 13 digits
 
     @Column(length = MAX_DESCRIPTION_LENGTH)
     private String description;
@@ -164,7 +164,7 @@ public class Book {
     ///
     /// @return A `String` representing the Base64-encoded cover image if a cover exists,
     ///         otherwise `null`.
-    public String getCoverImageAsBase64(){
+    public String getCoverImageAsBase64() {
         return cover != null ? "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(cover) : null;
     }
 
