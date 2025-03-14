@@ -38,19 +38,17 @@ public class PaymentService {
     public boolean attemptToConfirmPayment(String username, String paymentIntentId) throws StripeException {
         Stripe.apiKey = stripePrivateKey;
         var intent = PaymentIntent.retrieve(paymentIntentId);
-        if (intent == null) {
+        if (intent == null || !intent.getStatus().equals("succeeded")) {
             return false;
         }
-        if (intent.getStatus().equals("succeeded")) {
-            if (!cartService.validateUserCart(username)) {
-                RefundCreateParams refundCreateParams = RefundCreateParams.builder().setPaymentIntent(paymentIntentId).build();
-                Refund.create(refundCreateParams);
-                return false;
-            }
-            // TODO Cart validation succeeded => store in db that payment record
-            System.err.println("Payment confirmation successful");
-            return true;
+        if (!cartService.validateUserCart(username)) {
+            RefundCreateParams refundCreateParams = RefundCreateParams.builder().setPaymentIntent(paymentIntentId).build();
+            Refund.create(refundCreateParams);
+            return false;
         }
-        return false;
+
+        // TODO Cart validation succeeded => store in db that payment record
+        System.err.println("Payment confirmation successful");
+        return true;
     }
 }

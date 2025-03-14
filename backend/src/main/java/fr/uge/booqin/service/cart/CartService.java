@@ -1,8 +1,10 @@
 package fr.uge.booqin.service.cart;
 
+import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.cart.Cart;
 import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.repository.book.LoanRepository;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.cart.CartRepository;
 import fr.uge.booqin.repository.user.UserRepository;
@@ -12,6 +14,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Objects;
@@ -28,6 +31,7 @@ public class CartService {
     private final UserRepository userRepository;
     private final LoanableBookRepository loanableBookRepository;
     private final LoanableBookService loanableBookService;
+    private final LoanRepository loanRepository;
 
     /// <summary>
     /// Adds a book to the cart of a specific user. If the cart does not exist, it creates a new one.
@@ -102,19 +106,30 @@ public class CartService {
         Objects.requireNonNull(username);
         var cart = getUserCart(username);
         var validatedItems = validateCartItems(cart);
-        if (validatedItems.size() < cart.getItems().size()) {
+        if (validatedItems.size() != cart.getItems().size()) {
+            clearUserCart(username); // couldn't validate cart so clear it so user doesn't have to manually delete cart items
             return false;
         }
-        markItemsAsShipping(validatedItems);
+        markItemsAsShippingAndRegisterLoan(cart.getOwner(), validatedItems);
         clearUserCart(username);
         return true;
     }
 
-    private void markItemsAsShipping(List<LoanableBook> validatedItems) {
+    private void markItemsAsShippingAndRegisterLoan(User user, List<LoanableBook> validatedItems) {
         for (LoanableBook loanableBook : validatedItems) {
-            loanableBook.setStatus(LoanableBook.Status.SHIPPING);
-            loanableBookRepository.save(loanableBook);
+            markItemAsShipping(loanableBook);
+            registerItemLoan(user, loanableBook);
         }
+    }
+
+    private void registerItemLoan(User user, LoanableBook loanableBook) {
+        var itemLoan = new Loan(loanableBook.getOwner(), user, loanableBook.getBook(), LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD);
+        loanRepository.save(itemLoan);
+    }
+
+    private void markItemAsShipping(LoanableBook loanableBook) {
+        loanableBook.setStatus(LoanableBook.Status.SHIPPING);
+        loanableBookRepository.save(loanableBook);
     }
 
     private List<LoanableBook> validateCartItems(Cart cart) {
