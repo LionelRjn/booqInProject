@@ -6,20 +6,25 @@
         </p>
         <p th:text="${reply.content}"></p>
 
-        <!-- Bouton "n réponses" pour les sous-commentaires -->
-        <button class="text-blue-500 text-sm"
-                th:if="${#lists.size(reply.replies) > 0}"
-                th:data-comment-id="${reply.id}"
-                th:text="${#lists.size(reply.replies) + ' réponses'}"
-                onclick="toggleReplies(this)">
-        </button>
+        <div class="flex items-center space-x-2">
+            <!-- Boutons de vote -->
+            <button class="text-green-500 flex items-center"
+                    th:data-comment-id="${reply.id}"
+                    onclick="voteComment(this, 'UPVOTE')">
+                👍 <span th:id="'upvotes-' + ${reply.id}" th:text="${reply.upvotes}">0</span>
+            </button>
 
-        <div class="ml-6 hidden" th:id="'replies-' + ${reply.id}"></div>
+            <button class="text-red-500 flex items-center"
+                    th:data-comment-id="${reply.id}"
+                    onclick="voteComment(this, 'DOWNVOTE')">
+                👎 <span th:id="'downvotes-' + ${reply.id}" th:text="${reply.downvotes}">0</span>
+            </button>
 
-        <!-- Bouton "Répondre" -->
-        <button class="text-sm text-gray-500" onclick="showReplyForm(this)" th:data-comment-id="${reply.id}">
-            Répondre
-        </button>
+            <!-- Bouton "Répondre" -->
+            <button class="text-sm text-gray-500" onclick="showReplyForm(this)" th:data-comment-id="${reply.id}">
+                Répondre
+            </button>
+        </div>
 
         <!-- Formulaire de réponse caché sous chaque sous-commentaire -->
         <div class="hidden mt-2" th:id="'reply-form-' + ${reply.id}">
@@ -31,5 +36,15 @@
             </form>
         </div>
 
+        <!-- Bouton "n réponses" pour les sous-commentaires -->
+        <button class="text-blue-500 text-sm"
+                th:if="${#lists.size(reply.replies) > 0}"
+                th:data-comment-id="${reply.id}"
+                th:text="${#lists.size(reply.replies) + ' réponses'}"
+                onclick="toggleReplies(this)">
+        </button>
+
+        <div class="ml-6 hidden" th:id="'replies-' + ${reply.id}"></div>
     </div>
+    <script type="text/javascript" th:src="@{/js/vote.js}"></script>
 </div>

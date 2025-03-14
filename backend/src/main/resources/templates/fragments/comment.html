@@ -5,8 +5,8 @@
     </p>
     <p th:text="${comment.content}"></p>
 
-    <!-- Boutons de vote -->
     <div class="flex items-center space-x-2">
+        <!-- Boutons de vote -->
         <button class="text-green-500 flex items-center"
                 th:data-comment-id="${comment.id}"
                 onclick="voteComment(this, 'UPVOTE')">
@@ -18,6 +18,21 @@
                 onclick="voteComment(this, 'DOWNVOTE')">
             👎 <span th:id="'downvotes-' + ${comment.id}" th:text="${comment.downvotes}">0</span>
         </button>
+
+        <!-- Bouton "Répondre" -->
+        <button class="text-sm text-gray-500" onclick="showReplyForm(this)" th:data-comment-id="${comment.id}">
+            Répondre
+        </button>
+    </div>
+
+    <!-- Formulaire de réponse caché -->
+    <div class="hidden mt-2" th:id="'reply-form-' + ${comment.id}">
+        <form th:action="@{/books/{bookId}/comment(bookId=${book.id})}" method="post">
+            <input type="hidden" name="parentCommentId" th:value="${comment.id}">
+            <textarea name="content" class="border p-2 w-full rounded" placeholder="Écrire une réponse..."></textarea>
+            <button type="submit" class="bg-blue-500 text-white px-4 py-1 mt-2 rounded">Envoyer</button>
+            <button type="button" class="text-gray-500 px-2" onclick="hideReplyForm(this)">Annuler</button>
+        </form>
     </div>
 
     <!-- Bouton "n réponses" -->
@@ -30,46 +45,5 @@
 
     <div class="ml-6 hidden" th:id="'replies-' + ${comment.id}"></div>
 
-    <!-- Bouton "Répondre" -->
-    <button class="text-sm text-gray-500" onclick="showReplyForm(this)" th:data-comment-id="${comment.id}">
-        Répondre
-    </button>
-
-    <!-- Formulaire de réponse caché -->
-    <div class="hidden mt-2" th:id="'reply-form-' + ${comment.id}">
-        <form th:action="@{/books/{bookId}/comment(bookId=${book.id})}" method="post">
-            <input type="hidden" name="parentCommentId" th:value="${comment.id}">
-            <textarea name="content" class="border p-2 w-full rounded" placeholder="Écrire une réponse..."></textarea>
-            <button type="submit" class="bg-blue-500 text-white px-4 py-1 mt-2 rounded">Envoyer</button>
-            <button type="button" class="text-gray-500 px-2" onclick="hideReplyForm(this)">Annuler</button>
-        </form>
-    </div>
-
-    <script>
-        function voteComment(button, voteType) {
-            let commentId = button.getAttribute("data-comment-id");
-
-            fetch(`/voteBookComment/${commentId}?voteType=${voteType}`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded"
-                }
-            })
-            .then(response => {
-                if (response.status === 401) {
-                    window.location.href = "/login"; // redirige vers login si user non authentifié
-                } else {
-                    return response.json();
-                }
-            })
-            .then(data => {
-                if (data) {
-                    document.getElementById(`upvotes-${commentId}`).textContent = data.upvotes;
-                    document.getElementById(`downvotes-${commentId}`).textContent = data.downvotes;
-                }
-            })
-            .catch(error => console.error("Erreur:", error));
-        }
-    </script>
-
+    <script type="text/javascript" th:src="@{/js/vote.js}"></script>
 </div>

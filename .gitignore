@@ -4,6 +4,7 @@ target/
 !**/src/test/**/target/
 backend/src/main/resources/static/*
 !backend/src/main/resources/static/images/
+!backend/src/main/resources/static/js/
 dependency-reduced-pom.xml
 
 ### IntelliJ IDEA ###
