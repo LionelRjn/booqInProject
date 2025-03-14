@@ -28,6 +28,9 @@ public class BookComment extends AbstractComment {
     @JoinColumn(name = "parent_comment_id")
     private BookComment parentComment;
 
+    private int upvotes;
+    private int downvotes;
+
     public BookComment(User user, String content, Book book, BookComment parentComment) {
         super(user, content);
         this.book = Objects.requireNonNull(book);
