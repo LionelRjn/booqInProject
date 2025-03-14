@@ -12,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -53,15 +54,32 @@ public class CollectionControllerTest {
     @Test
     public void shouldReturnMyCollectionsWhenAuthenticated() throws Exception {
         var username = "testUser";
-        var collections = Set.of(createMockCollection(username));
+        var collections = List.of(new BookCollection());
+        var likedCollections = new BookCollection();
+        var user = new User();
+        user.setCollections(collections);
+        user.setLikedCollection(likedCollections);
 
-        Mockito.when(collectionService.findAllByUserUsername(username)).thenReturn(collections);
+        Mockito.when(userService.findByUsernameFetchCollections(username))
+                .thenReturn(Optional.of(user));
 
         mockMvc.perform(get("/my-collections").with(user(username).password("password")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("collection/my-collections"))
                 .andExpect(model().attributeExists("collections"))
-                .andExpect(model().attribute("collections", collections));
+                .andExpect(model().attribute("collections", collections))
+                .andExpect(model().attributeExists("likedCollection"))
+                .andExpect(model().attribute("likedCollection", likedCollections));
+    }
+
+    @Test
+    public void shouldReturnNotFoundWhenUserNotExists() throws Exception {
+        var username = "testUser";
+        Mockito.when(userService.findByUsernameFetchCollections(username))
+                .thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/my-collections").with(user(username).password("password")))
+                .andExpect(status().isNotFound());
     }
 
     @Test
