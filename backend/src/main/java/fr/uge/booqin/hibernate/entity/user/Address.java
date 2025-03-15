@@ -4,6 +4,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -23,10 +26,15 @@ public class Address {
     @Id
     @GeneratedValue
     private Long id;
+    @NotBlank(message = "City is missing")
     private String city;
+    @NotBlank(message = "Street name is missing")
     private String streetName;
+    @Min(value = 0, message = "Street number can't be negativ")
     private int streetNumber;
+    @Min(value = 0, message = "Zip code Can't be negativ")
     private int zipCode;
+    @NotNull(message = "Country is missing")
     private Country country;
 
     public Address(int streetNumber, String streetName, int zipCode, String city, Country country) {

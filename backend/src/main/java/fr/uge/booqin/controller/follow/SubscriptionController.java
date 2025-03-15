@@ -1,26 +1,19 @@
 package fr.uge.booqin.controller.follow;
 
-import fr.uge.booqin.hibernate.entity.follow.UserFollow;
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.collection.CollectionDTO;
-import fr.uge.booqin.model.search.BookSearchDTO;
 import fr.uge.booqin.model.user.UserDetailsDTO;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.follow.CollectionFollowService;
 import fr.uge.booqin.service.follow.UserFollowService;
 import fr.uge.booqin.service.user.UserService;
-import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
-import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 @AllArgsConstructor
@@ -46,7 +39,7 @@ public class SubscriptionController {
                 .toList();
 
         var followedBooks = bookFollowService.findFollows(user).stream()
-                .map(BookSearchDTO::from)
+                .map(x -> BookDetailsDTO.from(x, 0))
                 .toList();
 
         System.out.println("number of books " + followedBooks.size());
