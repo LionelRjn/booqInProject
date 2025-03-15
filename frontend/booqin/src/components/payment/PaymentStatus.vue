@@ -22,10 +22,9 @@ const checkPaymentStatus = async () => {
   if (paymentIntent) {
     paymentStatus.value = paymentIntent.status;
     // Notify the backend that the payment intent has been processed so that he can perform his actions on payment completion
-    fetch(API_CONFIRM_INTENT, {
+    fetch(API_CONFIRM_INTENT(paymentIntentId), {
       method: "POST",
-      headers: {"Content-Type": "application/json" },
-      body: paymentIntentId
+      headers: {"Content-Type": "application/json" }
     })
         .then(resp => {
           if (resp.status != 201) {

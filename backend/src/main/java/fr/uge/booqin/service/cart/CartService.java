@@ -71,7 +71,7 @@ public class CartService {
     }
 
     /// <summary>
-    /// Clears all books from the cart of a specific user. If the cart does not exist, it creates a new one.
+    /// Clears all books from the cart of a specific user. Clears all the reservations associated with the items aswell.
     /// </summary>
     /// <param name="username">The username of the user. Must not be null.</param>
     /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
@@ -79,6 +79,9 @@ public class CartService {
     public Cart clearUserCart(String username) {
         Objects.requireNonNull(username);
         var cart = getUserCart(username);
+        for (var item: cart.getItems()) {
+            reservationService.deleteReservationForLoanableBook(item);
+        }
         cart.getItems().clear();
         return cartRepository.save(cart);
     }

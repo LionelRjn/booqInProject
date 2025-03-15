@@ -31,8 +31,8 @@ public class PaymentRestController {
     }
 
     @ResponseStatus(code = HttpStatus.CREATED, reason = "Payment has been successfully confirmed")
-    @PostMapping("/confirm-intent")
-    public void confirmPayment(@AuthenticationPrincipal User user, @RequestBody String paymentIntentId) {
+    @PostMapping("confirm-intent/{id}")
+    public void confirmPayment(@AuthenticationPrincipal User user, @PathVariable(name = "id") String paymentIntentId) {
 
         System.err.println("Intent : " + paymentIntentId);
         if (user == null) {
