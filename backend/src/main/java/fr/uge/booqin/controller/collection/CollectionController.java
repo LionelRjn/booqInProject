@@ -106,6 +106,9 @@ public class CollectionController {
 
     @GetMapping("/get-my-collections/{bookId}")
     public String getMyCollections(@PathVariable long bookId, Principal principal, Model model, RedirectAttributes redirectAttributes) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
         var username = principal.getName();
 //        var collections = collectionService.findAllByUserUsername(username);
         var collections = collectionService.findAllByUserUsernameFetchBooks(username);

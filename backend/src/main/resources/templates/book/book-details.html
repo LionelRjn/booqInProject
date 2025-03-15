@@ -117,6 +117,7 @@
         </div>
 
         <script>
+            // formulaire de réponse
             function showReplyForm(button) {
                 const commentId = button.getAttribute("data-comment-id");
                 const replyForm = document.getElementById("reply-form-" + commentId);
@@ -135,6 +136,7 @@
                 button.closest("div").classList.add("hidden");
             }
 
+            // pour afficher les sous-commentaires (replies)
             function toggleReplies(button) {
                 const commentId = button.getAttribute("data-comment-id");
                 const repliesDiv = document.getElementById('replies-' + commentId);
@@ -158,6 +160,7 @@
                 }
             }
 
+            // pour avoir le format des dates en "il y a X temps"
             function timeAgo(dateString) {
                 const date = new Date(dateString);
                 const now = new Date();

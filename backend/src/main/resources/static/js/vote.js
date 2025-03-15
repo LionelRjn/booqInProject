@@ -1,3 +1,4 @@
+// permet de voter et mettre à jour les éléments upvotes- et downvotes- pour afficher le nombre de votes sans recharger la page
 function voteComment(button, voteType) {
     let commentId = button.getAttribute("data-comment-id");
 
