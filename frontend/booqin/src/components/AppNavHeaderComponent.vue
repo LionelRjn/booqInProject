@@ -2,17 +2,9 @@
 import { ref } from 'vue';
 
 const sidebarOpen = ref(false);
-const dropdowns = ref<{ [key: string]: boolean }>({
-  submenu1: false,
-  submenu2: false,
-});
 
 const toggleSidebar = () => {
   sidebarOpen.value = !sidebarOpen.value;
-};
-
-const toggleDropdown = (menu: string) => {
-  dropdowns.value[menu] = !dropdowns.value[menu];
 };
 </script>
 
@@ -30,6 +22,10 @@ const toggleDropdown = (menu: string) => {
           <RouterLink :to="{ name: 'register' }" class="text-gray-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-500">
             {{ $t('home.navbar.button.register') }}
           </RouterLink>
+          <RouterLink :to="{ name: 'cart' }" class="text-gray-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-500">
+            {{ $t('home.navbar.button.cart') }}
+          </RouterLink>
+
         </div>
         <button id="sidebarToggle" class="text-gray-500 dark:text-white p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg" @click="toggleSidebar">
           ☰
@@ -38,16 +34,17 @@ const toggleDropdown = (menu: string) => {
     </div>
   </nav>
 
-  <div id="sidebar" class="fixed top-0 right-0 w-64 h-full bg-gray-800 text-white transform transition-transform ease-in-out duration-300" :class="{ 'translate-x-full': !sidebarOpen, 'translate-x-0': sidebarOpen }">
+  <div v-if="sidebarOpen" @click="toggleSidebar" id="sidebarOverlay" class="z-40 fixed inset-0 bg-black/50"></div>
+
+  <div id="sidebar" class="z-50 fixed top-0 right-0 w-64 h-full bg-gray-800 text-white transform transition-transform ease-in-out duration-300" :class="{ 'translate-x-full': !sidebarOpen, 'translate-x-0': sidebarOpen }">
     <div class="p-4">
-      <button id="closeSidebar" class="text-white text-lg" @click="toggleSidebar">✖</button>
       <ul class="mt-4">
         <li>
-          <button class="w-full text-left py-2 px-3 flex justify-between items-center hover:bg-gray-700" @click="toggleDropdown('submenu1')">
+          <div class="w-full text-left py-2 px-3 font-semibold">
             <span>{{ $t('home.navbar.category.book') }}</span>
-            <span>▼</span>
-          </button>
-          <ul id="submenu1" class="pl-4" v-show="dropdowns.submenu1">
+          </div>
+          <hr class="border-gray-600">
+          <ul class="pl-4">
             <li>
               <RouterLink :to="{ name: 'register-book-form' }" class="block py-2 px-3 hover:bg-gray-700">
                 {{ $t('home.navbar.button.addBook') }}
@@ -60,12 +57,12 @@ const toggleDropdown = (menu: string) => {
             </li>
           </ul>
         </li>
-        <li>
-          <button class="w-full text-left py-2 px-3 flex justify-between items-center hover:bg-gray-700" @click="toggleDropdown('submenu2')">
+        <li class="mt-4">
+          <div class="w-full text-left py-2 px-3 font-semibold">
             <span>{{ $t('home.navbar.category.profile') }}</span>
-            <span>▼</span>
-          </button>
-          <ul id="submenu2" class="pl-4" v-show="dropdowns.submenu2">
+          </div>
+          <hr class="border-gray-600">
+          <ul class="pl-4">
             <li>
               <RouterLink :to="{ name: 'profile' }" class="block py-2 px-3 hover:bg-gray-700">
                 {{ $t('home.navbar.button.profile') }}

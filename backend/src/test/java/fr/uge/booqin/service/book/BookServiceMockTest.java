@@ -12,8 +12,14 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.security.Principal;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -30,6 +36,15 @@ public class BookServiceMockTest {
 
     @Autowired
     private BookService bookService;
+
+    @MockitoBean
+    private Principal principal;
+
+    @MockitoBean
+    private Authentication authentication;
+
+    @MockitoBean
+    private SecurityContext securityContext;
 
 
     @Test
@@ -106,5 +121,47 @@ public class BookServiceMockTest {
         var result = bookService.search(search);
         Assertions.assertFalse(result.isEmpty());
         Assertions.assertEquals(books, result);
+    }
+
+    @Test
+    void shouldReturnFalseWhenPrincipalIsNull() {
+        SecurityContextHolder.setContext(securityContext);
+        Assertions.assertFalse(BookService.userCanDeleteBook(null));
+    }
+
+    @Test
+    void shouldReturnFalseWhenUserHasNoAuthorities() {
+        SecurityContextHolder.setContext(securityContext);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.getAuthorities()).thenReturn(List.of());
+
+        Assertions.assertFalse(BookService.userCanDeleteBook(principal));
+    }
+
+    @Test
+    void shouldReturnFalseWhenUserHasNoAdminRole() {
+        SecurityContextHolder.setContext(securityContext);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) List.of(new SimpleGrantedAuthority("ROLE_USER")));
+
+        Assertions.assertFalse(BookService.userCanDeleteBook(principal));
+    }
+
+    @Test
+    void shouldReturnTrueWhenUserHasAdminRole() {
+        SecurityContextHolder.setContext(securityContext);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
+
+        Assertions.assertTrue(BookService.userCanDeleteBook(principal));
+    }
+
+    @Test
+    void shouldReturnTrueWhenUserHasMultipleRolesIncludingAdmin() {
+        SecurityContextHolder.setContext(securityContext);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) List.of(new SimpleGrantedAuthority("ROLE_USER"), new SimpleGrantedAuthority("ROLE_ADMIN")));
+
+        Assertions.assertTrue(BookService.userCanDeleteBook(principal));
     }
 }

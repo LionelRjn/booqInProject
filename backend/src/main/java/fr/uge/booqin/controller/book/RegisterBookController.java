@@ -27,7 +27,7 @@ import java.util.Set;
 /// - {@link BookService} : Handles book retrieval and registration.
 @Controller
 public class RegisterBookController {
-    private static final BookInfos EMPTY_BOOK_INFOS = new BookInfos("", "", "", null, null, null, null, null, Set.of());
+    private static final BookInfos EMPTY_BOOK_INFOS = new BookInfos("", "", "", null, null, null, null, null, null, Set.of());
     private static final BookAPIAdapter.BookCriteria EMPTY_CRITERIA = new BookAPIAdapter.BookCriteria("", "", "", "", 1);
 
     private final BookService bookService;

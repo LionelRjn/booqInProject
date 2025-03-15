@@ -54,19 +54,39 @@ public class BookRepositoryTest {
     }
 
     @Test
-    public void shouldFindBookByIsbn() {
+    public void shouldFindBookByIsbn10() {
+        var book = MockBookUtils.buildMockBook("Spring Boot", "Craig Walls", null, Set.of(new Category("Programming"), new Category("Spring Framework")));
+        book.setIsbn13(null);
+        book.setIsbn10("1617292540");
+        var savedBook = entityManager.persist(book);
+
+        var foundBook = bookRepository.findByIsbn("1617292540", null);
+
+        Assertions.assertTrue(foundBook.isPresent());
+        Assertions.assertEquals(savedBook.getIsbn10(), foundBook.get().getIsbn10());
+    }
+
+    @Test
+    public void shouldFindBookByIsbn13() {
         var book = MockBookUtils.buildMockBook("Spring Boot", "Craig Walls", null, Set.of(new Category("Programming"), new Category("Spring Framework")));
         var savedBook = entityManager.persist(book);
 
-        var foundBook = bookRepository.findByIsbn("9781617292545");
+        var foundBook = bookRepository.findByIsbn(null, "9781617292545");
 
         Assertions.assertTrue(foundBook.isPresent());
-        Assertions.assertEquals(savedBook.getIsbn(), foundBook.get().getIsbn());
+        Assertions.assertEquals(savedBook.getIsbn13(), foundBook.get().getIsbn13());
     }
 
     @Test
     public void shouldReturnEmptyWhenBookDoesNotExistByIsbn() {
-        var foundBook = bookRepository.findByIsbn("0000000000000");
+        var foundBook = bookRepository.findByIsbn("0000000000000", "0000000000000");
+
+        Assertions.assertTrue(foundBook.isEmpty());
+    }
+
+    @Test
+    public void shouldReturnEmptyWhenBookDoesNotExistByIsbnNull() {
+        var foundBook = bookRepository.findByIsbn(null, null);
 
         Assertions.assertTrue(foundBook.isEmpty());
     }
@@ -79,7 +99,7 @@ public class BookRepositoryTest {
         books.add(bookRepository.save( MockBookUtils.buildMockBook("C", "C", null, Set.of())));
         books.add(bookRepository.save( MockBookUtils.buildMockBook("D", "D", null, Set.of())));
         books.add(bookRepository.save( MockBookUtils.buildMockBook("E", "E", null, Set.of())));
-        var result = bookRepository.findAllInsertedOnOrAfterDate(LocalDateTime.now().minusDays(30));
+        var result = bookRepository.findByDateAddedAfter(LocalDateTime.now().minusDays(30));
         Assertions.assertEquals(books.size(), result.size());
         Assertions.assertTrue(result.containsAll(books));
     }

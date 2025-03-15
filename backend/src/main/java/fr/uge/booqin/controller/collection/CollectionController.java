@@ -2,11 +2,8 @@ package fr.uge.booqin.controller.collection;
 
 import fr.uge.booqin.controller.book.BookController;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
-import fr.uge.booqin.hibernate.entity.follow.CollectionFollow;
 import fr.uge.booqin.repository.collection.CollectionRepository;
-import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.service.book.AuthorService;
-import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.follow.CollectionFollowService;
 import fr.uge.booqin.service.user.UserService;
@@ -117,7 +114,7 @@ public class CollectionController {
 //        var collections = collectionService.findAllByUserUsername(username);
         var collections = collectionRepository.findAllByUserUsernameFetchBooks(username);
         model.addAttribute("myCollectionsAdd", collections);
-        return bookController.getBook(id, model, principal);
+        return bookController.getBook(id, principal, model);
     }
 
     @PostMapping("/add-book-to-collection/{collectionId}/{bookId}")
@@ -144,9 +141,13 @@ public class CollectionController {
 
     @GetMapping("/collection/{id}")
     public String getCollection(@PathVariable long id, Principal principal, Model model) {
-        var collection = collectionRepository.findByIdFetchBooks(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
-
+        var collection = collectionRepository.findByIdFetchBooksAndUser(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
+        var isAdminOrOwner = CollectionService.isAdminOrOwnerOfCollection(principal, collection);
+        if (!isAdminOrOwner && !collection.isVisible()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "collection.private.forbidden");
+        }
         model.addAttribute("collection", collection);
+        model.addAttribute("editable", isAdminOrOwner);
 
         if (principal != null) {
             var user = userService.findByUsername(principal.getName())

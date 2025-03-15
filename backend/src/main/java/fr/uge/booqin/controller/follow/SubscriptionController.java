@@ -3,6 +3,7 @@ package fr.uge.booqin.controller.follow;
 import fr.uge.booqin.hibernate.entity.follow.UserFollow;
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.collection.CollectionDTO;
+import fr.uge.booqin.model.search.BookSearchDTO;
 import fr.uge.booqin.model.user.UserDetailsDTO;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.follow.CollectionFollowService;
@@ -36,24 +37,18 @@ public class SubscriptionController {
         if (principal == null) {
             return "redirect:/login";
         }
-
-
-        // Récupérer l'utilisateur connecté
         var user = userService.findByUsername(principal.getName())
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
-
-
         var userDetailsDTO = UserDetailsDTO.from(user);
 
         var followedUsers = userFollowService.findFollows(user).stream()
                 .map(UserDetailsDTO::from)
                 .toList();
 
-
-
         var followedBooks = bookFollowService.findFollows(user).stream()
-                .map(BookDetailsDTO::from) // Utilisation de la méthode `from` de BookDetailsDTO
+                .map(BookSearchDTO::from)
                 .toList();
+
         System.out.println("number of books " + followedBooks.size());
 
         var col = collectionFollowService.findFollows(user).stream().map(x -> x.getId() + x.getFollowers().stream().map(y -> y.getUser().getUsername()).collect(Collectors.joining(","))).collect(Collectors.joining(","));
@@ -61,7 +56,7 @@ public class SubscriptionController {
 
         var followedCollections = collectionFollowService.findFollows(user).stream()
                 .map(CollectionDTO::from)
-                .toList();/**/
+                .toList();
 
 
         model.addAttribute("user", userDetailsDTO);

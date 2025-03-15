@@ -22,9 +22,6 @@
                 <th scope="col" class="px-6 py-3" th:text="#{user.borrowingrequests.table.bookName}" >
                     Book name
                 </th>
-                <th scope="col" class="px-6 py-3" th:text="#{user.borrowingrequests.table.status}">
-                    Status
-                </th>
                 <th scope="col" class="px-6 py-3" th:text="#{user.borrowingrequests.table.startDate}">
                     Start Date
                 </th>
@@ -41,9 +38,6 @@
                 <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white" th:text="${borrowingRequest.bookName()}">
                     Book name
                 </th>
-                <td class="px-6 py-4" th:text="${borrowingRequest.loanStatus()}">
-                    Status
-                </td>
                 <td class="px-6 py-4" th:text="${borrowingRequest.startDate()}">
                     Start date
                 </td>

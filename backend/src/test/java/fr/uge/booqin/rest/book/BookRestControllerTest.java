@@ -5,6 +5,7 @@ import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
+import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.utils.MockBookUtils;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -28,7 +30,7 @@ import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -46,32 +48,38 @@ public class BookRestControllerTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
-    public void testGetBookById_found() throws Exception {
+    public void shouldReturnBookDetailsWhenBookExists() throws Exception {
         var book = MockBookUtils.buildMockBook("Harry Potter", "J.K Rowling", "Harry potter book", Set.of());
-        long bookId = 1L;
+        var bookId = 1L;
         book.setId(bookId);
-        when(bookService.findById(bookId)).thenReturn(Optional.of(book));
+        when(bookService.getBookDetails(bookId)).thenReturn(BookDetailsDTO.from(book, 0));
 
         mockMvc.perform(get("/api/v1/books/{id}", bookId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(bookId))
-                .andExpect(jsonPath("$.title").value(book.getTitle()))
-                .andExpect(jsonPath("$.author.id").value(book.getAuthor().getId()))
-                .andExpect(jsonPath("$.author.name").value(book.getAuthor().getName()))
-                .andExpect(jsonPath("$.description").value(book.getDescription()))
-                .andExpect(jsonPath("$.isbn").value(book.getIsbn()))
-                .andExpect(jsonPath("$.publisher").value(book.getPublisher()))
-                .andExpect(jsonPath("$.publishedYear").value(book.getPublishedYear()))
-                .andExpect(jsonPath("$.pagesCount").value(book.getPagesCount()))
-                .andExpect(jsonPath("$.cover").value(book.getCover()))
-                .andExpect(jsonPath("$.categories").isEmpty());
+                .andExpect(jsonPath("$.book.id").value(bookId))
+                .andExpect(jsonPath("$.book.title").value(book.getTitle()))
+                .andExpect(jsonPath("$.book.author.id").value(book.getAuthor().getId()))
+                .andExpect(jsonPath("$.book.author.name").value(book.getAuthor().getName()))
+                .andExpect(jsonPath("$.book.description").value(book.getDescription()))
+                .andExpect(jsonPath("$.book.isbn10").value(book.getIsbn10()))
+                .andExpect(jsonPath("$.book.isbn13").value(book.getIsbn13()))
+                .andExpect(jsonPath("$.book.publisher").value(book.getPublisher()))
+                .andExpect(jsonPath("$.book.publishedYear").value(book.getPublishedYear()))
+                .andExpect(jsonPath("$.book.pagesCount").value(book.getPagesCount()))
+                .andExpect(jsonPath("$.book.cover").value(book.getCover()))
+                .andExpect(jsonPath("$.book.categories").isEmpty())
+                .andExpect(jsonPath("$.book.cover").value(book.getCover()))
+                .andExpect(jsonPath("$.book.availableCopies").value(0));
+                //.andExpect(jsonPath("$.isFollowing").value(false))
+                //.andExpect(jsonPath("$.followText").value("S'abonner"))
     }
 
     @Test
-    public void testGetBookById_notFound() throws Exception {
-        long bookId = 1L;
+    public void shouldReturn404WhenBookDoesNotExist() throws Exception {
+        var bookId = 1L;
         when(bookService.findById(bookId)).thenReturn(Optional.empty());
+        when(bookService.getBookDetails(bookId)).thenThrow(BookNotFoundException.class);
 
         mockMvc.perform(get("/api/v1/books/{id}", bookId)
                         .accept(MediaType.APPLICATION_JSON))
@@ -82,7 +90,7 @@ public class BookRestControllerTest {
     public void shouldProcessSearchFormWithValidData() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "Manning", 2016, 328,
-                "9781617292545", "A book about Spring Boot", null, Set.of("Programming")
+                null, "9781617292545", "A book about Spring Boot", null, Set.of("Programming")
         );
         var persistedBook = new Book();
         persistedBook.setId(1L);
@@ -105,10 +113,10 @@ public class BookRestControllerTest {
     }
 
     @Test
-    public void shouldRejectSearchFormWhenInvalidISBN() throws Exception {
+    public void shouldRejectSearchFormWhenInvalidISBN10() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "Manning", 2016, 328,
-                "invalid_isbn", null, null, Set.of("Programming")
+                "invalid_isbn10",  null, null, null, Set.of("Programming")
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -122,14 +130,35 @@ public class BookRestControllerTest {
                         .file(bookInfosPart)
                         .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
                 .andExpect(status().is4xxClientError())
-                .andExpect(jsonPath("$.isbn").exists());
+                .andExpect(jsonPath("$.isbn10").exists());
+    }
+
+    @Test
+    public void shouldRejectSearchFormWhenInvalidISBN13() throws Exception {
+        var bookInfos = new BookInfos(
+                "Spring Boot", "Craig Walls", "Manning", 2016, 328,
+                null,  "invalide_isbn13", null, null, Set.of("Programming")
+        );
+
+        var coverFile = new MockMultipartFile("cover", (byte[]) null);
+        var bookInfosPart = new MockMultipartFile(
+                "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
+                objectMapper.writeValueAsBytes(bookInfos)
+        );
+
+        mockMvc.perform(multipart("/api/v1/books/register-book")
+                        .file(coverFile)
+                        .file(bookInfosPart)
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                .andExpect(status().is4xxClientError())
+                .andExpect(jsonPath("$.isbn13").exists());
     }
 
     @Test
     public void shouldRejectRegisterFormWhenMissingTitle() throws Exception {
         var bookInfos = new BookInfos(
                 null, "Craig Walls", "Manning", 2016, 328,
-                null, null, null, Set.of("Programming")
+                null, null,  null, null, Set.of("Programming")
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -150,7 +179,7 @@ public class BookRestControllerTest {
     public void shouldRejectRegisterFormWhenMissingAuthor() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", null, "Manning", 2016, 328,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -171,7 +200,7 @@ public class BookRestControllerTest {
     public void shouldRejectRegisterFormWhenMissingPublisher() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", null, 2016, 328,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -192,7 +221,7 @@ public class BookRestControllerTest {
     public void shouldRejectRegisterFormWhenMissingPublishedYear() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "Manning", null, 328,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -213,7 +242,7 @@ public class BookRestControllerTest {
     public void shouldRejectRegisterFormWhenMissingPagesCount() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "Manning", 2016, null,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -234,7 +263,7 @@ public class BookRestControllerTest {
     public void shouldRejectRegisterFormWhenMissingAtLeastOneCategory() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "Manning", 2016, 328,
-                null, null, null, Set.of()
+                null, null, null, null, Set.of()
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -253,7 +282,7 @@ public class BookRestControllerTest {
         // categories is null
         bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "Manning", 2016, 328,
-                null, null, null, null);
+                null, null, null, null, null);
         bookInfosPart = new MockMultipartFile(
                 "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
                 objectMapper.writeValueAsBytes(bookInfos));
@@ -273,7 +302,7 @@ public class BookRestControllerTest {
         }
         var bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "Manning", 2016, 328,
-                null, null, null, categories
+                null, null, null, null, categories
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -294,7 +323,7 @@ public class BookRestControllerTest {
     public void shouldRejectRegisterFormWhenCategoriesLengthNotInRange() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "Manning", 2016, 328,
-                null, null, null, Set.of("a".repeat(Category.MAX_CATEGORY_NAME_LENGTH + 1))
+                null, null, null, null, Set.of("a".repeat(Category.MAX_CATEGORY_NAME_LENGTH + 1))
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -313,7 +342,7 @@ public class BookRestControllerTest {
         if (Category.MIN_CATEGORY_NAME_LENGTH > 0) {
             bookInfos = new BookInfos(
                     "Spring Boot", "Craig Walls", "Manning", 2016, 328,
-                    null, null, null, Set.of("a".repeat(Category.MIN_CATEGORY_NAME_LENGTH - 1)));
+                    null, null, null, null, Set.of("a".repeat(Category.MIN_CATEGORY_NAME_LENGTH - 1)));
             bookInfosPart = new MockMultipartFile(
                     "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
                     objectMapper.writeValueAsBytes(bookInfos));
@@ -330,7 +359,7 @@ public class BookRestControllerTest {
     public void shouldRejectRegisterFormWhenInvalidCoverImage() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "Manning", 2016, 328,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
 
         var coverFile = new MockMultipartFile("cover", "invalid.txt", "text/plain", "invalid content".getBytes());
@@ -358,7 +387,7 @@ public class BookRestControllerTest {
     public void shouldRejectFileWhenTooLarge() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "Manning", 2016, 328,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
 
         var coverFile = new MockMultipartFile(
@@ -384,7 +413,7 @@ public class BookRestControllerTest {
     public void shouldRejectRegisterFormWhenTitleIsBlank() throws Exception {
         var bookInfos = new BookInfos(
                 " \t\n\u000B\f\r", "Craig Walls", "Manning", 2016, 328,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -405,7 +434,7 @@ public class BookRestControllerTest {
     public void shouldRejectRegisterFormWhenTitleLengthIsIncorrect() throws Exception {
         var bookInfos = new BookInfos(
                 "", "Craig Walls", "Manning", 2016, 328,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -423,7 +452,7 @@ public class BookRestControllerTest {
 
         bookInfos = new BookInfos(
                 "a".repeat(Book.MAX_TITLE_LENGTH + 1), "Craig Walls", "Manning", 2016, 328,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
         bookInfosPart = new MockMultipartFile(
                 "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
@@ -441,7 +470,7 @@ public class BookRestControllerTest {
     public void shouldRejectRegisterFormWhenAuthorIsBlank() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", " \t\n\u000B\f\r", "Manning", 2016, 328,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -462,7 +491,7 @@ public class BookRestControllerTest {
     public void shouldRejectRegisterFormWhenAuthorLengthIsIncorrect() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", "", "Manning", 2016, 328,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -480,7 +509,7 @@ public class BookRestControllerTest {
 
         bookInfos = new BookInfos(
                 "Spring Boot", "a".repeat(Author.MAX_AUTHOR_NAME_LENGTH + 1), "Manning", 2016, 328,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
         bookInfosPart = new MockMultipartFile(
                 "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
@@ -498,7 +527,7 @@ public class BookRestControllerTest {
     public void shouldRejectRegisterFormWhenPublisherIsBlank() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", " \t\n\u000B\f\r", 2016, 328,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -519,7 +548,7 @@ public class BookRestControllerTest {
     public void shouldRejectRegisterFormWhenPublisherLengthIsIncorrect() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "", 2016, 328,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -537,7 +566,7 @@ public class BookRestControllerTest {
 
         bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "a".repeat(Book.MAX_PUBLISHER_LENGTH + 1), 2016, 328,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
         bookInfosPart = new MockMultipartFile(
                 "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
@@ -555,7 +584,7 @@ public class BookRestControllerTest {
     public void shouldRejectRegisterFormWhenPublishedYearIsNotBetweenRange() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "Manning", Book.MIN_PUBLISHED_YEAR - 1, 328,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -573,7 +602,7 @@ public class BookRestControllerTest {
 
         bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "Manning", Book.MAX_PUBLISHED_YEAR + 1, 328,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
         bookInfosPart = new MockMultipartFile(
                 "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
@@ -591,7 +620,7 @@ public class BookRestControllerTest {
     public void shouldRejectRegisterFormWhenPagesCountIsNotBetweenRange() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "Manning", 2016, Book.MIN_PAGES_COUNT - 1,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -609,7 +638,7 @@ public class BookRestControllerTest {
 
         bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "Manning", 2016, Book.MAX_PAGES_COUNT + 1,
-                null, null, null, Set.of("Programming")
+                null, null, null, null, Set.of("Programming")
         );
         bookInfosPart = new MockMultipartFile(
                 "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
@@ -630,7 +659,7 @@ public class BookRestControllerTest {
         for (var i = 1; i <= 9; i++) {
             var bookInfos = new BookInfos(
                     "Spring Boot", "Craig Walls", "Manning", 2016, 328,
-                    "1".repeat(i), null, null, Set.of("Programming")
+                    "1".repeat(i), null, null, null, Set.of("Programming")
             );
 
             var bookInfosPart = new MockMultipartFile(
@@ -643,12 +672,12 @@ public class BookRestControllerTest {
                             .file(bookInfosPart)
                             .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
                     .andExpect(status().is4xxClientError())
-                    .andExpect(jsonPath("$.isbn").exists());
+                    .andExpect(jsonPath("$.isbn10").exists());
         }
         for (var i = 11; i <= 12; i++) {
             var bookInfos = new BookInfos(
                     "Spring Boot", "Craig Walls", "Manning", 2016, 328,
-                    "1".repeat(i), null, null, Set.of("Programming")
+                    null, "1".repeat(i), null, null, Set.of("Programming")
             );
 
             var bookInfosPart = new MockMultipartFile(
@@ -661,7 +690,7 @@ public class BookRestControllerTest {
                             .file(bookInfosPart)
                             .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
                     .andExpect(status().is4xxClientError())
-                    .andExpect(jsonPath("$.isbn").exists());
+                    .andExpect(jsonPath("$.isbn13").exists());
         }
     }
 
@@ -669,7 +698,7 @@ public class BookRestControllerTest {
     public void shouldRejectRegisterFormWhenDescriptionLengthIsIncorrect() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "Manning", 2016, 328,
-                null, "a".repeat(Book.MAX_DESCRIPTION_LENGTH + 1), null, Set.of("Programming")
+                null, null, "a".repeat(Book.MAX_DESCRIPTION_LENGTH + 1), null, Set.of("Programming")
         );
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
@@ -689,7 +718,7 @@ public class BookRestControllerTest {
     @Test
     public void shouldRecognizeValidISBN10Format() throws Exception {
         var bookInfos = new BookInfos("Spring Boot", "Craig Walls", "Manning", 2020,
-                300, "0" + "1".repeat(8) + "X", null, null, Set.of("Programming"));
+                300, "0" + "1".repeat(8) + "X", null, null, null, Set.of("Programming"));
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
         var bookInfosPart = new MockMultipartFile(
@@ -714,7 +743,7 @@ public class BookRestControllerTest {
     @Test
     public void shouldRecognizeValidISBN13Format() throws Exception {
         var bookInfos = new BookInfos("Spring Boot", "Craig Walls", "Manning", 2020,
-                300, "1".repeat(13), null, null, Set.of("Programming"));
+                300, null, "1".repeat(13), null, null, Set.of("Programming"));
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
         var bookInfosPart = new MockMultipartFile(
@@ -739,7 +768,7 @@ public class BookRestControllerTest {
     @Test
     public void shouldTellWhenSimilarBookExists() throws Exception {
         var bookInfos = new BookInfos("Spring Boot", "Craig Walls", "Manning", 2020,
-                300, "1".repeat(13), null, null, Set.of("Programming"));
+                300, null, "1".repeat(13), null, null, Set.of("Programming"));
 
         var coverFile = new MockMultipartFile("cover", (byte[]) null);
         var bookInfosPart = new MockMultipartFile(
@@ -770,7 +799,7 @@ public class BookRestControllerTest {
     public void everyFieldAreInvalid() throws Exception {
         var bookInfos = new BookInfos(
                 null, null, null, null, null,
-                "invalid-isbn", "a".repeat(Book.MAX_DESCRIPTION_LENGTH + 1), null, null
+                "invalid-isbn10", "invalid-isbn13", "a".repeat(Book.MAX_DESCRIPTION_LENGTH + 1), null, null
         );
 
         var coverFile = new MockMultipartFile("cover", "invalid.txt", "text/plain", "invalid content".getBytes());
@@ -789,9 +818,56 @@ public class BookRestControllerTest {
                 .andExpect(jsonPath("$.publisher").exists())
                 .andExpect(jsonPath("$.publishedYear").exists())
                 .andExpect(jsonPath("$.pagesCount").exists())
-                .andExpect(jsonPath("$.isbn").exists())
+                .andExpect(jsonPath("$.isbn10").exists())
+                .andExpect(jsonPath("$.isbn13").exists())
                 .andExpect(jsonPath("$.description").exists())
                 .andExpect(jsonPath("$.cover").exists())
                 .andExpect(jsonPath("$.categories").exists());
     }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    public void shouldReturnNoContent_WhenBookIsDeleted() throws Exception {
+        var bookId = 1L;
+        when(bookService.removeBook(bookId)).thenReturn(true);
+
+        mockMvc.perform(post("/api/v1/admin/remove-book/{id}", bookId))
+                .andExpect(status().isNoContent());
+
+        verify(bookService, times(1)).removeBook(bookId);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    public void shouldReturnNotFound_WhenBookDoesNotExist() throws Exception {
+        var bookId = 99L;
+        when(bookService.removeBook(bookId)).thenReturn(false);
+
+        mockMvc.perform(post("/api/v1/admin/remove-book/{id}", bookId))
+                .andExpect(status().isNotFound())
+                .andExpect(content().string("book.get.notFound"));
+
+        verify(bookService, times(1)).removeBook(bookId);
+    }
+
+//    @Test
+//    @WithMockUser(roles = "USER")
+//    public void shouldReturnForbiddenWhenUserIsNotAdmin() throws Exception {
+//        var bookId = 1L;
+//
+//        mockMvc.perform(post("/api/v1/admin/remove-book/{id}", bookId))
+//                .andExpect(status().isForbidden());
+//
+//        verify(bookService, never()).removeBook(anyLong());
+//    }
+//
+//    @Test
+//    public void shouldReturnUnauthorizedWhenUserIsNotAuthenticated() throws Exception {
+//        var bookId = 1L;
+//
+//        mockMvc.perform(post("/api/v1/admin/remove-book/{id}", bookId))
+//                .andExpect(status().is3xxRedirection());
+//
+//        verify(bookService, never()).removeBook(anyLong());
+//    }
 }

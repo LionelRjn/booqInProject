@@ -18,15 +18,14 @@ public class ApplicationSecurityConfig {
 
     private final JwtFilter jwtFilter;
     private final ProtectedEntryPointRedirection protectedRedirection;
-    private final UserRepository userRepository;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
-        return
-                httpSecurity
+        return httpSecurity
                         .csrf(AbstractHttpConfigurer::disable)
                         .authorizeHttpRequests(
                                 authorize -> {
+                                    authorize.requestMatchers("/admin/**").hasRole("ADMIN");
                                     authorize.requestMatchers("/register-book-*","/profile","/already-logged", "/my-collections").authenticated();
                                     authorize.anyRequest().permitAll();
                                 }
@@ -47,7 +46,4 @@ public class ApplicationSecurityConfig {
                         .addFilterBefore(jwtFilter,UsernamePasswordAuthenticationFilter.class)
                         .build();
     }
-
-
-
 }

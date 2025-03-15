@@ -1,22 +1,26 @@
 package fr.uge.booqin.controller.book;
 
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
+import fr.uge.booqin.model.search.Search;
+import fr.uge.booqin.model.search.SearchCriteria;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.service.book.LoanableBookService;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.user.UserService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
-import java.util.Base64;
 import java.util.Objects;
 
 /// Spring controller to manage the book details.
@@ -25,6 +29,7 @@ import java.util.Objects;
 ///
 /// - `GET /books/{id}` : Retrieves book details by book identifier.
 /// - `GET /recently-added` : Retrieves books that were inserted into the database in the last 30 days.
+/// - `POST /admin/remove-book/{id}`: Removes a book with the specified ID.
 @Controller
 public class BookController {
     private final BookService bookService;
@@ -40,13 +45,17 @@ public class BookController {
     /// @param messageSource The message source for localization.
     /// @throws NullPointerException if any parameter is null.
     /// @throws NullPointerException if `bookService` is null.
-    public BookController(BookService bookService, AuthorService authorService, MessageSource messageSource, UserService  userService, BookFollowService bookFollowService) {
+    public BookController(
+            BookService bookService,
+            AuthorService authorService,
+            MessageSource messageSource,
+            UserService  userService,
+            BookFollowService bookFollowService) {
         this.bookService = Objects.requireNonNull(bookService);
-        this.authorService = authorService;
-        this.messageSource = messageSource;
+        this.authorService = Objects.requireNonNull(authorService);
+        this.messageSource = Objects.requireNonNull(messageSource);
         this.userService = Objects.requireNonNull(userService);
         this.bookFollowService = Objects.requireNonNull(bookFollowService);
-
     }
 
     /// Retrieves a book by its identifier and puts its details into a model.
@@ -56,18 +65,16 @@ public class BookController {
     /// @return The view `book/book-details` filled with book information.
     /// @throws ResponseStatusException if the book doesn't exist.
     @GetMapping("/books/{id}")
-    public String getBook(@PathVariable long id, Model model, Principal principal) {
-        var book = bookService.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "book.get.notFound"));
-        if (book.getCover() != null) {
-            model.addAttribute("coverImage", book.getCoverImage());
-        }
-        model.addAttribute("book", book);
-        model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(book.getAuthor().getName()).orElseThrow());
+    public String getBook(@PathVariable long id, Principal principal, Model model) {
+        var bookDetails = bookService.getBookDetails(id);
+        model.addAttribute("book", bookDetails);
+        model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(bookDetails.author().name()).orElseThrow());
+        model.addAttribute("removable", BookService.userCanDeleteBook(principal));
 
         if (principal != null) {
             var user = userService.findByUsername(principal.getName())
                     .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-            boolean isFollowing = bookFollowService.isFollowing(user, book);
+            boolean isFollowing = bookFollowService.isFollowing(user, bookDetails.id());
             model.addAttribute("isFollowing", isFollowing);
             model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
             return "book/book-details";
@@ -88,6 +95,28 @@ public class BookController {
         var collectionTitle = messageSource.getMessage("home.navbar.button.recentlyAdded", null, LocaleContextHolder.getLocale());
         var collection = new BookCollection(collectionTitle, true, null, books);
         model.addAttribute("collection", collection);
+        model.addAttribute("editable", false);
         return "collection/collection-details";
+    }
+
+
+    /// Deletes a book by its ID and redirects to the home page.
+    ///
+    /// ## Warning ⚠
+    /// - The method uses `POST` instead of `DELETE` because some front-end frameworks (e.g., Thymeleaf forms)
+    ///   do not support `DELETE` natively.
+    ///
+    /// @param id The ID of the book to remove.
+    /// @param model The model used to store attributes for rendering the home page.
+    /// @return The `"home"` view.
+    /// @throws ResponseStatusException If the book is not found.
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/admin/remove-book/{id}") // Request method 'DELETE' is not supported
+    public String removeBook(@PathVariable long id, Model model) {
+        if (!bookService.removeBook(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "book.get.notFound");
+        }
+        model.addAttribute("search", new Search("", SearchCriteria.ALL));
+        return "home";
     }
 }

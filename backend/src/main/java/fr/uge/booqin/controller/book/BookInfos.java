@@ -20,7 +20,8 @@ import static fr.uge.booqin.hibernate.entity.book.Category.MIN_CATEGORY_NAME_LEN
 /// - `publisher` *(String, required)*: The name of the publisher. Must not be blank and must not exceed `MAX_PUBLISHER_LENGTH` characters.
 /// - `publishedYear` *(Integer, required)*: The year the book was published. Must be between `1800` and `9999`.
 /// - `pagesCount` *(Integer, required)*: The number of pages in the book. Must be between `1` and `10,000`.
-/// - `isbn` *(String, optional)*: The International Standard Book Number (ISBN). Must be a valid ISBN-10 or ISBN-13 format, or empty.
+/// - `isbn10` *(String, optional)*: The International Standard Book Number (ISBN). Must be a valid ISBN-10 format, or empty.
+/// - `isbn13` *(String, optional)*: The International Standard Book Number (ISBN). Must be a valid ISBN-13 format, or empty.
 /// - `description` *(String, optional)*: A short description of the book. Must not exceed `MAX_DESCRIPTION_LENGTH` characters.
 /// - `cover` *(byte[], optional)*: The cover image of the book, stored as a byte array.
 /// - `categories` *(Set<String>, required)*: A set of categories the book belongs to. Must not be empty, and each category name must be between `1` and `MAX_CATEGORY_NAME_LENGTH` characters.
@@ -56,8 +57,10 @@ public record BookInfos(
         @NotNull(message = "{bookInfos.pagesCount.notNull}")
         @Range(min = MIN_PAGES_COUNT, max = MAX_PAGES_COUNT, message = "{bookInfos.pagesCount.range}")
         Integer pagesCount,
-        @Pattern(regexp = ISBN_PATTERN, message = "{isbn.pattern}")
-        String isbn,
+        @Pattern(regexp = ISBN10_PATTERN, message = "{isbn10.pattern}")
+        String isbn10,
+        @Pattern(regexp = ISBN13_PATTERN, message = "{isbn13.pattern}")
+        String isbn13,
         @Size(max = MAX_DESCRIPTION_LENGTH, message = "{bookInfos.description.length}")
         String description,
         byte[] cover,
@@ -79,7 +82,8 @@ public record BookInfos(
                 publisher,
                 publishedYear,
                 pagesCount,
-                isbn,
+                isbn10,
+                isbn13,
                 description,
                 cover,
                 categories

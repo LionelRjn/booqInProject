@@ -6,10 +6,12 @@ export interface BookDetails {
     author:Author,
     title:string,
     description:string,
-    isbn:string,
+    isbn10:string,
+    isbn13:string,
     publisher:string,
     publishedYear:number,
     pagesCount:number,
     cover:string,
-    categories:Category[]
+    categories:Category[],
+    availableCopies: number
 }

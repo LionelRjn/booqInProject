@@ -1,6 +1,5 @@
 package fr.uge.booqin.service.user;
 
-
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
@@ -17,16 +16,17 @@ import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.Instant;
 import java.util.List;
@@ -34,33 +34,33 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@ExtendWith(MockitoExtension.class)
-class UserServiceTest {
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+public class UserServiceTest {
 
-    @Mock
+    @MockitoBean
     private UserRepository userRepository;
 
-    @Mock
+    @MockitoBean
     private UserValidationService userValidationService;
 
-    @Mock // Mock du contexte de sécurité
+    @MockitoBean // Mock du contexte de sécurité
     private SecurityContext securityContext;
 
-    @Mock
+    @MockitoBean
     private Authentication authentication;
 
-    @Mock
+    @MockitoBean
     private BookRepository bookRepository;
 
-    @Mock
+    @MockitoBean
     private LoanRepository loanRepository;
 
-    @InjectMocks
+    @Autowired
     private UserService userService;
 
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-
-
 
     @BeforeEach
         // Initialisation des mocks avant chaque test
@@ -202,13 +202,13 @@ class UserServiceTest {
         var user = new User();
         user.setUsername("Yann");
         user.setPassword(passwordEncoder.encode("azerty"));
-        Mockito.when(userRepository.findByUsernameIgnoreCase("Yann"))
+        Mockito.when(userRepository.findByUsername("Yann"))
                 .thenReturn(Optional.of(user));
 
         boolean result = userService.authenticate("Yann", "azerty");
 
         // Vérifier que le repository a bien été appelé avec "Yann"
-        Mockito.verify(userRepository).findByUsernameIgnoreCase("Yann");
+        Mockito.verify(userRepository).findByUsername("Yann");
 
         Assertions.assertTrue(result);
     }
@@ -275,7 +275,7 @@ class UserServiceTest {
     @Test
     void whenFindByUsername_withExistingUser_thenShouldReturnUser() {
         var user = MockUserUtils.withUsername("existingUser");
-        Mockito.when(userRepository.findByUsernameIgnoreCase("existingUser"))
+        Mockito.when(userRepository.findByUsername("existingUser"))
                 .thenReturn(Optional.of(user));
 
         Optional<User> result = userService.findByUsername("existingUser");
@@ -327,7 +327,7 @@ class UserServiceTest {
         validation.setExpired(Instant.now().plusSeconds(3600));
 
         Mockito.when(userValidationService.findByCode("validCode")).thenReturn(Optional.of(validation));
-        Mockito.when(userRepository.findByUsernameIgnoreCase("validUser")).thenReturn(Optional.of(user));
+        Mockito.when(userRepository.findByUsername("validUser")).thenReturn(Optional.of(user));
 
         boolean result = userService.userValidations("validCode");
 

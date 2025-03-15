@@ -2,8 +2,10 @@ package fr.uge.booqin.service.book;
 
 import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.book.BookRepository;
+import fr.uge.booqin.rest.book.BookNotFoundException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;
@@ -11,10 +13,14 @@ import jakarta.persistence.PersistenceUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
+import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -30,6 +36,7 @@ public class BookService {
     private final EntityManagerFactory emf;
     @PersistenceContext
     private final EntityManager em;
+    private final LoanableBookService loanableBookService;
 
     /// Initializes the book service with necessary dependencies.
     ///
@@ -44,6 +51,7 @@ public class BookService {
             BookServiceWithFailure bookServiceWithFailure,
             CategoryService categoryService,
             AuthorService authorService,
+            LoanableBookService loanableBookService,
             EntityManagerFactory emf,
             EntityManager em) {
         this.bookRepository = Objects.requireNonNull(bookRepository);
@@ -52,14 +60,24 @@ public class BookService {
         this.authorService = Objects.requireNonNull(authorService);
         this.emf = Objects.requireNonNull(emf);
         this.em = Objects.requireNonNull(em);
+        this.loanableBookService = loanableBookService;
     }
 
     /// Finds a book by its ISBN or by its unique combination of title, publisher, author and published year.
     ///
     /// @param bookInfos The book information to search for.
     /// @return An `Optional<Book>` containing the found book, if any.
+    /// /// @throws NullPointerException If `bookInfos` is null.
     public Optional<Book> findByInfos(BookInfos bookInfos) {
-        return bookServiceWithFailure.findByInfos(bookInfos.author(), bookInfos);
+        Objects.requireNonNull(bookInfos);
+        if (StringUtils.hasText(bookInfos.isbn10()) || StringUtils.hasText(bookInfos.isbn13())) {
+            var bookOpt = bookRepository.findByIsbn(bookInfos.isbn10(), bookInfos.isbn13());
+            // If false, maybe the similar book don't have an isbn
+            if (bookOpt.isPresent()) {
+                return bookOpt;
+            }
+        }
+        return bookRepository.findByUniqueCombination(bookInfos.title(), bookInfos.publisher(), bookInfos.author(), bookInfos.publishedYear());
     }
 
     /// Retrieves a book by its ID, ensuring categories and author are fetched.
@@ -69,6 +87,13 @@ public class BookService {
     @Transactional
     public Optional<Book> findById(long id) {
         return bookRepository.findById(id);
+    }
+
+    @Transactional
+    public BookDetailsDTO getBookDetails(long id) {
+        var book = findById(id).orElseThrow(() -> new BookNotFoundException(id));
+        var availableCopies = loanableBookService.retrieveAllAvailableLoanableBooks(id).size();
+        return BookDetailsDTO.from(book, availableCopies);
     }
 
     /// Persists a new book in the database, ensuring author and categories exist or are created.
@@ -83,40 +108,44 @@ public class BookService {
                 return existingBook.orElseThrow();
             }
             try {
-                var book = bookServiceWithFailure.registerBook(bookInfos, bookInfos.author());
+                var book = bookServiceWithFailure.registerBook(bookInfos);
                 authorService.insertBookInAuthorCollection(bookInfos.author(), book);
                 return book;
             } catch (DataIntegrityViolationException e) {
-                // Existing category or author
+                // Existing category, author, book
                 continue;
             }
         }
     }
 
-    /// Registers multiple books for a given author if they are not already registered.
+    /// Registers multiple books by a given author, ensuring consistency in author names and handling concurrent insertions.
     ///
-    /// @param author The name of the author.
+    /// @param author The name of the author for whom books are being registered.
     /// @param bookInfosList The list of books to register.
-    /// @return The list of books successfully registered.
+    /// @return A list of successfully registered `Book` entities.
+    /// @throws IllegalStateException If a book's author does not match the provided `author`.
     /// @throws NullPointerException If `author` or `bookInfosList` is null.
-    public List<Book> registerBooksByAuthorIfNotExists(String author, List<BookInfos> bookInfosList) {
+    public List<Book> registerBooksByAuthor(String author, List<BookInfos> bookInfosList) {
         Objects.requireNonNull(author);
         Objects.requireNonNull(bookInfosList);
         var registered =  new ArrayList<Book>(bookInfosList.size());
         for (var bookInfos : bookInfosList) {
-            LOGGER.info("Book: {} | {} | {} | {}", bookInfos.title(), author, bookInfos.publisher(), bookInfos.publishedYear());
+            LOGGER.info("Book: {} | {} | {} | {}", bookInfos.title(), bookInfos.author(), bookInfos.publisher(), bookInfos.publishedYear());
+            if (!bookInfos.author().equals(author)) {
+                throw new IllegalStateException(bookInfos.author() + " != " + author);
+            }
             while (true) {
                 if (findByInfos(bookInfos).isPresent()) {
                     LOGGER.info("status: already registered");
                     break;
                 }
                 try {
-                    var book = bookServiceWithFailure.registerBook(bookInfos, author);
+                    var book = bookServiceWithFailure.registerBook(bookInfos);
                     registered.add(book);
                     LOGGER.info("status: persisted");
                     break;
                 } catch (DataIntegrityViolationException e) {
-                    // Existing category or author
+                    // Existing category, author, book
                     continue;
                 }
             }
@@ -148,6 +177,35 @@ public class BookService {
     @Transactional
     public Set<Book> findAllInsertedInLast30Days() {
         var dateThreshold = LocalDateTime.now().minusDays(30);
-        return bookRepository.findAllInsertedOnOrAfterDate(dateThreshold);
+        return bookRepository.findByDateAddedAfter(dateThreshold);
+    }
+
+    /// Attempts to remove a book by its ID, retrying in case of concurrent update failures.
+    ///
+    ///
+    /// @param id The ID of the book to remove.
+    /// @return `true` if the book was deleted, `false` otherwise.
+    public boolean removeBook(long id) {
+        while (true) {
+            try {
+                return bookServiceWithFailure.removeBook(id);
+            } catch (OptimisticLockingFailureException e) {
+                continue;
+            }
+        }
+    }
+
+    /// Checks if a user has the necessary role to delete a book.
+    ///
+    /// @param principal The currently authenticated user.
+    /// @return `true` if the user can delete books, `false` otherwise.
+    public static boolean userCanDeleteBook(Principal principal) {
+        if (principal == null) {
+            return false;
+        }
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(role -> role.equals("ROLE_ADMIN"));
     }
 }

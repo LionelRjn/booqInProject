@@ -74,17 +74,18 @@ public class GoogleBooksAPI implements BookAPIAdapter {
         return RetrieverUtils.retrieveCover(webClient, imageLinks.thumbnail).orElse(null);
     }
 
-    private String retrieveISBN(List<IndustryIdentifier> industryIdentifiers) {
+    private String[] retrieveISBN(List<IndustryIdentifier> industryIdentifiers) {
+        var isbn = new String[2];
         if (industryIdentifiers == null) {
-            return null;
+            return isbn;
         }
         for (var identifier : industryIdentifiers) {
-            // "ISBN_10" or "ISBN_13"
-            if (identifier.type.contains("ISBN")) {
-                return identifier.identifier;
+            switch (identifier.type) {
+                case "ISBN_10" -> isbn[0] = identifier.identifier;
+                case "ISBN_13" -> isbn[1] = identifier.identifier;
             }
         }
-        return null;
+        return isbn;
     }
 
     private BookInfos retrieveBookInfos(VolumeInfo volumeInfo) {
@@ -94,10 +95,12 @@ public class GoogleBooksAPI implements BookAPIAdapter {
         var publishedYear = volumeInfo.publishedYear;
         var pagesCount = volumeInfo.pageCount;
         var isbn = retrieveISBN(volumeInfo.industryIdentifiers);
+        var isbn10 = isbn[0];
+        var isbn13 = isbn[1];
         var description = volumeInfo.description;
         var cover = retrieveCover(volumeInfo.imageLinks);
         var categories = RetrieverUtils.retrieveCategories(volumeInfo.categories);
-        return new BookInfos(title, author, publisher, publishedYear, pagesCount, isbn, description, cover, categories);
+        return new BookInfos(title, author, publisher, publishedYear, pagesCount, isbn10, isbn13, description, cover, categories);
     }
 
     private SearchResult convertToSearchResult(SearchQueryInfo queryInfo) {

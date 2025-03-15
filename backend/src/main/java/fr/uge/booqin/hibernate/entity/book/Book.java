@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -20,7 +21,8 @@ import java.util.*;
 /// - `id` *(Long, primary key)*: The unique identifier of the book.
 /// - `title` *(String, required, max 512 chars)*: The title of the book.
 /// - `author` *(Author, required)*: The author of the book.
-/// - `isbn` *(String, optional, max 13 chars)*: The book's ISBN (ISBN-10 or ISBN-13).
+/// - `isbn10` *(String, optional, max 10 chars)*: The book's ISBN10.
+/// - `isbn13` *(String, optional, max 13 chars)*: The book's ISBN13.
 /// - `description` *(String, optional, max 2500 chars)*: A short description of the book.
 /// - `publisher` *(String, required, max 255 chars)*: The name of the book's publisher.
 /// - `publishedYear` *(int, required, min 1800, max 9999)*: The year the book was published.
@@ -31,6 +33,7 @@ import java.util.*;
 /// - `categories` *(Set<Category>, required, min 1, max 20)*: The categories this book belongs to.
 /// - `entries` *(List<WaitingListEntry>)*: The waiting list entries associated with this book.
 /// - `followers` *(List<BookFollow>)*: The list of users following this book.
+/// - `version`: The version field for optimistic locking.
 ///
 /// @see Author
 /// @see Category
@@ -73,8 +76,11 @@ public class Book {
     /// The maximum number of categories a book can have.
     public static final int MAX_CATEGORY_NUMBER = 20;
 
-    /// The pattern corresponding to an ISBN-10, ISBN-13 or nothing
-    public static final String ISBN_PATTERN = "\\d{9}[0-9X]|\\d{13}|^$";
+    /// The pattern corresponding to an ISBN-10 or nothing
+    public static final String ISBN10_PATTERN = "\\d{9}[0-9X]|^$";
+
+    /// The pattern corresponding to an ISBN-13 or nothing
+    public static final String ISBN13_PATTERN = "\\d{13}|^$";
 
     @Id
     @GeneratedValue
@@ -86,8 +92,11 @@ public class Book {
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST})
     private Author author;
 
+    @Column(length = 10)
+    private String isbn10; // contains 10 digits possibly '0' in front and 'X' at the end
+
     @Column(length = 13)
-    private String isbn; // contains only numbers (ISBN-10, ISBN-13), possibly '0' in front and 'X' at the end
+    private String isbn13; // contains only 13 digits
 
     @Column(length = MAX_DESCRIPTION_LENGTH)
     private String description;
@@ -118,22 +127,34 @@ public class Book {
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<BookFollow> followers = new ArrayList<>();
 
+    @OneToMany(mappedBy = "book", cascade = CascadeType.ALL)
+    private Set<LoanableBook> loanableBooks = new HashSet<>();
+
+    @Version
+    private Long version;
+
     /// Creates a new `Book` instance with the given attributes.
     ///
     /// @param title The book's title (required).
     /// @param author The book's author (required).
     /// @param description The book's description (optional).
-    /// @param isbn The book's ISBN (optional).
+    /// @param isbn10 The book's ISBN10 (optional).
+    /// @param isbn13 The book's ISBN13 (optional).
     /// @param publisher The book's publisher (required).
     /// @param publishedYear The year the book was published.
     /// @param pagesCount The number of pages in the book.
     /// @param cover The book's cover image as a byte array (optional).
     /// @throws NullPointerException if `title`, `author`, `publisher`, or `categories` are `null`.
-    public Book(String title, Author author, String description, String isbn, String publisher, int publishedYear, int pagesCount, byte[] cover) {
+    public Book(String title, Author author, String description, String isbn10, String isbn13, String publisher, int publishedYear, int pagesCount, byte[] cover) {
         this.title = Objects.requireNonNull(title).trim();
         this.author = Objects.requireNonNull(author);
         this.description = description;
-        this.isbn = isbn;
+        if (StringUtils.hasText(isbn10)) {
+            this.isbn10 = isbn10;
+        }
+        if (StringUtils.hasText(isbn13)) {
+            this.isbn13 = isbn13;
+        }
         this.publisher = Objects.requireNonNull(publisher).trim();
         this.publishedYear = publishedYear;
         this.pagesCount = pagesCount;
@@ -146,7 +167,7 @@ public class Book {
     ///
     /// @return A `String` representing the Base64-encoded cover image if a cover exists,
     ///         otherwise `null`.
-    public String getCoverImage(){
+    public String getCoverImageAsBase64() {
         return cover != null ? "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(cover) : null;
     }
 
@@ -176,8 +197,19 @@ public class Book {
         return id != null ? id.hashCode() : super.hashCode();
     }
 
+    /// Adds a set of categories to this book and ensures bidirectional mapping.
+    ///
+    /// @param categories The set of categories to add.
     public void addCategories(Set<Category> categories) {
         this.categories.addAll(categories);
         categories.forEach(category -> category.getBooks().add(this));
+    }
+
+    /// Removes a set of categories from this book and ensures bidirectional mapping.
+    ///
+    /// @param categories The set of categories to remove.
+    public void removeCategories(Set<Category> categories) {
+        this.categories.removeAll(categories);
+        categories.forEach(category -> category.getBooks().remove(this));
     }
 }

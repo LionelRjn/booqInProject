@@ -36,7 +36,6 @@ public class CategoryService {
     /// @param name The name of the category.
     /// @return An `Optional<Category>` containing the category if found.
     /// @throws NullPointerException If `name` is null.
-    @Transactional
     public Optional<Category> findByNameIgnoreCase(String name) {
         Objects.requireNonNull(name);
         return categoryRepository.findByNameIgnoreCase(name);

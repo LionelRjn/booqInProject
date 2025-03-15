@@ -111,7 +111,7 @@ const onFormSubmit = (e : Event) => {
 
 <template>
 
-  <section class="bg-white dark:bg-gray-900">
+  <section class="bg-gray-100 text-gray-900">
     <div class="py-8 px-4 mx-auto max-w-2xl lg:py-41">
       <form action="#" @submit="onFormSubmit" method="post">
         <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
@@ -123,33 +123,33 @@ const onFormSubmit = (e : Event) => {
           </div>
 
           <div class="sm:col-span-2">
-            <label for="collectionname" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('smartcollection.form.smartcollectionname') }}</label>
+            <label for="collectionname" class="block mb-2 text-sm font-medium">{{ $t('smartcollection.form.smartcollectionname') }}</label>
             <input id="collectionname" type="text" v-model="criteria.collectionName" name="collectionname" class="required bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
           </div>
           <div class="sm:col-span-2">
-            <label for="title" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('smartcollection.form.title') }}</label>
+            <label for="title" class="block mb-2 text-sm font-medium">{{ $t('smartcollection.form.title') }}</label>
             <input id="title" type="text" v-model="criteria.title" name="title" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
           </div>
           <div class="sm:col-span-2">
-            <label for="authorName" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('smartcollection.form.authorName') }}</label>
+            <label for="authorName" class="block mb-2 text-sm font-medium">{{ $t('smartcollection.form.authorName') }}</label>
             <input id="authorName" type="text" v-model="criteria.authorName" name="authorName" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
           </div>
           <div class="sm:col-span-2">
-            <label for="publisher" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('smartcollection.form.publisher') }}</label>
+            <label for="publisher" class="block mb-2 text-sm font-medium">{{ $t('smartcollection.form.publisher') }}</label>
             <input id="publisher" type="text" v-model="criteria.publisher" name="publisher" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
           </div>
 
           <div class="sm:col-span-2">
-            <label for="category" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('smartcollection.form.category') }}</label>
+            <label for="category" class="block mb-2 text-sm font-medium">{{ $t('smartcollection.form.category') }}</label>
             <input id="category" type="text" v-model="criteria.category" name="category" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
           </div>
 
           <div class="w-full">
-            <label for="publishedAfter" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('smartcollection.form.publishedAfter') }}</label>
+            <label for="publishedAfter" class="block mb-2 text-sm font-medium">{{ $t('smartcollection.form.publishedAfter') }}</label>
             <input id="publishedAfter" type="text" v-model="criteria.publishedAfter" name="publishedAfter" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
           </div>
           <div class="w-full">
-            <label for="publishedBefore" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('smartcollection.form.publishedBefore') }}</label>
+            <label for="publishedBefore" class="block mb-2 text-sm font-medium">{{ $t('smartcollection.form.publishedBefore') }}</label>
             <input id="publishedBefore" type="text" v-model="criteria.publishedBefore" name="publishedBefore" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
           </div>
         </div>

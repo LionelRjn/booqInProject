@@ -2,6 +2,7 @@ package fr.uge.booqin.api;
 
 import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.utils.ImageUtils;
 import org.slf4j.Logger;
@@ -44,8 +45,9 @@ public class RandomBookRegister {
                 .author(author)
                 .publisher(bookInfos.publisher())
                 .publishedYear(bookInfos.publishedYear())
-                .pagesCount(bookInfos.publishedYear())
-                .isbn(bookInfos.isbn())
+                .pagesCount(bookInfos.pagesCount())
+                .isbn10(bookInfos.isbn10())
+                .isbn13(bookInfos.isbn13())
                 .description(bookInfos.description())
                 .cover(bookInfos.cover())
                 .categories(bookInfos.categories())
@@ -68,7 +70,7 @@ public class RandomBookRegister {
                     break;
                 }
                 var bookBatch = books.stream().map(bookInfos -> sanitizeBookInfos(author, bookInfos)).toList();
-                registered += bookService.registerBooksByAuthorIfNotExists(author, bookBatch).size();
+                registered += bookService.registerBooksByAuthor(author, bookBatch).size();
             }
         }
     }
@@ -86,7 +88,8 @@ public class RandomBookRegister {
         private String publisher;
         private Integer publishedYear;
         private Integer pagesCount;
-        private String isbn;
+        private String isbn10;
+        private String isbn13;
         private String description;
         private byte[] cover;
         private Set<String> categories;
@@ -116,8 +119,13 @@ public class RandomBookRegister {
             return this;
         }
 
-        private BookInfosSanitizer isbn(String isbn) {
-            this.isbn = isbn;
+        private BookInfosSanitizer isbn10(String isbn10) {
+            this.isbn10 = isbn10;
+            return this;
+        }
+
+        private BookInfosSanitizer isbn13(String isbn13) {
+            this.isbn13 = isbn13;
             return this;
         }
 
@@ -144,13 +152,15 @@ public class RandomBookRegister {
             if (categories == null) {
                 this.categories = Set.of();
             } else {
-                this.categories = categories.stream().limit(Book.MAX_CATEGORY_NUMBER).collect(Collectors.toUnmodifiableSet());
+                this.categories = categories.stream()
+                        .filter(category -> category.length() >= Category.MIN_CATEGORY_NAME_LENGTH && category.length() <= Category.MAX_CATEGORY_NAME_LENGTH)
+                        .limit(Book.MAX_CATEGORY_NUMBER).collect(Collectors.toUnmodifiableSet());
             }
             return this;
         }
 
         private BookInfos sanitize() {
-            return new BookInfos(title, author, publisher, publishedYear, pagesCount, isbn, description, cover, categories);
+            return new BookInfos(title, author, publisher, publishedYear, pagesCount, isbn10, isbn13, description, cover, categories);
         }
 
         private static BookInfosSanitizer with() {

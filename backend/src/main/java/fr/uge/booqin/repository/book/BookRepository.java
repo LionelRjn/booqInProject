@@ -2,7 +2,6 @@ package fr.uge.booqin.repository.book;
 
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
-import fr.uge.booqin.model.collection.SmartCollectionCriteria;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -42,15 +41,17 @@ public interface BookRepository extends CrudRepository<Book, Long> {
 
     /// Finds a book by its ISBN.
     ///
-    /// @param isbn The ISBN of the book.
+    /// @param isbn10 The ISBN10 of the book.
+    /// @param isbn13 The ISBN13 of the book.
     /// @return An `Optional<Book>` containing the book if found.
     @Query("""
         SELECT b
         FROM Book b
         LEFT JOIN FETCH b.author
-        WHERE b.isbn = :isbn
+        WHERE b.isbn10 = :isbn10
+            OR b.isbn13 = :isbn13
     """)
-    Optional<Book> findByIsbn(String isbn);
+    Optional<Book> findByIsbn(String isbn10, String isbn13);
 
     @Query("""
     SELECT b
@@ -109,7 +110,7 @@ public interface BookRepository extends CrudRepository<Book, Long> {
     /// @param dateThreshold The threshold date for finding recently inserted books.
     /// @return A set of books inserted on or after the given date.
     @Query("SELECT b FROM Book b WHERE b.insertionDate >= :dateThreshold")
-    Set<Book> findAllInsertedOnOrAfterDate(LocalDateTime dateThreshold);
+    Set<Book> findByDateAddedAfter(LocalDateTime dateThreshold);
 
     /// Retrieves a book by its ID, ensuring categories and author are fetched.
     ///

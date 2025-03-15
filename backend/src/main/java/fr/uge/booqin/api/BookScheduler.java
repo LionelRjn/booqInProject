@@ -16,7 +16,7 @@ public class BookScheduler {
         this.randomBookRegister = Objects.requireNonNull(randomBookRegister);
     }
 
-    @Scheduled(cron = "* * 8 * * *") // every day at 08:00 am
+    @Scheduled(cron = "0 0 8 * * *") // every day at 08:00 am
     //@Scheduled(cron = "0 * * * * *") // every minute, for testing
     public void registerBooks() {
         randomBookRegister.enrichDatabaseWithBooks();

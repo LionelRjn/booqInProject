@@ -29,13 +29,13 @@
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
         <div class="border p-2 rounded-lg bg-gray-50 relative" th:each="book : ${collection.books}">
             <a th:href="@{/books/{id}(id=${book.id})}">
-                <img th:if="${book.getCoverImage() != null}" th:src="${book.getCoverImage()}" alt="Couverture du livre" class="w-full h-40 object-contain rounded">
-                <div th:if="${book.getCoverImage() == null}" class="w-full h-40 bg-gray-200 flex items-center justify-center rounded">Pas d'image</div>
+                <img th:if="${book.cover != null}" th:src="${book.getCoverImageAsBase64()}" alt="Couverture du livre" class="w-full h-40 object-contain rounded">
+                <div th:if="${book.cover == null}" th:text="#{book.details.noImage}" class="w-full h-40 bg-gray-200 flex items-center justify-center rounded"></div>
                 <p class="text-center mt-2 text-sm font-medium" th:text="${book.title}"></p>
             </a>
 
             <!-- Bouton de suppression -->
-            <button th:if="${collection.user != null}" class="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 text-xs" onclick="openModal(this)" th:data-book-id="${book.id}" th:data-collection-id="${collection.id}">X</button>
+            <button th:if="${editable}" class="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 text-xs" onclick="openModal(this)" th:data-book-id="${book.id}" th:data-collection-id="${collection.id}">X</button>
         </div>
     </div>
 </div>

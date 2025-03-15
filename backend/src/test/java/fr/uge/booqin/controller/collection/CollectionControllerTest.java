@@ -175,7 +175,7 @@ public class CollectionControllerTest {
     @Test
     public void shouldReturnAuthorCollection() throws Exception {
         var collection = new BookCollection("George Orwell books", true, "", Set.of(MockBookUtils.fromName("Super Book")));
-        Mockito.when(collectionRepository.findByIdFetchBooks(1L)).thenReturn(Optional.of(collection));
+        Mockito.when(collectionRepository.findByIdFetchBooksAndUser(1L)).thenReturn(Optional.of(collection));
 
         mockMvc.perform(get("/collection/{id}", 1L))
                 .andExpect(status().isOk())

@@ -18,7 +18,7 @@ public interface BookFollowRepository extends CrudRepository<BookFollow, Composi
 
     List<BookFollow> findAllByUser(User user);
 
-    boolean existsByUserAndEntity(User follower, Book followed);
+    boolean existsByUserAndEntityId(User follower, Long entityId);
 
 
     @Query("SELECT bf.entity FROM BookFollow bf LEFT JOIN FETCH bf.entity.author LEFT JOIN FETCH bf.entity.categories WHERE bf.user.username = :username")
