@@ -9,6 +9,7 @@ const paymentStatus = ref<string | null>(null);
 
 const checkPaymentStatus = async () => {
   const clientSecret = route.query.payment_intent_client_secret as string;
+  const paymentIntentId = route.query.payment_intent as string;
 
   if (!clientSecret) {
     console.error("No Client Secret in URL.");
@@ -24,7 +25,7 @@ const checkPaymentStatus = async () => {
     fetch(API_CONFIRM_INTENT, {
       method: "POST",
       headers: {"Content-Type": "application/json" },
-      body: JSON.stringify( paymentIntent.id)
+      body: paymentIntentId
     })
         .then(resp => {
           if (resp.status != 201) {

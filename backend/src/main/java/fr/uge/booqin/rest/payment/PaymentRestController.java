@@ -31,8 +31,10 @@ public class PaymentRestController {
     }
 
     @ResponseStatus(code = HttpStatus.CREATED, reason = "Payment has been successfully confirmed")
-    @PostMapping("confirm-intent")
+    @PostMapping("/confirm-intent")
     public void confirmPayment(@AuthenticationPrincipal User user, @RequestBody String paymentIntentId) {
+
+        System.err.println("Intent : " + paymentIntentId);
         if (user == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized");
         }
