@@ -2,6 +2,7 @@
 import {onMounted, ref} from "vue";
 import {loadStripe} from "@stripe/stripe-js";
 import {useRoute} from "vue-router";
+import {API_CONFIRM_INTENT} from "@/url.ts";
 
 const route = useRoute();
 const paymentStatus = ref<string | null>(null);
@@ -15,11 +16,21 @@ const checkPaymentStatus = async () => {
   }
   const stripe_public = import.meta.env.VITE_API_STRIPE_PUBLIC_KEY
   const stripe = await loadStripe(stripe_public);
-
   const { paymentIntent } = await stripe!.retrievePaymentIntent(clientSecret);
 
   if (paymentIntent) {
     paymentStatus.value = paymentIntent.status;
+    // Notify the backend that the payment intent has been processed so that he can perform his actions on payment completion
+    fetch(API_CONFIRM_INTENT, {
+      method: "POST",
+      headers: {"Content-Type": "application/json" },
+      body: JSON.stringify( paymentIntent.id)
+    })
+        .then(resp => {
+          if (resp.status != 201) {
+            console.log("Error when notifiying backend : " + resp.statusText);
+          }
+        })
   } else {
     console.error("Couldn't retrieve payment intent.");
   }

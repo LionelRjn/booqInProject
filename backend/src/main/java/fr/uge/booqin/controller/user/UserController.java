@@ -44,7 +44,8 @@ public class UserController {
     @GetMapping("/profile")
     public String getUserDetails(@AuthenticationPrincipal User user, Model model) {
         if (user != null) {
-            model.addAttribute("user", user);
+            var userProfile = userService.findByUsername(user.getUsername()).orElseThrow(() -> new UsernameNotFoundException("username not found"));
+            model.addAttribute("user", userProfile);
             return "user/profile";
         }
         return "redirect:/login";

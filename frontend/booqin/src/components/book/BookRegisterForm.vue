@@ -4,6 +4,10 @@ import { ref, reactive } from "vue";
 import {SPA_BOOK_DETAILS, API_REGISTER_BOOK} from "@/url.ts";
 import {useRouter} from "vue-router";
 
+enum Status {
+  NOT_FOR_LOAN, LOANABLE, SHIPPING, LOANED, RETURNED_OR_NEED_TO_BE_RETURNED
+}
+
 interface BookInfos {
   title: string;
   author: string;
@@ -15,6 +19,7 @@ interface BookInfos {
   description: string;
   cover: string | null;
   categories: string[];
+  status: Status;
 }
 
 const book = reactive<BookInfos>({
@@ -28,6 +33,7 @@ const book = reactive<BookInfos>({
   description: "",
   cover: null,
   categories: [],
+  status: Status.NOT_FOR_LOAN
 });
 
 const router = useRouter();

@@ -21,7 +21,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.security.Principal;
@@ -76,24 +75,17 @@ public class BookRestController {
     /// @throws BookNotFoundException if the book with the given ID doesn't exist.
     @GetMapping("books/{id}")
     public ResponseEntity<BookResponseDTO> getBookById(@PathVariable long id, Principal principal) {
-        var book = bookService.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "book.get.notFound"));
-
-        String coverImage = null;
-        if (book.getCover() != null) {
-            coverImage = book.getCoverImageAsBase64();
-        }
-
+        var bookDetails =  bookService.getBookDetails(id);
         boolean isFollowing = false;
         String followText = "S'abonner";
         if (principal != null) {
             var user = userService.findByUsername(principal.getName())
                     .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-            isFollowing = bookFollowService.isFollowing(user, book);
+            isFollowing = bookFollowService.isFollowing(user, bookDetails.id());
             followText = isFollowing ? "Se désabonner" : "S'abonner";
         }
 
-        var response = new BookResponseDTO(BookDetailsDTO.from(book), coverImage, isFollowing, followText);
+        var response = new BookResponseDTO(bookDetails, isFollowing, followText);
         return ResponseEntity.ok(response);
     }
 

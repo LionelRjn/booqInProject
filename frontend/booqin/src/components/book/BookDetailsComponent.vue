@@ -2,11 +2,12 @@
 import {useRoute} from "vue-router";
 import {ref, watch} from "vue";
 import type {BookResponseDTO} from "@/models/book/BookResponseDTO.ts";
-import {API_ADMIN_REMOVE_BOOK, API_BOOK_DETAILS, API_SUBSCRIBE_BOOK, SPA_HOME} from "@/url.ts";
+import {API_ADD_TO_CART, API_ADMIN_REMOVE_BOOK, API_BOOK_DETAILS, API_SUBSCRIBE_BOOK, SPA_HOME} from "@/url.ts";
 import i18n from "@/i18n.ts";
 
 const route = useRoute();
 const bookResponse = ref<BookResponseDTO | null>(null);
+const error = ref<string | null>(null)
 
 const fetchBookDetails = (newId: string) => {
   fetch(API_BOOK_DETAILS(newId), {
@@ -15,6 +16,7 @@ const fetchBookDetails = (newId: string) => {
   })
       .then((resp) => resp.json())
       .then((data) => {
+        console.log("Response : " + JSON.stringify(data))
         bookResponse.value = data;
       });
 };
@@ -23,21 +25,37 @@ const toggleSubscription = async () => {
   if (!bookResponse.value) return;
 
   const bookId = bookResponse.value.book.id;
-  const url = `${API_SUBSCRIBE_BOOK}?bookId=${bookId}`; // Envoie bookId en tant que paramètre de requête
+  const url = `${API_SUBSCRIBE_BOOK}?bookId=${bookId}`;
 
   const response = await fetch(url, {
-    method: "POST",  // La méthode POST est correcte ici
-    headers: { "Content-Type": "application/json" }, // Tu peux garder cette ligne, mais ce n'est pas nécessaire si tu n'envoies rien dans le body
-    // Pas besoin de body si tu envoies uniquement un paramètre dans l'URL
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
   });
 
   if (response.ok) {
-    // MAJ manuelle sans recharger
     bookResponse.value.isFollowing = !bookResponse.value.isFollowing;
     bookResponse.value.followText = bookResponse.value.isFollowing ? "Se désabonner" : "S'abonner";
   }
 };
+const addToCart = () => {
+  fetch(API_ADD_TO_CART(bookResponse.value!.book.id.toString()), {
+    method: "POST",
+    headers: {"Content-Type": "application/json" }
+  })
+      .then(resp => {
+        if (resp.status !== 201) {
+          error.value = "Code : " + resp.status.toString() + (resp.statusText.length > 0) ? " Status text : " + resp.statusText : ""
+          return bookResponse.value!.book
+        } else{
+          // TODO Toast for success
+          return resp.json()
+        }
+      })
+      .then(data => {
+        bookResponse.value = {isFollowing: bookResponse.value!.isFollowing, followText: bookResponse.value!.followText, book: data}
+      })
 
+}
 
 fetchBookDetails(route.params.id.toString());
 
@@ -119,8 +137,8 @@ const deleteBook = async (id: number) => {
         <!-- Colonne gauche : Image et actions -->
         <div class="md:w-1/3 p-6 flex flex-col items-center">
           <img
-              v-if="bookResponse.coverImage"
-              :src="bookResponse.coverImage"
+              v-if="bookResponse.book.cover"
+              :src="bookResponse.book.cover"
               alt="Book Cover"
               class="w-48 h-auto rounded-lg shadow-md"
           />
@@ -141,6 +159,12 @@ const deleteBook = async (id: number) => {
           >
             Ajouter à une collection
           </button>
+          <div v-if="bookResponse.book.availableCopies > 0">
+            <button @click="addToCart" class="w-full mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded">
+              {{ $t('book.detailspage.buttons.borrow')}}
+            </button>
+            <p v-if="error != null" style="color: red"> An error has occurred : {{error}}</p>
+          </div>
         </div>
 
         <!-- Colonne droite : Infos du livre -->

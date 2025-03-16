@@ -8,6 +8,7 @@ import fr.uge.booqin.hibernate.entity.follow.CollectionFollow;
 import fr.uge.booqin.hibernate.entity.follow.UserFollow;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.follow.BookFollowRepository;
+import fr.uge.booqin.service.book.BookService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
 @Service
 public class BookFollowService {
 
+    private final BookService bookService;
     private BookFollowRepository bookFollowRepository;
 
 
@@ -49,13 +51,24 @@ public class BookFollowService {
         }
     }
 
-    public boolean isFollowing(User user, Book followed) {
-        return bookFollowRepository.existsByUserAndEntity(user, followed);
+    public boolean isFollowing(User user, Long bookId) {
+        return bookFollowRepository.existsByUserAndEntityId(user, bookId);
     }
 
 
     @Transactional
     public Set<Book> findFollows(User user) {
         return new HashSet<>(bookFollowRepository.findAllEntityByUser(user.getUsername()));
+    }
+
+    @Transactional
+    public boolean subscribeOrUnsubscribeToBook(User user, Long bookId) {
+        var book = bookService.findById(bookId).orElseThrow(() -> new RuntimeException("Book not found"));
+        if (isFollowing(user, bookId)) {
+            unsubscribe(user, book);
+            return true;
+        }
+        subscribe(user, book);
+        return false;
     }
 }

@@ -2,8 +2,10 @@ package fr.uge.booqin.service.book;
 
 import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.book.BookRepository;
+import fr.uge.booqin.rest.book.BookNotFoundException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;
@@ -33,6 +35,7 @@ public class BookService {
     private final EntityManagerFactory emf;
     @PersistenceContext
     private final EntityManager em;
+    private final LoanableBookService loanableBookService;
 
     /// Initializes the book service with necessary dependencies.
     ///
@@ -47,6 +50,7 @@ public class BookService {
             BookServiceWithFailure bookServiceWithFailure,
             CategoryService categoryService,
             AuthorService authorService,
+            LoanableBookService loanableBookService,
             EntityManagerFactory emf,
             EntityManager em) {
         this.bookRepository = Objects.requireNonNull(bookRepository);
@@ -55,6 +59,7 @@ public class BookService {
         this.authorService = Objects.requireNonNull(authorService);
         this.emf = Objects.requireNonNull(emf);
         this.em = Objects.requireNonNull(em);
+        this.loanableBookService = loanableBookService;
     }
 
     /// Finds a book by its ISBN or by its unique combination of title, publisher, author and published year.
@@ -81,6 +86,13 @@ public class BookService {
     @Transactional
     public Optional<Book> findById(long id) {
         return bookRepository.findById(id);
+    }
+
+    @Transactional
+    public BookDetailsDTO getBookDetails(long id) {
+        var book = findById(id).orElseThrow(() -> new BookNotFoundException(id));
+        var availableCopies = loanableBookService.retrieveAllAvailableLoanableBooks(id).size();
+        return BookDetailsDTO.from(book, availableCopies);
     }
 
     /// Persists a new book in the database, ensuring author and categories exist or are created.

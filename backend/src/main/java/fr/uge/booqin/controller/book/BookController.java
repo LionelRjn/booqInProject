@@ -5,6 +5,7 @@ import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.model.search.SearchCriteria;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.service.book.LoanableBookService;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import fr.uge.booqin.service.follow.BookFollowService;
@@ -65,18 +66,15 @@ public class BookController {
     /// @throws ResponseStatusException if the book doesn't exist.
     @GetMapping("/books/{id}")
     public String getBook(@PathVariable long id, Principal principal, Model model) {
-        var book = bookService.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "book.get.notFound"));
-        if (book.getCover() != null) {
-            model.addAttribute("coverImage", book.getCoverImageAsBase64());
-        }
-        model.addAttribute("book", book);
-        model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(book.getAuthor().getName()).orElseThrow());
+        var bookDetails = bookService.getBookDetails(id);
+        model.addAttribute("book", bookDetails);
+        model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(bookDetails.author().name()).orElseThrow());
         model.addAttribute("removable", BookService.userCanDeleteBook(principal));
 
         if (principal != null) {
             var user = userService.findByUsername(principal.getName())
                     .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-            boolean isFollowing = bookFollowService.isFollowing(user, book);
+            boolean isFollowing = bookFollowService.isFollowing(user, bookDetails.id());
             model.addAttribute("isFollowing", isFollowing);
             model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
             return "book/book-details";

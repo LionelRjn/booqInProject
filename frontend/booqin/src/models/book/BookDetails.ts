@@ -12,5 +12,6 @@ export interface BookDetails {
     publishedYear:number,
     pagesCount:number,
     cover:string,
-    categories:Category[]
+    categories:Category[],
+    availableCopies: number
 }

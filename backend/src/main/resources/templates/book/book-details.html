@@ -80,9 +80,9 @@
             <div class="md:w-1/3 p-4">
                 <!-- Image du livre -->
                 <div class="flex justify-center">
-                    <img th:if="${coverImage}" th:src="${coverImage}" alt="Book Cover"
+                    <img th:if="${book.cover() != null}" th:src="${book.cover()}" alt="Book Cover"
                          class="w-48 h-64 object-cover object-center rounded-lg shadow-md">
-                    <div th:unless="${coverImage}" class="w-48 h-64 flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg">
+                    <div th:unless="${book.cover() != null}" class="w-48 h-64 flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg">
                         <p th:text="#{book.details.noImage}"></p>
                     </div>
                 </div>
@@ -102,6 +102,11 @@
                        class="w-full text-center bg-blue-600 text-white px-4 py-2 rounded block">
                         Ajouter à une collection
                     </a>
+                    <a th:if="${book.availableCopies() > 0}" th:href="@{/cart/add-to-cart/{id}(id=${book.id})}" th:text="#{book.detailspage.buttons.borrow}"
+                       class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded">
+                        Ajouter au panier
+                    </a>
+
                 </div>
             </div>
 

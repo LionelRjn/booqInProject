@@ -29,14 +29,7 @@ public class BookFollowController {
         }
 
         var user = userService.findByUsername(principal.getName()).orElseThrow(() -> new UsernameNotFoundException("User not found during book follow"));
-        var book = bookService.findById(bookId).orElseThrow(() -> new RuntimeException("Book not found"));
-
-        if (bookFollowService.isFollowing(user, book)) {
-            bookFollowService.unsubscribe(user, book);
-        } else {
-            bookFollowService.subscribe(user, book);
-        }
-
+        bookFollowService.subscribeOrUnsubscribeToBook(user, bookId);
 
         String currentUrl = request.getHeader("Referer");
         return "redirect:" + (currentUrl != null ? currentUrl : "/books/" + bookId);  // Redirection vers la page courante ou fallback
