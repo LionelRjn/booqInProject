@@ -264,7 +264,7 @@
         <h2 class="text-xl font-bold mb-4">Ajouter à une collection</h2>
         <div class="mb-4" th:each="collection : ${myCollectionsAdd}">
             <label class="flex items-center space-x-2">
-                <input type="checkbox" th:checked="${collection.books.contains(book)}" th:onchange="updateCollection(this, [[${collection.id}]], [[${book.id}]])" class="form-checkbox text-blue-600">
+                <input type="checkbox" th:checked="${collection.containsBookWithId(book.id)}" th:onchange="updateCollection(this, [[${collection.id}]], [[${book.id}]])" class="form-checkbox text-blue-600">
                 <span th:text="${collection.title}" class="text-gray-800"></span>
             </label>
         </div>

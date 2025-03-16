@@ -99,4 +99,12 @@ public class BookCollection {
     public void removeBook(Book book) {
         books.remove(book);
     }
+
+    /// Checks if the collection contains a book with the specified ID.
+    ///
+    /// @param bookId The ID of the book to check.
+    /// @return true if a book with the given ID exists in the collection, false otherwise.
+    public boolean containsBookWithId(Long bookId) {
+        return books.stream().anyMatch(book -> book.getId().equals(bookId));
+    }
 }
