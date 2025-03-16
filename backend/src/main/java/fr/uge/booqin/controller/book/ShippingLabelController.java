@@ -10,13 +10,23 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 /// <summary>
-/// The `UserController` class is a Spring MVC controller responsible for handling specific to user requests.
+/// The `ShippingLabelController` class is a Spring MVC controller responsible for handling
+/// requests related to shipping labels.
 /// </summary>
 @AllArgsConstructor
 @Controller
 public class ShippingLabelController {
     private final ShippingLabelService shippingLabelService;
 
+    /// <summary>
+    /// Handles GET requests to the `/shipping-label/{id}` endpoint.
+    /// This method retrieves the shipping label details for a specific loan and displays them.
+    /// </summary>
+    /// <param name="id">The ID of the loan for which the shipping label is requested.</param>
+    /// <returns>
+    /// - The view "user/shipping-label-details" if the user is authenticated.
+    /// - A redirect to the login page if the user is not authenticated.
+    /// </returns>
     @GetMapping("/shipping-label/{id}")
     public String getShippingLabel(@PathVariable long id, Model model, @AuthenticationPrincipal User user) {
         if (user == null) {
