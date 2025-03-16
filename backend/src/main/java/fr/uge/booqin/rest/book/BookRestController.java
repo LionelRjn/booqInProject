@@ -21,7 +21,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.security.Principal;
@@ -161,7 +160,7 @@ public class BookRestController {
 
     @PostMapping("books/register-book/{isbn}")
     public ResponseEntity<?> registerBookByIsbn(@ISBN @PathVariable String isbn) {
-        var bookInfos = bookApiService.searchBookByISBN(isbn).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        var bookInfos = bookApiService.searchBookByISBN(isbn).orElseThrow(() -> new BookNotFoundException(isbn));
         var persistedBook = bookService.registerBook(bookInfos);
         return ResponseEntity.ok(Map.of("id", persistedBook.getId()));
     }

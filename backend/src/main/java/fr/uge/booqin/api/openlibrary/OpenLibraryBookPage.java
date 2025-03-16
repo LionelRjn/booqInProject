@@ -77,7 +77,7 @@ class OpenLibraryBookPage {
                     })
                     .block();
         } catch (WebClientResponseException.NotFound | WebClientResponseException.TooManyRequests e) {
-            log.warn("Error while getting a book by its ISBN : {}", isbn, e);
+            log.warn("Error while getting a book by its ISBN \"{}\" : {}", isbn, e.getMessage());
             return null;
         }
     }
