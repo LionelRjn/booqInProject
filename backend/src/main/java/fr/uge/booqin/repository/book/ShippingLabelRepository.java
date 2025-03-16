@@ -21,7 +21,7 @@ public interface ShippingLabelRepository extends CrudRepository<ShippingLabel, L
     /// </summary>
     @Query("""
             select s from ShippingLabel s left join fetch s.lender l left join fetch s.recipient r left join fetch r.address
-            left join fetch l.address
+            left join fetch l.address where s.id = :id
             """)
     Optional<ShippingLabel> findById(Long id);
 }

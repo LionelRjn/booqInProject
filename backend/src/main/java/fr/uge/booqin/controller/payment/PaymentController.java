@@ -72,12 +72,15 @@ public class PaymentController {
         }
         Stripe.apiKey = stripePrivateKey;
         try {
-            var paymentConfirmationSuccess = paymentService.attemptToConfirmPayment(principal.getName(), paymentIntentId);
-            if (paymentConfirmationSuccess) {
-                model.addAttribute("success", true);
-            } else {
+            var intent = PaymentIntent.retrieve(paymentIntentId);
+            if (intent == null || !intent.getStatus().equals("succeeded")) {
                 model.addAttribute("success", false);
+                return "payment/payment-status";
             }
+            model.addAttribute("totalAmount", intent.getAmount() / 100L);
+            var paymentConfirmationSuccess = paymentService.attemptToConfirmPayment(principal.getName(), paymentIntentId);
+            model.addAttribute("success", paymentConfirmationSuccess);
+
         } catch (StripeException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         }

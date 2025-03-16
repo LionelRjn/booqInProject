@@ -6,6 +6,7 @@ import {API_CONFIRM_INTENT} from "@/url.ts";
 
 const route = useRoute();
 const paymentStatus = ref<string | null>(null);
+const totalAmount = ref<number>(0)
 
 const checkPaymentStatus = async () => {
   const clientSecret = route.query.payment_intent_client_secret as string;
@@ -21,6 +22,7 @@ const checkPaymentStatus = async () => {
 
   if (paymentIntent) {
     paymentStatus.value = paymentIntent.status;
+    totalAmount.value = paymentIntent.amount / 100.0;
     // Notify the backend that the payment intent has been processed so that he can perform his actions on payment completion
     fetch(API_CONFIRM_INTENT(paymentIntentId), {
       method: "POST",
@@ -42,18 +44,45 @@ onMounted(() => {
 </script>
 
 <template>
-  <div v-if="paymentStatus === null"/>
-  <div style="width: 100%; display: flex; justify-content: center; padding-top: 100px" v-else>
-    <a href="#" v-if="paymentStatus === 'succeeded'" class="block max-w-sm p-6 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700 justify-items-center">
-      <h5 class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">TODO Validate icon</h5>
-      <p class="font-normal text-gray-700 dark:text-gray-400" th:text="#{payment.success}">Payment success</p>
-    </a>
+  <body class="bg-gray-100">
 
-    <a href="#" v-else class="block self-center max-w-sm p-6 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700 justify-items-center">
-      <h5 class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">TODO Error icon</h5>
-      <p class="font-normal text-gray-700 dark:text-gray-400" th:text="#{payment.error}">Payment error</p>
-    </a>
+  <div v-if="paymentStatus === null"/>
+  <div v-else>
+    <div class="max-w-3xl mx-auto bg-white shadow-lg rounded-lg p-6 mt-10 text-center" v-if="paymentStatus === 'succeeded'">
+
+      <!-- Icône de validation -->
+      <div class="flex justify-center mb-4">
+        <svg class="w-16 h-16 text-green-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+      </div>
+
+      <!-- Titre -->
+      <h1 class="text-2xl font-semibold text-gray-800 mb-2">{{$t('payment.success.title')}}</h1>
+      <p class="text-gray-600">{{$t('payment.success')}}</p>
+
+      <!-- Détails de la commande -->
+      <div class="mt-6 p-4 border rounded-lg bg-gray-50 text-left">
+        <p class="text-gray-800 font-semibold mt-4">{{$t('payment.totalpaid')}} <span class="text-green-600">{{totalAmount}}€</span></p>
+      </div>
+    </div>
+
+    <div v-else class="max-w-3xl mx-auto bg-white shadow-lg rounded-lg p-6 mt-10 text-center">
+
+      <!-- Icône d'erreur -->
+      <div class="flex justify-center mb-4">
+        <svg class="w-16 h-16 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </div>
+
+      <!-- Titre -->
+      <h1 class="text-2xl font-semibold text-gray-800 mb-2">{{$t('payment.error')}}</h1>
+      <p class="text-gray-600">{{$t('payment.error.text')}}</p>
+    </div>
   </div>
+
+  </body>
 </template>
 
 <style scoped>

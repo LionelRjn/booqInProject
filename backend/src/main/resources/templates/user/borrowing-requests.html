@@ -36,7 +36,7 @@
             </tr>
             </thead>
             <tbody>
-            <tr th:onclick="|redirect('${borrowingRequest.shippingLabelId}', '/borrowing-requests/')|" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200" th:each="borrowingRequest : ${borrowingRequests}">
+            <tr th:onclick="|redirect('${borrowingRequest.shippingLabelId}', '/shipping-label/')|" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200" th:each="borrowingRequest : ${borrowingRequests}">
                 <td class="px-6 py-4" th:text="${borrowingRequest.borrower().username()}">
                     Borrower
                 </td>
