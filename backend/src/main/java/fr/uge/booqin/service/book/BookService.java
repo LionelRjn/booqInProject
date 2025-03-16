@@ -88,6 +88,10 @@ public class BookService {
         return bookRepository.findById(id);
     }
 
+    public Optional<Book> findByISBN(String isbn) {
+        return bookRepository.findByIsbn(isbn);
+    }
+
     @Transactional
     public BookDetailsDTO getBookDetails(long id) {
         var book = findById(id).orElseThrow(() -> new BookNotFoundException(id));

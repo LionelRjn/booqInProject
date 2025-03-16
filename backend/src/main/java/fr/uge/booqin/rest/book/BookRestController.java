@@ -160,8 +160,10 @@ public class BookRestController {
 
     @PostMapping("books/register-book/{isbn}")
     public ResponseEntity<?> registerBookByIsbn(@ISBN @PathVariable String isbn) {
-        var bookInfos = bookApiService.searchBookByISBN(isbn).orElseThrow(() -> new BookNotFoundException(isbn));
-        var persistedBook = bookService.registerBook(bookInfos);
+        var persistedBook = bookService.findByISBN(isbn).orElseGet(() -> {
+            var bookInfos = bookApiService.searchBookByISBN(isbn).orElseThrow(() -> new BookNotFoundException(isbn));
+            return bookService.registerBook(bookInfos);
+        });
         return ResponseEntity.ok(Map.of("id", persistedBook.getId()));
     }
 
