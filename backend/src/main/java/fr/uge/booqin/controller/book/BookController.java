@@ -70,22 +70,15 @@ public class BookController {
             model.addAttribute("followText","S'abonner");
         }
 
-        var optBook = bookService.findById(id);
-        if (optBook.isEmpty()) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "book.get.notFound");
-        }
-        var book = optBook.orElseThrow();
-
         // get number of votes
-        var upvoteCount = book.getUpVoteCount();
-        var downvoteCount = book.getDownVoteCount();
+        var upvoteCount = bookDetails.upVoteCount();
+        var downvoteCount = bookDetails.downVoteCount();
         model.addAttribute("upvoteCount", upvoteCount);
         model.addAttribute("downvoteCount", downvoteCount);
 
         // get the logged-in user's vote (if authenticated)
         if (principal != null) {
-            model.addAttribute("userVote", bookVoteService.getUserVote(principal.getName(), book).orElse(null));
+            model.addAttribute("userVote", bookVoteService.getUserVote(principal.getName(), bookDetails.id()).orElse(null));
         } else {
             model.addAttribute("userVote", null);
         }

@@ -85,10 +85,10 @@ public class BookVoteService {
 //    }
 
     @Transactional
-    public Optional<VoteType> getUserVote(String username, Book book){
+    public Optional<VoteType> getUserVote(String username, Long bookId){
         var user = userRepository.findByUsername(username).orElse(null);
         if (user != null) {
-            var userVote = bookVoteRepository.findByUserAndEntity(user, book);
+            var userVote = bookVoteRepository.findByUserAndEntityId(user, bookId);
             return userVote.map(BookVote::getVoteType);
         }
         return Optional.empty();

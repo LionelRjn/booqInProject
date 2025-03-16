@@ -25,6 +25,7 @@ import java.util.*;
 /// - `comments`: A list of comments related to the collection.
 /// - `followers`: A list of users following the collection.
 /// - `user`: The user who owns the collection (may be `null` for author-based collections).
+/// - `owner`: The user who owns the liked collection.
 /// - `books`: A set of books contained in the collection.
 /// - `version`: A version field for optimistic locking.
 ///

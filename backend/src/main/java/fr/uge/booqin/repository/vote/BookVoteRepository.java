@@ -18,6 +18,7 @@ public interface BookVoteRepository extends CrudRepository<BookVote, CompositeKe
     long countByEntityAndVoteType(Book book, VoteType voteType);
 
     Optional<BookVote> findByUserAndEntity(User user, Book book);
+    Optional<BookVote> findByUserAndEntityId(User user, Long entityId);
 
     /// Finds all votes associated with a specific book.
     ///
