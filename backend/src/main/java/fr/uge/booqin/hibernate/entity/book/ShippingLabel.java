@@ -6,7 +6,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Entity
@@ -14,7 +13,7 @@ import java.util.Objects;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Etiquette {
+public class ShippingLabel {
     @Id
     @GeneratedValue
     private Long id;
@@ -27,7 +26,7 @@ public class Etiquette {
     @JoinColumn(name = "recipient_id")
     private User recipient;
 
-    public Etiquette(User lender, User recipient) {
+    public ShippingLabel(User lender, User recipient) {
         this.lender = Objects.requireNonNull(lender);
         this.recipient = Objects.requireNonNull(recipient);
     }

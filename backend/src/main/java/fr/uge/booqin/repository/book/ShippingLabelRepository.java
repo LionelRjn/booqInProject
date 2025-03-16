@@ -1,6 +1,7 @@
 package fr.uge.booqin.repository.book;
 
 import fr.uge.booqin.hibernate.entity.book.Loan;
+import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
@@ -8,26 +9,12 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
-/// Repository interface for managing {@link Loan} entities.
 @Repository
-public interface ShippingLabelRepository extends CrudRepository<Loan, Long> {
-    @Query("""
-            Select l from Loan l left join fetch l.borrower left join fetch l.book left join fetch l.owner
-                    Where l.borrower.id = :id
-            """)
-    List<Loan> findAllByBorrowerIdFetchBookAndOwner(Long id);
+public interface ShippingLabelRepository extends CrudRepository<ShippingLabel, Long> {
 
     @Query("""
-            Select l from Loan l left join fetch l.owner left join fetch l.book left join fetch l.borrower left join fetch l.shippingLabel
-                    Where l.owner.id = :id
+            select s from ShippingLabel s left join fetch s.lender l left join fetch s.recipient r left join fetch r.address
+            left join fetch l.address
             """)
-    List<Loan> findAllByOwnerIdFetchBookAndBorrower(Long id);
-
-    List<Loan> findAllByBorrowerId(Long id);
-
-    @Query("""
-            select l from Loan l left join fetch l.owner o left join fetch l.borrower b
-            left join fetch o.address left join fetch b.address where l.id = :id
-            """)
-    Optional<Loan> findByIdWithLenderAndBorrowerDetails(long id);
+    Optional<ShippingLabel> findById(Long id);
 }

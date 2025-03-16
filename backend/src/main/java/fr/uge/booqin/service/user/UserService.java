@@ -1,5 +1,6 @@
 package fr.uge.booqin.service.user;
 
+import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.Authority;
@@ -8,6 +9,7 @@ import fr.uge.booqin.model.collection.SmartCollectionCriteria;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.LoanRepository;
+import fr.uge.booqin.repository.book.ShippingLabelRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -37,6 +39,7 @@ public class UserService {
     private final UserValidationService userValidationService;
     private final BookRepository bookRepository;
     private final LoanRepository loanRepository;
+    private final ShippingLabelRepository shippingLabelRepository;
 
     /// <summary>
     /// Registers a new user in the system.
@@ -237,5 +240,4 @@ public class UserService {
     public Optional<User> findById(long id) {
         return userRepository.findById(id);
     }
-
 }

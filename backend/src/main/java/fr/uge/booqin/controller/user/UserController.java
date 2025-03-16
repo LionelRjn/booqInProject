@@ -3,12 +3,10 @@ package fr.uge.booqin.controller.user;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.book.BorrowingRequestsDetailsDTO;
 import fr.uge.booqin.model.book.BorrowingsDetailsDTO;
-import fr.uge.booqin.security.JwtService;
-import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.service.book.ShippingLabelService;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.follow.UserFollowService;
 import fr.uge.booqin.service.user.UserService;
-import fr.uge.booqin.service.user.UserValidationService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,8 +17,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
-import java.util.Base64;
-import java.util.Objects;
 
 /// <summary>
 /// The `UserController` class is a Spring MVC controller responsible for handling specific to user requests.
@@ -31,8 +27,6 @@ public class UserController {
     private final UserService userService;
     private final CollectionService collectionService;
     private final UserFollowService userFollowService;
-
-
 
     /// <summary>
     /// Displays the user profile page for the authenticated user.
