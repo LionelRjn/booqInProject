@@ -74,7 +74,7 @@ watch(
           <!-- Bouton d'impression -->
           <div class="mt-6 text-center no-print">
             <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded">
-              {{ $t('shippingLable.print')}}
+              {{ $t('shippingLabel.print')}}
             </button>
           </div>
         </div>
@@ -85,4 +85,9 @@ watch(
 
 
 
-<style scoped></style>
+<style module>
+@media print {
+  .no-print { display: none; }
+  body { background: white; }
+}
+</style>
