@@ -139,7 +139,7 @@ public class CartService {
         var validatedItems = new ArrayList<LoanableBook>();
         for (var item : cart.getItems()) {
             if (!validateCartItem(item, cart.getOwner())) {
-                loanableBookService.findBestLoanableBookCandidate(item.getBook().getId()).ifPresent(validatedItems::add);
+                loanableBookService.findBestLoanableBookCandidate(cart.getOwner(), item.getBook().getId()).ifPresent(validatedItems::add);
             } else {
                 validatedItems.add(item);
             }

@@ -65,18 +65,18 @@ public class BookRestController {
     /// @throws BookNotFoundException if the book with the given ID doesn't exist.
     @GetMapping("books/{id}")
     public ResponseEntity<BookResponseDTO> getBookById(@PathVariable long id, Principal principal) {
-        var bookDetails =  bookService.getBookDetails(id);
         boolean isFollowing = false;
         String followText = "S'abonner";
         if (principal != null) {
+            var bookDetails =  bookService.getBookDetails(principal.getName(), id);
             var user = userService.findByUsername(principal.getName())
                     .orElseThrow(() -> new UsernameNotFoundException("User not found"));
             isFollowing = bookFollowService.isFollowing(user, bookDetails.id());
             followText = isFollowing ? "Se désabonner" : "S'abonner";
+            return ResponseEntity.ok( new BookResponseDTO(bookDetails, isFollowing, followText));
         }
-
-        var response = new BookResponseDTO(bookDetails, isFollowing, followText);
-        return ResponseEntity.ok(response);
+        var book = bookService.findById(id).orElseThrow(() -> new BookNotFoundException(id));
+        return ResponseEntity.ok( new BookResponseDTO(BookDetailsDTO.from(book, 0), isFollowing, followText));
     }
 
     /// Validates and extracts the uploaded book cover image.

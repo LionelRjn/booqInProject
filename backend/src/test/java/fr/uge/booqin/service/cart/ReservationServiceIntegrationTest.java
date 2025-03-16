@@ -71,10 +71,11 @@ class ReservationServiceIntegrationTest {
     void testCreateReservationForBook_Success() {
         Book book = em.persist(MockBookUtils.fromName("Java Programming"));
         User owner = em.persist(MockUserUtils.withUsername("Sami"));
+        var borrower = em.persist(MockUserUtils.withUsername("Lionel"));
         var loanableBook = em.persist(new LoanableBook(book, owner));
         em.flush();
 
-        Reservation reservation = reservationService.createReservationForBook(book.getId(), owner);
+        Reservation reservation = reservationService.createReservationForBook(book.getId(), borrower);
 
         assertNotNull(reservation);
         assertEquals(loanableBook, reservation.getBook());

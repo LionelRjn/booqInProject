@@ -13,6 +13,7 @@ import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockUserUtils;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -43,6 +44,9 @@ public class UserControllerTest {
 
     @MockitoBean
     private JwtService jwtService;
+
+    @InjectMocks
+    private UserController userController;
 
     private User createMockUser() {
         User user = new User();
