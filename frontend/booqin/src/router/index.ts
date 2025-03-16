@@ -14,6 +14,7 @@ import BorrowingsComponent from "@/components/User/BorrowingsComponent.vue";
 import PaymentForm from "@/components/payment/PaymentForm.vue";
 import PaymentStatus from "@/components/payment/PaymentStatus.vue";
 import CartPage from "@/components/cart/CartPage.vue";
+import ShippingLabelDetailsComponent from "@/components/User/ShippingLabelDetailsComponent.vue";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -32,6 +33,7 @@ const router = createRouter({
     { path: '/spa/payment-form', name: 'payment-form', component: PaymentForm},
     { path: '/spa/payment-status', name: 'payment-status', component: PaymentStatus},
     { path: '/spa/cart', name: 'cart', component: CartPage},
+    { path: '/spa/shipping-label/:id', component: ShippingLabelDetailsComponent },
     { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound }
   ],
 })

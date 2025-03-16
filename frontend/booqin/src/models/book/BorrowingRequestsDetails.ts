@@ -10,7 +10,8 @@ export interface BorrowingRequestsDetails {
     bookName: string,
     paymentType: PaymentType,
     startDate: Date,
-    endDate: Date
+    endDate: Date,
+    shippingLabelId: number
 }
 
 export enum PaymentType {

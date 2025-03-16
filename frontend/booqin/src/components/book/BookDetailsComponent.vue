@@ -16,7 +16,6 @@ const fetchBookDetails = (newId: string) => {
   })
       .then((resp) => resp.json())
       .then((data) => {
-        console.log("Response : " + JSON.stringify(data))
         bookResponse.value = data;
       });
 };
