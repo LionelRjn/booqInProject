@@ -4,12 +4,13 @@ import fr.uge.booqin.hibernate.entity.user.User;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface UserRepository extends CrudRepository<User, String> {
+public interface UserRepository extends CrudRepository<User, Long> {
 
     List<User> findByUsernameContainingIgnoreCase(String username);
 
@@ -20,8 +21,23 @@ public interface UserRepository extends CrudRepository<User, String> {
 
     Optional<User> findByUsernameIgnoreCase(String username);
 
-    Optional<User> findByUsername(String username);
+//    Optional<User> findByUsername(String username);
 
     @Query("SELECT u FROM User u LEFT JOIN FETCH u.likedCollection WHERE u.username = :username")
     Optional<User> findByUsernameFetchLikedCollection(String username);
+
+    @Query("""
+    SELECT u FROM User u
+    LEFT JOIN FETCH u.followingUsers
+    WHERE u.username = :username
+""")
+    Optional<User> findByUsername(@Param("username") String username);
+
+    @Query("""
+    SELECT u FROM User u
+    LEFT JOIN FETCH u.collections
+    WHERE u.username = :username
+""")
+    Optional<User> findByUsernameWithCollection(@Param("username") String username);
+
 }

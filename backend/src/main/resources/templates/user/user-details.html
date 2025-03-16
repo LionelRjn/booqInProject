@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Details</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        function switchTab(tabId) {
+            const tabs = document.querySelectorAll('.tab-item');
+            const collectionsSections = document.querySelectorAll('.collections-section');
+
+            tabs.forEach(tab => tab.classList.remove('font-bold', 'border-b-2', 'border-blue-500'));
+            collectionsSections.forEach(section => section.style.display = 'none');
+
+            document.getElementById(tabId).style.display = 'block';
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('font-bold', 'border-b-2', 'border-blue-500');
+        }
+    </script>
+</head>
+<body class="bg-gray-100">
+
+<!-- Barre de navigation en haut -->
+<div th:insert="~{/navbar::body}"></div>
+
+<!-- Contenu principal -->
+<div class="min-h-screen flex items-center justify-center">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md">
+
+        <div class="flex items-center mb-6">
+            <img th:src="@{/images/user.svg}" class="w-24 h-24 rounded-full shadow-lg" alt="User image"/>
+            <h1 class="text-3xl font-bold text-gray-800 ml-4" th:text="${user.username}"></h1>
+        </div>
+
+        <div class="flex justify-center mt-4">
+            <form th:action="@{/subscribe}" method="post">
+                <input type="hidden" th:name="followedId" th:value="${user.id}"/>
+                <button type="submit" class="py-2 px-6 rounded-full hover:bg-blue-600 transition duration-200 bg-blue-500 text-white"
+                        th:text="${followText}"></button>
+            </form>
+        </div>
+
+        <div class="space-y-4 mt-6">
+
+            <div class="flex justify-between items-center">
+                <span class="text-gray-600 font-medium">Nombre de collections publiques: </span>
+                <span class="text-gray-800 font-semibold" th:text="${#lists.size(collections.?[visible == true])}"></span>
+            </div>
+        </div>
+
+        <div class="bg-gray-50 p-4 rounded-lg shadow-inner max-h-64 overflow-y-auto mt-6">
+            <div class="space-y-4">
+                <div th:each="collection : ${collections}" th:if="${collection.visible}" class="bg-white rounded-lg shadow-sm p-4 border">
+                    <a th:href="@{/collection/{id}(id=${collection.id})}" class="text-lg font-semibold mb-2 text-blue-600 hover:underline" th:text="${collection.title}"></a>
+                    <p class="text-gray-600 text-sm" th:text="${collection.description}">Description de la collection</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

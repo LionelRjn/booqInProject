@@ -17,10 +17,6 @@ import java.util.Objects;
 public class Loan {
     private static final int MAX_LOAN_WEEK = 4;
 
-    public enum LoanStatus {
-        LOANABLE, SHIPPING, LOANED, RETURNED_OR_NEED_TO_BE_RETURNED
-    }
-
     public enum PaymentType {
         CREDIT_CARD
     }
@@ -40,8 +36,7 @@ public class Loan {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "book_id")
     private Book book;
-    
-    private LoanStatus status;
+
     private PaymentType paymentType;
     private LocalDateTime startDate;
     private LocalDateTime endDate;
@@ -50,7 +45,6 @@ public class Loan {
         this.owner = Objects.requireNonNull(owner);
         this.borrower = Objects.requireNonNull(borrower);
         this.book = Objects.requireNonNull(book);
-        this.status = LoanStatus.LOANABLE;
         this.paymentType = Objects.requireNonNull(paymentType);
         this.startDate = Objects.requireNonNull(startDate);
         this.endDate = startDate.plusWeeks(MAX_LOAN_WEEK);

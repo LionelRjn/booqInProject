@@ -9,7 +9,7 @@
 <h1>Modifier la Collection</h1>
 
 <form th:action="@{/edit-collection}" method="post" th:object="${collection}">
-    <!-- Champ caché pour l'id de la collection -->
+
     <input type="hidden" name="id" th:value="${collection.id}" />
 
     <div>

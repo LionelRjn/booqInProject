@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import BookComponent from "@/components/BookComponent.vue";
+import BookComponent from "@/components/book/BookComponent.vue";
 import type {BookSearchInfos} from "@/models/search/BookSearchInfos.ts";
 
 const props = defineProps<{

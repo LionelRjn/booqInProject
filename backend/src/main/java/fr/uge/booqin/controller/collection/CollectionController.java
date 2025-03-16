@@ -1,13 +1,16 @@
 package fr.uge.booqin.controller.collection;
 
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
+import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.collection.CollectionService;
+import fr.uge.booqin.service.follow.CollectionFollowService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.vote.BookVoteService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -24,6 +27,8 @@ public class CollectionController {
     private final UserService userService;
     private final CollectionService collectionService;
     private final BookVoteService bookVoteService;
+    private final AuthorService authorService;
+    private final CollectionFollowService collectionFollowService;
 
     @GetMapping("/my-collections")
     public String myCollections(Model model, Principal principal) {
@@ -141,8 +146,25 @@ public class CollectionController {
 
     @GetMapping("/collection/{id}")
     public String getCollection(@PathVariable long id, Principal principal, Model model) {
-        var collection = collectionService.findByIdFetchBooks(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
+        var collection = collectionService.findByIdFetchBooksAndUser(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
+        var isAdminOrOwner = CollectionService.isAdminOrOwnerOfCollection(principal, collection);
+        if (!isAdminOrOwner && !collection.isVisible()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "collection.private.forbidden");
+        }
         model.addAttribute("collection", collection);
+        model.addAttribute("editable", isAdminOrOwner);
+
+        if (principal != null) {
+            var user = userService.findByUsername(principal.getName())
+                    .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+            boolean isFollowing = collectionFollowService.isFollowing(user, collection);
+            model.addAttribute("isFollowing", isFollowing);
+            model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
+            return "collection/collection-details";
+        }
+
+        model.addAttribute("isFollowing", false);
+        model.addAttribute("followText","S'abonner");
         return "collection/collection-details";
     }
 

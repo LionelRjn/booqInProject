@@ -1,0 +1,152 @@
+package fr.uge.booqin.service.cart;
+
+import fr.uge.booqin.hibernate.entity.book.Loan;
+import fr.uge.booqin.hibernate.entity.book.LoanableBook;
+import fr.uge.booqin.hibernate.entity.cart.Cart;
+import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.repository.book.LoanRepository;
+import fr.uge.booqin.repository.book.LoanableBookRepository;
+import fr.uge.booqin.repository.cart.CartRepository;
+import fr.uge.booqin.repository.user.UserRepository;
+import fr.uge.booqin.service.book.LoanableBookService;
+import lombok.AllArgsConstructor;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Objects;
+
+/// <summary>
+/// The `CartService` class is a service layer component responsible for managing
+/// operations related to user shopping carts.
+/// </summary>
+@Service
+@AllArgsConstructor()
+public class CartService {
+    private final CartRepository cartRepository;
+    private final ReservationService reservationService;
+    private final UserRepository userRepository;
+    private final LoanableBookRepository loanableBookRepository;
+    private final LoanableBookService loanableBookService;
+    private final LoanRepository loanRepository;
+
+    /// <summary>
+    /// Adds a book to the cart of a specific user. If the cart does not exist, it creates a new one.
+    /// Also creates a reservation for the book to prevent it from being reserved by others.
+    /// </summary>
+    /// <param name="username">The username of the user. Must not be null.</param>
+    /// <param name="bookId">The ID of the book to add to the cart. Must not be null.</param>
+    /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
+    /// <exception cref="BookNotFoundException">Thrown if no book is found with the provided ID.</exception>
+    /// <exception cref="IllegalArgumentException">Thrown if no loanable books are available for the specified book.</exception>
+    @Transactional
+    public Cart addBookToUserCart(String username, Long bookId) {
+        Objects.requireNonNull(username);
+        Objects.requireNonNull(bookId);
+        var cart = getUserCart(username);
+        var reservation = reservationService.createReservationForBook(bookId, cart.getOwner());
+        cart.getItems().add(reservation.getBook());
+        return cartRepository.save(cart);
+    }
+
+    /// <summary>
+    /// Removes an Item from the cart of a specific user. If the cart does not exist, it creates a new one.
+    /// </summary>
+    /// <param name="username">The username of the user. Must not be null.</param>
+    /// <param name="itemId">The ID of the item to remove from the cart. Must not be null.</param>
+    /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
+    /// <exception cref="BookNotFoundException">Thrown if no item is found with the provided ID.</exception>
+    @Transactional
+    public Cart removeBookFromUserCart(String username, Long itemId) {
+        Objects.requireNonNull(username);
+        Objects.requireNonNull(itemId);
+        var cart = getUserCart(username);
+        var loanableBook = loanableBookRepository.findById(itemId).orElseThrow(() -> new IllegalArgumentException("No Item found with id " + itemId));
+        reservationService.deleteReservationForLoanableBook(loanableBook);
+        cart.getItems().remove(loanableBook);
+        return cartRepository.save(cart);
+    }
+
+    /// <summary>
+    /// Clears all books from the cart of a specific user. If the cart does not exist, it creates a new one.
+    /// </summary>
+    /// <param name="username">The username of the user. Must not be null.</param>
+    /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
+    @Transactional
+    public Cart clearUserCart(String username) {
+        Objects.requireNonNull(username);
+        var cart = getUserCart(username);
+        cart.getItems().clear();
+        return cartRepository.save(cart);
+    }
+
+    /// <summary>
+    /// Retrieve the cart of a specific user. If the cart does not exist, it creates a new one.
+    /// </summary>
+    /// <param name="username">The username of the user. Must not be null.</param>
+    /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
+    @Transactional
+    public Cart getUserCart(String username) {
+        Objects.requireNonNull(username);
+        var user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
+        var cart = cartRepository.findOwnerCart(user.getId());
+        if (cart.isPresent()) {
+            return cart.get();
+        }
+        var newCart = new Cart(user);
+        cartRepository.save(newCart);
+        return newCart;
+    }
+
+    @Transactional
+    public boolean validateUserCart(String username) {
+        Objects.requireNonNull(username);
+        var cart = getUserCart(username);
+        var validatedItems = validateCartItems(cart);
+        if (validatedItems.size() != cart.getItems().size()) {
+            clearUserCart(username); // couldn't validate cart so clear it so user doesn't have to manually delete cart items
+            return false;
+        }
+        markItemsAsShippingAndRegisterLoan(cart.getOwner(), validatedItems);
+        clearUserCart(username);
+        return true;
+    }
+
+    private void markItemsAsShippingAndRegisterLoan(User user, List<LoanableBook> validatedItems) {
+        for (LoanableBook loanableBook : validatedItems) {
+            markItemAsShipping(loanableBook);
+            registerItemLoan(user, loanableBook);
+        }
+    }
+
+    private void registerItemLoan(User user, LoanableBook loanableBook) {
+        var itemLoan = new Loan(loanableBook.getOwner(), user, loanableBook.getBook(), LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD);
+        loanRepository.save(itemLoan);
+    }
+
+    private void markItemAsShipping(LoanableBook loanableBook) {
+        loanableBook.setStatus(LoanableBook.Status.SHIPPING);
+        loanableBookRepository.save(loanableBook);
+    }
+
+    private List<LoanableBook> validateCartItems(Cart cart) {
+        var validatedItems = new ArrayList<LoanableBook>();
+        for (var item : cart.getItems()) {
+            if (!validateCartItem(item, cart.getOwner())) {
+                loanableBookService.findBestLoanableBookCandidate(item.getBook().getId()).ifPresent(validatedItems::add);
+            } else {
+                validatedItems.add(item);
+            }
+        }
+        return validatedItems;
+    }
+
+    private boolean validateCartItem(LoanableBook item, User user) {
+        return item.isLoanable() && reservationService.isLoanableBookAvailableForUser(item, user);
+    }
+
+
+}

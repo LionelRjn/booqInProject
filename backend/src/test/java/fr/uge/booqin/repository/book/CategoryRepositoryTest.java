@@ -32,28 +32,28 @@ public class CategoryRepositoryTest {
     }
 
     @Test
-    public void findByNameReturnsValidResultTest() {
+    public void findByNameIgnoreCaseReturnsValidResultTest() {
         var history = categoryRepository.save(new Category("History"));
         var romance = categoryRepository.save(new Category("Romance"));
-        var result = categoryRepository.findByName("History");
+        var result = categoryRepository.findByNameIgnoreCase("History");
         Assertions.assertTrue(result.isPresent());
-        Assertions.assertEquals(history, result.get());
+        Assertions.assertEquals(history, result.orElseThrow());
     }
 
     @Test
-    public void findByNameReturnsEmptyOptionalTest() {
+    public void findByNameIgnoreCaseReturnsEmptyOptionalTest() {
         var history = categoryRepository.save(new Category("History"));
         var romance = categoryRepository.save(new Category("Romance"));
-        var result = categoryRepository.findByName("Action");
+        var result = categoryRepository.findByNameIgnoreCase("Action");
         Assertions.assertTrue(result.isEmpty());
     }
 
     @Test
-    public void findByNameNotMatchDifferentCaseTest() {
+    public void findByNameIgnoreCaseMatchDifferentCaseTest() {
         var history = categoryRepository.save(new Category("History"));
         var romance = categoryRepository.save(new Category("Romance"));
-        var result = categoryRepository.findByName("history");
-        Assertions.assertTrue(result.isEmpty());
+        var result = categoryRepository.findByNameIgnoreCase("history");
+        Assertions.assertTrue(result.isPresent());
     }
 
     @Test

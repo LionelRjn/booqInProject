@@ -4,6 +4,7 @@ package fr.uge.booqin.service.collection;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.model.search.SearchCriteria;
 import fr.uge.booqin.repository.collection.CollectionRepository;
+import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.utils.MockCollectionUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,9 @@ class CollectionServiceTest {
 
     @Mock
     private CollectionRepository collectionRepository;
+
+    @Mock
+    private AuthorService authorService;
 
     @InjectMocks
     private CollectionService collectionService;

@@ -4,16 +4,22 @@ import { ref, reactive } from "vue";
 import {SPA_BOOK_DETAILS, API_REGISTER_BOOK} from "@/url.ts";
 import {useRouter} from "vue-router";
 
+enum Status {
+  NOT_FOR_LOAN, LOANABLE, SHIPPING, LOANED, RETURNED_OR_NEED_TO_BE_RETURNED
+}
+
 interface BookInfos {
   title: string;
   author: string;
   publisher: string;
   publishedYear: number | null;
   pagesCount: number | null;
-  isbn: string;
+  isbn10: string;
+  isbn13: string;
   description: string;
   cover: string | null;
   categories: string[];
+  status: Status;
 }
 
 const book = reactive<BookInfos>({
@@ -22,10 +28,12 @@ const book = reactive<BookInfos>({
   publisher: "",
   publishedYear: null,
   pagesCount: null,
-  isbn: "",
+  isbn10: "",
+  isbn13: "",
   description: "",
   cover: null,
   categories: [],
+  status: Status.NOT_FOR_LOAN
 });
 
 const router = useRouter();
@@ -115,47 +123,59 @@ const submitForm = async () => {
 </script>
 
 <template>
-  <section class="bg-white dark:bg-gray-900">
+  <section class="bg-gray-100 text-gray-900">
     <div class="py-8 px-4 mx-auto max-w-2xl lg:py-16">
 
-      <h2 class="mb-4 text-xl font-bold text-gray-900 dark:text-white">{{ $t('book.form.register.title') }}</h2>
+      <h2 class="mb-4 text-xl font-bold">{{ $t('book.form.register.title') }}</h2>
 
       <div v-if="errorMessage" class="text-red-600">{{ errorMessage }}</div>
 
       <form @submit.prevent="submitForm" enctype="multipart/form-data">
         <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
           <div class="sm:col-span-2">
-            <label for="title" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('book.form.title') }}</label>
+            <label for="title" class="block mb-2 text-sm font-medium">{{ $t('book.form.title') }}</label>
             <input v-model="book.title" id="title" type="text" name="title" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
             <p v-if="errors.title" class="mt-2 text-sm text-red-600 dark:text-red-500">{{ errors.title }}</p>
           </div>
 
           <div class="sm:col-span-2">
-            <label for="author" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('book.form.authorName') }}</label>
+            <label for="author" class="block mb-2 text-sm font-medium">{{ $t('book.form.authorName') }}</label>
             <input v-model="book.author" id="author" type="text" name="author" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
             <p v-if="errors.author" class="mt-2 text-sm text-red-600 dark:text-red-500">{{ errors.author }}</p>
           </div>
 
           <div class="sm:col-span-2">
-            <label for="publisher" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('book.form.publisher') }}</label>
+            <label for="publisher" class="block mb-2 text-sm font-medium">{{ $t('book.form.publisher') }}</label>
             <input v-model="book.publisher" id="publisher" type="text" name="publisher" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
             <p v-if="errors.publisher" class="mt-2 text-sm text-red-600 dark:text-red-500">{{ errors.publisher }}</p>
           </div>
 
           <div class="w-full">
-            <label for="publishedYear" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('book.form.publishedYear') }}</label>
+            <label for="publishedYear" class="block mb-2 text-sm font-medium">{{ $t('book.form.publishedYear') }}</label>
             <input v-model="book.publishedYear" id="publishedYear" name="publishedYear" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
             <p v-if="errors.publishedYear" class="mt-2 text-sm text-red-600 dark:text-red-500">{{ errors.publishedYear }}</p>
           </div>
 
           <div class="w-full">
-            <label for="pagesCount" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('book.form.pagesCount') }}</label>
+            <label for="pagesCount" class="block mb-2 text-sm font-medium">{{ $t('book.form.pagesCount') }}</label>
             <input v-model="book.pagesCount" id="pagesCount" name="pagesCount" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
             <p v-if="errors.pagesCount" class="mt-2 text-sm text-red-600 dark:text-red-500">{{ errors.pagesCount }}</p>
           </div>
 
           <div>
-            <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('book.form.categories') }}</label>
+            <label for="isbn10" class="block mb-2 text-sm font-medium">{{ $t('book.form.isbn10') }}</label>
+            <input v-model="book.isbn10" id="isbn10" type="text" name="isbn10" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+            <p v-if="errors.isbn10" class="mt-2 text-sm text-red-600 dark:text-red-500">{{ errors.isbn10 }}</p>
+          </div>
+
+          <div>
+            <label for="isbn13" class="block mb-2 text-sm font-medium">{{ $t('book.form.isbn13') }}</label>
+            <input v-model="book.isbn13" id="isbn" type="text" name="isbn13" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+            <p v-if="errors.isbn13" class="mt-2 text-sm text-red-600 dark:text-red-500">{{ errors.isbn13 }}</p>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block mb-2 text-sm font-medium">{{ $t('book.form.categories') }}</label>
             <div class="flex items-center space-x-2">
               <input v-model="newCategory" :placeholder="$t('book.form.addCategory.placeHolder')" type="text" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"/>
               <button type="button" @click="addCategory" class="px-4 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-800 focus:outline-none focus:ring focus:ring-blue-200">
@@ -169,20 +189,14 @@ const submitForm = async () => {
             <p v-if="errors.categories" class="mt-2 text-sm text-red-600 dark:text-red-500">{{ errors.categories }}</p>
           </div>
 
-          <div>
-            <label for="isbn" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('book.form.isbn') }}</label>
-            <input v-model="book.isbn" id="isbn" type="text" name="isbn" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
-            <p v-if="errors.isbn" class="mt-2 text-sm text-red-600 dark:text-red-500">{{ errors.isbn }}</p>
-          </div>
-
           <div class="sm:col-span-2">
-            <label for="description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('book.form.description') }}</label>
+            <label for="description" class="block mb-2 text-sm font-medium">{{ $t('book.form.description') }}</label>
             <textarea v-model="book.description" :placeholder="$t('book.form.description.placeholder')" id="description" name="description" rows="8" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"></textarea>
             <p v-if="errors.description" class="mt-2 text-sm text-red-600 dark:text-red-500">{{ errors.description }}</p>
           </div>
 
           <div>
-            <label for="cover-input" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('book.form.cover') }}</label>
+            <label for="cover-input" class="block mb-2 text-sm font-medium">{{ $t('book.form.cover') }}</label>
             <input ref="inputRef" type="file" name="file" accept="image/*" id="cover-input" @change="handleFileUpload" aria-describedby="cover_help"
                    class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400
                            focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 file:mr-4 file:py-2 file:px-4
@@ -196,7 +210,7 @@ const submitForm = async () => {
           </div>
 
           <div v-if="previewImage">
-            <img :src="previewImage" alt="Preview" style="width: 310px; height: 500px;">
+            <img :src="previewImage" alt="Preview" style="width: 190px; height: 310px;">
           </div>
         </div>
 
@@ -208,8 +222,8 @@ const submitForm = async () => {
       <div v-if="similarBook">
         <hr class="h-px my-8 bg-gray-200 border-0 dark:bg-gray-700">
         <RouterLink :to="SPA_BOOK_DETAILS(similarBook.id.toString())">
-          <p class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ $t('book.form.register.similarBook') }} :</p>
-          <p class="block mb-2 text-sm font-medium text-gray-900 dark:text-white underline">{{ $t('book.form.register.similarBook.infos', [similarBook.title, similarBook.author, similarBook.publisher]) }}</p>
+          <p class="block mb-2 text-sm font-medium">{{ $t('book.form.register.similarBook') }} :</p>
+          <p class="block mb-2 text-sm font-medium underline">{{ $t('book.form.register.similarBook.infos', [similarBook.title, similarBook.author, similarBook.publisher]) }}</p>
         </RouterLink>
       </div>
     </div>

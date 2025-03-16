@@ -7,10 +7,11 @@ import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.user.UserService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
-import org.springframework.http.HttpStatus;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
+import java.security.Principal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -41,9 +42,9 @@ public class CollectionService {
         return collectionRepository.findById(id);
     }
 
-    public Optional<BookCollection> findByIdFetchBooks(Long id){
+    public Optional<BookCollection> findByIdFetchBooksAndUser(Long id){
         Objects.requireNonNull(id);
-        return collectionRepository.findByIdFetchBooks(id);
+        return collectionRepository.findByIdFetchBooksAndUser(id);
     }
 
     public Set<BookCollection> findAllByUserUsername(String username){
@@ -79,7 +80,7 @@ public class CollectionService {
 
     @Transactional
     public void addBookToCollection(long collectionId, long bookId){
-        var collection = collectionRepository.findByIdFetchBooks(collectionId).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collectionId));
+        var collection = collectionRepository.findByIdFetchBooksAndUser(collectionId).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collectionId));
         var book = bookService.findById(bookId).orElseThrow(() -> new IllegalArgumentException("No book with id : " + bookId));
         collection.getBooks().add(book);
         collectionRepository.save(collection);
@@ -87,7 +88,7 @@ public class CollectionService {
 
     @Transactional
     public void removeBookFromCollection(Long collectionId, Long bookId){
-        var collection = collectionRepository.findByIdFetchBooks(collectionId).orElseThrow(() -> new IllegalStateException("No collection with id : " + collectionId));
+        var collection = collectionRepository.findByIdFetchBooksAndUser(collectionId).orElseThrow(() -> new IllegalStateException("No collection with id : " + collectionId));
         var book = bookService.findById(bookId).orElseThrow(() -> new IllegalStateException("No book with id : " + bookId));
         collection.getBooks().remove(book);
         collectionRepository.save(collection);
@@ -98,5 +99,25 @@ public class CollectionService {
         var c = collectionRepository.save(newCollection);
         userService.addCollectionToUser(username, c);
         addBookToCollection(c.getId(), bookId);
+    }
+
+    public static boolean isAdminOrOwnerOfCollection(Principal principal, BookCollection collection) {
+        if (principal == null) {
+            return false;
+        }
+        var currentUser = principal.getName();
+        var owner = collection.getUser();
+        var likedCollectionOwner = collection.getOwner();
+
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(role -> role.equals("ROLE_ADMIN"))){
+            return true;
+        }
+
+        return (owner != null && currentUser.equals(owner.getUsername())) ||
+                (likedCollectionOwner != null && currentUser.equals(likedCollectionOwner.getUsername()));
     }
 }

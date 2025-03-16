@@ -8,11 +8,20 @@ import fr.uge.booqin.hibernate.entity.vote.VoteType;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
+/// Repository interface for managing {@link BookVote} entities.
+/// This interface provides CRUD operations on book vote.
 @Repository
 public interface BookVoteRepository extends CrudRepository<BookVote, CompositeKeyUser>  {
     long countByEntityAndVoteType(Book book, VoteType voteType);
 
     Optional<BookVote> findByUserAndEntity(User user, Book book);
+
+    /// Finds all votes associated with a specific book.
+    ///
+    /// @param entity The book entity whose votes are being fetched.
+    /// @return A list of votes for the specified book.
+    List<BookVote> findByEntity(Book entity);
 }

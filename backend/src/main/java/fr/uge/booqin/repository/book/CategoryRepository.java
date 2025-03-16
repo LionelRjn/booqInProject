@@ -7,11 +7,9 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 /// Repository interface for managing {@link Category} entities.
-/// This interface provides CRUD operations for book categories, including a custom methods.
+/// This interface provides CRUD operations for book categories.
 @Repository
 public interface CategoryRepository extends CrudRepository<Category, Long> {
-
-    Optional<Category> findByName(String name);
 
     /// Finds a category by its name, ignoring case.
     ///

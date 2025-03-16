@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{user.borrowingrequests.pagetitle}">Borrowing Requests</title>
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+</head>
+<body>
+
+<div th:insert="~{/navbar::body}"></div>
+
+<div th:if="${borrowingRequests != null}" id="borrowing-requests" class="visible">
+
+
+    <div class="relative overflow-x-auto">
+        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <tr>
+                <th scope="col" class="px-6 py-3" th:text="#{user.borrowingrequests.table.borrower}">
+                    Borrower
+                </th>
+                <th scope="col" class="px-6 py-3" th:text="#{user.borrowingrequests.table.bookName}" >
+                    Book name
+                </th>
+                <th scope="col" class="px-6 py-3" th:text="#{user.borrowingrequests.table.startDate}">
+                    Start Date
+                </th>
+                <th scope="col" class="px-6 py-3" th:text="#{user.borrowingrequests.table.endDate}">
+                    End Date
+                </th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200" th:each="borrowingRequest : ${borrowingRequests}">
+                <td class="px-6 py-4" th:text="${borrowingRequest.borrower().username()}">
+                    Borrower
+                </td>
+                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white" th:text="${borrowingRequest.bookName()}">
+                    Book name
+                </th>
+                <td class="px-6 py-4" th:text="${borrowingRequest.startDate()}">
+                    Start date
+                </td>
+                <td class="px-6 py-4" th:text="${borrowingRequest.endDate()}">
+                    End date
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+package fr.uge.booqin.repository.book;
+
+import fr.uge.booqin.hibernate.entity.book.Loan;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+/// Repository interface for managing {@link Loan} entities.
+@Repository
+public interface LoanRepository extends CrudRepository<Loan, Long> {
+    @Query("""
+            Select l from Loan l left join fetch l.borrower left join fetch l.book left join fetch l.owner
+                    Where l.borrower.id = :id
+            """)
+    List<Loan> findAllByBorrowerIdFetchBookAndOwner(Long id);
+
+    @Query("""
+            Select l from Loan l left join fetch l.owner left join fetch l.book left join fetch l.borrower
+                    Where l.owner.id = :id
+            """)
+    List<Loan> findAllByOwnerIdFetchBookAndBorrower(Long id);
+
+    List<Loan> findAllByBorrowerId(Long id);
+}

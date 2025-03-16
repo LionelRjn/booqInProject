@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{smartcollection.form.pagetitle}">Smart Collection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        const closeToast = (id) => {
+            let toast = document.getElementById(id);
+            toast?.classList.replace("visible", "hidden");
+        }
+
+        const toastOpen = () => {
+            const success = "[[${successMessage}]]"
+            const error = "[[${errorMessage}]]"
+            if (success.length == 0 && error.length == 0) return;
+            if (success.length > 0) {
+                let successToast = document.getElementById("toast-success");
+                successToast?.classList.replace("hidden", "visible");
+                setTimeout(() => closeToast("toast-success"), 10_000);
+            } else {
+                let failureToast = document.getElementById("toast-warning");
+                failureToast?.classList.replace("hidden", "visible");
+                setTimeout(() => closeToast("toast-warning"), 10_000);
+            }
+        }
+        window.onload = toastOpen
+    </script>
+</head>
+<body>
+
+<div th:insert="~{/navbar::body}"></div>
+
+<section class="bg-gray-100 text-gray-900">
+    <div class="py-8 px-4 mx-auto max-w-2xl lg:py-41">
+        <form action="#" th:action="@{/smart-collection}" th:object="${criteria}" method="post">
+            <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
+
+                <div class="sm:col-span-2">
+                    <label for="collectionname" th:text="#{smartcollection.form.smartcollectionname}" class="block mb-2 text-sm font-medium">Title</label>
+                    <input id="collectionname" type="text" th:field="*{collectionName}" name="collectionname" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                    <p th:if="${#fields.hasErrors('collectionName')}" th:errors="*{collectionName}" class="mt-2 text-sm text-red-600 dark:text-red-500">COllection name Error</p>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label for="title" th:text="#{smartcollection.form.title}" class="block mb-2 text-sm font-medium">Title</label>
+                    <input id="title" type="text" th:field="*{title}" name="title" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                    <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="mt-2 text-sm text-red-600 dark:text-red-500">Title Error</p>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label for="author" th:text="#{smartcollection.form.authorName}" class="block mb-2 text-sm font-medium">Author</label>
+                    <input id="author" type="text" th:field="*{authorName}" name="author" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                    <p th:if="${#fields.hasErrors('authorName')}" th:errors="*{authorName}" class="mt-2 text-sm text-red-600 dark:text-red-500">Author Error</p>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label for="publisher" th:text="#{smartcollection.form.publisher}" class="block mb-2 text-sm font-medium">Publisher</label>
+                    <input id="publisher" type="text" th:field="*{publisher}" name="publisher" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                    <p th:if="${#fields.hasErrors('publisher')}" th:errors="*{publisher}" class="mt-2 text-sm text-red-600 dark:text-red-500">Publisher Error</p>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label for="category" th:text="#{smartcollection.form.category}" class="block mb-2 text-sm font-medium">Published year</label>
+                    <input id="category" th:field="*{category}" name="category" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                    <p th:if="${#fields.hasErrors('category')}" th:errors="*{category}" class="mt-2 text-sm text-red-600 dark:text-red-500">Published year Error</p>
+                </div>
+
+                <div class="w-full">
+                    <label for="publishedAfter" th:text="#{smartcollection.form.publishedAfter}" class="block mb-2 text-sm font-medium">Published year</label>
+                    <input id="publishedAfter" th:field="*{publishedAfter}" name="publishedAfter" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                    <p th:if="${#fields.hasErrors('publishedAfter')}" th:errors="*{publishedAfter}" class="mt-2 text-sm text-red-600 dark:text-red-500">Published year Error</p>
+                </div>
+                <div class="w-full">
+                    <label for="publishedBefore" th:text="#{smartcollection.form.publishedBefore}" class="block mb-2 text-sm font-medium">Published year</label>
+                    <input id="publishedBefore" th:field="*{publishedBefore}" name="publishedBefore" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                    <p th:if="${#fields.hasErrors('publishedBefore')}" th:errors="*{publishedBefore}" class="mt-2 text-sm text-red-600 dark:text-red-500">Published year Error</p>
+                </div>
+            </div>
+
+
+            <button type="submit" th:text="#{smartcollection.form.register.submit}" class="inline-flex items-center px-5 py-2.5 mt-4 sm:mt-6 text-sm font-medium text-center text-white bg-blue-700 rounded-lg focus:ring-4 focus:ring-blue-200 dark:focus:ring-blue-900 hover:bg-blue-800">
+                Add
+            </button>
+        </form>
+    </div>
+
+    <div id="toast-success" class="hidden fixed top-5 right-5 items-center w-full max-w-xs p-4 mb-4 text-gray-500 bg-white rounded-lg shadow-sm dark:text-gray-400 dark:bg-gray-800" role="alert">
+        <div class="inline-flex items-center justify-center shrink-0 w-8 h-8 text-green-500 bg-green-100 rounded-lg dark:bg-green-800 dark:text-green-200">
+            <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5Zm3.707 8.207-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L9 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414Z"/>
+            </svg>
+            <span class="sr-only">Check icon</span>
+        </div>
+
+        <a th:href="${successMessage}" th:text="#{smartcollection.creation.success}" class="ms-3 text-sm font-normal"> </a>
+        <button type="button" th:onclick="|closeToast('toast-success')|" class="ms-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-900 rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-gray-100 inline-flex items-center justify-center h-8 w-8 dark:text-gray-500 dark:hover:text-white dark:bg-gray-800 dark:hover:bg-gray-700" data-dismiss-target="#toast-success" aria-label="Close">
+            <span class="sr-only">Close</span>
+            <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+            </svg>
+        </button>
+    </div>
+    <div id="toast-warning" class="hidden fixed top-5 right-5 items-center w-full max-w-xs p-4 text-gray-500 bg-white rounded-lg shadow-sm dark:text-gray-400 dark:bg-gray-800" role="alert">
+        <div class="inline-flex items-center justify-center shrink-0 w-8 h-8 text-orange-500 bg-orange-100 rounded-lg dark:bg-orange-700 dark:text-orange-200">
+            <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM10 15a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm1-4a1 1 0 0 1-2 0V6a1 1 0 0 1 2 0v5Z"/>
+            </svg>
+            <span class="sr-only">Warning icon</span>
+        </div>
+        <div class="ms-3 text-sm font-normal" th:text="#{smartcollection.creation.error}"></div>
+        <button type="button" th:onclick="|closeToast('toast-warning')|" class="ms-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-900 rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-gray-100 inline-flex items-center justify-center h-8 w-8 dark:text-gray-500 dark:hover:text-white dark:bg-gray-800 dark:hover:bg-gray-700" data-dismiss-target="#toast-warning" aria-label="Close">
+            <span class="sr-only">Close</span>
+            <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+            </svg>
+        </button>
+    </div>
+
+</section>
+
+</body>
+</html>

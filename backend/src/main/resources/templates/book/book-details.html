@@ -36,34 +36,103 @@
                 }
             });
         }
+
+        function confirmDelete() {
+            const modal = document.getElementById('confirmModal');
+            const confirmNo = document.getElementById('confirmNo');
+            modal.classList.remove('hidden');
+            confirmNo.onclick = () => modal.classList.add('hidden');
+        }
     </script>
 </head>
 <body class="bg-gray-100 text-gray-900" th:attr="onload=${myCollectionsAdd != null ? 'toggleModal()' : null}">
+<div th:insert="~{/navbar::body}"></div>
+
 <div class="container mx-auto px-4 py-10">
-    <div class="max-w-3xl mx-auto bg-white shadow-lg rounded-lg overflow-hidden">
+    <div class="max-w-3xl mx-auto bg-white shadow-lg rounded-lg overflow-hidden relative">
         <div class="flex flex-col md:flex-row">
-            <div class="md:w-1/3 p-4 flex justify-center">
-                <img th:if="${coverImage}" th:src="${coverImage}" alt="Book Cover"
-                     class="w-48 h-auto rounded-lg shadow-md">
-                <div th:unless="${coverImage}" class="w-48 h-64 flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg">
-                    <p th:text="#{book.details.noImage}"></p>
+            <button
+                    th:if="${removable}"
+                    type="button"
+                    class="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 text-xs"
+                    onclick="confirmDelete(this)">
+                X
+            </button>
+
+            <!-- Fenêtre de confirmation (invisible par défaut) -->
+            <div id="confirmModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+                <div class="bg-white p-5 rounded-lg shadow-lg text-center">
+                    <p th:text="#{book.delete.confirmation.message}" class="text-lg"></p>
+                    <div class="mt-4 flex justify-center gap-4">
+                        <a href="#" onclick="document.getElementById('deleteForm').submit();"
+                           class="bg-red-500 text-white px-4 py-2 rounded">
+                            <button th:text="#{book.delete.confirmation.yes}" type="button"></button>
+                        </a>
+                        <!-- Formulaire caché -->
+                        <form id="deleteForm" th:action="@{/admin/remove-book/{id}(id=${book.id})}" method="post">
+                        </form>
+                        <button th:text="#{book.delete.confirmation.no}" id="confirmNo" class="bg-gray-300 px-4 py-2 rounded"></button>
+                    </div>
                 </div>
             </div>
+
+            <!-- Colonne de gauche : Image et boutons -->
+            <div class="md:w-1/3 p-4">
+                <!-- Image du livre -->
+                <div class="flex justify-center">
+                    <img th:if="${book.cover() != null}" th:src="${book.cover()}" alt="Book Cover"
+                         class="w-48 h-64 object-cover object-center rounded-lg shadow-md">
+                    <div th:unless="${book.cover() != null}" class="w-48 h-64 flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg">
+                        <p th:text="#{book.details.noImage}"></p>
+                    </div>
+                </div>
+
+                <!-- Boutons sous l'image -->
+                <div class="mt-4 space-y-2">
+                    <form th:action="@{/subscribeBook}" method="post">
+                        <input type="hidden" name="bookId" th:value="${book.id}" />
+                        <button type="submit"
+                                class="w-full py-2 rounded-full hover:bg-blue-600 transition duration-200 bg-blue-500 text-white"
+                                th:text="${followText}">
+                            S'abonner
+                        </button>
+                    </form>
+
+                    <a th:href="@{/get-my-collections/{id}(id=${book.id})}"
+                       class="w-full text-center bg-blue-600 text-white px-4 py-2 rounded block">
+                        Ajouter à une collection
+                    </a>
+                    <a th:if="${book.availableCopies() > 0}" th:href="@{/cart/add-to-cart/{id}(id=${book.id})}" th:text="#{book.detailspage.buttons.borrow}"
+                       class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded">
+                        Ajouter au panier
+                    </a>
+
+                </div>
+            </div>
+
+            <!-- Colonne de droite : Informations du livre -->
             <div class="md:w-2/3 p-6">
                 <h1 class="text-2xl font-bold mb-2" th:text="${book.title}">Book title</h1>
-                <p class="text-gray-700 text-sm mb-1"><strong th:text="#{book.form.authorName} + ' :'">Author :</strong> <span th:text="${book.author.name}">Author</span></p>
-                <p class="text-gray-700 text-sm mb-1"><strong th:text="#{book.form.isbn} + ' :'">ISBN :</strong> <span th:text="${book.isbn}">ISBN</span></p>
-                <p class="text-gray-700 text-sm mb-1"><strong th:text="#{book.form.publisher} + ' :'">Publisher :</strong> <span th:text="${book.publisher}">Publisher</span></p>
-                <p class="text-gray-700 text-sm mb-3"><strong th:text="#{book.form.publishedYear} + ' :'">Published Year :</strong> <span th:text="${book.publishedYear}">Year</span></p>
-                <p class="text-gray-700 text-sm mb-3"><strong th:text="#{book.form.pagesCount} + ' :'">Page count :</strong> <span th:text="${book.pagesCount}">Count</span></p>
+                <p class="text-gray-700 text-sm mb-1">
+                    <strong th:text="#{book.form.authorName} + ' :'">Author :</strong>
+                    <a th:href="@{/collection/{id}(id=${authorCollectionId})}"
+                       class="text-blue-600 hover:underline">
+                        <span th:text="${book.author.name}">Author</span>
+                    </a>
+                </p>
+                <p class="text-gray-700 text-sm mb-1"><strong th:text="#{book.form.isbn10} + ' :'">ISBN-10 :</strong> <span th:text="${book.isbn10}">ISBN</span></p>
+                <p class="text-gray-700 text-sm mb-1"><strong th:text="#{book.form.isbn13} + ' :'">ISBN-13 :</strong> <span th:text="${book.isbn13}">ISBN</span></p>
+                <p class="text-gray-700 text-sm mb-1"><strong th:text="#{book.form.publisher} + ' :'">Éditeur :</strong> <span th:text="${book.publisher}">Publisher</span></p>
+                <p class="text-gray-700 text-sm mb-3"><strong th:text="#{book.form.publishedYear} + ' :'">Année de publication :</strong> <span th:text="${book.publishedYear}">Year</span></p>
+                <p class="text-gray-700 text-sm mb-3"><strong th:text="#{book.form.pagesCount} + ' :'">Nombre de pages :</strong> <span th:text="${book.pagesCount}">Count</span></p>
 
                 <div class="mb-4">
-                    <strong class="text-gray-800" th:text="#{book.form.categories}">Categories :</strong>
+                    <strong class="text-gray-800" th:text="#{book.form.categories}">Catégories :</strong>
                     <div class="flex flex-wrap gap-2 mt-1">
-                            <span th:each="category : ${book.categories}"
-                                  th:text="${category.name}"
-                                  class="bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-lg">
-                            </span>
+                        <span th:each="category : ${book.categories}"
+                              th:text="${category.name}"
+                              class="bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-lg">
+                        </span>
                     </div>
                 </div>
 
@@ -186,7 +255,6 @@
         </script>
     </div>
 </div>
-
 
 <!-- Modal -->
 <div id="collectionModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden">

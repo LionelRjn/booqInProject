@@ -2,6 +2,7 @@ package fr.uge.booqin.controller.home;
 
 import fr.uge.booqin.model.search.LazyBase64BookDTO;
 import fr.uge.booqin.model.search.Search;
+import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.user.UserService;
@@ -26,6 +27,7 @@ public class HomeController {
     private final UserService userService;
     private final BookService bookService;
     private final CollectionService collectionService;
+    private final AuthorService authorService;
 
     /// <summary>
     /// This method initializes the home page and adds a `Search` object to the model.
