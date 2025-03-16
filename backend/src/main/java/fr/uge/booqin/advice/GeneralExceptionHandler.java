@@ -2,6 +2,7 @@ package fr.uge.booqin.advice;
 
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -92,5 +93,14 @@ public class GeneralExceptionHandler {
             errorResponse.put(fieldName, errorMessage);
         }
         return ResponseEntity.badRequest().body(errorResponse);
+    }
+
+    // When an ISBN is invalid in the BookRestController /api/v1/register-book/{isbn}
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<Map<String, String>> handleValidationExceptions(ConstraintViolationException ex) {
+        var errors = new HashMap<String, String>();
+        ex.getConstraintViolations().forEach(violation ->
+                errors.put("message", violation.getMessage()));
+        return ResponseEntity.badRequest().body(errors);
     }
 }

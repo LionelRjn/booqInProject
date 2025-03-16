@@ -3,8 +3,7 @@ package fr.uge.booqin.security;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.user.UserRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
@@ -14,10 +13,9 @@ import org.springframework.stereotype.Component;
 import java.util.Objects;
 
 @Component
+@Slf4j
 @Profile("!test")
 public class UserInitializer implements CommandLineRunner {
-    private static final Logger LOGGER = LoggerFactory.getLogger(UserInitializer.class);
-
     private final BCryptPasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
     private final String username;
@@ -40,7 +38,7 @@ public class UserInitializer implements CommandLineRunner {
     public void run(String[] args) {
         var existingAdmin = userRepository.findByUsername("admin");
         existingAdmin.ifPresentOrElse(
-                admin -> LOGGER.info("Admin already exists"),
+                admin -> log.info("Admin already exists"),
                 () -> {
                     var adminAuthority = new Authority(Authority.AuthorityLevel.ADMIN);
                     var admin = new User(
@@ -53,12 +51,12 @@ public class UserInitializer implements CommandLineRunner {
                     );
                     admin.setActive(true);
                     userRepository.save(admin);
-                    LOGGER.info("Admin initialized");
+                    log.info("Admin initialized");
                 }
         );
         var existingUser = userRepository.findByUsername("azerty");
         existingUser.ifPresentOrElse(
-          user -> LOGGER.info("User azerty already present"),
+          user -> log.info("User azerty already present"),
                 () -> {
               var user = new User(
                       "azerty",
@@ -70,7 +68,7 @@ public class UserInitializer implements CommandLineRunner {
               );
               user.setActive(true);
               userRepository.save(user);
-              LOGGER.info("User azerty initialized");
+              log.info("User azerty initialized");
           }
         );
     }

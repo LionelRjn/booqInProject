@@ -10,8 +10,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceUnit;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.core.GrantedAuthority;
@@ -26,8 +25,8 @@ import java.util.*;
 
 /// A service for managing books.
 @Service
+@Slf4j
 public class BookService {
-    private static final Logger LOGGER = LoggerFactory.getLogger(BookService.class);
     private final BookRepository bookRepository;
     private final BookServiceWithFailure bookServiceWithFailure;
     private final CategoryService categoryService;
@@ -130,19 +129,19 @@ public class BookService {
         Objects.requireNonNull(bookInfosList);
         var registered =  new ArrayList<Book>(bookInfosList.size());
         for (var bookInfos : bookInfosList) {
-            LOGGER.info("Book: {} | {} | {} | {}", bookInfos.title(), bookInfos.author(), bookInfos.publisher(), bookInfos.publishedYear());
+            log.info("Book: {} | {} | {} | {}", bookInfos.title(), bookInfos.author(), bookInfos.publisher(), bookInfos.publishedYear());
             if (!bookInfos.author().equals(author)) {
                 throw new IllegalStateException(bookInfos.author() + " != " + author);
             }
             while (true) {
                 if (findByInfos(bookInfos).isPresent()) {
-                    LOGGER.info("status: already registered");
+                    log.info("status: already registered");
                     break;
                 }
                 try {
                     var book = bookServiceWithFailure.registerBook(bookInfos);
                     registered.add(book);
-                    LOGGER.info("status: persisted");
+                    log.info("status: persisted");
                     break;
                 } catch (DataIntegrityViolationException e) {
                     // Existing category, author, book
