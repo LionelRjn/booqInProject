@@ -16,7 +16,7 @@
     </p>
 
     <div class="mt-4">
-        <form th:action="@{/subscribeCollection}" method="post">
+        <form th:action="@{/subscribeCollection}" th:if="${followText != 'No Button'}" method="post">
             <input type="hidden" name="collectionId" th:value="${collection.id}" />
             <button type="submit" class="py-1.5 px-4 rounded-md hover:bg-blue-600 transition duration-200 bg-blue-500 text-white text-sm">
                 <span th:text="${followText}"></span>

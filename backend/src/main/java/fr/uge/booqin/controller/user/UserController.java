@@ -81,6 +81,7 @@ public class UserController {
         boolean isFollowing = userFollowService.isFollowing(loggedInUser, user);
 
         String followText = isFollowing ? "Se désabonner" : "S'abonner";
+        followText = loggedInUser.getUsername().equals(user.getUsername()) ? "No Button" : followText;
         model.addAttribute("followText", followText);
         model.addAttribute("collections",collections);
         model.addAttribute("user", user);
