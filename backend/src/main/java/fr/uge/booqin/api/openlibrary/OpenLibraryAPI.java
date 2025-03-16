@@ -6,8 +6,7 @@ import fr.uge.booqin.api.QueryParametersStrategy;
 import fr.uge.booqin.api.RetrieverUtils;
 import fr.uge.booqin.controller.book.BookInfos;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -17,12 +16,11 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.util.*;
 
 @Service
+@Slf4j
 public class OpenLibraryAPI implements BookAPIAdapter {
     static final String OPEN_LIBRARY_BASE_URL = "https://openlibrary.org";
     private static final String OPEN_LIBRARY_API_SEARCH_URL = OPEN_LIBRARY_BASE_URL + "/search.json";
     private static final int MAX_RESULTS = 10;
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(OpenLibraryAPI.class);
 
     private final WebClient webClient;
 
@@ -71,7 +69,7 @@ public class OpenLibraryAPI implements BookAPIAdapter {
     private BookInfos createPartialBookInfos(Docs doc) {
         var title = doc.title;
         var author = RetrieverUtils.retrieveAuthor(doc.authors).orElseThrow();
-        LOGGER.warn("Creating partial book infos title={} author={}", title, author);
+        log.warn("Creating partial book infos title={} author={}", title, author);
         return new BookInfos(title, author, null, null, null, null, null, null, null, Set.of());
     }
 
@@ -87,7 +85,7 @@ public class OpenLibraryAPI implements BookAPIAdapter {
                     infosList.add(createPartialBookInfos(doc));
                     continue;
                 }
-                LOGGER.info("Best edition for {} is {}", doc.worksKey, bestEdition);
+                log.info("Best edition for {} is {}", doc.worksKey, bestEdition);
                 doc = new Docs(doc.authors, bestEdition.bookPage(), bestEdition.works().get(0).key(), doc.title);
             }
             var bookInfos = retrieveBookInfos(doc.authors, doc.coverEditionKey, doc.worksKey);
@@ -127,7 +125,7 @@ public class OpenLibraryAPI implements BookAPIAdapter {
                 .build(false)
                 .toUriString()
                 .replace(" ", "+");
-        LOGGER.info(requestURL);
+        log.info(requestURL);
         var infos = webClient.get()
                 .uri(requestURL)
                 .retrieve()

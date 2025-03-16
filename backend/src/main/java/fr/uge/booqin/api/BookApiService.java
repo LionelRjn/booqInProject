@@ -4,6 +4,7 @@ import fr.uge.booqin.controller.book.BookInfos;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /// A service for searching books by author using multiple external book APIs.
 ///
@@ -30,5 +31,13 @@ public class BookApiService {
                 .map(api -> api.searchByAuthor(author, page).bookInfos())
                 .flatMap(List::stream)
                 .toList();
+    }
+
+    public Optional<BookInfos> searchBookByISBN(String isbn) {
+        return apiClients.stream()
+                .map(api -> api.searchByISBN(isbn).bookInfos())
+                .flatMap(List::stream)
+                .findAny()
+                .map(BookInfosSanitizer::sanitize);
     }
 }

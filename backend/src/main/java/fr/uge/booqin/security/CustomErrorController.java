@@ -1,7 +1,6 @@
 package fr.uge.booqin.security;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.web.error.ErrorAttributeOptions;
 import org.springframework.boot.web.servlet.error.ErrorAttributes;
 import org.springframework.boot.web.servlet.error.ErrorController;
@@ -23,9 +22,9 @@ import java.util.Objects;
 /// ## Dependencies
 /// - {@link ErrorAttributes} : The object used to extract error details.
 @Controller
+@Slf4j
 public class CustomErrorController implements ErrorController {
     private static final boolean DEBUG = true;
-    private static final Logger LOGGER = LoggerFactory.getLogger(CustomErrorController.class);
     private final ErrorAttributes errorAttributes;
     private final ErrorAttributeOptions errorAttributesOptions = ErrorAttributeOptions.of(ErrorAttributeOptions.Include.values());
 
@@ -68,7 +67,7 @@ public class CustomErrorController implements ErrorController {
             var httpStatus = status != null ? HttpStatus.valueOf(status) : HttpStatus.INTERNAL_SERVER_ERROR;
             return switch (httpStatus) {
                 case NOT_FOUND -> {
-                    LOGGER.warn("{} -> Redirection to /home", request.getRequestURI());
+                    log.warn("{} -> Redirection to /home", request.getRequestURI());
                     yield "redirect:/home";
                 }
                 default -> "error";

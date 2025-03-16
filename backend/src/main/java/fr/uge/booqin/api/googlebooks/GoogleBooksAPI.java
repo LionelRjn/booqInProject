@@ -7,8 +7,7 @@ import fr.uge.booqin.api.Deserializers;
 import fr.uge.booqin.api.QueryParametersStrategy;
 import fr.uge.booqin.api.RetrieverUtils;
 import fr.uge.booqin.controller.book.BookInfos;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -20,12 +19,10 @@ import java.util.List;
 import java.util.Objects;
 
 @Service
+@Slf4j
 public class GoogleBooksAPI implements BookAPIAdapter {
     private static final String GOOGLE_BOOKS_API_BASE_URL = "https://www.googleapis.com/books/v1/volumes";
     private static final int MAX_RESULTS = 10;
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(GoogleBooksAPI.class);
-
     private static final Duration TIMEOUT = Duration.ofSeconds(30L);
 
     private final WebClient webClient;
@@ -128,7 +125,7 @@ public class GoogleBooksAPI implements BookAPIAdapter {
                 .build(false) // and don't encode because letters like 'é' won't get recognized
                 .toUriString()
                 .replace(" ", "+");
-        LOGGER.info(requestURL);
+        log.info(requestURL);
         var infos = webClient.get()
                 .uri(requestURL)
                 .retrieve()

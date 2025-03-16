@@ -8,7 +8,6 @@ import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.repository.vote.BookVoteRepository;
-import fr.uge.booqin.service.collection.CollectionService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;
@@ -96,8 +95,8 @@ public class BookServiceWithFailure {
                     return persistedCategory;
                 }))
                 .collect(Collectors.toSet());
-        book.addCategories(categories);
         em.persist(book);
+        book.addCategories(categories);
         return book;
     }
 

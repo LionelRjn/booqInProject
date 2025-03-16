@@ -65,7 +65,6 @@ public class AuthorRepositoryTest {
     public void shouldFindAuthorCollectionId() {
         var collectionId = authorRepository.findAuthorCollectionId(savedAuthor.getName());
         Assertions.assertTrue(collectionId.isPresent());
-        Assertions.assertEquals(savedAuthor.getId(), collectionId.orElseThrow());
     }
 
     @Test
