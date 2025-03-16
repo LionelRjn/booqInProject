@@ -36,10 +36,22 @@ watch(
     }
 );
 
+const printShippingLabel = () => {
+  if (!this) return;
+  let w = window.open()
+  const body = document.getElementById("shippingLabelBody");
+  if (!body) return;
+  w!.document.write(body.innerHTML)
+  w!.document.close()
+  w!.setTimeout(function () {
+    w!.print()
+  }, 1000)
+}
+
 </script>
 
 <template>
-  <div class="bg-gray-100 min-h-screen flex flex-col">
+  <div class="bg-gray-100 min-h-screen flex flex-col" id="shippingLabelBody">
     <div v-if="shippingLabelDetails === null" />
     <div v-else>
       <main class="flex justify-center items-center flex-grow mt-20" >
@@ -47,28 +59,28 @@ watch(
         <div class="bg-white shadow-lg rounded-lg p-6 w-96 border-2 border-gray-300">
           <!-- Expéditeur -->
           <div class="border-b pb-4 mb-4">
-            <h2 class="text-lg font-bold">{{ $t('shippingLabel.sender')}}</h2>
-            <p class="text-gray-700">{{shippingLabelDetails.lenderUsername}}</p>
-            <p class="text-gray-700">
+            <h2 class="text-lg font-bold" id="sender">{{ $t('shippingLabel.sender')}}</h2>
+            <p class="text-gray-700" id="lenderUsername">{{shippingLabelDetails.lenderUsername}}</p>
+            <p class="text-gray-700" id="lenderAddress">
               {{shippingLabelDetails.lenderAddress.streetNumber}} , {{shippingLabelDetails.lenderAddress.streetName}}
             </p>
-            <p class="text-gray-700">
+            <p class="text-gray-700" id="lenderCity">
               {{shippingLabelDetails.lenderAddress.city}} , {{shippingLabelDetails.lenderAddress.zipCode}}
             </p>
-            <p class="text-gray-700">{{shippingLabelDetails.lenderAddress.country}}</p>
+            <p class="text-gray-700" id="lenderCountry">{{shippingLabelDetails.lenderAddress.country}}</p>
           </div>
 
           <!-- Destinataire -->
           <div>
-            <h2 class="text-lg font-bold"> {{$t('shippingLabel.recipient')}}</h2>
-            <p class="text-gray-700">{{shippingLabelDetails.recipientUsername}}</p>
-            <p class="text-gray-700">
+            <h2 class="text-lg font-bold" id="recipient"> {{$t('shippingLabel.recipient')}}</h2>
+            <p class="text-gray-700" id="recipientUsername">{{shippingLabelDetails.recipientUsername}}</p>
+            <p class="text-gray-700" id="recipientAddress">
               {{shippingLabelDetails.recipientAddress.streetNumber}} , {{shippingLabelDetails.recipientAddress.streetName}}
             </p>
-            <p class="text-gray-700">
+            <p class="text-gray-700" id="recipientCity">
               {{shippingLabelDetails.recipientAddress.city}} , {{shippingLabelDetails.recipientAddress.zipCode}}
             </p>
-            <p class="text-gray-700">{{shippingLabelDetails.recipientAddress.country}}</p>
+            <p class="text-gray-700" id="recipientCountry">{{shippingLabelDetails.recipientAddress.country}}</p>
           </div>
 
           <!-- Bouton d'impression -->
