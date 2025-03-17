@@ -240,4 +240,8 @@ public class UserService {
     public Optional<User> findById(long id) {
         return userRepository.findById(id);
     }
+
+    public Loan getUserBorrowing(Long id) {
+        return loanRepository.getBorrowingDetails(id).orElseThrow(() -> new IllegalArgumentException("Borrowing not found"));
+    }
 }

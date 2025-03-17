@@ -43,10 +43,10 @@
                 <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white" th:text="${borrowingRequest.bookName()}">
                     Book name
                 </th>
-                <td class="px-6 py-4" th:text="${borrowingRequest.startDate()}">
+                <td class="px-6 py-4" th:text="${borrowingRequest.startDate().toLocalDate()}">
                     Start date
                 </td>
-                <td class="px-6 py-4" th:text="${borrowingRequest.endDate()}">
+                <td class="px-6 py-4" th:text="${borrowingRequest.endDate().toLocalDate()}">
                     End date
                 </td>
             </tr>

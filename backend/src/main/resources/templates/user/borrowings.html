@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <title th:text="#{user.borrowings.pagetitle}">Borrowings</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script type="text/javascript">
+        function redirect(id, baseUrl) {
+            window.location.href= baseUrl + id
+        }
+    </script>
 </head>
 <body>
 
@@ -31,17 +36,17 @@
             </tr>
             </thead>
             <tbody>
-            <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200" th:each="borrowing : ${borrowings}">
+            <tr th:onclick="|redirect('${borrowing.id}', '/borrowings/')|" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200" th:each="borrowing : ${borrowings}">
                 <td class="px-6 py-4" th:text="${borrowing.owner().username()}">
                     Owner
                 </td>
                 <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white" th:text="${borrowing.bookName()}">
                     Book name
                 </th>
-                <td class="px-6 py-4" th:text="${borrowing.startDate()}">
+                <td class="px-6 py-4" th:text="${borrowing.startDate().toLocalDate()}">
                     Start date
                 </td>
-                <td class="px-6 py-4" th:text="${borrowing.endDate()}">
+                <td class="px-6 py-4" th:text="${borrowing.endDate().toLocalDate()}">
                     End date
                 </td>
             </tr>

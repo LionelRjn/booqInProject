@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Details</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+<!-- Inclusion de la navbar -->
+<header th:insert="~{/navbar::body}"></header>
+
+<div class="max-w-3xl mx-auto bg-white shadow-lg rounded-lg p-6 mt-10">
+
+    <!-- Titre -->
+    <h1 class="text-2xl font-semibold text-gray-800 mb-4">Borrowing</h1>
+
+    <!-- Informations sur le livre -->
+    <div class="flex items-center space-x-4 border-b pb-4">
+        <img th:if="${borrowing.getBook().getCoverImageAsBase64() != null}" th:src="${borrowing.getBook().getCoverImageAsBase64()}" alt="Book Cover" class="w-24 h-32 object-cover rounded shadow">
+        <div th:unless="${borrowing.getBook().getCoverImageAsBase64() != null}" class="w-24 h-32 object-cover rounded shadow flex items-center justify-center bg-gray-200 text-gray-500">
+            <p th:text="#{book.details.noImage}"></p>
+        </div>
+        <div>
+            <h2 class="text-xl font-semibold text-gray-700" th:text="${borrowing.getBook().getTitle()}">Book Title</h2>
+            <p class="text-gray-500" th:text="#{borrowing.details.authorby} + ${borrowing.getBook().getAuthor().getName()}">Author Name</p>
+            <p class="text-gray-600 font-medium">ISBN: <span th:text="${borrowing.getBook().getIsbn10()}"></span></p>
+        </div>
+    </div>
+
+    <!-- Informations sur l'emprunteur et le prêteur -->
+    <div class="grid grid-cols-2 gap-6 mt-6">
+        <div class="p-4 border rounded-lg bg-gray-50">
+            <h3 class="text-lg font-semibold text-gray-700" th:text="#{borrowing.details.borrower}">🔹 Borrower</h3>
+            <p class="text-gray-600" th:text="${borrowing.getBorrower().getUsername()}"></p>
+            <p class="text-gray-500 text-sm" th:text="${borrowing.getBorrower().getEmail()}"></p>
+        </div>
+        <div class="p-4 border rounded-lg bg-gray-50">
+            <h3 class="text-lg font-semibold text-gray-700" th:text="#{borrowing.details.lender}">🔹 Lender</h3>
+            <p class="text-gray-600" th:text="${borrowing.getOwner().getUsername()}"></p>
+            <p class="text-gray-500 text-sm" th:text="${borrowing.getOwner().getEmail()}"></p>
+        </div>
+    </div>
+
+    <!-- Détails de l'emprunt -->
+    <div class="mt-6 p-4 border rounded-lg bg-gray-50">
+        <h3 class="text-lg font-semibold text-gray-700" th:text="#{borrowing.details.loandetails}">📅 Loan Details</h3>
+        <p class="text-gray-600">Borrowed on: <span class="font-medium" th:text="${borrowing.getStartDate().toLocalDate()}">2024-02-20</span></p>
+        <p class="text-gray-600">Due Date: <span class="font-medium text-red-500" th:text="${borrowing.getEndDate().toLocalDate()}">2024-03-20</span></p>
+        <p class="text-gray-600 mt-2" th:if="${finished == true}">Status: <span class="font-medium text-green-600" th:if="${finished == true}" th:text="#{borrowing.details.finished}">Active</span></p>
+        <p class="text-gray-600 mt-2" th:if="${finished== false}">Status: <span class="font-medium text-green-600" th:if="${finished == false}" th:text="#{borrowing.details.active}">Active</span></p>
+    </div>
+
+</div>
+
+</body>
+</html>

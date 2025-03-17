@@ -30,4 +30,10 @@ public interface LoanRepository extends CrudRepository<Loan, Long> {
             left join fetch o.address left join fetch b.address where l.id = :id
             """)
     Optional<Loan> findByIdWithLenderAndBorrowerDetails(long id);
+
+    @Query("""
+            Select l from Loan l left join fetch l.borrower b left join fetch l.book bo left join fetch l.owner o
+            left join fetch bo.author Where l.id = :id
+            """)
+    Optional<Loan> getBorrowingDetails(Long id);
 }

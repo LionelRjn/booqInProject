@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
+import java.time.LocalDateTime;
 
 /// <summary>
 /// The `UserController` class is a Spring MVC controller responsible for handling specific to user requests.
@@ -115,5 +116,16 @@ public class UserController {
         var borrowingRequests = userService.getBorrowings(user.getUsername()).stream().map(BorrowingsDetailsDTO::from).toList();
         model.addAttribute("borrowings", borrowingRequests);
         return "user/borrowings";
+    }
+
+    @GetMapping("/borrowings/{id}")
+    public String getBorrowing(@AuthenticationPrincipal User user, @PathVariable Long id, Model model) {
+        if (user == null) {
+            return "redirect:/login";
+        }
+        var borrowing = userService.getUserBorrowing(id);
+        model.addAttribute("borrowing", borrowing);
+        model.addAttribute("finished", borrowing.getEndDate().isBefore(LocalDateTime.now()));
+        return "user/borrowing-details";
     }
 }
