@@ -1,8 +1,9 @@
 // permet de voter et mettre à jour les éléments upvotes- et downvotes- pour afficher le nombre de votes sans recharger la page
 function voteComment(button, voteType) {
-    let commentId = button.getAttribute("data-comment-id");
+    const commentId = button.getAttribute("data-comment-id");
+    const basePath = button.getAttribute("data-base-path");
 
-    fetch(`/voteBookComment/${commentId}?voteType=${voteType}`, {
+    fetch(`/${basePath}/voteComment/${commentId}?voteType=${voteType}`, {
         method: "POST",
         headers: {
             "Content-Type": "application/x-www-form-urlencoded"

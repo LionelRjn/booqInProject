@@ -3,6 +3,7 @@ package fr.uge.booqin.controller.collection;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.collection.CollectionService;
+import fr.uge.booqin.service.comment.BookCollectionCommentService;
 import fr.uge.booqin.service.follow.CollectionFollowService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.vote.BookVoteService;
@@ -29,6 +30,7 @@ public class CollectionController {
     private final BookVoteService bookVoteService;
     private final AuthorService authorService;
     private final CollectionFollowService collectionFollowService;
+    private final BookCollectionCommentService bookCollectionCommentService;
 
     @GetMapping("/my-collections")
     public String myCollections(Model model, Principal principal) {
@@ -160,11 +162,14 @@ public class CollectionController {
             boolean isFollowing = collectionFollowService.isFollowing(user, collection);
             model.addAttribute("isFollowing", isFollowing);
             model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
-            return "collection/collection-details";
+        }
+        else {
+            model.addAttribute("isFollowing", false);
+            model.addAttribute("followText","S'abonner");
         }
 
-        model.addAttribute("isFollowing", false);
-        model.addAttribute("followText","S'abonner");
+        var comments = bookCollectionCommentService.getCommentsForCollection(id);
+        model.addAttribute("comments", comments);
         return "collection/collection-details";
     }
 

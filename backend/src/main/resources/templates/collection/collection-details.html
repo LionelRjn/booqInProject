@@ -38,6 +38,11 @@
             <button th:if="${editable}" class="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 text-xs" onclick="openModal(this)" th:data-book-id="${book.id}" th:data-collection-id="${collection.id}">X</button>
         </div>
     </div>
+
+    <!-- Section Commentaires -->
+    <div class="max-w-2xl mx-auto bg-white p-4 rounded-lg shadow-md">
+        <div th:replace="~{fragments/comments-section :: commentsSection(${collection.id}, 'collections', ${comments})}"></div>
+    </div>
 </div>
 
 <!-- Modale de confirmation -->

@@ -18,7 +18,7 @@ public class BookCommentVoteController {
 
     private final BookCommentVoteService voteService;
 
-    @PostMapping("/voteBookComment/{commentId}")
+    @PostMapping("books/voteComment/{commentId}")
     @ResponseBody
     public ResponseEntity<Map<String, Integer>> vote(@PathVariable Long commentId,
                                                      @RequestParam VoteType voteType,

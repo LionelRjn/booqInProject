@@ -39,6 +39,7 @@ public class BookCommentController {
     @GetMapping("/books/comments/{commentId}/replies")
     public String getReplies(@PathVariable Long commentId, Model model) {
         model.addAttribute("replies", bookCommentService.getReplies(commentId));
+        model.addAttribute("basePath", "books");
         return "fragments/replies :: repliesList";
     }
 

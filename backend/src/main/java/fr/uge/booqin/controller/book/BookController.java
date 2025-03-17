@@ -70,12 +70,6 @@ public class BookController {
             model.addAttribute("followText","S'abonner");
         }
 
-        // get number of votes
-        var upvoteCount = bookDetails.upVoteCount();
-        var downvoteCount = bookDetails.downVoteCount();
-        model.addAttribute("upvoteCount", upvoteCount);
-        model.addAttribute("downvoteCount", downvoteCount);
-
         // get the logged-in user's vote (if authenticated)
         if (principal != null) {
             model.addAttribute("userVote", bookVoteService.getUserVote(principal.getName(), bookDetails.id()).orElse(null));
