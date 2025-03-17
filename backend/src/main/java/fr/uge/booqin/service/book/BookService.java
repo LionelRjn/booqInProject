@@ -5,6 +5,7 @@ import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.book.BookRepository;
+import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.rest.book.BookNotFoundException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
@@ -36,6 +37,7 @@ public class BookService {
     @PersistenceContext
     private final EntityManager em;
     private final LoanableBookService loanableBookService;
+    private final UserRepository userRepository;
 
     /// Initializes the book service with necessary dependencies.
     ///
@@ -52,7 +54,7 @@ public class BookService {
             AuthorService authorService,
             LoanableBookService loanableBookService,
             EntityManagerFactory emf,
-            EntityManager em) {
+            EntityManager em, UserRepository userRepository) {
         this.bookRepository = Objects.requireNonNull(bookRepository);
         this.bookServiceWithFailure = Objects.requireNonNull(bookServiceWithFailure);
         this.categoryService = Objects.requireNonNull(categoryService);
@@ -60,6 +62,7 @@ public class BookService {
         this.emf = Objects.requireNonNull(emf);
         this.em = Objects.requireNonNull(em);
         this.loanableBookService = loanableBookService;
+        this.userRepository = userRepository;
     }
 
     /// Finds a book by its ISBN or by its unique combination of title, publisher, author and published year.
@@ -89,9 +92,10 @@ public class BookService {
     }
 
     @Transactional
-    public BookDetailsDTO getBookDetails(long id) {
+    public BookDetailsDTO getBookDetails(String username, long id) {
         var book = findById(id).orElseThrow(() -> new BookNotFoundException(id));
-        var availableCopies = loanableBookService.retrieveAllAvailableLoanableBooks(id).size();
+        var user = userRepository.findByUsername(username).orElseThrow(() -> new IllegalArgumentException("User " + username + " not found !"));
+        var availableCopies = loanableBookService.retrieveAllAvailableLoanableBooksForUser(user, id).size();
         return BookDetailsDTO.from(book, availableCopies);
     }
 

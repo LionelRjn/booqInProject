@@ -1,8 +1,10 @@
 package fr.uge.booqin.controller.book;
 
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
+import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.model.search.SearchCriteria;
+import fr.uge.booqin.rest.book.BookNotFoundException;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.book.LoanableBookService;
@@ -66,12 +68,13 @@ public class BookController {
     /// @throws ResponseStatusException if the book doesn't exist.
     @GetMapping("/books/{id}")
     public String getBook(@PathVariable long id, Principal principal, Model model) {
-        var bookDetails = bookService.getBookDetails(id);
-        model.addAttribute("book", bookDetails);
-        model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(bookDetails.author().name()).orElseThrow());
-        model.addAttribute("removable", BookService.userCanDeleteBook(principal));
+
 
         if (principal != null) {
+            var bookDetails = bookService.getBookDetails(principal.getName(), id);
+            model.addAttribute("book", bookDetails);
+            model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(bookDetails.author().name()).orElseThrow());
+            model.addAttribute("removable", BookService.userCanDeleteBook(principal));
             var user = userService.findByUsername(principal.getName())
                     .orElseThrow(() -> new UsernameNotFoundException("User not found"));
             boolean isFollowing = bookFollowService.isFollowing(user, bookDetails.id());
@@ -79,7 +82,9 @@ public class BookController {
             model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
             return "book/book-details";
         }
-
+        var book = bookService.findById(id).orElseThrow(() -> new BookNotFoundException(id));
+        model.addAttribute("book", BookDetailsDTO.from(book, 0));
+        model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(book.getAuthor().getName()).orElseThrow());
         model.addAttribute("isFollowing", false);
         model.addAttribute("followText","S'abonner");
         return "book/book-details";

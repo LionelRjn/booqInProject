@@ -52,7 +52,7 @@ class ReservationServiceUnitTest {
     void testCreateReservationForBook_AllLoanableBooksReserved() {
         Long bookId = 1L;
         LoanableBook loanableBook = new LoanableBook();
-        when(loanableBookService.findBestLoanableBookCandidate(anyLong())).thenReturn(Optional.empty());
+        when(loanableBookService.findBestLoanableBookCandidate(any(), anyLong())).thenReturn(Optional.empty());
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
@@ -73,7 +73,7 @@ class ReservationServiceUnitTest {
         book.setId(bookId);
         LoanableBook loanableBook = new LoanableBook(book, user);
 
-        when(loanableBookService.findBestLoanableBookCandidate(bookId)).thenReturn(Optional.of(loanableBook));
+        when(loanableBookService.findBestLoanableBookCandidate(any(), anyLong())).thenReturn(Optional.of(loanableBook));
         when(reservationRepository.save(any())).thenReturn(new Reservation(loanableBook, user));
 
         Reservation reservation = reservationService.createReservationForBook(bookId, user);
@@ -89,7 +89,7 @@ class ReservationServiceUnitTest {
         User user = new User();
         user.setId(1L);
 
-        when(loanableBookService.findBestLoanableBookCandidate(bookId)).thenReturn(Optional.empty());
+        when(loanableBookService.findBestLoanableBookCandidate(any(), anyLong())).thenReturn(Optional.empty());
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipping Label</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media print {
+            .no-print { display: none; }
+            body { background: white; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+    <header th:insert="~{/navbar::body}" class="fixed top-0 w-full z-50 no-print"></header>
+    <main class="flex justify-center items-center flex-grow mt-20" >
+
+        <div class="bg-white shadow-lg rounded-lg p-6 w-96 border-2 border-gray-300">
+            <!-- Expéditeur -->
+            <div class="border-b pb-4 mb-4">
+                <h2 class="text-lg font-bold" th:text="#{shippingLabel.sender}">📤 Sender</h2>
+                <p class="text-gray-700" th:text="${lender.getUsername()}"></p>
+                <p class="text-gray-700" th:text="${lender.getAddress().getStreetNumber()} +', '+ ${lender.getAddress().getStreetName()}"></p>
+                <p class="text-gray-700" th:text="${lender.getAddress().getCity()} + ', ' + ${lender.getAddress().getZipCode()}"></p>
+                <p class="text-gray-700" th:text="${lender.getAddress().getCountry()}"></p>
+            </div>
+
+            <!-- Destinataire -->
+            <div>
+                <h2 class="text-lg font-bold" th:text="#{shippingLabel.recipient}">📦 Recipient</h2>
+                <p class="text-gray-700 font-semibold" th:text="${borrower.getUsername()}"></p>
+                <p class="text-gray-700" th:text="${borrower.getAddress().getStreetNumber()} + ', ' +${borrower.getAddress().getStreetName()}"></p>
+                <p class="text-gray-700" th:text="${borrower.getAddress().getCity()} + ', ' + ${borrower.getAddress().getZipCode()}"></p>
+                <p class="text-gray-700" th:text="${borrower.getAddress().getCountry()}"></p>
+            </div>
+
+            <!-- Bouton d'impression -->
+            <div class="mt-6 text-center no-print">
+                <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded" th:text="#{shippingLabel.print}">
+                    🖨 Print Shipping Label
+                </button>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

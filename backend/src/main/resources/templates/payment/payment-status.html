@@ -1,24 +1,48 @@
-<!DOCTYPE HTML>
-<html xmlns:th="http://www.thymeleaf.org">
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Connexion</title>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Confirmation</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
+<body class="bg-gray-100">
 
-<div th:insert="~{/navbar::body}"></div>
+<!-- Inclusion de la navbar -->
+<header th:insert="~{/navbar::body}"></header>
 
-<div style="width: 100%; display: flex; justify-content: center; padding-top: 100px">
-    <a href="#" th:if="${success != null && success == true}" class="block max-w-sm p-6 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700 justify-items-center">
-        <h5 class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">TODO Validate icon</h5>
-        <p class="font-normal text-gray-700 dark:text-gray-400" th:text="#{payment.success}">Payment success</p>
-    </a>
+<div class="max-w-3xl mx-auto bg-white shadow-lg rounded-lg p-6 mt-10 text-center" th:if="${success != null && success == true}">
 
-    <a href="#" th:if="${success != null && success == false}" class="block self-center max-w-sm p-6 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700 justify-items-center">
-        <h5 class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">TODO Error icon</h5>
-        <p class="font-normal text-gray-700 dark:text-gray-400" th:text="#{payment.error}">Payment error</p>
-    </a>
+    <!-- Icône de validation -->
+    <div class="flex justify-center mb-4">
+        <svg class="w-16 h-16 text-green-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+    </div>
+
+    <!-- Titre -->
+    <h1 class="text-2xl font-semibold text-gray-800 mb-2" th:text="#{payment.success.title}">Payment Successful!</h1>
+    <p class="text-gray-600" th:text="#{payment.success}">Your payment has been processed successfully.</p>
+
+    <!-- Détails de la commande -->
+    <div class="mt-6 p-4 border rounded-lg bg-gray-50 text-left">
+        <p class="text-gray-800 font-semibold mt-4" th:text="#{payment.totalpaid}">Total Paid: <span th:text="${totalAmount} + '€'" class="text-green-600">Total Amount</span></p>
+    </div>
 </div>
+
+<div class="max-w-3xl mx-auto bg-white shadow-lg rounded-lg p-6 mt-10 text-center" th:if="${success != null && success == false}">
+
+    <!-- Icône d'erreur -->
+    <div class="flex justify-center mb-4">
+        <svg class="w-16 h-16 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+    </div>
+
+    <!-- Titre -->
+    <h1 class="text-2xl font-semibold text-gray-800 mb-2" th:text="#{payment.error}">Payment Failed</h1>
+    <p class="text-gray-600" th:text="#{payment.error.text}">Unfortunately, your payment could not be processed.</p>
+</div>
+
 </body>
 </html>

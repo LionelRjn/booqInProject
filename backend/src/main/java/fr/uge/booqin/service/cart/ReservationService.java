@@ -37,7 +37,7 @@ public class ReservationService {
     /// <exception cref="IllegalArgumentException">Thrown if no loanable books are available for the specified book.</exception>
     @Transactional
     public Reservation createReservationForBook(Long bookId, User user) {
-        var chosenLoanableBook = loanableBookService.findBestLoanableBookCandidate(bookId).orElseThrow(() -> new IllegalArgumentException("Book not for loan at the moment"));
+        var chosenLoanableBook = loanableBookService.findBestLoanableBookCandidate(user, bookId).orElseThrow(() -> new IllegalArgumentException("Book not for loan at the moment"));
         var reservation = new Reservation(chosenLoanableBook, user);
         return reservationRepository.save(reservation);
     }
