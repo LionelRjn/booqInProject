@@ -21,16 +21,18 @@ const checkPaymentStatus = async () => {
   const { paymentIntent } = await stripe!.retrievePaymentIntent(clientSecret);
 
   if (paymentIntent) {
-    paymentStatus.value = paymentIntent.status;
-    totalAmount.value = paymentIntent.amount / 100.0;
     // Notify the backend that the payment intent has been processed so that he can perform his actions on payment completion
     fetch(API_CONFIRM_INTENT(paymentIntentId), {
       method: "POST",
       headers: {"Content-Type": "application/json" }
     })
         .then(resp => {
-          if (resp.status != 201) {
-            console.log("Error when notifiying backend : " + resp.statusText);
+          if (resp.status != 200) {
+            paymentStatus.value = "error"
+            console.log("Error when notifiying backend : " + resp.status + " : " + resp.body);
+          } else {
+            paymentStatus.value = paymentIntent.status;
+            totalAmount.value = paymentIntent.amount / 100.0;
           }
         })
   } else {
