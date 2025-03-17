@@ -241,6 +241,10 @@ public class UserService {
         return userRepository.findById(id);
     }
 
+    /// <summary>
+    /// Retrieve the Borrowing with given id
+    /// </summary>
+    /// <exception cref="IllegalArgumentException">Thrown if no borrowing is found with the provided id.</exception>
     public Loan getUserBorrowing(Long id) {
         return loanRepository.getBorrowingDetails(id).orElseThrow(() -> new IllegalArgumentException("Borrowing not found"));
     }

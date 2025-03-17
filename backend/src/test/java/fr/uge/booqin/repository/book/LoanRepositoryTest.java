@@ -12,7 +12,10 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
 public class LoanRepositoryTest {
@@ -68,5 +71,28 @@ public class LoanRepositoryTest {
         var borrowingRequests = loanRepository.findAllByOwnerIdFetchBookAndBorrower(owner.getId());
         Assertions.assertEquals(4, borrowingRequests.size());
         Assertions.assertTrue(borrowingRequests.containsAll(List.of(loan1, loan2, loan3, loan4)));
+    }
+
+    @Test
+    void testGetBorrowingDetails_Success() {
+        var borrower = em.persist(MockUserUtils.withUsername("Sami"));
+        var owner = em.persist(MockUserUtils.withUsername("Yann"));
+        var book = em.persist(MockBookUtils.fromName("Java Programming"));
+        var label = em.persist(new ShippingLabel(owner, borrower));
+        var loan = em.persist(new Loan(owner, borrower, book, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
+        em.flush();
+
+        Optional<Loan> foundLoan = loanRepository.getBorrowingDetails(loan.getId());
+
+        assertTrue(foundLoan.isPresent());
+        assertEquals(borrower.getUsername(), foundLoan.get().getBorrower().getUsername());
+        assertEquals(owner.getUsername(), foundLoan.get().getOwner().getUsername());
+        assertEquals(book.getTitle(), foundLoan.get().getBook().getTitle());
+    }
+
+    @Test
+    void testGetBorrowingDetails_NotFound() {
+        Optional<Loan> foundLoan = loanRepository.getBorrowingDetails(200L);
+        assertFalse(foundLoan.isPresent());
     }
 }

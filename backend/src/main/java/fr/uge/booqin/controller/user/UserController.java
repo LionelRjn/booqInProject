@@ -118,6 +118,13 @@ public class UserController {
         return "user/borrowings";
     }
 
+    /// <summary>
+    /// Displays the borrowing details page for the authenticated user.
+    /// </summary>
+    /// <returns>
+    /// - The view "user/borrowing-details" if the user is authenticated.
+    /// - A redirect to the login page if the user is not authenticated.
+    /// </returns>
     @GetMapping("/borrowings/{id}")
     public String getBorrowing(@AuthenticationPrincipal User user, @PathVariable Long id, Model model) {
         if (user == null) {
