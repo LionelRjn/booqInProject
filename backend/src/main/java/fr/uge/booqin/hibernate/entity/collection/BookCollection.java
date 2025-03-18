@@ -22,6 +22,8 @@ import java.util.*;
 /// - `description`: An optional description of the collection.
 /// - `createdAt`: The date the collection was created.
 /// - `lastUpdated`: The date the collection was last updated.
+/// - `upVotes` : The total number of up votes for the collection.
+/// - `downVotes` : The total number of down votes for the collection.
 /// - `comments`: A list of comments related to the collection.
 /// - `followers`: A list of users following the collection.
 /// - `user`: The user who owns the collection (may be `null` for author-based collections).
@@ -46,6 +48,8 @@ public class BookCollection {
     private String description;
     private LocalDate createdAt;
     private LocalDate lastUpdated;
+    private int upVotes;
+    private int downVotes;
     @OneToMany(mappedBy = "collection", cascade = CascadeType.ALL)
     private List<BookCollectionComment> comments = new ArrayList<>();
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)

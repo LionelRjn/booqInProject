@@ -7,6 +7,7 @@ import fr.uge.booqin.service.comment.BookCollectionCommentService;
 import fr.uge.booqin.service.follow.CollectionFollowService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.vote.BookCollectionCommentVoteService;
+import fr.uge.booqin.service.vote.BookCollectionVoteService;
 import fr.uge.booqin.service.vote.BookVoteService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -31,6 +32,7 @@ public class CollectionController {
     private final BookVoteService bookVoteService;
     private final AuthorService authorService;
     private final CollectionFollowService collectionFollowService;
+    private final BookCollectionVoteService bookCollectionVoteService;
     private final BookCollectionCommentService bookCollectionCommentService;
     private final BookCollectionCommentVoteService bookCollectionCommentVoteService;
 
@@ -168,11 +170,14 @@ public class CollectionController {
             model.addAttribute("isFollowing", isFollowing);
             model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
 
+            // get the logged-in user's votes (collection + comments) (if authenticated)
+            model.addAttribute("userVote", bookCollectionVoteService.getUserVote(principal.getName(), collection.getId()).orElse(null));
             model.addAttribute("userVoteMap", bookCollectionCommentVoteService.getUserVotesForComments(principal.getName(), comments));
         }
         else {
             model.addAttribute("isFollowing", false);
             model.addAttribute("followText","S'abonner");
+            model.addAttribute("userVote", null);
             model.addAttribute("userVoteMap", null);
         }
         return "collection/collection-details";
