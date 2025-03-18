@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import fr.uge.booqin.hibernate.entity.book.Loan;
+import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.security.JwtService;
@@ -79,9 +80,11 @@ public class UserRestControllerTest {
 
         var owner = (MockUserUtils.withUsername("Sami"));
         var borrower = (MockUserUtils.withUsername("Yann"));
-        var loan1 = ( new Loan(owner, borrower, b1, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD));
-        var loan2 = ( new Loan(owner, borrower, b2, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD));
-        var loan3 = ( new Loan(owner, borrower, b3, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD));
+        var label = new ShippingLabel(owner, borrower);
+
+        var loan1 = ( new Loan(owner, borrower, b1, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
+        var loan2 = ( new Loan(owner, borrower, b2, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
+        var loan3 = ( new Loan(owner, borrower, b3, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
         loan1.setId(1L);
         loan2.setId(2L);
         loan3.setId(3L);
@@ -126,9 +129,11 @@ public class UserRestControllerTest {
 
         var owner = (MockUserUtils.withUsername("Sami"));
         var borrower = (MockUserUtils.withUsername("Yann"));
-        var loan1 = ( new Loan(owner, borrower, b1, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD));
-        var loan2 = ( new Loan(owner, borrower, b2, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD));
-        var loan3 = ( new Loan(owner, borrower, b3, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD));
+        var label = new ShippingLabel(owner, borrower);
+
+        var loan1 = ( new Loan(owner, borrower, b1, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
+        var loan2 = ( new Loan(owner, borrower, b2, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
+        var loan3 = ( new Loan(owner, borrower, b3, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD,label));
         loan1.setId(1L);
         loan2.setId(2L);
         loan3.setId(3L);

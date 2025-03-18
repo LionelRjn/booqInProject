@@ -3,12 +3,10 @@ package fr.uge.booqin.controller.user;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.book.BorrowingRequestsDetailsDTO;
 import fr.uge.booqin.model.book.BorrowingsDetailsDTO;
-import fr.uge.booqin.security.JwtService;
-import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.service.book.ShippingLabelService;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.follow.UserFollowService;
 import fr.uge.booqin.service.user.UserService;
-import fr.uge.booqin.service.user.UserValidationService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,8 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
-import java.util.Base64;
-import java.util.Objects;
+import java.time.LocalDateTime;
 
 /// <summary>
 /// The `UserController` class is a Spring MVC controller responsible for handling specific to user requests.
@@ -31,8 +28,6 @@ public class UserController {
     private final UserService userService;
     private final CollectionService collectionService;
     private final UserFollowService userFollowService;
-
-
 
     /// <summary>
     /// Displays the user profile page for the authenticated user.
@@ -81,6 +76,7 @@ public class UserController {
         boolean isFollowing = userFollowService.isFollowing(loggedInUser, user);
 
         String followText = isFollowing ? "Se désabonner" : "S'abonner";
+        followText = loggedInUser.getUsername().equals(user.getUsername()) ? "No Button" : followText;
         model.addAttribute("followText", followText);
         model.addAttribute("collections",collections);
         model.addAttribute("user", user);
@@ -121,5 +117,23 @@ public class UserController {
         var borrowingRequests = userService.getBorrowings(user.getUsername()).stream().map(BorrowingsDetailsDTO::from).toList();
         model.addAttribute("borrowings", borrowingRequests);
         return "user/borrowings";
+    }
+
+    /// <summary>
+    /// Displays the borrowing details page for the authenticated user.
+    /// </summary>
+    /// <returns>
+    /// - The view "user/borrowing-details" if the user is authenticated.
+    /// - A redirect to the login page if the user is not authenticated.
+    /// </returns>
+    @GetMapping("/borrowings/{id}")
+    public String getBorrowing(@AuthenticationPrincipal User user, @PathVariable Long id, Model model) {
+        if (user == null) {
+            return "redirect:/login";
+        }
+        var borrowing = userService.getUserBorrowing(id);
+        model.addAttribute("borrowing", borrowing);
+        model.addAttribute("finished", borrowing.getEndDate().isBefore(LocalDateTime.now()));
+        return "user/borrowing-details";
     }
 }

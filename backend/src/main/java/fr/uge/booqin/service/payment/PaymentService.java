@@ -36,11 +36,6 @@ public class PaymentService {
 
     @Transactional
     public boolean attemptToConfirmPayment(String username, String paymentIntentId) throws StripeException {
-        Stripe.apiKey = stripePrivateKey;
-        var intent = PaymentIntent.retrieve(paymentIntentId);
-        if (intent == null || !intent.getStatus().equals("succeeded")) {
-            return false;
-        }
         if (!cartService.validateUserCart(username)) {
             RefundCreateParams refundCreateParams = RefundCreateParams.builder().setPaymentIntent(paymentIntentId).build();
             Refund.create(refundCreateParams);

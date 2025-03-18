@@ -154,7 +154,9 @@ public class CollectionController {
                     .orElseThrow(() -> new UsernameNotFoundException("User not found"));
             boolean isFollowing = collectionFollowService.isFollowing(user, collection);
             model.addAttribute("isFollowing", isFollowing);
-            model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
+            var buttonValue = isFollowing ? "Se désabonner" : "S'abonner";
+            buttonValue = isAdminOrOwner ? "No Button" : buttonValue;
+            model.addAttribute("followText", buttonValue);
             return "collection/collection-details";
         }
 

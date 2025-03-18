@@ -2,6 +2,7 @@ package fr.uge.booqin.controller.follow;
 
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.collection.CollectionDTO;
+import fr.uge.booqin.model.follow.FollowUserDetailsDTO;
 import fr.uge.booqin.model.user.UserDetailsDTO;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.follow.CollectionFollowService;
@@ -31,21 +32,18 @@ public class SubscriptionController {
             return "redirect:/login";
         }
         var user = userService.findByUsername(principal.getName())
-                .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
         var userDetailsDTO = UserDetailsDTO.from(user);
 
         var followedUsers = userFollowService.findFollows(user).stream()
-                .map(UserDetailsDTO::from)
+                .map(FollowUserDetailsDTO::from)
                 .toList();
 
         var followedBooks = bookFollowService.findFollows(user).stream()
                 .map(x -> BookDetailsDTO.from(x, 0))
                 .toList();
 
-        System.out.println("number of books " + followedBooks.size());
-
         var col = collectionFollowService.findFollows(user).stream().map(x -> x.getId() + x.getFollowers().stream().map(y -> y.getUser().getUsername()).collect(Collectors.joining(","))).collect(Collectors.joining(","));
-
 
         var followedCollections = collectionFollowService.findFollows(user).stream()
                 .map(CollectionDTO::from)

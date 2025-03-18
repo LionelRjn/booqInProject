@@ -2,6 +2,7 @@ package fr.uge.booqin.controller.user;
 
 
 import fr.uge.booqin.hibernate.entity.book.Loan;
+import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.book.BorrowingRequestsDetailsDTO;
@@ -13,6 +14,7 @@ import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockUserUtils;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -24,6 +26,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -43,6 +47,9 @@ public class UserControllerTest {
 
     @MockitoBean
     private JwtService jwtService;
+
+    @InjectMocks
+    private UserController userController;
 
     private User createMockUser() {
         User user = new User();
@@ -90,13 +97,15 @@ public class UserControllerTest {
 
         var owner = (MockUserUtils.withUsername("Sami"));
         var borrower = (MockUserUtils.withUsername("Yann"));
-        var loan1 = ( new Loan(owner, borrower, b1, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD));
-        var loan2 = ( new Loan(owner, borrower, b2, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD));
-        var loan3 = ( new Loan(owner, borrower, b3, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD));
+        var label = new ShippingLabel(owner, borrower);
+
+        var loan1 = ( new Loan(owner, borrower, b1, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
+        var loan2 = ( new Loan(owner, borrower, b2, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
+        var loan3 = ( new Loan(owner, borrower, b3, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
 
 
         var loans = List.of(loan1, loan2, loan3);
-        Mockito.when(userService.getBorrowingRequests(Mockito.any())).thenReturn(loans);
+        when(userService.getBorrowingRequests(Mockito.any())).thenReturn(loans);
 
         mockMvc.perform(get("/borrowing-requests").with(user(fakeUser)))
                 .andExpect(status().isOk())
@@ -126,13 +135,15 @@ public class UserControllerTest {
 
         var owner = (MockUserUtils.withUsername("Sami"));
         var borrower = (MockUserUtils.withUsername("Yann"));
-        var loan1 = ( new Loan(owner, borrower, b1, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD));
-        var loan2 = ( new Loan(owner, borrower, b2, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD));
-        var loan3 = ( new Loan(owner, borrower, b3, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD));
+        var label = new ShippingLabel(owner, borrower);
+
+        var loan1 = ( new Loan(owner, borrower, b1, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
+        var loan2 = ( new Loan(owner, borrower, b2, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
+        var loan3 = ( new Loan(owner, borrower, b3, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
 
 
         var loans = List.of(loan1, loan2, loan3);
-        Mockito.when(userService.getBorrowings(Mockito.any())).thenReturn(loans);
+        when(userService.getBorrowings(Mockito.any())).thenReturn(loans);
 
         mockMvc.perform(get("/borrowings").with(user(fakeUser)))
                 .andExpect(status().isOk())
@@ -146,5 +157,57 @@ public class UserControllerTest {
         mockMvc.perform(get("/borrowings"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
+    }
+
+    @Test
+    void testGetBorrowing_AuthenticatedUser() throws Exception {
+        User fakeUser = new User();
+        fakeUser.setUsername("Yannn");
+        fakeUser.setPassword("azerty");
+        fakeUser.setAuthority(new Authority(Authority.AuthorityLevel.USER));
+        var book = MockBookUtils.fromName("Java Programming");
+        var owner = MockUserUtils.withUsername("Yann");
+        var borrower = MockUserUtils.withUsername("Sami");
+        var label = new ShippingLabel(owner, borrower);
+        Loan borrowing = new Loan(owner, borrower, book, LocalDateTime.now(),Loan.PaymentType.CREDIT_CARD, label);
+        borrowing.setEndDate(LocalDateTime.now().plusDays(1)); // Not finished
+
+        when(userService.getUserBorrowing(anyLong())).thenReturn(borrowing);
+
+        mockMvc.perform(get("/borrowings/{id}", 1L)
+                        .with(user(fakeUser)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("user/borrowing-details"))
+                .andExpect(model().attribute("borrowing", borrowing))
+                .andExpect(model().attribute("finished", false));
+    }
+
+    @Test
+    void testGetBorrowing_UnauthenticatedUser() throws Exception {
+        mockMvc.perform(get("/borrowings/{id}", 1L))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    @Test
+    void testGetBorrowing_FinishedBorrowing() throws Exception {
+        User fakeUser = new User();
+        fakeUser.setUsername("Yannn");
+        fakeUser.setPassword("azerty");
+        fakeUser.setAuthority(new Authority(Authority.AuthorityLevel.USER));
+        var book = MockBookUtils.fromName("Java Programming");
+        var owner = MockUserUtils.withUsername("Yann");
+        var borrower = MockUserUtils.withUsername("Sami");
+        var label = new ShippingLabel(owner, borrower);
+        Loan borrowing = new Loan(owner, borrower, book, LocalDateTime.now(),Loan.PaymentType.CREDIT_CARD, label);
+        borrowing.setEndDate(LocalDateTime.now().minusDays(1)); // Finished
+
+        when(userService.getUserBorrowing(anyLong())).thenReturn(borrowing);
+
+        mockMvc.perform(get("/borrowings/{id}", 1L).with(user(fakeUser)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("user/borrowing-details"))
+                .andExpect(model().attribute("borrowing", borrowing))
+                .andExpect(model().attribute("finished", true));
     }
 }

@@ -32,7 +32,7 @@
             <h1 class="text-3xl font-bold text-gray-800 ml-4" th:text="${user.username}"></h1>
         </div>
 
-        <div class="flex justify-center mt-4">
+        <div class="flex justify-center mt-4" th:if="${followText != 'No Button'}">
             <form th:action="@{/subscribe}" method="post">
                 <input type="hidden" th:name="followedId" th:value="${user.id}"/>
                 <button type="submit" class="py-2 px-6 rounded-full hover:bg-blue-600 transition duration-200 bg-blue-500 text-white"
