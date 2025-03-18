@@ -75,6 +75,7 @@ public class BookInfosSanitizer {
     }
 
     public BookInfosSanitizer cover(byte[] cover) {
+        // TODO check size
         if (cover != null) {
             try {
                 this.cover = ImageUtils.resizeImage(cover);
