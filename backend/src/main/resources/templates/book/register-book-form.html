@@ -14,8 +14,8 @@
     <div class="py-8 px-4 mx-auto max-w-2xl lg:py-16">
         <h2 th:text="#{book.form.register.title}" class="mb-4 text-xl font-bold">Register a book</h2>
         <div th:if="${similarBook != null}">
-            <p th:text="#{book.form.register.similarBook}"></p>
-            <a th:href="@{/books/{id}(id=${similarBook.getId()})}" th:text="#{book.form.register.similarBook.infos(${similarBook.getTitle()}, ${similarBook.getAuthor()}, ${similarBook.getPublisher()})}"></a>
+            <p th:text="#{book.form.register.similarBook} + ' :'"></p>
+            <a th:href="@{/books/{id}(id=${similarBook.getId()})}" th:text="#{book.form.register.similarBook.infos(${similarBook.getTitle()}, ${similarBook.getAuthor()}, ${similarBook.getPublisher()}, ${similarBook.getPublishedYear()})}"></a>
         </div>
         <form action="#" th:action="@{/register-book-form}" th:object="${bookInfos}" method="post" enctype="multipart/form-data">
             <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">

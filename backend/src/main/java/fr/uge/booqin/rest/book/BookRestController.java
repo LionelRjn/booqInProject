@@ -147,7 +147,8 @@ public class BookRestController {
         if (similarBookOpt.isPresent()) {
              var similarBook = similarBookOpt.orElseThrow();
              var body = Map.of("id", similarBook.getId(), "title", similarBook.getTitle(),
-                     "author", similarBook.getAuthor().getName(), "publisher", similarBook.getPublisher());
+                     "author", similarBook.getAuthor().getName(), "publisher", similarBook.getPublisher(),
+                     "publishedYear", similarBook.getPublishedYear());
              return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
         }
 
