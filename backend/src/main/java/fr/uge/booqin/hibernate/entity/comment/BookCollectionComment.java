@@ -28,8 +28,8 @@ public class BookCollectionComment extends AbstractComment {
     @JoinColumn(name = "parent_comment_id")
     private BookCollectionComment parentComment;
 
-    private int upvotes;
-    private int downvotes;
+    private int upVotes;
+    private int downVotes;
 
     public BookCollectionComment(User user, String content, BookCollection collection, BookCollectionComment parentComment) {
         super(user, content);

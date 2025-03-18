@@ -12,7 +12,7 @@
                 th:data-base-path="${basePath}"
                 onclick="voteComment(this, 'UPVOTE')"
                 th:classappend="${userVoteMap != null and userVoteMap[comment.id] == T(fr.uge.booqin.hibernate.entity.vote.VoteType).UPVOTE} ? 'text-blue-600 font-bold' : 'text-gray-500 hover:text-blue-500'">
-            👍 <span th:id="'upvotes-' + ${comment.id}" th:text="${comment.upvotes}">0</span>
+            👍 <span th:id="'upVotes-' + ${comment.id}" th:text="${comment.upVotes}">0</span>
         </button>
 
         <button class="flex items-center"
@@ -20,7 +20,7 @@
                 th:data-base-path="${basePath}"
                 onclick="voteComment(this, 'DOWNVOTE')"
                 th:classappend="${userVoteMap != null and userVoteMap[comment.id] == T(fr.uge.booqin.hibernate.entity.vote.VoteType).DOWNVOTE} ? 'text-red-600 font-bold' : 'text-gray-500 hover:text-red-500'">
-            👎 <span th:id="'downvotes-' + ${comment.id}" th:text="${comment.downvotes}">0</span>
+            👎 <span th:id="'downVotes-' + ${comment.id}" th:text="${comment.downVotes}">0</span>
         </button>
 
         <!-- Bouton "Répondre" -->

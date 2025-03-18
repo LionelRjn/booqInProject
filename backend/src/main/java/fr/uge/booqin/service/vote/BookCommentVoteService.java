@@ -60,9 +60,9 @@ public class BookCommentVoteService {
                 // annulation du vote existant
                 bookCommentVoteRepository.delete(vote);
                 if (voteType == VoteType.UPVOTE) {
-                    comment.setUpvotes(comment.getUpvotes() - 1);
+                    comment.setUpVotes(comment.getUpVotes() - 1);
                 } else if (voteType == VoteType.DOWNVOTE) {
-                    comment.setDownvotes(comment.getDownvotes() - 1);
+                    comment.setDownVotes(comment.getDownVotes() - 1);
                 }
                 userVoteType = null;
             } else {
@@ -71,11 +71,11 @@ public class BookCommentVoteService {
                 bookCommentVoteRepository.save(vote);
 
                 if (voteType == VoteType.UPVOTE) {
-                    comment.setUpvotes(comment.getUpvotes() + 1);
-                    comment.setDownvotes(comment.getDownvotes() - 1);
+                    comment.setUpVotes(comment.getUpVotes() + 1);
+                    comment.setDownVotes(comment.getDownVotes() - 1);
                 } else if (voteType == VoteType.DOWNVOTE) {
-                    comment.setUpvotes(comment.getUpvotes() - 1);
-                    comment.setDownvotes(comment.getDownvotes() + 1);
+                    comment.setUpVotes(comment.getUpVotes() - 1);
+                    comment.setDownVotes(comment.getDownVotes() + 1);
                 }
                 userVoteType = voteType;
             }
@@ -84,20 +84,20 @@ public class BookCommentVoteService {
             bookCommentVoteRepository.save(new BookCommentVote(user, comment, voteType));
 
             if (voteType == VoteType.UPVOTE) {
-                comment.setUpvotes(comment.getUpvotes() + 1);
+                comment.setUpVotes(comment.getUpVotes() + 1);
             } else {
-                comment.setDownvotes(comment.getDownvotes() + 1);
+                comment.setDownVotes(comment.getDownVotes() + 1);
             }
             userVoteType = voteType;
         }
         bookCommentRepository.save(comment);
 
-        var upvotes = comment.getUpvotes();
-        var downvotes = comment.getDownvotes();
+        var upVotes = comment.getUpVotes();
+        var downVotes = comment.getDownVotes();
 
         var map = new HashMap<String, Object>();
-        map.put("upvotes", upvotes);
-        map.put("downvotes", downvotes);
+        map.put("upVotes", upVotes);
+        map.put("downVotes", downVotes);
 
         if (userVoteType != null) {
             map.put("userVote", userVoteType);

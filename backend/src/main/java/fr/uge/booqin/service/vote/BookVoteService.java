@@ -42,9 +42,9 @@ public class BookVoteService {
                 likedCollection.getBooks().remove(book);
 
                 if (voteType == VoteType.UPVOTE) {
-                    book.setUpVoteCount(book.getUpVoteCount() - 1);
+                    book.setUpVotes(book.getUpVotes() - 1);
                 } else if (voteType == VoteType.DOWNVOTE) {
-                    book.setDownVoteCount(book.getDownVoteCount() - 1);
+                    book.setDownVotes(book.getDownVotes() - 1);
                 }
             } else {
                 // changement du vote
@@ -53,12 +53,12 @@ public class BookVoteService {
 
                 if (voteType == VoteType.UPVOTE) {
                     likedCollection.getBooks().add(book);
-                    book.setUpVoteCount(book.getUpVoteCount() + 1);
-                    book.setDownVoteCount(book.getDownVoteCount() - 1);
+                    book.setUpVotes(book.getUpVotes() + 1);
+                    book.setDownVotes(book.getDownVotes() - 1);
                 } else if (voteType == VoteType.DOWNVOTE) {
                     likedCollection.getBooks().remove(book);
-                    book.setUpVoteCount(book.getUpVoteCount() - 1);
-                    book.setDownVoteCount(book.getDownVoteCount() + 1);
+                    book.setUpVotes(book.getUpVotes() - 1);
+                    book.setDownVotes(book.getDownVotes() + 1);
                 }
             }
         } else {
@@ -67,9 +67,9 @@ public class BookVoteService {
 
             if (voteType == VoteType.UPVOTE) {
                 likedCollection.getBooks().add(book);
-                book.setUpVoteCount(book.getUpVoteCount() + 1);
+                book.setUpVotes(book.getUpVotes() + 1);
             } else {
-                book.setDownVoteCount(book.getDownVoteCount() + 1);
+                book.setDownVotes(book.getDownVotes() + 1);
             }
         }
         bookRepository.save(book);
@@ -109,7 +109,7 @@ public class BookVoteService {
         bookVoteRepository.findByUserAndEntity(user, book)
                 .filter(vote -> vote.getVoteType() == VoteType.UPVOTE)
                 .ifPresent(vote -> {bookVoteRepository.delete(vote);
-                    book.setUpVoteCount(book.getUpVoteCount() - 1);
+                    book.setUpVotes(book.getUpVotes() - 1);
                     bookRepository.save(book);
                 });
     }

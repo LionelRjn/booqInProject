@@ -1,4 +1,4 @@
-// permet de voter et mettre à jour les éléments upvotes- et downvotes- pour afficher le nombre de votes sans recharger la page
+// permet de voter et mettre à jour les éléments upVotes- et downVotes- pour afficher le nombre de votes sans recharger la page
 function voteComment(button, voteType) {
     const commentId = button.getAttribute("data-comment-id");
     const basePath = button.getAttribute("data-base-path");
@@ -18,8 +18,8 @@ function voteComment(button, voteType) {
     })
     .then(data => {
         if (data) {
-            document.getElementById(`upvotes-${commentId}`).textContent = data.upvotes;
-            document.getElementById(`downvotes-${commentId}`).textContent = data.downvotes;
+            document.getElementById(`upVotes-${commentId}`).textContent = data.upVotes;
+            document.getElementById(`downVotes-${commentId}`).textContent = data.downVotes;
 
             // récupération des boutons UPVOTE et DOWNVOTE
             const upvoteButton = document.querySelector(`button[data-comment-id="${commentId}"][onclick*="UPVOTE"]`);

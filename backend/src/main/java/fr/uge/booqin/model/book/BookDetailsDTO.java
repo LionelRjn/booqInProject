@@ -16,8 +16,8 @@ public record BookDetailsDTO(
         String publisher,
         int publishedYear,
         int pagesCount,
-        int upVoteCount,
-        int downVoteCount,
+        int upVotes,
+        int downVotes,
         String cover,
         Set<CategoryDetailsDTO> categories, int availableCopies) {
 
@@ -33,8 +33,8 @@ public record BookDetailsDTO(
                 book.getPublisher(),
                 book.getPublishedYear(),
                 book.getPagesCount(),
-                book.getUpVoteCount(),
-                book.getDownVoteCount(),
+                book.getUpVotes(),
+                book.getDownVotes(),
                 cover ,
                 book.getCategories().stream().map(CategoryDetailsDTO::from).collect(Collectors.toSet()),
                 availableCopies
