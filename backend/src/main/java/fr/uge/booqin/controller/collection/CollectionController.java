@@ -6,6 +6,7 @@ import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.comment.BookCollectionCommentService;
 import fr.uge.booqin.service.follow.CollectionFollowService;
 import fr.uge.booqin.service.user.UserService;
+import fr.uge.booqin.service.vote.BookCollectionCommentVoteService;
 import fr.uge.booqin.service.vote.BookVoteService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -31,6 +32,7 @@ public class CollectionController {
     private final AuthorService authorService;
     private final CollectionFollowService collectionFollowService;
     private final BookCollectionCommentService bookCollectionCommentService;
+    private final BookCollectionCommentVoteService bookCollectionCommentVoteService;
 
     @GetMapping("/my-collections")
     public String myCollections(Model model, Principal principal) {
@@ -156,20 +158,23 @@ public class CollectionController {
         model.addAttribute("collection", collection);
         model.addAttribute("editable", isAdminOrOwner);
 
+        var comments = bookCollectionCommentService.getCommentsForCollection(id);
+        model.addAttribute("comments", comments);
+
         if (principal != null) {
             var user = userService.findByUsername(principal.getName())
                     .orElseThrow(() -> new UsernameNotFoundException("User not found"));
             boolean isFollowing = collectionFollowService.isFollowing(user, collection);
             model.addAttribute("isFollowing", isFollowing);
             model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
+
+            model.addAttribute("userVoteMap", bookCollectionCommentVoteService.getUserVotesForComments(principal.getName(), comments));
         }
         else {
             model.addAttribute("isFollowing", false);
             model.addAttribute("followText","S'abonner");
+            model.addAttribute("userVoteMap", null);
         }
-
-        var comments = bookCollectionCommentService.getCommentsForCollection(id);
-        model.addAttribute("comments", comments);
         return "collection/collection-details";
     }
 
