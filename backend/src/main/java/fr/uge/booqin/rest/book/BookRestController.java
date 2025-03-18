@@ -179,9 +179,9 @@ public class BookRestController {
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("admin/remove-book/{id}")
     public ResponseEntity<?> removeBook(@PathVariable long id) {
-        /*if (!bookService.removeBook(id)) {
+        if (!bookService.removeBook(id)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("book.get.notFound");
-        }*/
+        }
         return ResponseEntity.noContent().build();
     }
 }
