@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class BookInfosSanitizer {
+    private static final int MAX_IMAGE_SIZE = 1024 * 1024; // 1 MB
     private String title;
     private String author;
     private String publisher;
@@ -75,14 +76,17 @@ public class BookInfosSanitizer {
     }
 
     public BookInfosSanitizer cover(byte[] cover) {
-        // TODO check size
-        if (cover != null) {
-            try {
-                this.cover = ImageUtils.resizeImage(cover);
-            } catch (IOException e) {
-                log.warn("Could not resize cover", e);
-                this.cover = null;
-            }
+        if (cover == null) {
+            return this;
+        }
+        if (cover.length > MAX_IMAGE_SIZE) {
+            log.warn("huge image size: {}", cover.length);
+            return this;
+        }
+        try {
+            this.cover = ImageUtils.resizeImage(cover);
+        } catch (IOException e) {
+            log.warn("Could not resize cover", e);
         }
         return this;
     }
