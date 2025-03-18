@@ -20,13 +20,13 @@ public class BookCommentVoteController {
 
     @PostMapping("books/voteComment/{commentId}")
     @ResponseBody
-    public ResponseEntity<Map<String, Integer>> vote(@PathVariable Long commentId,
-                                                     @RequestParam VoteType voteType,
-                                                     @AuthenticationPrincipal User user) {
+    public ResponseEntity<Map<String, Object>> vote(@PathVariable Long commentId,
+                                                    @RequestParam VoteType voteType,
+                                                    @AuthenticationPrincipal User user) {
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build(); // envoie un code d'erreur 401
         }
         var result = voteService.vote(commentId, user, voteType);
-        return ResponseEntity.ok(result); // return JSON object { "upvotes": x, "downvotes": y }
+        return ResponseEntity.ok(result);
     }
 }

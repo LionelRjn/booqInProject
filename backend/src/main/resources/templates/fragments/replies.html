@@ -1,4 +1,4 @@
-<div th:fragment="repliesList">
+<div th:fragment="repliesList" xmlns:th="http://www.thymeleaf.org">
     <div th:each="reply : ${replies}" class="ml-4 p-2 bg-gray-200 rounded">
         <p class="font-bold">
             <span th:text="${reply.user.username}"></span> •
@@ -8,17 +8,19 @@
 
         <div class="flex items-center space-x-2">
             <!-- Boutons de vote -->
-            <button class="text-green-500 flex items-center"
+            <button class="flex items-center"
                     th:data-comment-id="${reply.id}"
                     th:data-base-path="${basePath}"
-                    onclick="voteComment(this, 'UPVOTE')">
+                    onclick="voteComment(this, 'UPVOTE')"
+                    th:classappend="${userVoteMap != null and userVoteMap[reply.id] == T(fr.uge.booqin.hibernate.entity.vote.VoteType).UPVOTE} ? 'text-blue-600 font-bold' : 'text-gray-500 hover:text-blue-500'">
                 👍 <span th:id="'upvotes-' + ${reply.id}" th:text="${reply.upvotes}">0</span>
             </button>
 
-            <button class="text-red-500 flex items-center"
+            <button class="flex items-center"
                     th:data-comment-id="${reply.id}"
                     th:data-base-path="${basePath}"
-                    onclick="voteComment(this, 'DOWNVOTE')">
+                    onclick="voteComment(this, 'DOWNVOTE')"
+                    th:classappend="${userVoteMap != null and userVoteMap[reply.id] == T(fr.uge.booqin.hibernate.entity.vote.VoteType).DOWNVOTE} ? 'text-red-600 font-bold' : 'text-gray-500 hover:text-red-500'">
                 👎 <span th:id="'downvotes-' + ${reply.id}" th:text="${reply.downvotes}">0</span>
             </button>
 

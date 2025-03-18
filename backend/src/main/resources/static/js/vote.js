@@ -20,6 +20,27 @@ function voteComment(button, voteType) {
         if (data) {
             document.getElementById(`upvotes-${commentId}`).textContent = data.upvotes;
             document.getElementById(`downvotes-${commentId}`).textContent = data.downvotes;
+
+            // récupération des boutons UPVOTE et DOWNVOTE
+            const upvoteButton = document.querySelector(`button[data-comment-id="${commentId}"][onclick*="UPVOTE"]`);
+            const downvoteButton = document.querySelector(`button[data-comment-id="${commentId}"][onclick*="DOWNVOTE"]`);
+
+            // reset des classes
+            upvoteButton.classList.remove("text-blue-600", "font-bold", "text-gray-500", "hover:text-blue-500");
+            downvoteButton.classList.remove("text-red-600", "font-bold", "text-gray-500", "hover:text-red-500");
+
+            // appliquer les nouvelles classes selon le vote de l'utilisateur
+            if (data.userVote === "UPVOTE") {
+                upvoteButton.classList.add("text-blue-600", "font-bold");
+                downvoteButton.classList.add("text-gray-500", "hover:text-red-500");
+            } else if (data.userVote === "DOWNVOTE") {
+                downvoteButton.classList.add("text-red-600", "font-bold");
+                upvoteButton.classList.add("text-gray-500", "hover:text-blue-500");
+            } else {
+                // si l'utilisateur a annulé son vote
+                upvoteButton.classList.add("text-gray-500", "hover:text-blue-500");
+                downvoteButton.classList.add("text-gray-500", "hover:text-red-500");
+            }
         }
     })
     .catch(error => console.error("Erreur:", error));

@@ -6,6 +6,7 @@ import fr.uge.booqin.model.search.SearchCriteria;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.book.LoanableBookService;
+import fr.uge.booqin.service.vote.BookCommentVoteService;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import fr.uge.booqin.service.follow.BookFollowService;
@@ -43,6 +44,7 @@ public class BookController {
     private final BookFollowService bookFollowService;
     private final BookVoteService bookVoteService;
     private final BookCommentService bookCommentService;
+    private final BookCommentVoteService bookCommentVoteService;
 
     /// Retrieves a book by its identifier and puts its details into a model.
     ///
@@ -58,27 +60,26 @@ public class BookController {
         model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(bookDetails.author().name()).orElseThrow());
         model.addAttribute("removable", BookService.userCanDeleteBook(principal));
 
+        var comments = bookCommentService.getCommentsForBook(id);
+        model.addAttribute("comments", comments);
+
         if (principal != null) {
             var user = userService.findByUsername(principal.getName())
                     .orElseThrow(() -> new UsernameNotFoundException("User not found"));
             boolean isFollowing = bookFollowService.isFollowing(user, bookDetails.id());
             model.addAttribute("isFollowing", isFollowing);
             model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
+
+            // get the logged-in user's votes (book + comments) (if authenticated)
+            model.addAttribute("userVote", bookVoteService.getUserVote(principal.getName(), bookDetails.id()).orElse(null));
+            model.addAttribute("userVoteMap", bookCommentVoteService.getUserVotesForComments(principal.getName(), comments));
         }
         else {
             model.addAttribute("isFollowing", false);
             model.addAttribute("followText","S'abonner");
-        }
-
-        // get the logged-in user's vote (if authenticated)
-        if (principal != null) {
-            model.addAttribute("userVote", bookVoteService.getUserVote(principal.getName(), bookDetails.id()).orElse(null));
-        } else {
             model.addAttribute("userVote", null);
+            model.addAttribute("userVoteMap", null);
         }
-
-        var comments = bookCommentService.getCommentsForBook(id);
-        model.addAttribute("comments", comments);
         return "book/book-details";
     }
 

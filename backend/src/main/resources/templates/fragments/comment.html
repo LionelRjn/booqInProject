@@ -1,4 +1,4 @@
-<div th:fragment="commentBlock(comment, basePath, entityId)">
+<div th:fragment="commentBlock(comment, basePath, entityId)" xmlns:th="http://www.thymeleaf.org">
     <p class="font-bold">
         <span th:text="${comment.user.username}"></span> •
         <span th:data-created-at="${comment.createdAt}" class="text-gray-500 text-sm relative-time"></span>
@@ -7,17 +7,19 @@
 
     <div class="flex items-center space-x-2">
         <!-- Boutons de vote -->
-        <button class="text-green-500 flex items-center"
+        <button class="flex items-center"
                 th:data-comment-id="${comment.id}"
                 th:data-base-path="${basePath}"
-                onclick="voteComment(this, 'UPVOTE')">
+                onclick="voteComment(this, 'UPVOTE')"
+                th:classappend="${userVoteMap != null and userVoteMap[comment.id] == T(fr.uge.booqin.hibernate.entity.vote.VoteType).UPVOTE} ? 'text-blue-600 font-bold' : 'text-gray-500 hover:text-blue-500'">
             👍 <span th:id="'upvotes-' + ${comment.id}" th:text="${comment.upvotes}">0</span>
         </button>
 
-        <button class="text-red-500 flex items-center"
+        <button class="flex items-center"
                 th:data-comment-id="${comment.id}"
                 th:data-base-path="${basePath}"
-                onclick="voteComment(this, 'DOWNVOTE')">
+                onclick="voteComment(this, 'DOWNVOTE')"
+                th:classappend="${userVoteMap != null and userVoteMap[comment.id] == T(fr.uge.booqin.hibernate.entity.vote.VoteType).DOWNVOTE} ? 'text-red-600 font-bold' : 'text-gray-500 hover:text-red-500'">
             👎 <span th:id="'downvotes-' + ${comment.id}" th:text="${comment.downvotes}">0</span>
         </button>
 
