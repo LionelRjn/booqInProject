@@ -1,5 +1,6 @@
 package fr.uge.booqin.security;
 
+import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.user.UserRepository;
@@ -10,6 +11,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.util.HashSet;
 import java.util.Objects;
 
 @Component
@@ -50,6 +52,9 @@ public class UserInitializer implements CommandLineRunner {
                             adminAuthority
                     );
                     admin.setActive(true);
+                    var likedCollection = new BookCollection("Liked", false, null, new HashSet<>());
+                    likedCollection.setOwner(admin);
+                    admin.setLikedCollection(likedCollection);
                     userRepository.save(admin);
                     log.info("Admin initialized");
                 }
@@ -67,6 +72,9 @@ public class UserInitializer implements CommandLineRunner {
                       new Authority(Authority.AuthorityLevel.USER)
               );
               user.setActive(true);
+              var likedCollection = new BookCollection("Liked", false, null, new HashSet<>());
+              likedCollection.setOwner(user);
+              user.setLikedCollection(likedCollection);
               userRepository.save(user);
               log.info("User azerty initialized");
           }
