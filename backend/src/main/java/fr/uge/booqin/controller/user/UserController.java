@@ -46,6 +46,32 @@ public class UserController {
         return "redirect:/login";
     }
 
+    @PostMapping("/profile/update")
+    public String updateUserProfile(@AuthenticationPrincipal User currentUser,
+                                    @ModelAttribute("user") User updatedUser,
+                                    Model model) {
+        if (currentUser == null) {
+            return "redirect:/login";
+        }
+
+        currentUser.setUsername(updatedUser.getUsername());
+        currentUser.setFirstname(updatedUser.getFirstname());
+        currentUser.setLastname(updatedUser.getLastname());
+        currentUser.setEmail(updatedUser.getEmail());
+
+        if (updatedUser.getPassword() != null && !updatedUser.getPassword().isEmpty()) {
+            currentUser.setPassword(userService.encodePassword(updatedUser.getPassword()));
+        }
+
+        userService.save(currentUser);
+
+        model.addAttribute("user", currentUser);
+        model.addAttribute("message", "Informations mises à jour avec succès !");
+
+        return "user/profile"; // Recharge la page avec les nouvelles informations
+    }
+
+
 
 
     /// Retrieves a user by its identifier and puts its details into a model.

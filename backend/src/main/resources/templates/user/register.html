@@ -9,9 +9,9 @@
 <div th:insert="~{/navbar::body}"></div>
 <div class="bg-gray-100 min-h-screen flex items-center justify-center pt-20">
     <div class="bg-white p-8 rounded-lg shadow-lg w-96">
-        <h1 class="text-2xl font-semibold text-gray-700 text-center">Inscription</h1>
+        <h1 class="text-2xl font-semibold text-gray-700 text-center"th:text="${user.id == null ? 'Inscription' : 'Modifier mon profil'}"></h1>
 
-        <form th:action="@{/register}" method="post" th:object="${user}" class="mt-6">
+        <form th:action="${user.id == null ? '/register' : '/update-profile'}" method="post" th:object="${user}" class="mt-6">
             <!-- Champ Nom d'utilisateur -->
             <div class="mb-4">
                 <label for="username" class="block text-left text-gray-600">Nom d'utilisateur :</label>
@@ -106,7 +106,9 @@
         </form>
 
         <div class="mt-4 text-sm text-gray-600 text-center">
-            <p>Déjà un compte ? <a href="/login" class="text-blue-500 hover:underline">Connexion</a></p>
+            <p>Déjà un compte ? <a href="/login" class="text-blue-500 hover:underline">
+                <span th:text="${user.id == null ? 'S`inscrire' : 'Mettre à jour'}"></span></a>
+            </p>
         </div>
     </div>
 </div>

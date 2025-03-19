@@ -257,4 +257,19 @@ public class UserService {
     public Loan getUserBorrowing(Long id) {
         return loanRepository.getBorrowingDetails(id).orElseThrow(() -> new IllegalArgumentException("Borrowing not found"));
     }
+    /**
+     * Saves a user.
+     *
+     * @param user The user to save.
+     */
+    @Transactional
+    public void save(User user) {
+        userRepository.save(user);
+    }
+
+    public String encodePassword(String password) {
+        return passwordEncoder.encode(password);
+    }
+
+
 }
