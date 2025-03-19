@@ -3,6 +3,7 @@ package fr.uge.booqin.controller.user;
 
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
+import fr.uge.booqin.hibernate.entity.user.Address;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.book.BorrowingRequestsDetailsDTO;
@@ -24,6 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -67,6 +69,9 @@ public class UserControllerTest {
         fakeUser.setUsername("Yannn");
         fakeUser.setPassword("azerty");
         fakeUser.setAuthority(new Authority(Authority.AuthorityLevel.USER));
+        fakeUser.setAddress(new Address(10, "Rue de Paris", 75000, "Paris", Address.Country.FRANCE));
+
+        when(userService.findByUsername("Yannn")).thenReturn(Optional.of(fakeUser));
 
         mockMvc.perform(get("/profile")
                         .with(user(fakeUser)))
