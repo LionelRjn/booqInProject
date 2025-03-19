@@ -4,8 +4,10 @@ import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.hibernate.entity.user.UserValidation;
 import fr.uge.booqin.model.collection.SmartCollectionCriteria;
 import fr.uge.booqin.model.search.Search;
+import fr.uge.booqin.observer.CollectionNotificationObserver;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.LoanRepository;
 import fr.uge.booqin.repository.user.UserRepository;
@@ -18,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -37,6 +40,7 @@ public class UserService {
     private final UserValidationService userValidationService;
     private final BookRepository bookRepository;
     private final LoanRepository loanRepository;
+    private final CollectionNotificationObserver collectionObserver;
 
     /// <summary>
     /// Registers a new user in the system.
@@ -65,6 +69,18 @@ public class UserService {
             System.out.println("Connected user: " + authentication.getName());
         } else {
             System.out.println("No authenticated user.");
+        }
+    }
+
+    @Transactional
+    public void removeUnvalidatedUsers() {
+        Instant now = Instant.now();
+        List<UserValidation> expiredValidations = userValidationService.findExpiredValidations(now);
+
+        for (UserValidation validation : expiredValidations) {
+            User user = validation.getUser();
+            userValidationService.deleteValidation(validation);
+            userRepository.delete(user);
         }
     }
 
@@ -179,6 +195,7 @@ public class UserService {
 
         user.getCollections().add(collection);
         collection.setUser(user);
+        collectionObserver.onCollectionCreated(collection.getId(), user.getId());
         userRepository.save(user);
     }
 

@@ -2,6 +2,7 @@ package fr.uge.booqin.controller.user;
 
 
 import fr.uge.booqin.hibernate.entity.book.Loan;
+import fr.uge.booqin.hibernate.entity.user.Address;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.book.BorrowingRequestsDetailsDTO;
@@ -22,8 +23,10 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -60,7 +63,8 @@ public class UserControllerTest {
         fakeUser.setUsername("Yannn");
         fakeUser.setPassword("azerty");
         fakeUser.setAuthority(new Authority(Authority.AuthorityLevel.USER));
-
+        fakeUser.setAddress(new Address(2, "rue Yann", 93160, "Noisy le grand", Address.Country.FRANCE));
+        when(userService.findByUsername("Yannn")).thenReturn(Optional.of(fakeUser));
         mockMvc.perform(get("/profile")
                         .with(user(fakeUser)))
                 .andExpect(status().isOk())
@@ -96,7 +100,7 @@ public class UserControllerTest {
 
 
         var loans = List.of(loan1, loan2, loan3);
-        Mockito.when(userService.getBorrowingRequests(Mockito.any())).thenReturn(loans);
+        when(userService.getBorrowingRequests(Mockito.any())).thenReturn(loans);
 
         mockMvc.perform(get("/borrowing-requests").with(user(fakeUser)))
                 .andExpect(status().isOk())
@@ -132,7 +136,7 @@ public class UserControllerTest {
 
 
         var loans = List.of(loan1, loan2, loan3);
-        Mockito.when(userService.getBorrowings(Mockito.any())).thenReturn(loans);
+        when(userService.getBorrowings(Mockito.any())).thenReturn(loans);
 
         mockMvc.perform(get("/borrowings").with(user(fakeUser)))
                 .andExpect(status().isOk())

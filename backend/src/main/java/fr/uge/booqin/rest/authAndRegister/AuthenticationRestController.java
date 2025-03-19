@@ -1,6 +1,7 @@
 package fr.uge.booqin.rest.authAndRegister;
 
 import fr.uge.booqin.model.user.UserDetailsDTO;
+import fr.uge.booqin.model.user.UserValidationDTO;
 import fr.uge.booqin.security.JwtService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.user.UserValidationService;
@@ -42,11 +43,11 @@ public class AuthenticationRestController {
     @PostMapping("/register")
     public ResponseEntity<UserDetailsDTO> registerUser(@Valid @RequestBody User user) {
         if (userService.findByUsername(user.getUsername()).isPresent()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new UserDetailsDTO(0L,null,null,null,null,null,null));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new UserDetailsDTO(0L,null,null,null, null,null,null,null));
         }
 
         if (userService.findByMail(user.getEmail()).isPresent()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new UserDetailsDTO(1L,null,null,null,null,null, null));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new UserDetailsDTO(1L,null,null,null, null,null,null, null));
         }
 
         userService.registerUser(user);
@@ -54,11 +55,12 @@ public class AuthenticationRestController {
     }
 
     @PostMapping("/validation")
-    public ResponseEntity<String> validateUser(@Valid @RequestBody UserValidation userValidation) {
-        if (!userService.userValidations(userValidation.getCode())) {
+    public ResponseEntity<String> validateUser(@Valid @RequestBody UserValidationDTO userValidationDTO) {
+        System.out.println(userValidationDTO.getCode());
+        if (!userService.userValidations(userValidationDTO.getCode())) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid or expired code.");
         }
-        userValidationService.registerValidationTime(userValidation.getCode());
+        userValidationService.registerValidationTime(userValidationDTO.getCode());
         return ResponseEntity.ok("User validated successfully");
     }
 

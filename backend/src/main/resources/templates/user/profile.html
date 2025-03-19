@@ -38,15 +38,13 @@
                 <span class="text-gray-800" th:text="${user.email}"></span>
             </div>
 
-            <div class="flex justify-between items-center text-sm">
+            <div class="flex justify-between items-center text-sm" th:if="${user.address != null}">
                 <span class="text-gray-600 font-medium">Adresse:</span>
-                <span class="text-gray-800" th:text="${user.address.streetNumber + ' ' + user.address.streetName + ', ' + user.address.zipCode + ' ' + user.address.city + ', ' + user.address.country}"></span>
+                <span class="text-gray-800"
+                      th:text="${user.address.streetNumber + ' ' + user.address.streetName + ', ' + user.address.zipCode + ' ' + user.address.city + ', ' + user.address.country}">
+                </span>
             </div>
 
-            <div class="flex justify-between items-center text-sm">
-                <span class="text-gray-600 font-medium">Statut:</span>
-                <span class="text-gray-800" th:text="${user.active} ? 'Actif' : 'Inactif'"></span>
-            </div>
         </div>
 
 
