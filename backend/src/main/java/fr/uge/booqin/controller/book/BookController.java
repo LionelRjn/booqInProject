@@ -2,22 +2,26 @@ package fr.uge.booqin.controller.book;
 
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.model.book.BookDetailsDTO;
+import fr.uge.booqin.model.book.LoanRequestDTO;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.model.search.SearchCriteria;
 import fr.uge.booqin.rest.book.BookNotFoundException;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.book.LoanableBookService;
-import org.springframework.context.MessageSource;
-import org.springframework.context.i18n.LocaleContextHolder;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.user.UserService;
+import jakarta.validation.Valid;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
@@ -39,6 +43,7 @@ public class BookController {
     private final MessageSource messageSource;
     private final UserService  userService;
     private final BookFollowService bookFollowService;
+    private final LoanableBookService loanableBookService;
 
     /// Initializes the controller with the book management service.
     ///
@@ -52,12 +57,14 @@ public class BookController {
             AuthorService authorService,
             MessageSource messageSource,
             UserService  userService,
-            BookFollowService bookFollowService) {
+            BookFollowService bookFollowService,
+            LoanableBookService loanableBookService) {
         this.bookService = Objects.requireNonNull(bookService);
         this.authorService = Objects.requireNonNull(authorService);
         this.messageSource = Objects.requireNonNull(messageSource);
         this.userService = Objects.requireNonNull(userService);
         this.bookFollowService = Objects.requireNonNull(bookFollowService);
+        this.loanableBookService = Objects.requireNonNull(loanableBookService);
     }
 
     /// Retrieves a book by its identifier and puts its details into a model.
@@ -68,8 +75,6 @@ public class BookController {
     /// @throws ResponseStatusException if the book doesn't exist.
     @GetMapping("/books/{id}")
     public String getBook(@PathVariable long id, Principal principal, Model model) {
-
-
         if (principal != null) {
             var bookDetails = bookService.getBookDetails(principal.getName(), id);
             model.addAttribute("book", bookDetails);
@@ -80,9 +85,10 @@ public class BookController {
             boolean isFollowing = bookFollowService.isFollowing(user, bookDetails.id());
             model.addAttribute("isFollowing", isFollowing);
             model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
+            model.addAttribute("loanRequest", LoanRequestDTO.DEFAULT_QUANTITY);
             return "book/book-details";
         }
-        var book = bookService.findById(id).orElseThrow(() -> new BookNotFoundException(id));
+        var book = bookService.findByIdFetchCategoriesAndAuthor(id).orElseThrow(() -> new BookNotFoundException(id));
         model.addAttribute("book", BookDetailsDTO.from(book, 0));
         model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(book.getAuthor().getName()).orElseThrow());
         model.addAttribute("isFollowing", false);
@@ -123,5 +129,19 @@ public class BookController {
         }
         model.addAttribute("search", new Search("", SearchCriteria.ALL));
         return "home";
+    }
+
+    @PostMapping("/books/lend/{id}")
+    public String addLoanableBook(
+            @PathVariable long id,
+            @Valid @ModelAttribute("loanRequest") LoanRequestDTO loanRequest,
+            Principal principal,
+            BindingResult result,
+            Model model) {
+        if (result.hasErrors()) {
+            return getBook(id, principal, model);
+        }
+        loanableBookService.registerLoanableBookForUser(principal.getName(), id, loanRequest.quantity());
+        return "redirect:/my-collections/to-lend";
     }
 }

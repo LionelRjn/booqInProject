@@ -3,8 +3,6 @@ package fr.uge.booqin.controller.book;
 import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
-import fr.uge.booqin.hibernate.entity.user.Authority;
-import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.rest.book.BookNotFoundException;
 import fr.uge.booqin.service.book.AuthorService;
@@ -14,8 +12,6 @@ import fr.uge.booqin.service.user.UserService;
 import net.datafaker.Faker;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -92,7 +88,7 @@ public class BookControllerTest {
     @Test
     public void whenNotAuthenticated_shouldReturnBookDetailsWhenBookExists() throws Exception {
         var book = createMockBook();
-        Mockito.when(bookService.findById(anyLong())).thenReturn(Optional.of(book));
+        Mockito.when(bookService.findByIdFetchCategoriesAndAuthor(anyLong())).thenReturn(Optional.of(book));
         Mockito.when(authorService.findAuthorCollectionId(anyString())).thenReturn(Optional.of(1L));
 
         mockMvc.perform(get("/books/{id}", book.getId()))

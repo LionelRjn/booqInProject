@@ -35,7 +35,7 @@ public class BookFollowRestController {
         var user = userService.findByUsername(principal.getName())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found during book follow"));
 
-        var book = bookService.findById(bookId)
+        var book = bookService.findByIdFetchCategoriesAndAuthor(bookId)
                 .orElseThrow(() -> new RuntimeException("Book not found"));
 
         if (bookFollowService.subscribeOrUnsubscribeToBook(user, bookId)) {

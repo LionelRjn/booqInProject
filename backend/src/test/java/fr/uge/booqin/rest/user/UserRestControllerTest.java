@@ -1,9 +1,5 @@
 package fr.uge.booqin.rest.user;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.hibernate.entity.user.Authority;
@@ -22,9 +18,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
+
+import static fr.uge.booqin.utils.MockBookUtils.buildLoanableBook;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -82,9 +83,9 @@ public class UserRestControllerTest {
         var borrower = (MockUserUtils.withUsername("Yann"));
         var label = new ShippingLabel(owner, borrower);
 
-        var loan1 = ( new Loan(owner, borrower, b1, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
-        var loan2 = ( new Loan(owner, borrower, b2, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
-        var loan3 = ( new Loan(owner, borrower, b3, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
+        var loan1 = ( new Loan(owner, borrower, buildLoanableBook(b1, owner), Loan.PaymentType.CREDIT_CARD, label));
+        var loan2 = ( new Loan(owner, borrower, buildLoanableBook(b2, owner), Loan.PaymentType.CREDIT_CARD, label));
+        var loan3 = ( new Loan(owner, borrower, buildLoanableBook(b3, owner), Loan.PaymentType.CREDIT_CARD, label));
         loan1.setId(1L);
         loan2.setId(2L);
         loan3.setId(3L);
@@ -131,9 +132,9 @@ public class UserRestControllerTest {
         var borrower = (MockUserUtils.withUsername("Yann"));
         var label = new ShippingLabel(owner, borrower);
 
-        var loan1 = ( new Loan(owner, borrower, b1, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
-        var loan2 = ( new Loan(owner, borrower, b2, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
-        var loan3 = ( new Loan(owner, borrower, b3, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD,label));
+        var loan1 = ( new Loan(owner, borrower, buildLoanableBook(b1, owner), Loan.PaymentType.CREDIT_CARD, label));
+        var loan2 = ( new Loan(owner, borrower, buildLoanableBook(b2, owner), Loan.PaymentType.CREDIT_CARD, label));
+        var loan3 = ( new Loan(owner, borrower, buildLoanableBook(b3, owner), Loan.PaymentType.CREDIT_CARD,label));
         loan1.setId(1L);
         loan2.setId(2L);
         loan3.setId(3L);

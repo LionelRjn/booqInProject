@@ -85,7 +85,7 @@ public class BookRestController {
             followText = isFollowing ? "Se désabonner" : "S'abonner";
             return ResponseEntity.ok( new BookResponseDTO(bookDetails, isFollowing, followText));
         }
-        var book = bookService.findById(id).orElseThrow(() -> new BookNotFoundException(id));
+        var book = bookService.findByIdFetchCategoriesAndAuthor(id).orElseThrow(() -> new BookNotFoundException(id));
         return ResponseEntity.ok( new BookResponseDTO(BookDetailsDTO.from(book, 0), isFollowing, followText));
     }
 

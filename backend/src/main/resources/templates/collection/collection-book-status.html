@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <title>Title</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+<div th:insert="~{/navbar::body}"></div>
+
+<div class="p-6 bg-gray-100 text-gray-900">
+
+    <div class="max-w-3xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+            <div class="border p-2 rounded-lg bg-gray-50 relative" th:each="loanableBook : ${loanableBooks}">
+                <a th:href="@{/books/{id}(id=${loanableBook.book.id})}">
+                    <img th:if="${loanableBook.book.cover != null}" th:src="${loanableBook.book.getCoverImageAsBase64()}" alt="Couverture du livre" class="w-full h-40 object-contain rounded">
+                    <div th:if="${loanableBook.book.cover == null}" th:text="#{book.details.noImage}" class="w-full h-40 bg-gray-200 flex items-center justify-center rounded"></div>
+                    <p class="text-center mt-2 text-sm font-medium" th:text="${loanableBook.book.title}"></p>
+                </a>
+
+                <p class="text-center mt-1 text-xs font-semibold" th:text="${loanableBook.status}"></p>
+
+                <button class="block mx-auto mt-1 px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-400 transition"
+                        <!--onclick="changeStatus(this)"-->
+                        th:data-loanable-id="${loanableBook.id}">
+                    Changer statut
+                </button>
+
+                <!-- Bouton de suppression-->
+                <button th:if="${isOwner && loanableBook.status == T(fr.uge.booqin.hibernate.entity.book.LoanableBook.Status).LOANABLE}"
+                        class="absolute top-2 right-2 px-1 py-0 bg-red-600 text-white text-sm rounded hover:bg-red-500"
+                        onclick="openModal(this)" th:data-loanable-id="${loanableBook.id}">
+                    ✖
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale de confirmation -->
+    <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+        <div class="bg-white p-5 rounded-lg shadow-lg text-center">
+            <h2 th:text="#{collection.modal.delete.book.confirmTitle}" class="text-lg font-semibold">Confirmer la suppression</h2>
+            <p th:text="#{collection.modal.delete.book.confirmMessage}" class="mt-2">Voulez-vous vraiment supprimer ce livre de la collection ?</p>
+            <div class="mt-4 flex justify-center gap-4">
+                <form id="deleteForm" method="post">
+                    <button th:text="#{collection.modal.delete.book.yes}" type="submit" class="bg-red-500 text-white px-4 py-2 rounded">Supprimer</button>
+                </form>
+                <button th:text="#{collection.modal.delete.book.yes}" class="bg-gray-300 px-4 py-2 rounded mr-2" onclick="closeModal()">Annuler</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal(button) {
+            const loanableBookId = button.getAttribute('data-loanable-id');
+            document.getElementById('deleteForm').setAttribute('action', `/loans/delete/${loanableBookId}`);
+            document.getElementById('deleteModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('deleteModal').classList.add('hidden');
+        }
+    </script>
+</div>
+</body>
+</html>

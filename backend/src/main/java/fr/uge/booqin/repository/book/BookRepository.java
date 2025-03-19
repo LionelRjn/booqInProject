@@ -130,5 +130,5 @@ public interface BookRepository extends CrudRepository<Book, Long> {
     /// @param id The ID of the book to retrieve.
     /// @return An `Optional<Book>` containing the book if found.
     @Query("SELECT b FROM Book b LEFT JOIN FETCH b.categories LEFT JOIN FETCH b.author WHERE b.id= :id")
-    Optional<Book> findById(long id);
+    Optional<Book> findByIdFetchCategoriesAndAuthor(long id);
 }

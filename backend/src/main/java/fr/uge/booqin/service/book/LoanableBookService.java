@@ -5,13 +5,14 @@ import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.book.LoanRepository;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.cart.ReservationRepository;
+import fr.uge.booqin.repository.user.UserRepository;
 import lombok.AllArgsConstructor;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @AllArgsConstructor()
@@ -19,7 +20,9 @@ public class LoanableBookService {
 
     private final LoanableBookRepository loanableBookRepository;
     private final ReservationRepository reservationRepository;
+    private final LoanableBookServiceWithFailure loanableBookServiceWithFailure;
     private final LoanRepository loanRepository;
+    private final UserRepository userRepository;
 
     @Transactional
     public List<LoanableBook> retrieveAllAvailableLoanableBooksForUser(User user, Long bookId) {
@@ -70,5 +73,35 @@ public class LoanableBookService {
         return Optional.ofNullable(selectLoanableBookByOwnerBorrowingHistory(loanableBooks));
     }
 
+    public void registerLoanableBookForUser(String userName, Long bookId, int quantity) {
+        Objects.requireNonNull(userName, "User must not be null");
+        Objects.requireNonNull(bookId, "The bookId must not be null");
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("quantity must be greater than zero");
+        }
+        while (true) {
+            try {
+                loanableBookServiceWithFailure.registerLoanForUser(userName, bookId, quantity);
+                return;
+            } catch (OptimisticLockingFailureException e) {
+                continue;
+            }
+        }
+    }
 
+    @Transactional
+    public Set<LoanableBook> fetchToLendCollection(User user) {
+        return loanableBookRepository.findAllByOwner(user);
+    }
+
+    public void removeLoanableBook(long loanableBookId) {
+        while (true) {
+            try {
+                loanableBookServiceWithFailure.removeLoanableBook(loanableBookId);
+                return;
+            } catch (OptimisticLockingFailureException e) {
+                continue;
+            }
+        }
+    }
 }

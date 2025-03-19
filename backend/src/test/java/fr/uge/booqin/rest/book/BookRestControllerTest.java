@@ -5,22 +5,15 @@ import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
-import fr.uge.booqin.hibernate.entity.user.Authority;
-import fr.uge.booqin.hibernate.entity.user.User;
-import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.utils.MockBookUtils;
-import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.MessageSource;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -101,7 +94,7 @@ public class BookRestControllerTest {
         var book = MockBookUtils.buildMockBook("Harry Potter", "J.K Rowling", "Harry potter book", Set.of());
         var bookId = 1L;
         book.setId(bookId);
-        when(bookService.findById(anyLong())).thenReturn(Optional.of((book)));
+        when(bookService.findByIdFetchCategoriesAndAuthor(anyLong())).thenReturn(Optional.of((book)));
 
         mockMvc.perform(get("/api/v1/books/{id}", bookId)
                         .accept(MediaType.APPLICATION_JSON))
@@ -127,7 +120,7 @@ public class BookRestControllerTest {
     @Test
     public void shouldReturn404WhenBookDoesNotExist() throws Exception {
         var bookId = 1L;
-        when(bookService.findById(bookId)).thenReturn(Optional.empty());
+        when(bookService.findByIdFetchCategoriesAndAuthor(bookId)).thenReturn(Optional.empty());
         when(bookService.getBookDetails(anyString(), anyLong())).thenThrow(BookNotFoundException.class);
 
         mockMvc.perform(get("/api/v1/books/{id}", bookId)

@@ -44,13 +44,13 @@ public class LoanableBook {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof LoanableBook book)) {
+        if (!(o instanceof LoanableBook loanableBook)) {
             return false;
         }
         if (id == null) {
             return false;
         }
-        return id.equals(book.id);
+        return id.equals(loanableBook.id);
     }
 
     /// Computes the hash code based on the `id` field.

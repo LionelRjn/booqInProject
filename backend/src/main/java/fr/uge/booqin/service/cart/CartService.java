@@ -16,9 +16,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -138,7 +137,7 @@ public class CartService {
     }
 
     private void registerItemLoan(User user, LoanableBook loanableBook, ShippingLabel label) {
-        var itemLoan = new Loan(loanableBook.getOwner(), user, loanableBook.getBook(), LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label);
+        var itemLoan = new Loan(loanableBook.getOwner(), user, loanableBook, Loan.PaymentType.CREDIT_CARD, label);
         loanRepository.save(itemLoan);
     }
 

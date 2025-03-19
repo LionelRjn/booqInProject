@@ -1,6 +1,7 @@
 package fr.uge.booqin.repository.book;
 
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
+import fr.uge.booqin.hibernate.entity.user.User;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
@@ -28,4 +29,7 @@ public interface LoanableBookRepository extends CrudRepository<LoanableBook, Lon
     /// </summary>
     @Query("Select l from LoanableBook l left join fetch l.book left join fetch l.owner where l.book.id = :bookId AND l.status = fr.uge.booqin.hibernate.entity.book.LoanableBook.Status.LOANABLE")
     Set<LoanableBook> findAllAvailableLoanableBook(Long bookId);
+
+    @Query("SELECT  l FROM LoanableBook  l LEFT JOIN FETCH l.book WHERE l.owner = :owner")
+    Set<LoanableBook> findAllByOwner(User owner);
 }

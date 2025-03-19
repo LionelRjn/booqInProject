@@ -27,7 +27,7 @@ class LoanableBookRepositoryTest {
     private TestEntityManager entityManager;
 
     @Test
-    void testFindById() {
+    void testFindByIdFetchCategoriesAndAuthor() {
         var book = entityManager.persist(MockBookUtils.fromName("Java Programming"));
         var owner = entityManager.persist(MockUserUtils.withUsername("Sami"));
         LoanableBook loanableBook = entityManager.persist( new LoanableBook(book, owner));

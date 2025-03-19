@@ -1,10 +1,12 @@
 package fr.uge.booqin.repository.cart;
 
+import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.cart.Cart;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 /// <summary>
@@ -24,4 +26,6 @@ public interface CartRepository extends CrudRepository<Cart, Long> {
     /// </returns>
     @Query("Select c from Cart c LEFT join fetch c.owner LEFT join fetch c.items i left join fetch i.book where c.owner.id = :ownerId")
     Optional<Cart> findOwnerCart(Long ownerId);
+
+    List<Cart> findAllByItemsContaining(LoanableBook loanableBook);
 }

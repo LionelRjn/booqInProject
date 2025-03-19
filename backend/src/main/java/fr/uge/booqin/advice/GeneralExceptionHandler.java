@@ -9,6 +9,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -69,8 +70,19 @@ public class GeneralExceptionHandler {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public Object handleMethodArgumentTypeMismatch(MethodArgumentTypeMismatchException exc, HttpServletRequest request) {
-        // TODO
+        // TODO When manually set the id parameter in the browser url of an endpoint with for exemple a string
+        //  example : GET /books/toto
         throw exc;
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public Object handleHttpRequestMethodNotSupported(HttpRequestMethodNotSupportedException exc, HttpServletRequest request) {
+        // TODO When manually accessing an hidden endpoint normally used in a form (like telling the number of books we want to lend)
+        //  Or when a request parameters doesn't match with the endpoint signature in the Controller
+        //  The annotations validation doesn't work, for example when sending a string instead on an int in a DTO, this exception is thrown
+        //  instead of having the BidingResult containing the error.
+        //  example : POST /books/lend/5
+        throw new AssertionError(exc);
     }
 
     // When a getting for example a String instead of an int for a REST request

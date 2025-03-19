@@ -1,6 +1,5 @@
 package fr.uge.booqin.hibernate.entity.user;
 
-import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.follow.BookFollow;
 import fr.uge.booqin.hibernate.entity.follow.CollectionFollow;
@@ -54,12 +53,6 @@ public class User implements UserDetails {
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     private List<BookCollection> collections = new ArrayList<>();
-
-    @OneToMany(mappedBy = "owner")
-    private List<Loan> loansGiven = new ArrayList<>();
-
-    @OneToMany(mappedBy = "borrower")
-    private List<Loan> loansReceived = new ArrayList<>();
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<UserFollow> followingUsers = new ArrayList<>();

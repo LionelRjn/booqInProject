@@ -8,6 +8,6 @@ public record BorrowingResponseDTO(Long id, UserDetailsDTO borrower, UserDetails
                                    LocalDateTime endDate, BookBorrowingResponseDTO book) {
     public static BorrowingResponseDTO from(Loan b) {
         return new BorrowingResponseDTO(b.getId(), UserDetailsDTO.from(b.getBorrower()), UserDetailsDTO.from(b.getOwner()),
-                b.getStartDate(), b.getEndDate(), BookBorrowingResponseDTO.from(b.getBook()));
+                b.getStartDate(), b.getEndDate(), BookBorrowingResponseDTO.from(b.getLoanableBook().getBook()));
     }
 }

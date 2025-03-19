@@ -106,7 +106,7 @@ public class BookServiceWithFailure {
     /// @return `true` if the book was deleted, `false` otherwise.
     @Transactional
     public boolean removeBook(long id) {
-        var bookOpt = bookRepository.findById(id);
+        var bookOpt = bookRepository.findByIdFetchCategoriesAndAuthor(id);
         if (bookOpt.isEmpty()) {
             return false;
         }
