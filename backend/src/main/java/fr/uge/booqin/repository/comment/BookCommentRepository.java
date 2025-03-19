@@ -1,5 +1,6 @@
 package fr.uge.booqin.repository.comment;
 
+import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.comment.BookComment;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -16,4 +17,6 @@ public interface BookCommentRepository extends CrudRepository<BookComment, Long>
 
     @Query("SELECT bc FROM BookComment bc LEFT JOIN FETCH bc.user LEFT JOIN FETCH bc.replies LEFT JOIN FETCH bc.book WHERE bc.parentComment.id = :parentCommentId")
     List<BookComment> findByParentCommentId(Long parentCommentId);
+
+    List<BookComment> findByBook(Book book);
 }
