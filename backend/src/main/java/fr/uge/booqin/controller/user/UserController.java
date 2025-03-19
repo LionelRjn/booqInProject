@@ -13,6 +13,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -46,12 +47,17 @@ public class UserController {
         return "redirect:/login";
     }
 
-    @PostMapping("/profile/update")
+    @PostMapping("/update-profile")
     public String updateUserProfile(@AuthenticationPrincipal User currentUser,
-                                    @ModelAttribute("user") User updatedUser,
+                                    @ModelAttribute("user") User updatedUser, BindingResult bindingResult,
                                     Model model) {
         if (currentUser == null) {
             return "redirect:/login";
+        }
+
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("user", updatedUser);
+            return "user/register"; // Reviens sur le formulaire avec les erreurs affichées
         }
 
         currentUser.setUsername(updatedUser.getUsername());
@@ -63,14 +69,33 @@ public class UserController {
             currentUser.setPassword(userService.encodePassword(updatedUser.getPassword()));
         }
 
+        if (updatedUser.getAddress() != null) {
+            if (currentUser.getAddress() == null) {
+                currentUser.setAddress(updatedUser.getAddress());
+            } else {
+                currentUser.getAddress().setStreetNumber(updatedUser.getAddress().getStreetNumber());
+                currentUser.getAddress().setStreetName(updatedUser.getAddress().getStreetName());
+                currentUser.getAddress().setZipCode(updatedUser.getAddress().getZipCode());
+                currentUser.getAddress().setCity(updatedUser.getAddress().getCity());
+                currentUser.getAddress().setCountry(updatedUser.getAddress().getCountry());
+            }
+        }
+
         userService.save(currentUser);
 
-        model.addAttribute("user", currentUser);
-        model.addAttribute("message", "Informations mises à jour avec succès !");
-
-        return "user/profile"; // Recharge la page avec les nouvelles informations
+        return "redirect:/profile"; // Redirige vers la page profil après update
     }
 
+
+    @GetMapping("/update-profile")
+    public String updateUserForm(@AuthenticationPrincipal User user, Model model) {
+        System.out.println("Page de modification du profil affichée !");
+        if (user == null) {
+            return "redirect:/login";
+        }
+        model.addAttribute("user", user);
+        return "user/register"; // On réutilise register.html
+    }
 
 
 

@@ -9,7 +9,7 @@
 <div th:insert="~{/navbar::body}"></div>
 <div class="bg-gray-100 min-h-screen flex items-center justify-center pt-20">
     <div class="bg-white p-8 rounded-lg shadow-lg w-96">
-        <h1 class="text-2xl font-semibold text-gray-700 text-center"th:text="${user.id == null ? 'Inscription' : 'Modifier mon profil'}"></h1>
+        <h1 class="text-2xl font-semibold text-gray-700 text-center" th:text="${user.id == null ? 'Inscription' : 'Modifier mon profil'}"></h1>
 
         <form th:action="${user.id == null ? '/register' : '/update-profile'}" method="post" th:object="${user}" class="mt-6">
             <!-- Champ Nom d'utilisateur -->
@@ -101,14 +101,12 @@
             <p th:if="${error}" class="text-red-500 text-sm mt-2" th:text="${error}"></p>
 
             <!-- Bouton d'inscription -->
-            <button type="submit" class="w-full bg-blue-500 text-white p-2 rounded mt-4 hover:bg-blue-600">S'inscrire
+            <button type="submit" class="w-full bg-blue-500 text-white p-2 rounded mt-4 hover:bg-blue-600"><span th:text="${user.id == null ? 'S’inscrire' : 'Mettre à jour'}"></span>
             </button>
         </form>
 
         <div class="mt-4 text-sm text-gray-600 text-center">
-            <p>Déjà un compte ? <a href="/login" class="text-blue-500 hover:underline">
-                <span th:text="${user.id == null ? 'S`inscrire' : 'Mettre à jour'}"></span></a>
-            </p>
+            <p>Déjà un compte ? <a href="/login" class="text-blue-500 hover:underline">Connexion</a></p>
         </div>
     </div>
 </div>
