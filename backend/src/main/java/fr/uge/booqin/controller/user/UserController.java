@@ -52,8 +52,9 @@ public class UserController {
     public String updateUserProfile(@AuthenticationPrincipal User currentUser,
                                     @ModelAttribute("user") User updatedUser, BindingResult bindingResult,
     @PostMapping("/profile/update")
+
     public String updateUserProfile(@AuthenticationPrincipal User currentUser,
-                                    @ModelAttribute("user") User updatedUser,
+                                    @ModelAttribute("user") User updatedUser, BindingResult bindingResult,
                                     Model model) {
         if (currentUser == null) {
             return "redirect:/login";
@@ -100,14 +101,22 @@ public class UserController {
         model.addAttribute("user", user);
         return "user/register"; // On réutilise register.html
     }
+
         userService.save(currentUser);
 
-        model.addAttribute("user", currentUser);
-        model.addAttribute("message", "Informations mises à jour avec succès !");
-
-        return "user/profile"; // Recharge la page avec les nouvelles informations
+        return "redirect:/profile"; // Redirige vers la page profil après update
     }
 
+
+    @GetMapping("/update-profile")
+    public String updateUserForm(@AuthenticationPrincipal User user, Model model) {
+        System.out.println("Page de modification du profil affichée !");
+        if (user == null) {
+            return "redirect:/login";
+        }
+        model.addAttribute("user", user);
+        return "user/register"; // On réutilise register.html
+    }
 
 
 
