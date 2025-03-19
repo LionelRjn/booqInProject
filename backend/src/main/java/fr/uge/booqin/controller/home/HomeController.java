@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 
+import java.util.List;
+
 /// <summary>
 /// The `HomeController` class is a Spring MVC controller responsible for handling requests
 /// related to the home page and search functionality of the application.
@@ -28,6 +30,11 @@ public class HomeController {
     private final BookService bookService;
     private final CollectionService collectionService;
     private final AuthorService authorService;
+
+    @ModelAttribute("items") // Permet de rendre cette liste dispo sur toutes les pages
+    public List<String> populateItems() {
+        return List.of("Livre 1", "Livre 2", "Livre 3", "Livre 4");
+    }
 
     /// <summary>
     /// This method initializes the home page and adds a `Search` object to the model.

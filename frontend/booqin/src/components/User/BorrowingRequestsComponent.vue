@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
 import {onMounted, ref, type Ref} from "vue";
-import {API_BORROWING_REQUESTS} from "@/url.ts";
+import {API_BORROWING_REQUESTS, SPA_SHIPPING_LABEL_DETAILS} from "@/url.ts";
 import type {BorrowingRequestsResponse} from "@/models/book/BorrowingRequestsDetails.ts";
 
 onMounted(() => {
@@ -45,12 +45,20 @@ const fetchUserBorrowingRequests = () => {
         </tr>
         </thead>
         <tbody>
-        <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200" v-for="b in borrowingRequestsResponse.borrowingRequests">
-          <td class="px-6 py-4"> {{ b.borrower.username }} </td>
-          <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white"> {{ b.bookName }} </th>
-          <td class="px-6 py-4"> {{b.startDate}} </td>
-          <td class="px-6 py-4"> {{b.endDate}} </td>
-        </tr>
+          <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200" v-for="b in borrowingRequestsResponse.borrowingRequests">
+            <td class="px-6 py-4">
+              <RouterLink :to="SPA_SHIPPING_LABEL_DETAILS(b.shippingLabelId.toString())"> {{ b.borrower.username }} </RouterLink>
+            </td>
+            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+              <RouterLink :to="SPA_SHIPPING_LABEL_DETAILS(b.shippingLabelId.toString())">{{ b.bookName }} </RouterLink>
+            </th>
+            <td class="px-6 py-4">
+              <RouterLink :to="SPA_SHIPPING_LABEL_DETAILS(b.shippingLabelId.toString())"> {{b.startDate}} </RouterLink>
+            </td>
+            <td class="px-6 py-4">
+              <RouterLink :to="SPA_SHIPPING_LABEL_DETAILS(b.shippingLabelId.toString())">{{b.endDate}} </RouterLink>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>

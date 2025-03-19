@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <title th:text="#{user.borrowingrequests.pagetitle}">Borrowing Requests</title>
-    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="text/javascript">
+        function redirect(id, baseUrl) {
+            window.location.href= baseUrl + id
+        }
+    </script>
 </head>
 <body>
 
@@ -31,17 +36,17 @@
             </tr>
             </thead>
             <tbody>
-            <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200" th:each="borrowingRequest : ${borrowingRequests}">
+            <tr th:onclick="|redirect('${borrowingRequest.shippingLabelId}', '/shipping-label/')|" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200" th:each="borrowingRequest : ${borrowingRequests}">
                 <td class="px-6 py-4" th:text="${borrowingRequest.borrower().username()}">
                     Borrower
                 </td>
                 <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white" th:text="${borrowingRequest.bookName()}">
                     Book name
                 </th>
-                <td class="px-6 py-4" th:text="${borrowingRequest.startDate()}">
+                <td class="px-6 py-4" th:text="${borrowingRequest.startDate().toLocalDate()}">
                     Start date
                 </td>
-                <td class="px-6 py-4" th:text="${borrowingRequest.endDate()}">
+                <td class="px-6 py-4" th:text="${borrowingRequest.endDate().toLocalDate()}">
                     End date
                 </td>
             </tr>

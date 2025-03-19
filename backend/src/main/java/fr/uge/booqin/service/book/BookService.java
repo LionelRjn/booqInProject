@@ -5,13 +5,13 @@ import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.book.BookRepository;
+import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.rest.book.BookNotFoundException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceUnit;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.core.GrantedAuthority;
@@ -26,8 +26,8 @@ import java.util.*;
 
 /// A service for managing books.
 @Service
+@Slf4j
 public class BookService {
-    private static final Logger LOGGER = LoggerFactory.getLogger(BookService.class);
     private final BookRepository bookRepository;
     private final BookServiceWithFailure bookServiceWithFailure;
     private final CategoryService categoryService;
@@ -37,6 +37,7 @@ public class BookService {
     @PersistenceContext
     private final EntityManager em;
     private final LoanableBookService loanableBookService;
+    private final UserRepository userRepository;
 
     /// Initializes the book service with necessary dependencies.
     ///
@@ -53,7 +54,7 @@ public class BookService {
             AuthorService authorService,
             LoanableBookService loanableBookService,
             EntityManagerFactory emf,
-            EntityManager em) {
+            EntityManager em, UserRepository userRepository) {
         this.bookRepository = Objects.requireNonNull(bookRepository);
         this.bookServiceWithFailure = Objects.requireNonNull(bookServiceWithFailure);
         this.categoryService = Objects.requireNonNull(categoryService);
@@ -61,6 +62,7 @@ public class BookService {
         this.emf = Objects.requireNonNull(emf);
         this.em = Objects.requireNonNull(em);
         this.loanableBookService = loanableBookService;
+        this.userRepository = userRepository;
     }
 
     /// Finds a book by its ISBN or by its unique combination of title, publisher, author and published year.
@@ -90,9 +92,10 @@ public class BookService {
     }
 
     @Transactional
-    public BookDetailsDTO getBookDetails(long id) {
+    public BookDetailsDTO getBookDetails(String username, long id) {
         var book = findById(id).orElseThrow(() -> new BookNotFoundException(id));
-        var availableCopies = loanableBookService.retrieveAllAvailableLoanableBooks(id).size();
+        var user = userRepository.findByUsername(username).orElseThrow(() -> new IllegalArgumentException("User " + username + " not found !"));
+        var availableCopies = loanableBookService.retrieveAllAvailableLoanableBooksForUser(user, id).size();
         return BookDetailsDTO.from(book, availableCopies);
     }
 
@@ -130,19 +133,19 @@ public class BookService {
         Objects.requireNonNull(bookInfosList);
         var registered =  new ArrayList<Book>(bookInfosList.size());
         for (var bookInfos : bookInfosList) {
-            LOGGER.info("Book: {} | {} | {} | {}", bookInfos.title(), bookInfos.author(), bookInfos.publisher(), bookInfos.publishedYear());
+            log.info("Book: {} | {} | {} | {}", bookInfos.title(), bookInfos.author(), bookInfos.publisher(), bookInfos.publishedYear());
             if (!bookInfos.author().equals(author)) {
                 throw new IllegalStateException(bookInfos.author() + " != " + author);
             }
             while (true) {
                 if (findByInfos(bookInfos).isPresent()) {
-                    LOGGER.info("status: already registered");
+                    log.info("status: already registered");
                     break;
                 }
                 try {
                     var book = bookServiceWithFailure.registerBook(bookInfos);
                     registered.add(book);
-                    LOGGER.info("status: persisted");
+                    log.info("status: persisted");
                     break;
                 } catch (DataIntegrityViolationException e) {
                     // Existing category, author, book

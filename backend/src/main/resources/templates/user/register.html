@@ -7,8 +7,7 @@
 </head>
 <body>
 <div th:insert="~{/navbar::body}"></div>
-<div class="bg-gray-100 h-screen flex items-center justify-center">
-
+<div class="bg-gray-100 min-h-screen flex items-center justify-center pt-20">
     <div class="bg-white p-8 rounded-lg shadow-lg w-96">
         <h1 class="text-2xl font-semibold text-gray-700 text-center">Inscription</h1>
 
@@ -57,6 +56,47 @@
                       class="text-red-500 text-sm"></span>
             </div>
 
+            <h2 class="text-lg font-semibold text-gray-700 mt-4">Adresse</h2>
+            <div class="mb-4">
+                <label for="streetNumber" class="block text-left text-gray-600">Numéro de rue :</label>
+                <input type="number" id="streetNumber" th:field="*{address.streetNumber}"
+                       class="w-full p-2 border border-gray-300 rounded mt-1 focus:ring-2 focus:ring-blue-400">
+                <span th:if="${#fields.hasErrors('address.streetNumber')}" th:errors="*{address.streetNumber}"
+                      class="text-red-500 text-sm"></span>
+            </div>
+            <div class="mb-4">
+                <label for="streetName" class="block text-left text-gray-600">Nom de la rue :</label>
+                <input type="text" id="streetName" th:field="*{address.streetName}"
+                       class="w-full p-2 border border-gray-300 rounded mt-1 focus:ring-2 focus:ring-blue-400">
+                <span th:if="${#fields.hasErrors('address.streetName')}" th:errors="*{address.streetName}"
+                      class="text-red-500 text-sm"></span>
+            </div>
+            <div class="mb-4">
+                <label for="zipCode" class="block text-left text-gray-600">Code postal :</label>
+                <input type="number" id="zipCode" th:field="*{address.zipCode}"
+                       class="w-full p-2 border border-gray-300 rounded mt-1 focus:ring-2 focus:ring-blue-400">
+                <span th:if="${#fields.hasErrors('address.zipCode')}" th:errors="*{address.zipCode}"
+                      class="text-red-500 text-sm"></span>
+            </div>
+            <div class="mb-4">
+                <label for="city" class="block text-left text-gray-600">Ville :</label>
+                <input type="text" id="city" th:field="*{address.city}"
+                       class="w-full p-2 border border-gray-300 rounded mt-1 focus:ring-2 focus:ring-blue-400">
+                <span th:if="${#fields.hasErrors('address.city')}" th:errors="*{address.city}"
+                      class="text-red-500 text-sm"></span>
+            </div>
+            <div class="mb-4">
+                <label for="country" class="block text-left text-gray-600">Pays :</label>
+                <select id="country" th:field="*{address.country}"
+                        class="w-full p-2 border border-gray-300 rounded mt-1 focus:ring-2 focus:ring-blue-400">
+                    <option value="">Sélectionner un pays</option>
+                    <option th:each="c : ${T(fr.uge.booqin.hibernate.entity.user.Address.Country).values()}"
+                            th:value="${c}" th:text="${c}"></option>
+                </select>
+                <span th:if="${#fields.hasErrors('address.country')}" th:errors="*{address.country}"
+                      class="text-red-500 text-sm"></span>
+            </div>
+
             <!-- Message d'erreur -->
             <p th:if="${error}" class="text-red-500 text-sm mt-2" th:text="${error}"></p>
 
@@ -70,5 +110,6 @@
         </div>
     </div>
 </div>
+
 </body>
 </html>

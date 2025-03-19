@@ -1,11 +1,12 @@
 package fr.uge.booqin.controller.book;
 
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
+import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.model.search.SearchCriteria;
+import fr.uge.booqin.rest.book.BookNotFoundException;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
-import fr.uge.booqin.service.book.LoanableBookService;
 import fr.uge.booqin.service.vote.BookCommentVoteService;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -14,7 +15,6 @@ import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.comment.BookCommentService;
 import fr.uge.booqin.service.vote.BookVoteService;
 import lombok.AllArgsConstructor;
-import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -54,32 +54,31 @@ public class BookController {
     /// @return The view `book/book-details` filled with book information.
     /// @throws ResponseStatusException if the book doesn't exist.
     @GetMapping("/books/{id}")
-    public String getBook(@PathVariable long id, Model model, Principal principal) {
-        var bookDetails = bookService.getBookDetails(id);
-        model.addAttribute("book", bookDetails);
-        model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(bookDetails.author().name()).orElseThrow());
-        model.addAttribute("removable", BookService.userCanDeleteBook(principal));
-
-        var comments = bookCommentService.getCommentsForBook(id);
-        model.addAttribute("comments", comments);
-
+    public String getBook(@PathVariable long id, Principal principal, Model model) {
         if (principal != null) {
+            var bookDetails = bookService.getBookDetails(principal.getName(), id);
+            model.addAttribute("book", bookDetails);
+            model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(bookDetails.author().name()).orElseThrow());
+            model.addAttribute("removable", BookService.userCanDeleteBook(principal));
+            var comments = bookCommentService.getCommentsForBook(id);
+            model.addAttribute("comments", comments);
             var user = userService.findByUsername(principal.getName())
                     .orElseThrow(() -> new UsernameNotFoundException("User not found"));
             boolean isFollowing = bookFollowService.isFollowing(user, bookDetails.id());
             model.addAttribute("isFollowing", isFollowing);
             model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
-
             // get the logged-in user's votes (book + comments) (if authenticated)
             model.addAttribute("userVote", bookVoteService.getUserVote(principal.getName(), bookDetails.id()).orElse(null));
             model.addAttribute("userVoteMap", bookCommentVoteService.getUserVotesForComments(principal.getName(), comments));
+            return "book/book-details";
         }
-        else {
-            model.addAttribute("isFollowing", false);
-            model.addAttribute("followText","S'abonner");
-            model.addAttribute("userVote", null);
-            model.addAttribute("userVoteMap", null);
-        }
+        var book = bookService.findById(id).orElseThrow(() -> new BookNotFoundException(id));
+        model.addAttribute("book", BookDetailsDTO.from(book, 0));
+        model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(book.getAuthor().getName()).orElseThrow());
+        model.addAttribute("isFollowing", false);
+        model.addAttribute("followText","S'abonner");
+        model.addAttribute("userVote", null);
+        model.addAttribute("userVoteMap", null);
         return "book/book-details";
     }
 

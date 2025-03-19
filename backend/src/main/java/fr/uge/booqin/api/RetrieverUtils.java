@@ -1,7 +1,6 @@
 package fr.uge.booqin.api;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 
@@ -9,8 +8,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+@Slf4j
 public class RetrieverUtils {
-    private static final Logger LOGGER = LoggerFactory.getLogger(RetrieverUtils.class);
 
     public static Set<String> retrieveCategories(List<String> categories) {
         if (categories == null) {
@@ -42,7 +41,7 @@ public class RetrieverUtils {
         } catch (WebClientRequestException e) {
             // happens sometimes with open library
             // "Connection prematurely closed BEFORE response"
-            LOGGER.warn("Error while getting a cover from {}", link, e);
+            log.warn("Error while getting a cover from {}", link, e);
             return Optional.empty();
         }
     }

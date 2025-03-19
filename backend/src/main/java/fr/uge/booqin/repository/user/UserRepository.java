@@ -29,9 +29,11 @@ public interface UserRepository extends CrudRepository<User, Long> {
     @Query("""
     SELECT u FROM User u
     LEFT JOIN FETCH u.followingUsers
+    LEFT JOIN FETCH u.address
     WHERE u.username = :username
 """)
     Optional<User> findByUsername(@Param("username") String username);
+
 
     @Query("""
     SELECT u FROM User u

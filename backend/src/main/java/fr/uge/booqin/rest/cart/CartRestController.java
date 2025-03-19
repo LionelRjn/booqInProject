@@ -52,6 +52,6 @@ public class CartRestController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required");
         }
         cartService.addBookToUserCart(user.getUsername(), id);
-        return bookService.getBookDetails(id);
+        return bookService.getBookDetails(user.getUsername(), id);
     }
 }

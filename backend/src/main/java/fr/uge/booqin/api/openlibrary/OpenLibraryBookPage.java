@@ -4,14 +4,16 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import fr.uge.booqin.api.Deserializers;
 import fr.uge.booqin.api.RetrieverUtils;
-import fr.uge.booqin.hibernate.entity.book.Book;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.util.List;
 
 import static fr.uge.booqin.api.openlibrary.OpenLibraryAPI.OPEN_LIBRARY_BASE_URL;
 
+@Slf4j
 class OpenLibraryBookPage {
     private static final String OPEN_LIBRARY_API_COVER_ID = "https://covers.openlibrary.org/b/id/";
     private static final String OPEN_LIBRARY_API_ISBN = OPEN_LIBRARY_BASE_URL + "/isbn/";
@@ -65,11 +67,19 @@ class OpenLibraryBookPage {
     }
 
     static BookPageInfos retrieveByISBN(WebClient webClient, String isbn) {
-        return webClient.get()
-                .uri(OPEN_LIBRARY_API_ISBN + isbn + ".json")
-                .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<BookPageInfos>() {})
-                .block();
+        try {
+            var uri = OPEN_LIBRARY_API_ISBN + isbn + ".json";
+            log.info(uri);
+            return webClient.get()
+                    .uri(uri)
+                    .retrieve()
+                    .bodyToMono(new ParameterizedTypeReference<BookPageInfos>() {
+                    })
+                    .block();
+        } catch (WebClientResponseException.NotFound | WebClientResponseException.TooManyRequests e) {
+            log.warn("Error while getting a book by its ISBN \"{}\" : {}", isbn, e.getMessage());
+            return null;
+        }
     }
 
     static BookPageInfos retrieveBookPageInfos(WebClient webClient, String coverEditionKey) {

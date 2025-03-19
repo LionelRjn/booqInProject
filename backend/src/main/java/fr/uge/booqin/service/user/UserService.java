@@ -1,5 +1,6 @@
 package fr.uge.booqin.service.user;
 
+import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.Authority;
@@ -8,6 +9,7 @@ import fr.uge.booqin.model.collection.SmartCollectionCriteria;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.LoanRepository;
+import fr.uge.booqin.repository.book.ShippingLabelRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -37,6 +39,7 @@ public class UserService {
     private final UserValidationService userValidationService;
     private final BookRepository bookRepository;
     private final LoanRepository loanRepository;
+    private final ShippingLabelRepository shippingLabelRepository;
 
     /// <summary>
     /// Registers a new user in the system.
@@ -246,5 +249,12 @@ public class UserService {
     public Optional<User> findByUsernameFetchCollections(String username) {
         Objects.requireNonNull(username);
         return userRepository.findByUsernameFetchCollections(username);
+    }
+    /// <summary>
+    /// Retrieve the Borrowing with given id
+    /// </summary>
+    /// <exception cref="IllegalArgumentException">Thrown if no borrowing is found with the provided id.</exception>
+    public Loan getUserBorrowing(Long id) {
+        return loanRepository.getBorrowingDetails(id).orElseThrow(() -> new IllegalArgumentException("Borrowing not found"));
     }
 }

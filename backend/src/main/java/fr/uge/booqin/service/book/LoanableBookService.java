@@ -1,13 +1,11 @@
 package fr.uge.booqin.service.book;
 
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
-import fr.uge.booqin.hibernate.entity.cart.Reservation;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.book.LoanRepository;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.cart.ReservationRepository;
 import lombok.AllArgsConstructor;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,12 +22,13 @@ public class LoanableBookService {
     private final LoanRepository loanRepository;
 
     @Transactional
-    public List<LoanableBook> retrieveAllAvailableLoanableBooks(Long bookId) {
+    public List<LoanableBook> retrieveAllAvailableLoanableBooksForUser(User user, Long bookId) {
         return loanableBookRepository.findAllAvailableLoanableBook(bookId).stream()
                 .filter(l -> {
                     var res = reservationRepository.findReservationByBook(l);
-                    return l.isLoanable() && (res.isEmpty() ||
-                            res.get().getExpiresAt().isBefore(LocalDateTime.now())); // If so reservation collection will take place in few time and delete it so counts it as empty !
+                    return l.isLoanable() &&
+                            (!l.getOwner().equals(user)) && // User can't loan its own book !
+                            (res.isEmpty() || res.get().getExpiresAt().isBefore(LocalDateTime.now())); // If so reservation collection will take place in few time and delete it so counts it as empty !
                 }).toList();
     }
 
@@ -66,8 +65,8 @@ public class LoanableBookService {
     /// <param name="bookId">The ID of the book for which a loanable candidate is being searched.</param>
     /// <returns>An Optional containing the best Loanable Book candidate, or empty if no candidates are available.</returns>
     @Transactional
-    public Optional<LoanableBook> findBestLoanableBookCandidate(Long bookId) {
-        var loanableBooks = retrieveAllAvailableLoanableBooks(bookId);
+    public Optional<LoanableBook> findBestLoanableBookCandidate(User user, Long bookId) {
+        var loanableBooks = retrieveAllAvailableLoanableBooksForUser(user, bookId);
         return Optional.ofNullable(selectLoanableBookByOwnerBorrowingHistory(loanableBooks));
     }
 

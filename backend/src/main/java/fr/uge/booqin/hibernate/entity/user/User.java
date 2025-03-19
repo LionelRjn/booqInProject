@@ -1,11 +1,13 @@
 package fr.uge.booqin.hibernate.entity.user;
 
+import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.follow.BookFollow;
 import fr.uge.booqin.hibernate.entity.follow.CollectionFollow;
 import fr.uge.booqin.hibernate.entity.follow.UserFollow;
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -46,7 +48,8 @@ public class User implements UserDetails {
     @NotBlank(message = "Le mot de passe est obligatoire.")
     @Size(min = 6, message = "Le mot de passe doit contenir au moins 6 caractères.")
     private String password;
-    
+
+    @Valid
     @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Address address;
 
@@ -111,5 +114,31 @@ public class User implements UserDetails {
     @Override
     public boolean isEnabled() {
         return active;
+    }
+
+    /// Determines equality based on the `id` field.
+    ///
+    /// @param o The object to compare.
+    /// @return `true` if the objects are equal, otherwise `false`.
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof User user)) {
+            return false;
+        }
+        if (id == null) {
+            return false;
+        }
+        return id.equals(user.id);
+    }
+
+    /// Computes the hash code based on the `id` field.
+    ///
+    /// @return The hash code of the user.
+    @Override
+    public int hashCode() {
+        return id != null ? id.hashCode() : super.hashCode();
     }
 }

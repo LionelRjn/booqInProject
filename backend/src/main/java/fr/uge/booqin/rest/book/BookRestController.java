@@ -1,5 +1,6 @@
 package fr.uge.booqin.rest.book;
 
+import fr.uge.booqin.api.BookApiService;
 import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.book.BookResponseDTO;
@@ -9,6 +10,7 @@ import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.utils.ImageUtils;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
+import org.hibernate.validator.constraints.ISBN;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
@@ -23,8 +25,8 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.security.Principal;
 import java.util.HashMap;
-import java.util.Objects;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /// REST controller that provides an API endpoint to perform actions on books.
@@ -40,6 +42,7 @@ import java.util.stream.Collectors;
 public class BookRestController {
     private final BookService bookService;
     private final BookFollowService bookFollowService;
+    private final BookApiService bookApiService;
     private final UserService userService;
     private final MessageSource messageSource;
     private final Validator validator;
@@ -50,10 +53,17 @@ public class BookRestController {
     /// @param messageSource The message source for localization.
     /// @param validator The validator to validate values in the book register form.
     /// @throws NullPointerException if any parameter is null.
-    public BookRestController(BookService bookService, BookFollowService bookFollowService, UserService userService, MessageSource messageSource, Validator validator) {
+    public BookRestController(
+            BookService bookService,
+            BookFollowService bookFollowService,
+            BookApiService bookApiService,
+            UserService userService,
+            MessageSource messageSource,
+            Validator validator) {
         this.bookService = Objects.requireNonNull(bookService);
-        this.bookFollowService = bookFollowService;
-        this.userService = userService;
+        this.bookFollowService = Objects.requireNonNull(bookFollowService);
+        this.bookApiService = Objects.requireNonNull(bookApiService);
+        this.userService = Objects.requireNonNull(userService);
         this.messageSource = Objects.requireNonNull(messageSource);
         this.validator = Objects.requireNonNull(validator);
     }
@@ -65,18 +75,18 @@ public class BookRestController {
     /// @throws BookNotFoundException if the book with the given ID doesn't exist.
     @GetMapping("books/{id}")
     public ResponseEntity<BookResponseDTO> getBookById(@PathVariable long id, Principal principal) {
-        var bookDetails =  bookService.getBookDetails(id);
         boolean isFollowing = false;
         String followText = "S'abonner";
         if (principal != null) {
+            var bookDetails =  bookService.getBookDetails(principal.getName(), id);
             var user = userService.findByUsername(principal.getName())
                     .orElseThrow(() -> new UsernameNotFoundException("User not found"));
             isFollowing = bookFollowService.isFollowing(user, bookDetails.id());
             followText = isFollowing ? "Se désabonner" : "S'abonner";
+            return ResponseEntity.ok( new BookResponseDTO(bookDetails, isFollowing, followText));
         }
-
-        var response = new BookResponseDTO(bookDetails, isFollowing, followText);
-        return ResponseEntity.ok(response);
+        var book = bookService.findById(id).orElseThrow(() -> new BookNotFoundException(id));
+        return ResponseEntity.ok( new BookResponseDTO(BookDetailsDTO.from(book, 0), isFollowing, followText));
     }
 
     /// Validates and extracts the uploaded book cover image.
@@ -144,6 +154,13 @@ public class BookRestController {
         if (cover != null) {
             bookInfos = bookInfos.updateCover(cover);
         }
+        var persistedBook = bookService.registerBook(bookInfos);
+        return ResponseEntity.ok(Map.of("id", persistedBook.getId()));
+    }
+
+    @PostMapping("books/register-book/{isbn}")
+    public ResponseEntity<?> registerBookByIsbn(@ISBN @PathVariable String isbn) {
+        var bookInfos = bookApiService.searchBookByISBN(isbn).orElseThrow(() -> new BookNotFoundException(isbn));
         var persistedBook = bookService.registerBook(bookInfos);
         return ResponseEntity.ok(Map.of("id", persistedBook.getId()));
     }

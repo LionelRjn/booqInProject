@@ -41,12 +41,17 @@ public class Loan {
     private LocalDateTime startDate;
     private LocalDateTime endDate;
 
-    public Loan(User owner, User borrower, Book book, LocalDateTime startDate, PaymentType paymentType) {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shipping_label_id")
+    private ShippingLabel shippingLabel;
+
+    public Loan(User owner, User borrower, Book book, LocalDateTime startDate, PaymentType paymentType, ShippingLabel shippingLabel) {
         this.owner = Objects.requireNonNull(owner);
         this.borrower = Objects.requireNonNull(borrower);
         this.book = Objects.requireNonNull(book);
         this.paymentType = Objects.requireNonNull(paymentType);
         this.startDate = Objects.requireNonNull(startDate);
         this.endDate = startDate.plusWeeks(MAX_LOAN_WEEK);
+        this.shippingLabel = shippingLabel;
     }
 }

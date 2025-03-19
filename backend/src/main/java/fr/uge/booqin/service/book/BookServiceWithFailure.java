@@ -10,7 +10,6 @@ import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.repository.comment.BookCommentRepository;
 import fr.uge.booqin.repository.vote.BookCommentVoteRepository;
 import fr.uge.booqin.repository.vote.BookVoteRepository;
-import fr.uge.booqin.service.collection.CollectionService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;

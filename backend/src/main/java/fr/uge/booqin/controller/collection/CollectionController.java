@@ -168,18 +168,19 @@ public class CollectionController {
                     .orElseThrow(() -> new UsernameNotFoundException("User not found"));
             boolean isFollowing = collectionFollowService.isFollowing(user, collection);
             model.addAttribute("isFollowing", isFollowing);
-            model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
+            var buttonValue = isFollowing ? "Se désabonner" : "S'abonner";
+            buttonValue = isAdminOrOwner ? "No Button" : buttonValue;
+            model.addAttribute("followText", buttonValue);
 
             // get the logged-in user's votes (collection + comments) (if authenticated)
             model.addAttribute("userVote", bookCollectionVoteService.getUserVote(principal.getName(), collection.getId()).orElse(null));
             model.addAttribute("userVoteMap", bookCollectionCommentVoteService.getUserVotesForComments(principal.getName(), comments));
+            return "collection/collection-details";
         }
-        else {
-            model.addAttribute("isFollowing", false);
-            model.addAttribute("followText","S'abonner");
-            model.addAttribute("userVote", null);
-            model.addAttribute("userVoteMap", null);
-        }
+        model.addAttribute("isFollowing", false);
+        model.addAttribute("followText","S'abonner");
+        model.addAttribute("userVote", null);
+        model.addAttribute("userVoteMap", null);
         return "collection/collection-details";
     }
 
