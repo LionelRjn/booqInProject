@@ -45,11 +45,49 @@
 
         </div>
     </div>
+<<<<<<< HEAD
     <div class="text-center mt-4">
         <a href="/update-profile" class="bg-blue-500 text-white px-4 py-2 rounded">
             Modifier mon profil
         </a>
     </div>
+=======
+    <h2 class="text-3xl font-semibold text-center text-gray-800 mb-4">Modifier mes informations</h2>
+
+    <!-- Affichage d'un message de confirmation -->
+    <p th:if="${message}" th:text="${message}" class="text-green-500 text-center"></p>
+
+    <!-- Formulaire de mise à jour -->
+    <form th:action="@{/profile/update}" method="post" th:object="${user}" class="space-y-4">
+        <label class="block">
+            <span class="text-gray-600">Nom d'utilisateur :</span>
+            <input type="text" th:field="*{username}" class="border p-2 rounded w-full" required />
+        </label>
+
+        <label class="block">
+            <span class="text-gray-600">Prénom :</span>
+            <input type="text" th:field="*{firstname}" class="border p-2 rounded w-full" required />
+        </label>
+
+        <label class="block">
+            <span class="text-gray-600">Nom :</span>
+            <input type="text" th:field="*{lastname}" class="border p-2 rounded w-full" required />
+        </label>
+
+        <label class="block">
+            <span class="text-gray-600">Email :</span>
+            <input type="email" th:field="*{email}" class="border p-2 rounded w-full" required />
+        </label>
+
+        <label class="block">
+            <span class="text-gray-600">Nouveau mot de passe :</span>
+            <input type="password" th:field="*{password}" placeholder="Laisser vide si inchangé" class="border p-2 rounded w-full" />
+        </label>
+
+        <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded w-full">Confirmer les changements</button>
+    </form>
+
+>>>>>>> b8969b0 (Update User try)
 </div>
 
 </body>

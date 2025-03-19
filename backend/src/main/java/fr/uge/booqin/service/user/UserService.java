@@ -274,6 +274,7 @@ public class UserService {
     public Loan getUserBorrowing(Long id) {
         return loanRepository.getBorrowingDetails(id).orElseThrow(() -> new IllegalArgumentException("Borrowing not found"));
     }
+
     /**
      * Saves a user.
      *
@@ -289,6 +290,7 @@ public class UserService {
     }
 
 
+
     public Optional<User> findByUsernameWithLoan(long id) {
         return userRepository.findUserWithLoan(id);
     }
@@ -296,5 +298,5 @@ public class UserService {
     public Optional<User> findOwnerOfBook(Long bookId) {
         return userRepository.findOwnerOfBook(bookId);
     }
-
+    
 }
