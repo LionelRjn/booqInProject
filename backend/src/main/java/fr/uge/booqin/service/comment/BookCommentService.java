@@ -7,6 +7,7 @@ import fr.uge.booqin.repository.comment.BookCommentRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,6 +18,7 @@ public class BookCommentService {
     private final BookCommentRepository bookCommentRepository;
     private final BookRepository bookRepository;
     private final UserRepository userRepository;
+    private final BookCommentServiceWithFailure bookCommentServiceWithFailure;
 
     public List<BookComment> getCommentsForBook(Long bookId) {
         return bookCommentRepository.findByBookIdAndParentCommentIsNull(bookId);
@@ -39,5 +41,15 @@ public class BookCommentService {
 
         var comment = new BookComment(user, content, book, parentComment);
         bookCommentRepository.save(comment);
+    }
+
+    public boolean removeComment(long id) {
+        while (true) {
+            try {
+                return bookCommentServiceWithFailure.removeComment(id);
+            } catch (OptimisticLockingFailureException e) {
+                continue;
+            }
+        }
     }
 }
