@@ -53,4 +53,18 @@ public class Notification {
         this.content = Objects.requireNonNull(content);
         this.createdAt = LocalDateTime.now();
     }
+
+    @Override
+    public String toString() {
+        return "Notification{" +
+                "id=" + id +
+                ", username=" + (user != null ? user.getUsername() : null) +
+                ", resourceId=" + resourceId +
+                ", resourceType=" + resourceType +
+                ", type=" + type +
+                ", content='" + content + '\'' +
+                ", createdAt=" + createdAt +
+                ", read=" + read +
+                '}';
+    }
 }

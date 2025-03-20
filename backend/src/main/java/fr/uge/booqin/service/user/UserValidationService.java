@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
@@ -59,5 +60,13 @@ public class UserValidationService {
     public Optional<UserValidation> findByCode(String validationCode) {
         Objects.requireNonNull(validationCode);
         return userValidationRepository.findByCode(validationCode);
+    }
+
+    public List<UserValidation> findExpiredValidations(Instant now) {
+        return userValidationRepository.findByExpiredBeforeAndActivatedIsNull(now);
+    }
+
+    public void deleteValidation(UserValidation validation) {
+        userValidationRepository.delete(validation);
     }
 }

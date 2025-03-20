@@ -27,6 +27,8 @@ import java.util.*;
 /// - `publisher` *(String, required, max 255 chars)*: The name of the book's publisher.
 /// - `publishedYear` *(int, required, min 1800, max 9999)*: The year the book was published.
 /// - `pagesCount` *(int, required, min 1, max 10000)*: The total number of pages in the book.
+/// - `upVotes` *(int, min 0)*: The total number of up votes for the book.
+/// - `downVotes` *(int, min 0)*: The total number of down votes for the book.
 /// - `insertionDate` *(LocalDateTime, auto-generated)*: The timestamp of when the book was added.
 /// - `cover` *(byte[], optional)*: The book cover image stored as a byte array.
 /// - `comments` *(List<BookComment>)*: The list of comments associated with the book.
@@ -107,6 +109,9 @@ public class Book {
     private int publishedYear;
 
     private int pagesCount;
+
+    private int upVotes;
+    private int downVotes;
 
     @Column(name = "insertion")
     private LocalDateTime insertionDate;

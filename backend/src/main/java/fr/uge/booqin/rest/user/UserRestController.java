@@ -4,15 +4,20 @@ import fr.uge.booqin.model.book.*;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.user.BorrowingResponseDTO;
 import fr.uge.booqin.model.user.UserDetailsDTO;
+import fr.uge.booqin.model.user.UserProfileDTO;
 import fr.uge.booqin.security.JwtService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.user.UserValidationService;
 import lombok.AllArgsConstructor;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Optional;
 
 /// <summary>
 /// The `UserRestController` class is a REST controller responsible for handling user specific API requests.
@@ -33,9 +38,12 @@ public class UserRestController {
     /// - A `ResponseEntity` with HTTP status `UNAUTHORIZED` if the user is not authenticated.
     /// </returns>
     @GetMapping("/profile")
-    public ResponseEntity<UserDetailsDTO> getUserDetails(@AuthenticationPrincipal User user) {
+    public ResponseEntity<UserProfileDTO> getUserDetails(@AuthenticationPrincipal User user) {
         if (user != null) {
-            return ResponseEntity.ok(UserDetailsDTO.from(user));
+            var userProfile = userService.findByUsername(user.getUsername()).orElseThrow(() -> new UsernameNotFoundException("username not found"));
+            var dto = new UserProfileDTO(userProfile.getId(), userProfile.getUsername(), userProfile.getFirstname(), userProfile.getLastname(), userProfile.getEmail(),  userProfile.getAddress());
+            System.out.println(dto.toString());
+            return ResponseEntity.ok(dto);
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }

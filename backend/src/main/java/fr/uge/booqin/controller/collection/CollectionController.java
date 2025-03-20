@@ -1,12 +1,14 @@
 package fr.uge.booqin.controller.collection;
 
-import fr.uge.booqin.controller.book.BookController;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
-import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.collection.CollectionService;
+import fr.uge.booqin.service.comment.BookCollectionCommentService;
 import fr.uge.booqin.service.follow.CollectionFollowService;
 import fr.uge.booqin.service.user.UserService;
+import fr.uge.booqin.service.vote.BookCollectionCommentVoteService;
+import fr.uge.booqin.service.vote.BookCollectionVoteService;
+import fr.uge.booqin.service.vote.BookVoteService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -27,10 +29,12 @@ public class CollectionController {
 
     private final UserService userService;
     private final CollectionService collectionService;
+    private final BookVoteService bookVoteService;
     private final AuthorService authorService;
-    private final BookController bookController;
-    private final CollectionRepository collectionRepository;
     private final CollectionFollowService collectionFollowService;
+    private final BookCollectionVoteService bookCollectionVoteService;
+    private final BookCollectionCommentService bookCollectionCommentService;
+    private final BookCollectionCommentVoteService bookCollectionCommentVoteService;
 
     @GetMapping("/my-collections")
     public String myCollections(Model model, Principal principal) {
@@ -38,8 +42,11 @@ public class CollectionController {
             return "redirect:/login";
         }
         var username = principal.getName();
-        var collections = collectionService.findAllByUserUsername(username);
-        model.addAttribute("collections", collections);
+//        var collections = collectionService.findAllByUserUsername(username);
+//        model.addAttribute("collections", collections);
+        var user = userService.findByUsernameFetchCollections(username).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User with username : " + username + " not found"));
+        model.addAttribute("collections", user.getCollections());
+        model.addAttribute("likedCollection", user.getLikedCollection());
         return "collection/my-collections";
     }
 
@@ -108,13 +115,16 @@ public class CollectionController {
     }
 
 
-    @GetMapping("/get-my-collections/{id}")
-    public String getMyCollections(@PathVariable long id, Principal principal, Model model) {
+    @GetMapping("/get-my-collections/{bookId}")
+    public String getMyCollections(@PathVariable long bookId, Principal principal, Model model, RedirectAttributes redirectAttributes) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
         var username = principal.getName();
 //        var collections = collectionService.findAllByUserUsername(username);
-        var collections = collectionRepository.findAllByUserUsernameFetchBooks(username);
-        model.addAttribute("myCollectionsAdd", collections);
-        return bookController.getBook(id, principal, model);
+        var collections = collectionService.findAllByUserUsernameFetchBooks(username);
+        redirectAttributes.addFlashAttribute("myCollectionsAdd", collections);
+        return "redirect:/books/" + bookId;
     }
 
     @PostMapping("/add-book-to-collection/{collectionId}/{bookId}")
@@ -128,26 +138,30 @@ public class CollectionController {
     }
 
     @PostMapping("/delete-book-from-collection/{collectionId}/{bookId}")
-    public String deleteBookFromCollectionProcess(@PathVariable("collectionId") long collectionId, @PathVariable("bookId") long bookId, Principal principal, Model model, HttpServletRequest request) {
+    public String deleteBookFromCollectionProcess(@PathVariable("collectionId") Long collectionId, @PathVariable("bookId") Long bookId, Principal principal, Model model, HttpServletRequest request) {
         try{
-            collectionService.removeBookToCollection(collectionId, bookId);
-        } catch (IllegalArgumentException e){
+            collectionService.removeBookFromCollection(collectionId, bookId);
+            bookVoteService.removeUpVoteIfBookRemovedFromLikedCollection(principal.getName(), collectionId, bookId);
+        } catch (IllegalStateException e){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
-//        return "redirect:/books/"+ bookId;
-        var referer = request.getHeader("Referer"); // récup l'url de la page précédente
-        return "redirect:" + (referer != null ? referer : "/collection/" + collectionId);
+        return "redirect:/collection/"+ collectionId;
+//        var referer = request.getHeader("Referer"); // récup l'url de la page précédente
+//        return "redirect:" + (referer != null ? referer : "/collection/" + collectionId);
     }
 
     @GetMapping("/collection/{id}")
     public String getCollection(@PathVariable long id, Principal principal, Model model) {
-        var collection = collectionRepository.findByIdFetchBooksAndUser(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
+        var collection = collectionService.findByIdFetchBooksAndUser(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
         var isAdminOrOwner = CollectionService.isAdminOrOwnerOfCollection(principal, collection);
         if (!isAdminOrOwner && !collection.isVisible()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "collection.private.forbidden");
         }
         model.addAttribute("collection", collection);
         model.addAttribute("editable", isAdminOrOwner);
+
+        var comments = bookCollectionCommentService.getCommentsForCollection(id);
+        model.addAttribute("comments", comments);
 
         if (principal != null) {
             var user = userService.findByUsername(principal.getName())
@@ -157,11 +171,40 @@ public class CollectionController {
             var buttonValue = isFollowing ? "Se désabonner" : "S'abonner";
             buttonValue = isAdminOrOwner ? "No Button" : buttonValue;
             model.addAttribute("followText", buttonValue);
+
+            // get the logged-in user's votes (collection + comments) (if authenticated)
+            model.addAttribute("userVote", bookCollectionVoteService.getUserVote(principal.getName(), collection.getId()).orElse(null));
+            model.addAttribute("userVoteMap", bookCollectionCommentVoteService.getUserVotesForComments(principal.getName(), comments));
             return "collection/collection-details";
         }
-
         model.addAttribute("isFollowing", false);
         model.addAttribute("followText","S'abonner");
+        model.addAttribute("userVote", null);
+        model.addAttribute("userVoteMap", null);
         return "collection/collection-details";
+    }
+
+    @GetMapping("/create-new-collection-and-add-a-book-to-it/{bookId}")
+    public String createCollectionAndAddABook(@PathVariable("bookId") long bookId, Model model, Principal principal, RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("newCollection", new BookCollection());
+        return "redirect:/books/" + bookId;
+    }
+
+    @PostMapping("/create-new-collection-and-add-a-book-to-it/{bookId}")
+    public String createCollectionAndAddABookProcess(@Valid @ModelAttribute("newCollection") BookCollection newCollection, BindingResult bindingResult, @PathVariable("bookId") long bookId, Model model, Principal principal, HttpServletRequest request, RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("hasErrors", true);
+            redirectAttributes.addFlashAttribute("newCollection", newCollection);
+            redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.newCollection", bindingResult);
+            return "redirect:/books/"+ bookId;
+        }
+        var username = principal.getName();
+
+        try{
+            collectionService.createCollectionAndAddABook(username, newCollection, bookId);
+        } catch (IllegalArgumentException e){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        }
+        return "redirect:/books/"+ bookId;
     }
 }

@@ -182,7 +182,39 @@
 
                 <p class="text-gray-600 text-sm"><strong th:text="#{book.form.description}">Description :</strong></p>
                 <p class="text-gray-700 text-sm mt-1" th:text="${book.description}"></p>
+
+
+                <div class="flex items-center space-x-4 mt-4">
+                    <!-- Bouton UPVOTE (j'aime) -->
+                    <form th:action="@{/voteBook/{bookId}/UPVOTE(bookId=${book.id})}" method="post" class="inline">
+                        <button type="submit"
+                                class="flex items-center space-x-1 transition-colors duration-200"
+                                th:classappend="${userVote == T(fr.uge.booqin.hibernate.entity.vote.VoteType).UPVOTE}
+                    ? 'text-blue-600 font-bold'
+                    : 'text-gray-500 hover:text-blue-500'">
+                            👍 <span th:text="${book.upVotes}">0</span>
+                        </button>
+                    </form>
+
+                    <!-- Bouton DOWNVOTE (j'aime pas) -->
+                    <form th:action="@{/voteBook/{bookId}/DOWNVOTE(bookId=${book.id})}" method="post" class="inline">
+                        <button type="submit"
+                                class="flex items-center space-x-1 transition-colors duration-200"
+                                th:classappend="${userVote == T(fr.uge.booqin.hibernate.entity.vote.VoteType).DOWNVOTE}
+                    ? 'text-red-600 font-bold'
+                    : 'text-gray-500 hover:text-red-500'">
+                            👎 <span th:text="${book.downVotes}">0</span>
+                        </button>
+                    </form>
+                </div>
+
+
             </div>
+        </div>
+
+        <!-- Section Commentaires -->
+        <div class="max-w-2xl mx-auto bg-white p-4 rounded-lg shadow-md">
+            <div th:replace="~{fragments/comments-section :: commentsSection(${book.id}, 'books', ${comments})}"></div>
         </div>
     </div>
 </div>
@@ -195,11 +227,59 @@
         <h2 class="text-xl font-bold mb-4">Ajouter à une collection</h2>
         <div class="mb-4" th:each="collection : ${myCollectionsAdd}">
             <label class="flex items-center space-x-2">
-                <input type="checkbox" th:checked="${collection.books.contains(book)}" th:onchange="updateCollection(this, [[${collection.id}]], [[${book.id}]])" class="form-checkbox text-blue-600">
+                <input type="checkbox" th:checked="${collection.containsBookWithId(book.id)}" th:onchange="updateCollection(this, [[${collection.id}]], [[${book.id}]])" class="form-checkbox text-blue-600">
                 <span th:text="${collection.title}" class="text-gray-800"></span>
             </label>
         </div>
+        <a th:href="@{'/create-new-collection-and-add-a-book-to-it/' + ${book.id}}" class="mt-2 bg-green-600 text-white px-4 py-2 rounded">+ Nouvelle collection</a>
         <a th:href="@{/books/{id}(id=${book.id})}" class="mt-4 bg-gray-600 text-white px-4 py-2 rounded">Fermer</a>
+    </div>
+</div>
+
+<!-- Modal de création de collection -->
+<div id="newCollectionModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center" th:if="${newCollection}">
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        var hasErrors = /*[[${hasErrors}]]*/ false;
+        if (hasErrors) {
+            document.getElementById("newCollectionModal").classList.remove("hidden");
+        }
+        /*]]>*/
+    </script>
+
+    <div class="bg-white p-6 rounded-lg shadow-lg w-96 space-y-4">
+        <h2 class="text-xl font-bold text-gray-800">Créer une nouvelle collection</h2>
+        <form th:action="@{'/create-new-collection-and-add-a-book-to-it/' + ${book.id}}" method="post" th:object="${newCollection}" class="space-y-4">
+
+            <div class="space-y-1">
+                <label for="title" class="block text-sm font-medium text-gray-700">Titre :</label>
+                <input type="text" id="title" th:field="*{title}" placeholder="Entrez le titre"
+                       class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <span th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="text-sm text-red-500"></span>
+            </div>
+
+            <div class="space-y-1">
+                <label for="description" class="block text-sm font-medium text-gray-700">Description :</label>
+                <textarea id="description" th:field="*{description}" placeholder="Entrez la description"
+                          class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+                <span th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="text-sm text-red-500"></span>
+            </div>
+
+            <div class="space-y-1">
+                <label for="visibility" class="block text-sm font-medium text-gray-700">Visibilité :</label>
+                <select id="visibility" th:field="*{visible}"
+                        class="w-full px-3 py-2 border rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    <option value="true">Publique</option>
+                    <option value="false" selected>Privée</option>
+                </select>
+                <span th:if="${#fields.hasErrors('visible')}" th:errors="*{visible}" class="text-sm text-red-500"></span>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-4">
+                <a th:href="@{/books/{id}(id=${book.id})}" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition">Annuler</a>
+                <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Créer</button>
+            </div>
+        </form>
     </div>
 </div>
 

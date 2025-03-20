@@ -23,6 +23,9 @@ public interface UserFollowRepository extends CrudRepository<UserFollow, Composi
     @Query("SELECT c.entity FROM UserFollow c WHERE c.user.username = :username")
     List<User> findAllEntityByUser(@Param("username") String username);
 
+    @Query("SELECT c.user FROM UserFollow c WHERE c.entity.username = :username")
+    List<User> findAllUsersByEntity(@Param("username") String username);
+
     void deleteById(CompositeKeyUser id);
 
     @Query("SELECT uf FROM UserFollow uf LEFT JOIN FETCH uf.user LEFT JOIN FETCH uf.entity WHERE uf.user.username = :username")
@@ -30,6 +33,12 @@ public interface UserFollowRepository extends CrudRepository<UserFollow, Composi
 
     @Query("SELECT uf FROM UserFollow uf LEFT JOIN FETCH uf.user LEFT JOIN FETCH uf.entity WHERE uf.entity.username = :username")
     List<UserFollow> findAllFollowers(@Param("username") String username);
+
+
+
+
+
+
 
 
 

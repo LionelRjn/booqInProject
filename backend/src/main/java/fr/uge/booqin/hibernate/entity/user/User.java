@@ -54,6 +54,15 @@ public class User implements UserDetails {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     private List<BookCollection> collections = new ArrayList<>();
 
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private BookCollection likedCollection;
+
+    /*@OneToMany(mappedBy = "owner")
+    private List<Loan> loansGiven = new ArrayList<>();
+
+    @OneToMany(mappedBy = "borrower")
+    private List<Loan> loansReceived = new ArrayList<>();*/
+
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<UserFollow> followingUsers = new ArrayList<>();
 

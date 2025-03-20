@@ -135,7 +135,7 @@ public class UserServiceTest {
     public void whenAddCollectionToUser_thenCollectionShouldBeAdded() {
         var username = "toto";
         var user = MockUserUtils.withUsername(username);
-        when(userRepository.findByIdFetchCollections(username)).thenReturn(Optional.of(user));
+        when(userRepository.findByUsernameFetchCollections(username)).thenReturn(Optional.of(user));
         var collection = MockCollectionUtils.privateCollectionWithTitle("collection");
         userService.addCollectionToUser(username, collection);
 
@@ -152,7 +152,7 @@ public class UserServiceTest {
         var username = "toto";
         var user = MockUserUtils.withUsername(username);
         var book = MockBookUtils.fromName("Java Programming");
-        when(userRepository.findByIdFetchCollections(username)).thenReturn(Optional.of(user));
+        when(userRepository.findByUsernameFetchCollections(username)).thenReturn(Optional.of(user));
         when(bookRepository.findByAdvancedSearch(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(List.of(book));
         assertDoesNotThrow(() -> {
             var col = userService.createSmartCollection(username, criteria);
@@ -168,7 +168,7 @@ public class UserServiceTest {
         );
         var username = "toto";
         var user = MockUserUtils.withUsername(username);
-        when(userRepository.findByIdFetchCollections(username)).thenReturn(Optional.of(user));
+        when(userRepository.findByUsernameFetchCollections(username)).thenReturn(Optional.of(user));
         when(bookRepository.findByAdvancedSearch(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(List.of());
         assertThrows(EmptySearchException.class, () -> userService.createSmartCollection(username, criteria));
         Mockito.verify(userRepository, Mockito.never()).save(Mockito.any());
