@@ -2,6 +2,7 @@ package fr.uge.booqin.rest.user;
 
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
+import fr.uge.booqin.hibernate.entity.user.Address;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.security.JwtService;
@@ -19,8 +20,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -52,6 +55,9 @@ public class UserRestControllerTest {
         fakeUser.setUsername("Yannn");
         fakeUser.setPassword("azerty");
         fakeUser.setAuthority(new Authority(Authority.AuthorityLevel.USER));
+        fakeUser.setAddress(new Address(10, "Rue de Paris", 75000, "Paris", Address.Country.FRANCE));
+
+        when(userService.findByUsername("Yannn")).thenReturn(Optional.of(fakeUser));
 
         mockMvc.perform(get("/api/v1/profile").with(user(fakeUser)))
                 .andExpect(status().isOk())
