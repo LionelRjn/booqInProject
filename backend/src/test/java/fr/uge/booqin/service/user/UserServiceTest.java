@@ -103,7 +103,7 @@ public class UserServiceTest {
     public void whenSearchCollections_thenShouldReturnEmptyList() {
         var search = new Search("Content", SearchCriteria.COLLECTIONS);
         var result = userService.search(search);
-        Mockito.verifyNoInteractions(userValidationService);
+        //Mockito.verifyNoInteractions(userValidationService); // there is a thread cleaning up inactive account that are not validated
         Mockito.verifyNoInteractions(userRepository);
         Assertions.assertTrue(result.isEmpty());
     }

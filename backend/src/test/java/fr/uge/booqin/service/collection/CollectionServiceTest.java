@@ -1,6 +1,7 @@
 package fr.uge.booqin.service.collection;
 
 
+import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.model.search.SearchCriteria;
 import fr.uge.booqin.repository.collection.CollectionRepository;
@@ -8,28 +9,30 @@ import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.utils.MockCollectionUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-@ExtendWith(MockitoExtension.class)
-class CollectionServiceTest {
+@SpringBootTest
+@AutoConfigureMockMvc
+public class CollectionServiceTest {
 
-    @Mock
+    @MockitoBean
     private CollectionRepository collectionRepository;
 
-    @Mock
+    @MockitoBean
     private AuthorService authorService;
 
-    @InjectMocks
-    private CollectionService collectionService;
 
+
+    @Autowired
+    private CollectionService collectionService;
 
     @Test
     public void whenSearchAll_thenShouldReturnBooks() {
@@ -118,6 +121,9 @@ class CollectionServiceTest {
     public void whenUpdateAfterEdit_thenShouldUpdateCollection() {
         var existingCollection = MockCollectionUtils.publicCollectionWithTitle("Old Title");
         existingCollection.setId(1L);
+        var user = new User(); // needed for the observer
+        user.setId(1L);
+        existingCollection.setUser(user);
         var updatedCollection = MockCollectionUtils.publicCollectionWithTitle("New Title");
         updatedCollection.setId(1L);
         updatedCollection.setDescription("Updated Description");
@@ -136,6 +142,9 @@ class CollectionServiceTest {
     public void whenDelete_thenShouldRemoveCollection() {
         var collection = MockCollectionUtils.publicCollectionWithTitle("collection");
         collection.setId(1L);
+        var user = new User(); // needed for the observer
+        user.setId(1L);
+        collection.setUser(user);
         Mockito.when(collectionRepository.findById(1L)).thenReturn(Optional.of(collection));
         collectionService.delete(1L);
         Mockito.verify(collectionRepository).deleteById(1L);
