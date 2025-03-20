@@ -2,10 +2,12 @@ package fr.uge.booqin.service.cart;
 
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
+import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.hibernate.entity.cart.Cart;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.book.LoanRepository;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
+import fr.uge.booqin.repository.book.ShippingLabelRepository;
 import fr.uge.booqin.repository.cart.CartRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.service.book.LoanableBookService;
@@ -18,6 +20,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /// <summary>
 /// The `CartService` class is a service layer component responsible for managing
@@ -32,6 +35,7 @@ public class CartService {
     private final LoanableBookRepository loanableBookRepository;
     private final LoanableBookService loanableBookService;
     private final LoanRepository loanRepository;
+    private final ShippingLabelRepository shippingLabelRepository;
 
     /// <summary>
     /// Adds a book to the cart of a specific user. If the cart does not exist, it creates a new one.
@@ -71,7 +75,7 @@ public class CartService {
     }
 
     /// <summary>
-    /// Clears all books from the cart of a specific user. If the cart does not exist, it creates a new one.
+    /// Clears all books from the cart of a specific user. Clears all the reservations associated with the items aswell.
     /// </summary>
     /// <param name="username">The username of the user. Must not be null.</param>
     /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
@@ -79,6 +83,9 @@ public class CartService {
     public Cart clearUserCart(String username) {
         Objects.requireNonNull(username);
         var cart = getUserCart(username);
+        for (var item: cart.getItems()) {
+            reservationService.deleteReservationForLoanableBook(item);
+        }
         cart.getItems().clear();
         return cartRepository.save(cart);
     }
@@ -116,14 +123,22 @@ public class CartService {
     }
 
     private void markItemsAsShippingAndRegisterLoan(User user, List<LoanableBook> validatedItems) {
-        for (LoanableBook loanableBook : validatedItems) {
-            markItemAsShipping(loanableBook);
-            registerItemLoan(user, loanableBook);
-        }
+        var itemsByUser = validatedItems.stream().collect(Collectors.groupingBy(LoanableBook::getOwner));
+        itemsByUser.forEach((owner, books) -> {
+           var label = createShippingLabel(user, owner);
+           books.forEach(loanableBook ->  {
+               registerItemLoan(user, loanableBook, label);
+               markItemAsShipping(loanableBook);
+           });
+        });
     }
 
-    private void registerItemLoan(User user, LoanableBook loanableBook) {
-        var itemLoan = new Loan(loanableBook.getOwner(), user, loanableBook.getBook(), LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD);
+    private ShippingLabel createShippingLabel(User recipient, User lender) {
+        return shippingLabelRepository.save(new ShippingLabel(lender, recipient));
+    }
+
+    private void registerItemLoan(User user, LoanableBook loanableBook, ShippingLabel label) {
+        var itemLoan = new Loan(loanableBook.getOwner(), user, loanableBook.getBook(), LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label);
         loanRepository.save(itemLoan);
     }
 
@@ -136,7 +151,7 @@ public class CartService {
         var validatedItems = new ArrayList<LoanableBook>();
         for (var item : cart.getItems()) {
             if (!validateCartItem(item, cart.getOwner())) {
-                loanableBookService.findBestLoanableBookCandidate(item.getBook().getId()).ifPresent(validatedItems::add);
+                loanableBookService.findBestLoanableBookCandidate(cart.getOwner(), item.getBook().getId()).ifPresent(validatedItems::add);
             } else {
                 validatedItems.add(item);
             }

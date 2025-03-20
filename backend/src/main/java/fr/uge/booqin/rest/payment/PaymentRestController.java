@@ -9,6 +9,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.security.Principal;
+
 @RestController
 @AllArgsConstructor
 @RequestMapping("/api/v1")
@@ -19,26 +21,25 @@ public class PaymentRestController {
     public record PaymentCreation(String clientSecret) {}
 
     @GetMapping("/create-intent")
-    public PaymentCreation createIntent(@AuthenticationPrincipal User user) {
-        if (user == null) {
+    public PaymentCreation createIntent(Principal principal) {
+        if (principal == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized");
         }
         try {
-            return new PaymentCreation( paymentService.createPaymentIntent(user.getUsername()).getClientSecret());
+            return new PaymentCreation( paymentService.createPaymentIntent(principal.getName()).getClientSecret());
         } catch (StripeException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         }
     }
 
-    @ResponseStatus(code = HttpStatus.CREATED, reason = "Payment has been successfully confirmed")
-    @PostMapping("confirm-intent")
-    public void confirmPayment(@AuthenticationPrincipal User user, @RequestBody String paymentIntentId) {
-        if (user == null) {
+    @PostMapping("confirm-intent/{id}")
+    public void confirmPayment(Principal principal, @PathVariable(name = "id") String paymentIntentId) {
+        if (principal == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized");
         }
         try {
-            if (!paymentService.attemptToConfirmPayment(user.getUsername(), paymentIntentId)) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Payment confirmation failed");
+            if (!paymentService.attemptToConfirmPayment(principal.getName(), paymentIntentId)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Payment confirmation failed");
             }
         } catch (StripeException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());

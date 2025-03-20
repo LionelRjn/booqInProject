@@ -33,6 +33,8 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -73,7 +75,7 @@ public class UserServiceTest {
     public void whenSearchAll_thenShouldReturnBooks() {
         var users = List.of(MockUserUtils.withUsername("yann"), MockUserUtils.withUsername("lionel"),
                 MockUserUtils.withUsername("sylvain"), MockUserUtils.withUsername("sami"), MockUserUtils.withUsername("donia"));
-        Mockito.when(userRepository.findByUsernameContainingIgnoreCase(Mockito.any(String.class))).thenReturn(users);
+        when(userRepository.findByUsernameContainingIgnoreCase(Mockito.any(String.class))).thenReturn(users);
         var search = new Search("Content", SearchCriteria.ALL);
         var result = userService.search(search);
         Mockito.verifyNoInteractions(userValidationService);
@@ -85,7 +87,7 @@ public class UserServiceTest {
     public void whenSearchUsers_thenShouldReturnBooks() {
         var users = List.of(MockUserUtils.withUsername("yann"), MockUserUtils.withUsername("lionel"),
                 MockUserUtils.withUsername("sylvain"), MockUserUtils.withUsername("sami"), MockUserUtils.withUsername("donia"));
-        Mockito.when(userRepository.findByUsernameContainingIgnoreCase(Mockito.any(String.class))).thenReturn(users);
+        when(userRepository.findByUsernameContainingIgnoreCase(Mockito.any(String.class))).thenReturn(users);
         var search = new Search("Content", SearchCriteria.USERS);
         var result = userService.search(search);
         Mockito.verifyNoInteractions(userValidationService);
@@ -133,7 +135,7 @@ public class UserServiceTest {
     public void whenAddCollectionToUser_thenCollectionShouldBeAdded() {
         var username = "toto";
         var user = MockUserUtils.withUsername(username);
-        Mockito.when(userRepository.findByIdFetchCollections(username)).thenReturn(Optional.of(user));
+        when(userRepository.findByUsernameFetchCollections(username)).thenReturn(Optional.of(user));
         var collection = MockCollectionUtils.privateCollectionWithTitle("collection");
         userService.addCollectionToUser(username, collection);
 
@@ -145,13 +147,13 @@ public class UserServiceTest {
     @Test
     public void whenCreateSmartCollection_thenCollectionShouldBeAdded() {
         SmartCollectionCriteria criteria = new SmartCollectionCriteria(
-                "Java", "Java", "John Doe",  2020, 2010, "Tech Publisher", "Programming"
+                "Java", "Java", "John Doe", 2020, 2010, "Tech Publisher", "Programming"
         );
         var username = "toto";
         var user = MockUserUtils.withUsername(username);
         var book = MockBookUtils.fromName("Java Programming");
-        Mockito.when(userRepository.findByIdFetchCollections(username)).thenReturn(Optional.of(user));
-        Mockito.when(bookRepository.findByAdvancedSearch(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(List.of(book));
+        when(userRepository.findByUsernameFetchCollections(username)).thenReturn(Optional.of(user));
+        when(bookRepository.findByAdvancedSearch(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(List.of(book));
         assertDoesNotThrow(() -> {
             var col = userService.createSmartCollection(username, criteria);
             Mockito.verify(userRepository).save(user);
@@ -162,12 +164,12 @@ public class UserServiceTest {
     @Test
     public void whenCreateSmartCollection_thenCollectionShouldNotBeAddedIfSearchIsEmpty() {
         SmartCollectionCriteria criteria = new SmartCollectionCriteria(
-                "Java", "Java", "John Doe",  2020, 2010, "Tech Publisher", "Programming"
+                "Java", "Java", "John Doe", 2020, 2010, "Tech Publisher", "Programming"
         );
         var username = "toto";
         var user = MockUserUtils.withUsername(username);
-        Mockito.when(userRepository.findByIdFetchCollections(username)).thenReturn(Optional.of(user));
-        Mockito.when(bookRepository.findByAdvancedSearch(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(List.of());
+        when(userRepository.findByUsernameFetchCollections(username)).thenReturn(Optional.of(user));
+        when(bookRepository.findByAdvancedSearch(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(List.of());
         assertThrows(EmptySearchException.class, () -> userService.createSmartCollection(username, criteria));
         Mockito.verify(userRepository, Mockito.never()).save(Mockito.any());
     }
@@ -175,7 +177,7 @@ public class UserServiceTest {
     @Test
     public void whenCreateSmartCollection_WithNullUsername_ThenThrowException() {
         SmartCollectionCriteria criteria = new SmartCollectionCriteria(
-                "Java", "Java", "John Doe",  2020, 2010, "Tech Publisher", "Programming"
+                "Java", "Java", "John Doe", 2020, 2010, "Tech Publisher", "Programming"
         );
 
         NullPointerException exception = assertThrows(NullPointerException.class, () -> {
@@ -202,7 +204,7 @@ public class UserServiceTest {
         var user = new User();
         user.setUsername("Yann");
         user.setPassword(passwordEncoder.encode("azerty"));
-        Mockito.when(userRepository.findByUsername("Yann"))
+        when(userRepository.findByUsername("Yann"))
                 .thenReturn(Optional.of(user));
 
         boolean result = userService.authenticate("Yann", "azerty");
@@ -219,10 +221,10 @@ public class UserServiceTest {
         var user = new User();
         user.setUsername("Yann");
         user.setPassword(passwordEncoder.encode("azerty"));
-        Mockito.when(userRepository.findByUsernameIgnoreCase("Yannn"))
+        when(userRepository.findByUsernameIgnoreCase("Yannn"))
                 .thenReturn(Optional.empty());
 
-        Mockito.when(userRepository.findByUsernameIgnoreCase("Yann"))
+        when(userRepository.findByUsernameIgnoreCase("Yann"))
                 .thenReturn(Optional.of(user));
 
         boolean resultWrongUsername = userService.authenticate("Yannn", "azerty");
@@ -242,8 +244,8 @@ public class UserServiceTest {
         user.setUsername("testUser");
         user.setPassword("password123");
 
-        Mockito.when(userRepository.save(Mockito.any(User.class))).thenReturn(user);
-        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(userRepository.save(Mockito.any(User.class))).thenReturn(user);
+        when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.doNothing().when(userValidationService).registerValidation(Mockito.any(User.class));
 
         userService.registerUser(user);
@@ -257,8 +259,8 @@ public class UserServiceTest {
 
     @Test
     void whenCheckAuthenticationStatus_withAuthenticatedUser_thenPrintsUser() {
-        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
-        Mockito.when(authentication.getName()).thenReturn("authenticatedUser");
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.getName()).thenReturn("authenticatedUser");
 
         userService.checkAuthenticationStatus();
         Mockito.verify(authentication, Mockito.times(1)).getName();
@@ -266,7 +268,7 @@ public class UserServiceTest {
 
     @Test
     void whenCheckAuthenticationStatus_withNoAuthenticatedUser_thenPrintsNoUser() {
-        Mockito.when(securityContext.getAuthentication()).thenReturn(null);
+        when(securityContext.getAuthentication()).thenReturn(null);
 
         userService.checkAuthenticationStatus();
         Mockito.verify(securityContext, Mockito.times(1)).getAuthentication();
@@ -275,7 +277,7 @@ public class UserServiceTest {
     @Test
     void whenFindByUsername_withExistingUser_thenShouldReturnUser() {
         var user = MockUserUtils.withUsername("existingUser");
-        Mockito.when(userRepository.findByUsername("existingUser"))
+        when(userRepository.findByUsername("existingUser"))
                 .thenReturn(Optional.of(user));
 
         Optional<User> result = userService.findByUsername("existingUser");
@@ -286,7 +288,7 @@ public class UserServiceTest {
 
     @Test
     void whenFindByUsername_withNonExistingUser_thenShouldReturnEmpty() {
-        Mockito.when(userRepository.findByUsernameIgnoreCase("unknownUser"))
+        when(userRepository.findByUsernameIgnoreCase("unknownUser"))
                 .thenReturn(Optional.empty());
 
         Optional<User> result = userService.findByUsername("unknownUser");
@@ -298,7 +300,7 @@ public class UserServiceTest {
     void whenFindByMail_withExistingEmail_thenShouldReturnUser() {
         var user = new User();
         user.setEmail("test@example.com");
-        Mockito.when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
 
         Optional<User> result = userService.findByMail("test@example.com");
 
@@ -308,7 +310,7 @@ public class UserServiceTest {
 
     @Test
     void whenFindByMail_withNonExistingEmail_thenShouldReturnEmpty() {
-        Mockito.when(userRepository.findByEmail("unknown@example.com")).thenReturn(Optional.empty());
+        when(userRepository.findByEmail("unknown@example.com")).thenReturn(Optional.empty());
 
         Optional<User> result = userService.findByMail("unknown@example.com");
 
@@ -326,8 +328,8 @@ public class UserServiceTest {
         validation.setUser(user);
         validation.setExpired(Instant.now().plusSeconds(3600));
 
-        Mockito.when(userValidationService.findByCode("validCode")).thenReturn(Optional.of(validation));
-        Mockito.when(userRepository.findByUsername("validUser")).thenReturn(Optional.of(user));
+        when(userValidationService.findByCode("validCode")).thenReturn(Optional.of(validation));
+        when(userRepository.findByUsername("validUser")).thenReturn(Optional.of(user));
 
         boolean result = userService.userValidations("validCode");
 
@@ -338,7 +340,7 @@ public class UserServiceTest {
 
     @Test
     void whenUserValidations_withInvalidCode_thenShouldReturnFalse() {
-        Mockito.when(userValidationService.findByCode("invalidCode")).thenReturn(Optional.empty());
+        when(userValidationService.findByCode("invalidCode")).thenReturn(Optional.empty());
 
         boolean result = userService.userValidations("invalidCode");
 
@@ -351,7 +353,7 @@ public class UserServiceTest {
         validation.setCode("expiredCode");
         validation.setExpired(Instant.now().minusSeconds(3600));
 
-        Mockito.when(userValidationService.findByCode("expiredCode")).thenReturn(Optional.of(validation));
+        when(userValidationService.findByCode("expiredCode")).thenReturn(Optional.of(validation));
 
         boolean result = userService.userValidations("expiredCode");
 
@@ -370,7 +372,7 @@ public class UserServiceTest {
 
     @Test
     public void whenGetBorrowingRequests_WithInvalidUsername_ThenThrowException() {
-        Mockito.when(userRepository.findByUsername(Mockito.anyString())).thenReturn(Optional.empty());
+        when(userRepository.findByUsername(Mockito.anyString())).thenReturn(Optional.empty());
         assertThrows(UsernameNotFoundException.class, () -> {
             userService.getBorrowingRequests("invalid username");
         });
@@ -382,10 +384,10 @@ public class UserServiceTest {
     public void whenGetBorrowingRequests_WithValidUsername_ThenReturnBorrowingRequests() {
         var user = MockUserUtils.withUsername("validUser");
         user.setId(1L);
-        Mockito.when(userRepository.findByUsername(Mockito.anyString())).thenReturn(Optional.of(user));
+        when(userRepository.findByUsername(Mockito.anyString())).thenReturn(Optional.of(user));
         var loan = new Loan();
         var loan2 = new Loan();
-        Mockito.when(loanRepository.findAllByOwnerIdFetchBookAndBorrower(Mockito.anyLong())).thenReturn(List.of(loan, loan2));
+        when(loanRepository.findAllByOwnerIdFetchBookAndBorrower(Mockito.anyLong())).thenReturn(List.of(loan, loan2));
         assertDoesNotThrow(() -> {
             var result = userService.getBorrowingRequests("validUser");
             assertEquals(2, result.size());
@@ -404,7 +406,7 @@ public class UserServiceTest {
 
     @Test
     public void whenGetBorrowings_WithInvalidUsername_ThenThrowException() {
-        Mockito.when(userRepository.findByUsername(Mockito.anyString())).thenReturn(Optional.empty());
+        when(userRepository.findByUsername(Mockito.anyString())).thenReturn(Optional.empty());
         assertThrows(UsernameNotFoundException.class, () -> {
             userService.getBorrowings("invalid username");
         });
@@ -416,14 +418,41 @@ public class UserServiceTest {
     public void whenGetBorrowings_WithValidUsername_ThenReturnBorrowingRequests() {
         var user = MockUserUtils.withUsername("validUser");
         user.setId(1L);
-        Mockito.when(userRepository.findByUsername(Mockito.anyString())).thenReturn(Optional.of(user));
+        when(userRepository.findByUsername(Mockito.anyString())).thenReturn(Optional.of(user));
         var loan = new Loan();
         var loan2 = new Loan();
-        Mockito.when(loanRepository.findAllByBorrowerIdFetchBookAndOwner(Mockito.anyLong())).thenReturn(List.of(loan, loan2));
+        when(loanRepository.findAllByBorrowerIdFetchBookAndOwner(Mockito.anyLong())).thenReturn(List.of(loan, loan2));
         assertDoesNotThrow(() -> {
             var result = userService.getBorrowings("validUser");
             assertEquals(2, result.size());
             assertTrue(result.containsAll(List.of(loan, loan2)));
         });
+    }
+
+    @Test
+    void testGetUserBorrowing_Success() {
+        Long borrowingId = 1L;
+        Loan loan = new Loan();
+        loan.setId(borrowingId);
+
+        when(loanRepository.getBorrowingDetails(anyLong())).thenReturn(Optional.of(loan));
+
+        Loan result = userService.getUserBorrowing(borrowingId);
+
+        assertNotNull(result);
+        assertEquals(borrowingId, result.getId());
+        Mockito.verify(loanRepository, Mockito.times(1)).getBorrowingDetails(anyLong());
+    }
+
+    @Test
+    void testGetUserBorrowing_NotFound() {
+        when(loanRepository.getBorrowingDetails(anyLong())).thenReturn(Optional.empty());
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> userService.getUserBorrowing(1L)
+        );
+        assertEquals("Borrowing not found", exception.getMessage());
+        Mockito.verify(loanRepository, Mockito.times(1)).getBorrowingDetails(anyLong());
     }
 }

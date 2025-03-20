@@ -7,6 +7,8 @@ import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.collection.CollectionRepository;
+import fr.uge.booqin.repository.comment.BookCommentRepository;
+import fr.uge.booqin.repository.vote.BookCommentVoteRepository;
 import fr.uge.booqin.repository.vote.BookVoteRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
@@ -28,6 +30,8 @@ public class BookServiceWithFailure {
     private final AuthorService authorService;
     private final CollectionRepository collectionRepository;
     private final BookVoteRepository bookVoteRepository;
+    private final BookCommentRepository bookCommentRepository;
+    private final BookCommentVoteRepository bookCommentVoteRepository;
     @PersistenceUnit
     private final EntityManagerFactory emf;
     @PersistenceContext
@@ -46,6 +50,8 @@ public class BookServiceWithFailure {
             AuthorService authorService,
             CollectionRepository collectionRepository,
             BookVoteRepository bookVoteRepository,
+            BookCommentRepository bookCommentRepository,
+            BookCommentVoteRepository bookCommentVoteRepository,
             EntityManagerFactory emf,
             EntityManager em) {
         this.bookRepository = Objects.requireNonNull(bookRepository);
@@ -53,6 +59,8 @@ public class BookServiceWithFailure {
         this.authorService = Objects.requireNonNull(authorService);
         this.collectionRepository = Objects.requireNonNull(collectionRepository);
         this.bookVoteRepository = Objects.requireNonNull(bookVoteRepository);
+        this.bookCommentRepository = Objects.requireNonNull(bookCommentRepository);
+        this.bookCommentVoteRepository = Objects.requireNonNull(bookCommentVoteRepository);
         this.emf = Objects.requireNonNull(emf);
         this.em = Objects.requireNonNull(em);
     }
@@ -121,6 +129,13 @@ public class BookServiceWithFailure {
         var votes = bookVoteRepository.findByEntity(book);
         for (var vote : votes) {
             em.remove(vote);
+        }
+        var comments = bookCommentRepository.findByBook(book);
+        for (var comment : comments){
+            var commentVotes = bookCommentVoteRepository.findByEntity(comment);
+            for (var vote : commentVotes){
+                em.remove(vote);
+            }
         }
         em.remove(book);
         return true;

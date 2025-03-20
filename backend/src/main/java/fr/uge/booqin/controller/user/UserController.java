@@ -3,24 +3,22 @@ package fr.uge.booqin.controller.user;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.book.BorrowingRequestsDetailsDTO;
 import fr.uge.booqin.model.book.BorrowingsDetailsDTO;
-import fr.uge.booqin.security.JwtService;
-import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.service.book.ShippingLabelService;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.follow.UserFollowService;
 import fr.uge.booqin.service.user.UserService;
-import fr.uge.booqin.service.user.UserValidationService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
-import java.util.Base64;
-import java.util.Objects;
+import java.time.LocalDateTime;
 
 /// <summary>
 /// The `UserController` class is a Spring MVC controller responsible for handling specific to user requests.
@@ -31,8 +29,6 @@ public class UserController {
     private final UserService userService;
     private final CollectionService collectionService;
     private final UserFollowService userFollowService;
-
-
 
     /// <summary>
     /// Displays the user profile page for the authenticated user.
@@ -50,6 +46,56 @@ public class UserController {
             return "user/profile";
         }
         return "redirect:/login";
+    }
+
+    @PostMapping("/update-profile")
+    public String updateUserProfile(@AuthenticationPrincipal User currentUser,
+                                    @ModelAttribute("user") User updatedUser, BindingResult bindingResult,
+                                    Model model) {
+        if (currentUser == null) {
+            return "redirect:/login";
+        }
+
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("user", updatedUser);
+            return "user/register"; // Reviens sur le formulaire avec les erreurs affichées
+        }
+
+        currentUser.setUsername(updatedUser.getUsername());
+        currentUser.setFirstname(updatedUser.getFirstname());
+        currentUser.setLastname(updatedUser.getLastname());
+        currentUser.setEmail(updatedUser.getEmail());
+
+        if (updatedUser.getPassword() != null && !updatedUser.getPassword().isEmpty()) {
+            currentUser.setPassword(userService.encodePassword(updatedUser.getPassword()));
+        }
+
+        if (updatedUser.getAddress() != null) {
+            if (currentUser.getAddress() == null) {
+                currentUser.setAddress(updatedUser.getAddress());
+            } else {
+                currentUser.getAddress().setStreetNumber(updatedUser.getAddress().getStreetNumber());
+                currentUser.getAddress().setStreetName(updatedUser.getAddress().getStreetName());
+                currentUser.getAddress().setZipCode(updatedUser.getAddress().getZipCode());
+                currentUser.getAddress().setCity(updatedUser.getAddress().getCity());
+                currentUser.getAddress().setCountry(updatedUser.getAddress().getCountry());
+            }
+        }
+
+        userService.save(currentUser);
+
+        return "redirect:/profile"; // Redirige vers la page profil après update
+    }
+
+
+    @GetMapping("/update-profile")
+    public String updateUserForm(@AuthenticationPrincipal User user, Model model) {
+        System.out.println("Page de modification du profil affichée !");
+        if (user == null) {
+            return "redirect:/login";
+        }
+        model.addAttribute("user", user);
+        return "user/register"; // On réutilise register.html
     }
 
 
@@ -123,5 +169,23 @@ public class UserController {
         var borrowingRequests = userService.getBorrowings(user.getUsername()).stream().map(BorrowingsDetailsDTO::from).toList();
         model.addAttribute("borrowings", borrowingRequests);
         return "user/borrowings";
+    }
+
+    /// <summary>
+    /// Displays the borrowing details page for the authenticated user.
+    /// </summary>
+    /// <returns>
+    /// - The view "user/borrowing-details" if the user is authenticated.
+    /// - A redirect to the login page if the user is not authenticated.
+    /// </returns>
+    @GetMapping("/borrowings/{id}")
+    public String getBorrowing(@AuthenticationPrincipal User user, @PathVariable Long id, Model model) {
+        if (user == null) {
+            return "redirect:/login";
+        }
+        var borrowing = userService.getUserBorrowing(id);
+        model.addAttribute("borrowing", borrowing);
+        model.addAttribute("finished", borrowing.getEndDate().isBefore(LocalDateTime.now()));
+        return "user/borrowing-details";
     }
 }

@@ -1,15 +1,20 @@
 package fr.uge.booqin.controller.book;
 
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
+import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.model.search.SearchCriteria;
+import fr.uge.booqin.rest.book.BookNotFoundException;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
-import fr.uge.booqin.service.book.LoanableBookService;
+import fr.uge.booqin.service.vote.BookCommentVoteService;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.user.UserService;
+import fr.uge.booqin.service.comment.BookCommentService;
+import fr.uge.booqin.service.vote.BookVoteService;
+import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -21,7 +26,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
-import java.util.Objects;
 
 /// Spring controller to manage the book details.
 ///
@@ -31,57 +35,50 @@ import java.util.Objects;
 /// - `GET /recently-added` : Retrieves books that were inserted into the database in the last 30 days.
 /// - `POST /admin/remove-book/{id}`: Removes a book with the specified ID.
 @Controller
+@AllArgsConstructor
 public class BookController {
     private final BookService bookService;
     private final AuthorService authorService;
     private final MessageSource messageSource;
     private final UserService  userService;
     private final BookFollowService bookFollowService;
-
-    /// Initializes the controller with the book management service.
-    ///
-    /// @param bookService Service providing access to books.
-    /// @param authorService Service providing access to author collections.
-    /// @param messageSource The message source for localization.
-    /// @throws NullPointerException if any parameter is null.
-    /// @throws NullPointerException if `bookService` is null.
-    public BookController(
-            BookService bookService,
-            AuthorService authorService,
-            MessageSource messageSource,
-            UserService  userService,
-            BookFollowService bookFollowService) {
-        this.bookService = Objects.requireNonNull(bookService);
-        this.authorService = Objects.requireNonNull(authorService);
-        this.messageSource = Objects.requireNonNull(messageSource);
-        this.userService = Objects.requireNonNull(userService);
-        this.bookFollowService = Objects.requireNonNull(bookFollowService);
-    }
+    private final BookVoteService bookVoteService;
+    private final BookCommentService bookCommentService;
+    private final BookCommentVoteService bookCommentVoteService;
 
     /// Retrieves a book by its identifier and puts its details into a model.
     ///
     /// @param id The identifier of the book to be retrieved.
     /// @param model The model used to store attributes for rendering the view.
+    /// @param principal The currently authenticated user.
     /// @return The view `book/book-details` filled with book information.
     /// @throws ResponseStatusException if the book doesn't exist.
     @GetMapping("/books/{id}")
     public String getBook(@PathVariable long id, Principal principal, Model model) {
-        var bookDetails = bookService.getBookDetails(id);
-        model.addAttribute("book", bookDetails);
-        model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(bookDetails.author().name()).orElseThrow());
-        model.addAttribute("removable", BookService.userCanDeleteBook(principal));
-
         if (principal != null) {
+            var bookDetails = bookService.getBookDetails(principal.getName(), id);
+            model.addAttribute("book", bookDetails);
+            model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(bookDetails.author().name()).orElseThrow());
+            model.addAttribute("removable", BookService.userCanDeleteBook(principal));
+            var comments = bookCommentService.getCommentsForBook(id);
+            model.addAttribute("comments", comments);
             var user = userService.findByUsername(principal.getName())
                     .orElseThrow(() -> new UsernameNotFoundException("User not found"));
             boolean isFollowing = bookFollowService.isFollowing(user, bookDetails.id());
             model.addAttribute("isFollowing", isFollowing);
             model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
+            // get the logged-in user's votes (book + comments) (if authenticated)
+            model.addAttribute("userVote", bookVoteService.getUserVote(principal.getName(), bookDetails.id()).orElse(null));
+            model.addAttribute("userVoteMap", bookCommentVoteService.getUserVotesForComments(principal.getName(), comments));
             return "book/book-details";
         }
-
+        var book = bookService.findById(id).orElseThrow(() -> new BookNotFoundException(id));
+        model.addAttribute("book", BookDetailsDTO.from(book, 0));
+        model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(book.getAuthor().getName()).orElseThrow());
         model.addAttribute("isFollowing", false);
         model.addAttribute("followText","S'abonner");
+        model.addAttribute("userVote", null);
+        model.addAttribute("userVoteMap", null);
         return "book/book-details";
     }
 

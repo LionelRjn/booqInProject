@@ -1,5 +1,6 @@
 package fr.uge.booqin.service.user;
 
+import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.Authority;
@@ -10,6 +11,7 @@ import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.observer.CollectionNotificationObserver;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.LoanRepository;
+import fr.uge.booqin.repository.book.ShippingLabelRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -40,6 +42,7 @@ public class UserService {
     private final UserValidationService userValidationService;
     private final BookRepository bookRepository;
     private final LoanRepository loanRepository;
+    private final ShippingLabelRepository shippingLabelRepository;
     private final CollectionNotificationObserver collectionObserver;
 
     /// <summary>
@@ -52,6 +55,10 @@ public class UserService {
         Objects.requireNonNull(user);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setAuthority(new Authority(Authority.AuthorityLevel.USER));
+        // liked collection
+        var likedCollection = new BookCollection("Liked", false, null, new HashSet<>());
+        likedCollection.setOwner(user);
+        user.setLikedCollection(likedCollection);
         user = userRepository.save(user);
         userValidationService.registerValidation(user);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -190,7 +197,7 @@ public class UserService {
     public void addCollectionToUser(String username, BookCollection collection){
         Objects.requireNonNull(username);
         Objects.requireNonNull(collection);
-        var user = userRepository.findByIdFetchCollections(username)
+        var user = userRepository.findByUsernameFetchCollections(username)
                 .orElseThrow(() -> new UsernameNotFoundException("No user with username : " + username));
 
         user.getCollections().add(collection);
@@ -212,7 +219,7 @@ public class UserService {
     public BookCollection createSmartCollection(String username, SmartCollectionCriteria criteria) throws EmptySearchException {
         Objects.requireNonNull(username);
         Objects.requireNonNull(criteria);
-        var user = userRepository.findByIdFetchCollections(username)
+        var user = userRepository.findByUsernameFetchCollections(username)
                 .orElseThrow(() -> new UsernameNotFoundException("No user with username : " + username));
         var collection = new BookCollection();
         var booksResult = bookRepository.findByAdvancedSearch(criteria.title(), criteria.authorName(), criteria.publisher(), criteria.category(), criteria.publishedBefore(), criteria.publishedAfter());
@@ -254,6 +261,33 @@ public class UserService {
     public Optional<User> findById(long id) {
         return userRepository.findById(id);
     }
+
+
+    public Optional<User> findByUsernameFetchCollections(String username) {
+        Objects.requireNonNull(username);
+        return userRepository.findByUsernameFetchCollections(username);
+    }
+    /// <summary>
+    /// Retrieve the Borrowing with given id
+    /// </summary>
+    /// <exception cref="IllegalArgumentException">Thrown if no borrowing is found with the provided id.</exception>
+    public Loan getUserBorrowing(Long id) {
+        return loanRepository.getBorrowingDetails(id).orElseThrow(() -> new IllegalArgumentException("Borrowing not found"));
+    }
+    /**
+     * Saves a user.
+     *
+     * @param user The user to save.
+     */
+    @Transactional
+    public void save(User user) {
+        userRepository.save(user);
+    }
+
+    public String encodePassword(String password) {
+        return passwordEncoder.encode(password);
+    }
+
 
     public Optional<User> findByUsernameWithLoan(long id) {
         return userRepository.findUserWithLoan(id);

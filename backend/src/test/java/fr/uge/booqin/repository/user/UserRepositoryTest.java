@@ -82,14 +82,14 @@ public class UserRepositoryTest {
     }
 
     @Test
-    public void findByIdFetchCollectionsReturnsValidResultTest() {
+    public void findByUsernameFetchCollectionsReturnsValidResultTest() {
         var user = MockUserUtils.withUsername("testUser");
         var c1 = MockCollectionUtils.withTitleAndUser("Collection 1", user);
         var c2 = MockCollectionUtils.withTitleAndUser("Collection 2", user);
         user.setCollections(List.of(c1, c2));
         userRepository.save(user);
 
-        var result = userRepository.findByIdFetchCollections("testUser");
+        var result = userRepository.findByUsernameFetchCollections("testUser");
         Assertions.assertTrue(result.isPresent());
         Assertions.assertEquals(user, result.get());
         Assertions.assertTrue(result.get().getCollections().containsAll(Set.of(c1, c2)));

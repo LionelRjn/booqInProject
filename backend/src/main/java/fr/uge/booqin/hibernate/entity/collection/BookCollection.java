@@ -11,10 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 /// Represents a collection of books, which may be associated with a user or an author.
 ///
@@ -25,9 +22,12 @@ import java.util.Set;
 /// - `description`: An optional description of the collection.
 /// - `createdAt`: The date the collection was created.
 /// - `lastUpdated`: The date the collection was last updated.
+/// - `upVotes` : The total number of up votes for the collection.
+/// - `downVotes` : The total number of down votes for the collection.
 /// - `comments`: A list of comments related to the collection.
 /// - `followers`: A list of users following the collection.
 /// - `user`: The user who owns the collection (may be `null` for author-based collections).
+/// - `owner`: The user who owns the liked collection.
 /// - `books`: A set of books contained in the collection.
 /// - `version`: A version field for optimistic locking.
 ///
@@ -48,6 +48,8 @@ public class BookCollection {
     private String description;
     private LocalDate createdAt;
     private LocalDate lastUpdated;
+    private int upVotes;
+    private int downVotes;
     @OneToMany(mappedBy = "collection", cascade = CascadeType.ALL)
     private List<BookCollectionComment> comments = new ArrayList<>();
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
@@ -56,9 +58,12 @@ public class BookCollection {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
+
+    @OneToOne(mappedBy = "likedCollection")
+    private User owner;
     
     @ManyToMany
-    private Set<Book> books;
+    private Set<Book> books = new HashSet<>();
 
     @Version
     private Long version;
@@ -97,5 +102,13 @@ public class BookCollection {
     /// @param book The book to remove.
     public void removeBook(Book book) {
         books.remove(book);
+    }
+
+    /// Checks if the collection contains a book with the specified ID.
+    ///
+    /// @param bookId The ID of the book to check.
+    /// @return true if a book with the given ID exists in the collection, false otherwise.
+    public boolean containsBookWithId(Long bookId) {
+        return books.stream().anyMatch(book -> book.getId().equals(bookId));
     }
 }

@@ -1,10 +1,8 @@
 package fr.uge.booqin.rest.user;
 
-import fr.uge.booqin.model.book.BorrowingRequestsDetailsDTO;
-import fr.uge.booqin.model.book.BorrowingsDetailsDTO;
+import fr.uge.booqin.model.book.*;
 import fr.uge.booqin.hibernate.entity.user.User;
-import fr.uge.booqin.model.book.BorrowingRequestsResponseDTO;
-import fr.uge.booqin.model.book.BorrowingsResponseDTO;
+import fr.uge.booqin.model.user.BorrowingResponseDTO;
 import fr.uge.booqin.model.user.UserDetailsDTO;
 import fr.uge.booqin.model.user.UserProfileDTO;
 import fr.uge.booqin.security.JwtService;
@@ -76,5 +74,14 @@ public class UserRestController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized");
         }
         return new BorrowingsResponseDTO( userService.getBorrowings(user.getUsername()).stream().map(BorrowingsDetailsDTO::from).toList());
+    }
+
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/borrowings/{id}")
+    public BorrowingResponseDTO getBorrowing(@PathVariable long id, @AuthenticationPrincipal User user) {
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required");
+        }
+        return BorrowingResponseDTO.from(userService.getUserBorrowing(id));
     }
 }
