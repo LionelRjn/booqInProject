@@ -32,4 +32,7 @@ public interface LoanableBookRepository extends CrudRepository<LoanableBook, Lon
 
     @Query("SELECT  l FROM LoanableBook  l LEFT JOIN FETCH l.book WHERE l.owner = :owner")
     Set<LoanableBook> findAllByOwner(User owner);
+
+    @Query("SELECT  l FROM LoanableBook  l LEFT JOIN FETCH l.book WHERE l.currentBorrower = :borrower")
+    Set<LoanableBook> findAllByCurrentBorrower(User borrower);
 }

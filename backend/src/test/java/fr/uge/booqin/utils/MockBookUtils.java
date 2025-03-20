@@ -3,8 +3,6 @@ package fr.uge.booqin.utils;
 import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
-import fr.uge.booqin.hibernate.entity.book.LoanableBook;
-import fr.uge.booqin.hibernate.entity.user.User;
 
 import java.util.Set;
 
@@ -28,9 +26,5 @@ public class MockBookUtils {
 
     public static Book withCategories(Set<Category> categories) {
         return buildMockBook("lorem Ipsum", "John Smith" + i++, "lorem ipsum vubdosnifjosbghjn", categories);
-    }
-
-    public static LoanableBook buildLoanableBook(Book book, User user) {
-        return new LoanableBook(book, user);
     }
 }

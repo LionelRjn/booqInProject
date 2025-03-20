@@ -18,14 +18,14 @@
 
     <!-- Informations sur le livre -->
     <div class="flex items-center space-x-4 border-b pb-4">
-        <img th:if="${borrowing.getLoanableBook().getBook().getCoverImageAsBase64() != null}" th:src="${borrowing.getLoanableBook().getBook().getCoverImageAsBase64()}" alt="Book Cover" class="w-24 h-32 object-cover rounded shadow">
-        <div th:unless="${borrowing.getLoanableBook().getBook().getCoverImageAsBase64() != null}" class="w-24 h-32 object-cover rounded shadow flex items-center justify-center bg-gray-200 text-gray-500">
+        <img th:if="${borrowing.getBook().getCoverImageAsBase64() != null}" th:src="${borrowing.getBook().getCoverImageAsBase64()}" alt="Book Cover" class="w-24 h-32 object-cover rounded shadow">
+        <div th:unless="${borrowing.getBook().getCoverImageAsBase64() != null}" class="w-24 h-32 object-cover rounded shadow flex items-center justify-center bg-gray-200 text-gray-500">
             <p th:text="#{book.details.noImage}"></p>
         </div>
         <div>
-            <h2 class="text-xl font-semibold text-gray-700" th:text="${borrowing.getLoanableBook().getBook().getTitle()}">Book Title</h2>
-            <p class="text-gray-500" th:text="#{borrowing.details.authorby} + ${borrowing.getLoanableBook().getBook().getAuthor().getName()}">Author Name</p>
-            <p class="text-gray-600 font-medium">ISBN: <span th:text="${borrowing.getLoanableBook().getBook().getIsbn10()}"></span></p>
+            <h2 class="text-xl font-semibold text-gray-700" th:text="${borrowing.getBook().getTitle()}">Book Title</h2>
+            <p class="text-gray-500" th:text="#{borrowing.details.authorby} + ${borrowing.getBook().getAuthor().getName()}">Author Name</p>
+            <p class="text-gray-600 font-medium">ISBN: <span th:text="${borrowing.getBook().getIsbn10()}"></span></p>
         </div>
     </div>
 

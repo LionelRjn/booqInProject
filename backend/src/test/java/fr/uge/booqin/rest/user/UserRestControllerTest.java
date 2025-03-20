@@ -21,7 +21,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 import java.util.Set;
 
-import static fr.uge.booqin.utils.MockBookUtils.buildLoanableBook;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -83,9 +82,9 @@ public class UserRestControllerTest {
         var borrower = (MockUserUtils.withUsername("Yann"));
         var label = new ShippingLabel(owner, borrower);
 
-        var loan1 = ( new Loan(owner, borrower, buildLoanableBook(b1, owner), Loan.PaymentType.CREDIT_CARD, label));
-        var loan2 = ( new Loan(owner, borrower, buildLoanableBook(b2, owner), Loan.PaymentType.CREDIT_CARD, label));
-        var loan3 = ( new Loan(owner, borrower, buildLoanableBook(b3, owner), Loan.PaymentType.CREDIT_CARD, label));
+        var loan1 = ( new Loan(owner, borrower, b1, Loan.PaymentType.CREDIT_CARD, label));
+        var loan2 = ( new Loan(owner, borrower, b2, Loan.PaymentType.CREDIT_CARD, label));
+        var loan3 = ( new Loan(owner, borrower, b3, Loan.PaymentType.CREDIT_CARD, label));
         loan1.setId(1L);
         loan2.setId(2L);
         loan3.setId(3L);
@@ -132,9 +131,9 @@ public class UserRestControllerTest {
         var borrower = (MockUserUtils.withUsername("Yann"));
         var label = new ShippingLabel(owner, borrower);
 
-        var loan1 = ( new Loan(owner, borrower, buildLoanableBook(b1, owner), Loan.PaymentType.CREDIT_CARD, label));
-        var loan2 = ( new Loan(owner, borrower, buildLoanableBook(b2, owner), Loan.PaymentType.CREDIT_CARD, label));
-        var loan3 = ( new Loan(owner, borrower, buildLoanableBook(b3, owner), Loan.PaymentType.CREDIT_CARD,label));
+        var loan1 = ( new Loan(owner, borrower, b1, Loan.PaymentType.CREDIT_CARD, label));
+        var loan2 = ( new Loan(owner, borrower, b2, Loan.PaymentType.CREDIT_CARD, label));
+        var loan3 = ( new Loan(owner, borrower, b3, Loan.PaymentType.CREDIT_CARD,label));
         loan1.setId(1L);
         loan2.setId(2L);
         loan3.setId(3L);

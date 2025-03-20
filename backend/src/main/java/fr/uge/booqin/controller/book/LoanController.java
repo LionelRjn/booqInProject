@@ -2,6 +2,7 @@ package fr.uge.booqin.controller.book;
 
 import fr.uge.booqin.service.book.LoanableBookService;
 import fr.uge.booqin.service.user.UserService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
@@ -28,9 +29,27 @@ public class LoanController {
         return "collection/collection-book-status";
     }
 
+    @GetMapping("/my-collections/borrowed")
+    public String getBorrowedCollection(Principal principal, Model model) {
+        var user = userService.findByUsername(principal.getName())
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        var borrowed = loanableBookService.fetchBorrowedCollection(user);
+        model.addAttribute("loanableBooks", borrowed);
+        model.addAttribute("isOwner", false);
+        return "collection/collection-book-status";
+    }
+
     @PostMapping("/loans/delete/{id}")
-    public String deleteLoanableBook(@PathVariable long id, Principal principal, Model model) {
+    public String deleteLoanableBook(@PathVariable long id) {
         loanableBookService.removeLoanableBook(id);
-        return getToLendCollection(principal, model);
+        return "redirect:/my-collections/to-lend";
+    }
+
+    @PostMapping("/loans/update-status/{id}")
+    public String updateLoanableBookStatus(@PathVariable long id, HttpServletRequest request) {
+        loanableBookService.updateLoanableBookStatus(id);
+        // previous page
+        var referer = request.getHeader("Referer");
+        return "redirect:"+ referer;
     }
 }

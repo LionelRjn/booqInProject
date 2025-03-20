@@ -1,6 +1,7 @@
 package fr.uge.booqin.service.book;
 
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
+import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.LoanRepository;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
@@ -51,9 +52,16 @@ public class LoanableBookServiceWithFailure {
     }
 
     @Transactional
+    public void markLoanableBookAsShipped(long id, User borrower) {
+        var loanableBook = loanableBookRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("No loanable book found with id: " + id));
+        loanableBook.setStatus(LoanableBook.Status.SHIPPING);
+        loanableBook.setCurrentBorrower(borrower);
+        loanableBookRepository.save(loanableBook);
+    }
+
+    @Transactional
     public void removeLoanableBook(long loanableBookId) {
         var loanableBook = loanableBookRepository.findById(loanableBookId).orElseThrow();
-        loanRepository.findAllByLoanableBook(loanableBook).forEach(em::remove);
         cartRepository.findAllByItemsContaining(loanableBook).forEach(cart -> {
             cart.getItems().remove(loanableBook);
         });

@@ -7,6 +7,7 @@ import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.cart.ReservationRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.*;
 
+@Slf4j
 @Service
 @AllArgsConstructor()
 public class LoanableBookService {
@@ -94,6 +96,11 @@ public class LoanableBookService {
         return loanableBookRepository.findAllByOwner(user);
     }
 
+    @Transactional
+    public Set<LoanableBook> fetchBorrowedCollection(User user) {
+        return loanableBookRepository.findAllByCurrentBorrower(user);
+    }
+
     public void removeLoanableBook(long loanableBookId) {
         while (true) {
             try {
@@ -103,5 +110,20 @@ public class LoanableBookService {
                 continue;
             }
         }
+    }
+
+    public void markLoanableBookAsShipped(long id, User borrower) {
+        loanableBookServiceWithFailure.markLoanableBookAsShipped(id, borrower);
+    }
+
+    @Transactional
+    public void updateLoanableBookStatus(long id) {
+        var loanableBook = loanableBookRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("No loanable book found with id: " + id));
+        var currentStatus = loanableBook.getStatus();
+        var nextStatus = currentStatus.nextStatusValue();
+        if (nextStatus == LoanableBook.Status.LOANABLE) {
+            loanableBook.setCurrentBorrower(null);
+        }
+        loanableBook.setStatus(nextStatus);
     }
 }

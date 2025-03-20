@@ -22,7 +22,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.StreamSupport;
 
-import static fr.uge.booqin.utils.MockBookUtils.buildLoanableBook;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
@@ -110,9 +109,9 @@ class ReservationServiceIntegrationTest {
         User owner2 = em.persist(MockUserUtils.withUsername("Yann"));
         var label1 = em.persist(new ShippingLabel(owner1, owner2));
         var label2 = em.persist(new ShippingLabel(owner1, owner1));
-        em.persist(new Loan(owner1, owner2, em.persist(buildLoanableBook(book, owner1)), Loan.PaymentType.CREDIT_CARD, label1));
-        em.persist(new Loan(owner1, owner2, em.persist(buildLoanableBook(book, owner1)), Loan.PaymentType.CREDIT_CARD, label1));
-        em.persist(new Loan(owner1, owner1, em.persist(buildLoanableBook(book, owner1)), Loan.PaymentType.CREDIT_CARD, label2));
+        em.persist(new Loan(owner1, owner2, book, Loan.PaymentType.CREDIT_CARD, label1));
+        em.persist(new Loan(owner1, owner2, book, Loan.PaymentType.CREDIT_CARD, label1));
+        em.persist(new Loan(owner1, owner1, book, Loan.PaymentType.CREDIT_CARD, label2));
         var loanableBook1 = em.persist(new LoanableBook(book, owner1));
         var loanableBook2 = em.persist(new LoanableBook(book, owner2));
 

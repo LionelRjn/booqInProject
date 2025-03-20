@@ -26,7 +26,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
-import static fr.uge.booqin.utils.MockBookUtils.buildLoanableBook;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -100,9 +99,9 @@ public class UserControllerTest {
         var borrower = (MockUserUtils.withUsername("Yann"));
         var label = new ShippingLabel(owner, borrower);
 
-        var loan1 = ( new Loan(owner, borrower, buildLoanableBook(b1, owner), Loan.PaymentType.CREDIT_CARD, label));
-        var loan2 = ( new Loan(owner, borrower, buildLoanableBook(b2, owner), Loan.PaymentType.CREDIT_CARD, label));
-        var loan3 = ( new Loan(owner, borrower, buildLoanableBook(b3, owner), Loan.PaymentType.CREDIT_CARD, label));
+        var loan1 = ( new Loan(owner, borrower, b1, Loan.PaymentType.CREDIT_CARD, label));
+        var loan2 = ( new Loan(owner, borrower, b2, Loan.PaymentType.CREDIT_CARD, label));
+        var loan3 = ( new Loan(owner, borrower, b3, Loan.PaymentType.CREDIT_CARD, label));
 
 
         var loans = List.of(loan1, loan2, loan3);
@@ -138,9 +137,9 @@ public class UserControllerTest {
         var borrower = (MockUserUtils.withUsername("Yann"));
         var label = new ShippingLabel(owner, borrower);
 
-        var loan1 = ( new Loan(owner, borrower, buildLoanableBook(b1, owner), Loan.PaymentType.CREDIT_CARD, label));
-        var loan2 = ( new Loan(owner, borrower, buildLoanableBook(b2, owner), Loan.PaymentType.CREDIT_CARD, label));
-        var loan3 = ( new Loan(owner, borrower, buildLoanableBook(b3, owner), Loan.PaymentType.CREDIT_CARD, label));
+        var loan1 = ( new Loan(owner, borrower, b1, Loan.PaymentType.CREDIT_CARD, label));
+        var loan2 = ( new Loan(owner, borrower, b2, Loan.PaymentType.CREDIT_CARD, label));
+        var loan3 = ( new Loan(owner, borrower, b3, Loan.PaymentType.CREDIT_CARD, label));
 
 
         var loans = List.of(loan1, loan2, loan3);
@@ -170,7 +169,7 @@ public class UserControllerTest {
         var owner = MockUserUtils.withUsername("Yann");
         var borrower = MockUserUtils.withUsername("Sami");
         var label = new ShippingLabel(owner, borrower);
-        Loan borrowing = new Loan(owner, borrower, buildLoanableBook(book, owner),Loan.PaymentType.CREDIT_CARD, label);
+        Loan borrowing = new Loan(owner, borrower, book, Loan.PaymentType.CREDIT_CARD, label);
         borrowing.setEndDate(LocalDateTime.now().plusDays(1)); // Not finished
 
         when(userService.getUserBorrowing(anyLong())).thenReturn(borrowing);
@@ -200,7 +199,7 @@ public class UserControllerTest {
         var owner = MockUserUtils.withUsername("Yann");
         var borrower = MockUserUtils.withUsername("Sami");
         var label = new ShippingLabel(owner, borrower);
-        Loan borrowing = new Loan(owner, borrower, buildLoanableBook(book, owner),Loan.PaymentType.CREDIT_CARD, label);
+        Loan borrowing = new Loan(owner, borrower, book, Loan.PaymentType.CREDIT_CARD, label);
         borrowing.setEndDate(LocalDateTime.now().minusDays(1)); // Finished
 
         when(userService.getUserBorrowing(anyLong())).thenReturn(borrowing);

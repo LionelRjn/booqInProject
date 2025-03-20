@@ -35,7 +35,7 @@ public class Loan {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "book_id")
-    private LoanableBook loanableBook;
+    private Book book;
 
     private PaymentType paymentType;
     private LocalDateTime startDate;
@@ -45,10 +45,10 @@ public class Loan {
     @JoinColumn(name = "shipping_label_id")
     private ShippingLabel shippingLabel;
 
-    public Loan(User owner, User borrower, LoanableBook loanableBook, PaymentType paymentType, ShippingLabel shippingLabel) {
+    public Loan(User owner, User borrower, Book book, PaymentType paymentType, ShippingLabel shippingLabel) {
         this.owner = Objects.requireNonNull(owner);
         this.borrower = Objects.requireNonNull(borrower);
-        this.loanableBook = Objects.requireNonNull(loanableBook);
+        this.book = Objects.requireNonNull(book);
         this.paymentType = Objects.requireNonNull(paymentType);
         this.startDate = LocalDateTime.now();
         this.endDate = startDate.plusWeeks(MAX_LOAN_WEEK);
