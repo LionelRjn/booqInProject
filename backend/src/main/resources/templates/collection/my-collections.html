@@ -29,6 +29,10 @@
         function closeDeleteModal() {
             document.getElementById('deleteModal').classList.add('hidden');
         }
+
+        function closeNewCollectionModal() {
+            document.getElementById('newCollectionModal').classList.add('hidden');
+        }
     </script>
 </head>
 <body>
@@ -190,6 +194,54 @@
                     class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">
                 Annuler
             </button>
+        </form>
+    </div>
+</div>
+
+
+<!-- Modal de création de collection -->
+<div id="newCollectionModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center" th:if="${newCollection}">
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        var hasErrors = /*[[${hasErrors}]]*/ false;
+        if (hasErrors) {
+            document.getElementById("newCollectionModal").classList.remove("hidden");
+        }
+        /*]]>*/
+    </script>
+
+    <div class="bg-white p-6 rounded-lg shadow-lg w-96 space-y-4">
+        <h2 class="text-xl font-bold text-gray-800">Créer une nouvelle collection</h2>
+        <form th:action="@{/create-empty-collection}" method="post" th:object="${newCollection}" class="space-y-4">
+
+            <div class="space-y-1">
+                <label for="title" class="block text-sm font-medium text-gray-700">Titre :</label>
+                <input type="text" id="title" th:field="*{title}" placeholder="Entrez le titre"
+                       class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <span th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="text-sm text-red-500"></span>
+            </div>
+
+            <div class="space-y-1">
+                <label for="description" class="block text-sm font-medium text-gray-700">Description :</label>
+                <textarea id="description" th:field="*{description}" placeholder="Entrez la description"
+                          class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+                <span th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="text-sm text-red-500"></span>
+            </div>
+
+            <div class="space-y-1">
+                <label for="visibility" class="block text-sm font-medium text-gray-700">Visibilité :</label>
+                <select id="visibility" th:field="*{visible}"
+                        class="w-full px-3 py-2 border rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    <option value="true">Publique</option>
+                    <option value="false" selected>Privée</option>
+                </select>
+                <span th:if="${#fields.hasErrors('visible')}" th:errors="*{visible}" class="text-sm text-red-500"></span>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-4">
+                <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Créer</button>
+                <button type="button" onclick="closeNewCollectionModal()" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition">Annuler</button>
+            </div>
         </form>
     </div>
 </div>

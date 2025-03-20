@@ -52,27 +52,30 @@ public class CollectionController {
     }
 
     @GetMapping("/create-empty-collection")
-    public String createEmptyCollection(Model model) {
-        model.addAttribute("collection", new BookCollection());
-        return "collection/create-empty-collection";
+    public String createEmptyCollection(Model model, Principal principal, RedirectAttributes redirectAttributes) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
+        redirectAttributes.addFlashAttribute("newCollection", new BookCollection());
+        return "redirect:/my-collections";
     }
 
     @PostMapping("/create-empty-collection")
-    public String createEmptyCollectionProcess(@Valid @ModelAttribute("collection") BookCollection collection, BindingResult bindingResult, Model model, Principal principal, RedirectAttributes redirectAttributes) {
+    public String createEmptyCollectionProcess(@Valid @ModelAttribute("newCollection") BookCollection newCollection, BindingResult bindingResult, Model model, Principal principal, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            return "collection/create-empty-collection";
-        }
-        if (principal == null) {
-            return "redirect:/login";
+            redirectAttributes.addFlashAttribute("hasErrors", true);
+            redirectAttributes.addFlashAttribute("newCollection", newCollection);
+            redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.newCollection", bindingResult);
+            return "redirect:/my-collections";
         }
 
         var username = principal.getName();
         try{
-            userService.addCollectionToUser(username, collection);
+            userService.addCollectionToUser(username, newCollection);
         } catch (IllegalArgumentException e){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
-        redirectAttributes.addFlashAttribute("successMessage", "Collection '" + collection.getTitle() + "' created successfully!");
+        redirectAttributes.addFlashAttribute("successMessage", "Collection '" + newCollection.getTitle() + "' created successfully!");
         return "redirect:/my-collections";
     }
 
