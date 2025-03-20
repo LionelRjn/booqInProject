@@ -27,6 +27,11 @@
                 </a>
 
                 <p class="text-center mt-1 text-xs font-semibold" th:text="#{'loanable.book.status.' + ${loanableBook.status}}"></p>
+                <div th:if="${loanableBook.currentBorrower != null}">
+
+                </div>
+                <p class="text-center mt-1 text-xs font-medium text-gray-700" th:if="${!isOwner}" th:text="#{collection.lendBy} + ' : ' + ${loanableBook.owner.username}"></p>
+                <p class="text-center mt-1 text-xs font-medium text-gray-700" th:if="${isOwner}" th:text="#{collection.borrowedBy} +' : ' + ${loanableBook.currentBorrower.username}"></p>
 
                 <button th:if="${(isOwner && loanableBook.status.isOwnerTurnToChangeStatus()) || (!isOwner && loanableBook.status.isBorrowerTurnToChangeStatus())}"
                         class="block mx-auto mt-1 px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-400 transition"
