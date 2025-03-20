@@ -3,6 +3,7 @@ package fr.uge.booqin.model.user;
 import fr.uge.booqin.hibernate.entity.follow.UserFollow;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import fr.uge.booqin.hibernate.entity.user.Address;
 import fr.uge.booqin.hibernate.entity.user.User;
 
 import java.util.List;

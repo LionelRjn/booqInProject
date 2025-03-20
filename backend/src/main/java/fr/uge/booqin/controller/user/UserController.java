@@ -42,6 +42,7 @@ public class UserController {
         if (user != null) {
             var userProfile = userService.findByUsername(user.getUsername()).orElseThrow(() -> new UsernameNotFoundException("username not found"));
             model.addAttribute("user", userProfile);
+
             return "user/profile";
         }
         return "redirect:/login";

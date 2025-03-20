@@ -8,7 +8,13 @@ const user = ref({
   firstname: "",
   lastname: "",
   email: "",
-  address: "",
+  address: {
+    streetNumber: 0,
+    streetName: "",
+    zipCode: 0,
+    city: "",
+    country: ""
+  },
   active: false,
 });
 
@@ -62,15 +68,16 @@ onMounted(() => {
         <span class="text-gray-800">{{ user.email }}</span>
       </div>
 
-      <div class="flex justify-between items-center text-sm">
+      <div class="flex justify-between items-center text-sm" v-if="user.address">
         <span class="text-gray-600 font-medium">Adresse:</span>
-        <span class="text-gray-800">{{ user.address }}</span>
+        <span class="text-gray-800">
+    {{ user.address.streetNumber }} {{ user.address.streetName }},
+    {{ user.address.zipCode }} {{ user.address.city }},
+    {{ user.address.country }}
+  </span>
       </div>
 
-      <div class="flex justify-between items-center text-sm">
-        <span class="text-gray-600 font-medium">Statut:</span>
-        <span class="text-gray-800">{{ user.active ? 'Actif' : 'Inactif' }}</span>
-      </div>
+
     </div>
   </div>
   </body>
