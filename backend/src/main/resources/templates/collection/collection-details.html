@@ -17,7 +17,7 @@
         Visibilité : <span th:text="${collection.visible} ? 'Publique' : 'Privée'" class="text-blue-500"></span>
     </p>
 
-    <div class="mt-4" th:if="${collection.id != null}">
+    <div th:if="${collection.id != null}" class="mt-4">
         <form th:action="@{/subscribeCollection}" th:if="${followText != 'No Button'}" method="post">
             <input type="hidden" name="collectionId" th:value="${collection.id}" />
             <button type="submit" class="py-1.5 px-4 rounded-md hover:bg-blue-600 transition duration-200 bg-blue-500 text-white text-sm">
@@ -26,7 +26,7 @@
         </form>
     </div>
 
-    <div class="flex items-center space-x-4 mt-4">
+    <div th:if="${collection.id != null}" class="flex items-center space-x-4 mt-4">
         <!-- Bouton UPVOTE (j'aime) -->
         <form th:action="@{/voteCollection/{collectionId}/UPVOTE(collectionId=${collection.id})}" method="post" class="inline">
             <button type="submit"
@@ -70,7 +70,7 @@
     </div>
 
     <!-- Section Commentaires -->
-    <div class="max-w-2xl mx-auto bg-white p-4 rounded-lg shadow-md">
+    <div th:if="${collection.id != null}" class="max-w-2xl mx-auto bg-white p-4 rounded-lg shadow-md">
         <div th:replace="~{fragments/comments-section :: commentsSection(${collection.id}, 'collections', ${comments})}"></div>
     </div>
 </div>
