@@ -9,6 +9,7 @@ import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.vote.BookCollectionCommentVoteService;
 import fr.uge.booqin.service.vote.BookCollectionVoteService;
 import fr.uge.booqin.service.vote.BookVoteService;
+import fr.uge.booqin.utils.AdminUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -159,6 +160,7 @@ public class CollectionController {
         }
         model.addAttribute("collection", collection);
         model.addAttribute("editable", isAdminOrOwner);
+        model.addAttribute("isAdmin", AdminUtils.isAdmin(principal));
 
         var comments = bookCollectionCommentService.getCommentsForCollection(id);
         model.addAttribute("comments", comments);

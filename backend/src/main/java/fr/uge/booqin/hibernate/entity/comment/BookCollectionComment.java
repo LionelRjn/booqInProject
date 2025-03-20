@@ -2,6 +2,7 @@ package fr.uge.booqin.hibernate.entity.comment;
 
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.hibernate.entity.vote.BookCollectionCommentVote;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,7 +22,7 @@ public class BookCollectionComment extends AbstractComment {
     @JoinColumn(name = "collection_id", nullable = false)
     private BookCollection collection;
 
-    @OneToMany(mappedBy = "parentComment")
+    @OneToMany(mappedBy = "parentComment", cascade = CascadeType.REMOVE)
     private List<BookCollectionComment> replies = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -30,6 +31,9 @@ public class BookCollectionComment extends AbstractComment {
 
     private int upVotes;
     private int downVotes;
+
+    @OneToMany(mappedBy = "entity", cascade = CascadeType.REMOVE)
+    private List<BookCollectionCommentVote> votes = new ArrayList<>();
 
     public BookCollectionComment(User user, String content, BookCollection collection, BookCollectionComment parentComment) {
         super(user, content);
