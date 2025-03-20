@@ -5,8 +5,12 @@
     <title th:text="${book.title}">Book Details</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        function toggleModal() {
-            document.getElementById("collectionModal").classList.toggle("hidden");
+        function closeCollectionModal() {
+            document.getElementById('collectionModal').classList.add('hidden');
+        }
+
+        function closeNewCollectionModal() {
+            document.getElementById('newCollectionModal').classList.add('hidden');
         }
 
         function showMessage(message, isSuccess = true) {
@@ -61,7 +65,7 @@
         window.onload = toastOpen
     </script>
 </head>
-<body class="bg-gray-100 text-gray-900" th:attr="onload=${myCollectionsAdd != null ? 'toggleModal()' : null}">
+<body class="bg-gray-100 text-gray-900">
 <div th:insert="~{/navbar::body}"></div>
 
 <div class="container mx-auto px-4 py-10">
@@ -192,7 +196,7 @@
 </div>
 
 <!-- Modal -->
-<div id="collectionModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden">
+<div id="collectionModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center" th:if="${myCollectionsAdd}">
     <div id="collectionMessage" class="hidden fixed top-10 left-1/2 transform -translate-x-1/2 bg-green-500 text-white py-2 px-4 rounded shadow-lg">
     </div>
     <div class="bg-white p-6 rounded-lg shadow-lg w-96">
@@ -204,7 +208,7 @@
             </label>
         </div>
         <a th:href="@{'/create-new-collection-and-add-a-book-to-it/' + ${book.id}}" class="mt-2 bg-green-600 text-white px-4 py-2 rounded">+ Nouvelle collection</a>
-        <a th:href="@{/books/{id}(id=${book.id})}" class="mt-4 bg-gray-600 text-white px-4 py-2 rounded">Fermer</a>
+        <button onclick="closeCollectionModal()" class="mt-4 bg-gray-600 text-white px-4 py-2 rounded">Fermer</button>
     </div>
 </div>
 
@@ -248,8 +252,8 @@
             </div>
 
             <div class="flex justify-end gap-2 pt-4">
-                <a th:href="@{/books/{id}(id=${book.id})}" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition">Annuler</a>
                 <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Créer</button>
+                <button type="button" onclick="closeNewCollectionModal()" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition">Annuler</button>
             </div>
         </form>
     </div>
