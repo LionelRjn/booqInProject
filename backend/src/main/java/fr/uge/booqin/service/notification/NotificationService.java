@@ -16,12 +16,7 @@ import java.util.Objects;
 public class NotificationService {
     private final NotificationRepository notificationRepository; // Injection du repository
 
-    // Envoie une notification à un utilisateur
-    @Transactional // Garantit que la méthode s'exécute dans une transaction
-    public void sendNotification(User user, Long resourceId, Notification.ResourceType resourceType, Notification.NotificationType type, String content) {
-        Notification notification = new Notification(user, resourceId, resourceType, type, content); // Crée une nouvelle notification
-        notificationRepository.save(notification); // Sauvegarde la notification dans la base de données
-    }
+
 
     // Récupère toutes les notifications d'un utilisateur, triées par date de création
     @Transactional // Lecture seule (optimisation des performances)

@@ -255,4 +255,12 @@ public class UserService {
         return userRepository.findById(id);
     }
 
+    public Optional<User> findByUsernameWithLoan(long id) {
+        return userRepository.findUserWithLoan(id);
+    }
+
+    public Optional<User> findOwnerOfBook(Long bookId) {
+        return userRepository.findOwnerOfBook(bookId);
+    }
+
 }

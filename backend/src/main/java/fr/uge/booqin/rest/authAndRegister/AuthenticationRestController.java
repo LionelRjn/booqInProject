@@ -28,6 +28,7 @@ public class AuthenticationRestController {
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponseDTO> loginUser(@Valid @RequestBody UserDetailsDTO loginRequest, HttpServletResponse response) {
+        System.out.println("authentification effectué");
         if (userService.authenticate(loginRequest.username(), loginRequest.password())) {
             var jwt = jwtService.generateJwt(loginRequest.username());
             Cookie cookie = new Cookie("JWT", jwt);
@@ -35,6 +36,7 @@ public class AuthenticationRestController {
             cookie.setSecure(true);
             cookie.setPath("/");
             response.addCookie(cookie);
+            System.out.println("Ajout du cookie");
             return ResponseEntity.ok(new LoginResponseDTO(jwt, "Login successful"));
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new LoginResponseDTO(null, "Incorrect username or password."));

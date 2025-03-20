@@ -6,10 +6,15 @@ import com.stripe.model.PaymentIntent;
 import com.stripe.model.Refund;
 import com.stripe.param.PaymentIntentCreateParams;
 import com.stripe.param.RefundCreateParams;
+import fr.uge.booqin.hibernate.entity.book.LoanableBook;
+import fr.uge.booqin.observer.CartNotificationObserver;
+import fr.uge.booqin.observer.CollectionNotificationObserver;
 import fr.uge.booqin.service.cart.CartService;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import java.util.stream.Collectors;
 
 @Service
 public class PaymentService {
@@ -17,10 +22,12 @@ public class PaymentService {
 
     private final String stripePrivateKey;
     private final CartService cartService;
+    private final CartNotificationObserver cartNotificationObserver;
 
-    public PaymentService(@Value("${STRIPE_PRIVATE_KEY}") String stripePrivateKey, CartService cartService) {
+    public PaymentService(@Value("${STRIPE_PRIVATE_KEY}") String stripePrivateKey, CartService cartService, CartNotificationObserver notificationObserver) {
         this.stripePrivateKey = stripePrivateKey;
         this.cartService = cartService;
+        this.cartNotificationObserver = notificationObserver;
     }
 
     public PaymentIntent createPaymentIntent(String username) throws StripeException {
@@ -46,6 +53,11 @@ public class PaymentService {
             Refund.create(refundCreateParams);
             return false;
         }
+        var cart = cartService.getUserCart(username);
+        var bookIds = cart.getItems().stream()
+                .map(LoanableBook::getId)
+                .collect(Collectors.toSet());
+        cartNotificationObserver.onBooksRented(username, bookIds);
 
         // TODO Cart validation succeeded => store in db that payment record
         System.err.println("Payment confirmation successful");

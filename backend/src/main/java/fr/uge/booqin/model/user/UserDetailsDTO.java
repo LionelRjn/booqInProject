@@ -29,4 +29,6 @@ public record UserDetailsDTO(Long id, String username, String firstname, String 
         );
     }
 
+
+
 }

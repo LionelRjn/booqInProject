@@ -28,4 +28,6 @@ public interface LoanableBookRepository extends CrudRepository<LoanableBook, Lon
     /// </summary>
     @Query("Select l from LoanableBook l left join fetch l.book left join fetch l.owner where l.book.id = :bookId AND l.status = fr.uge.booqin.hibernate.entity.book.LoanableBook.Status.LOANABLE")
     Set<LoanableBook> findAllAvailableLoanableBook(Long bookId);
+
+
 }
