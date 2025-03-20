@@ -33,6 +33,9 @@ public class LoanableBook {
         }
 
         public boolean isBorrowerTurnToChangeStatus() {
+            if (this == LOANABLE) {
+                return false;
+            }
             return !isOwnerTurnToChangeStatus();
         }
     }

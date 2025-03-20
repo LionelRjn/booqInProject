@@ -3,8 +3,6 @@ package fr.uge.booqin.controller.book;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.book.LoanRequestDTO;
-import fr.uge.booqin.model.search.Search;
-import fr.uge.booqin.model.search.SearchCriteria;
 import fr.uge.booqin.rest.book.BookNotFoundException;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
@@ -20,10 +18,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
@@ -36,6 +31,7 @@ import java.util.Objects;
 /// - `GET /books/{id}` : Retrieves book details by book identifier.
 /// - `GET /recently-added` : Retrieves books that were inserted into the database in the last 30 days.
 /// - `POST /admin/remove-book/{id}`: Removes a book with the specified ID.
+/// - `POST /books/lend/{id}`: Registers a book as loanable for the authenticated user.
 @Controller
 public class BookController {
     private final BookService bookService;
@@ -118,28 +114,40 @@ public class BookController {
     ///   do not support `DELETE` natively.
     ///
     /// @param id The ID of the book to remove.
-    /// @param model The model used to store attributes for rendering the home page.
     /// @return The `"home"` view.
     /// @throws ResponseStatusException If the book is not found.
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/admin/remove-book/{id}") // Request method 'DELETE' is not supported
-    public String removeBook(@PathVariable long id, Model model) {
+    public String removeBook(@PathVariable long id) {
         if (!bookService.removeBook(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "book.get.notFound");
         }
-        model.addAttribute("search", new Search("", SearchCriteria.ALL));
-        return "home";
+        return "redirect:/home";
     }
 
+    /// Adds a book to the user's loanable collection.
+    ///
+    /// @param id The ID of the book to lend.
+    /// @param loanRequest The validated DTO containing loan request details.
+    /// @param principal The currently authenticated user.
+    /// @param result The binding result containing validation errors.
+    /// @param model The model for view rendering.
+    /// @return A redirect to `"my-collections/to-lend"` on success, otherwise reloads the book details page.
     @PostMapping("/books/lend/{id}")
     public String addLoanableBook(
             @PathVariable long id,
-            @Valid @ModelAttribute("loanRequest") LoanRequestDTO loanRequest,
+            @Valid @RequestBody @ModelAttribute("loanRequest") LoanRequestDTO loanRequest,
             Principal principal,
             BindingResult result,
             Model model) {
+        /* the BindingResult doesn't work with int for some reason, it keeps throwing an exceptions :
+        org.springframework.web.bind.MethodArgumentNotValidException: Validation failed for argument [...]
+        and
+        org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' is not supported
+         */
         if (result.hasErrors()) {
-            return getBook(id, principal, model);
+            model.addAttribute("loanRequest", loanRequest);
+            return "book/book-details";
         }
         loanableBookService.registerLoanableBookForUser(principal.getName(), id, loanRequest.quantity());
         return "redirect:/my-collections/to-lend";

@@ -30,9 +30,17 @@ public interface LoanableBookRepository extends CrudRepository<LoanableBook, Lon
     @Query("Select l from LoanableBook l left join fetch l.book left join fetch l.owner where l.book.id = :bookId AND l.status = fr.uge.booqin.hibernate.entity.book.LoanableBook.Status.LOANABLE")
     Set<LoanableBook> findAllAvailableLoanableBook(Long bookId);
 
+    /// Finds all loanable books owned by a specific user, fetching the associated book details.
+    ///
+    /// @param owner The user who owns the loanable books.
+    /// @return A set of `LoanableBook` entities owned by the user.
     @Query("SELECT  l FROM LoanableBook  l LEFT JOIN FETCH l.book WHERE l.owner = :owner")
-    Set<LoanableBook> findAllByOwner(User owner);
+    Set<LoanableBook> findAllByOwnerFetchBooks(User owner);
 
+    /// Finds all loanable books currently borrowed by a specific user, fetching the associated book details.
+    ///
+    /// @param borrower The user who is currently borrowing the books.
+    /// @return A set of `LoanableBook` entities currently borrowed by the user.
     @Query("SELECT  l FROM LoanableBook  l LEFT JOIN FETCH l.book WHERE l.currentBorrower = :borrower")
-    Set<LoanableBook> findAllByCurrentBorrower(User borrower);
+    Set<LoanableBook> findAllByCurrentBorrowerFetchBooks(User borrower);
 }

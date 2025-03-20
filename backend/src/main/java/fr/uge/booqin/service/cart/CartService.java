@@ -142,7 +142,7 @@ public class CartService {
     }
 
     private void markItemAsShipping(User borrower, LoanableBook loanableBook) {
-        loanableBookService.markLoanableBookAsShipped(loanableBook.getId(), borrower);
+        loanableBookService.markLoanableBookAsShipped(borrower, loanableBook.getId());
     }
 
     private List<LoanableBook> validateCartItems(Cart cart) {
