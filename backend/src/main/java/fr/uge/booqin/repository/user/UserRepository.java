@@ -42,4 +42,14 @@ public interface UserRepository extends CrudRepository<User, Long> {
 """)
     Optional<User> findByUsernameWithCollection(@Param("username") String username);
 
+    @Query("SELECT u FROM User u LEFT JOIN FETCH u.collections WHERE u.id = :id")
+    Optional<User> findUserWithCollections(@Param("id") Long id);
+
+    @Query("SELECT u FROM User u LEFT JOIN FETCH u.loansGiven WHERE u.id = :id")
+    Optional<User> findUserWithLoan(@Param("id") Long id);
+
+
+    @Query("SELECT lb.owner FROM LoanableBook lb WHERE lb.book.id = :bookId")
+    Optional<User> findOwnerOfBook(@Param("bookId") Long bookId);
+
 }

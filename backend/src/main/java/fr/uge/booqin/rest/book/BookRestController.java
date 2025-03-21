@@ -85,7 +85,7 @@ public class BookRestController {
             followText = isFollowing ? "Se désabonner" : "S'abonner";
             return ResponseEntity.ok( new BookResponseDTO(bookDetails, isFollowing, followText));
         }
-        var book = bookService.findById(id).orElseThrow(() -> new BookNotFoundException(id));
+        var book = bookService.findByIdFetchCategoriesAndAuthor(id).orElseThrow(() -> new BookNotFoundException(id));
         return ResponseEntity.ok( new BookResponseDTO(BookDetailsDTO.from(book, 0), isFollowing, followText));
     }
 
@@ -147,7 +147,8 @@ public class BookRestController {
         if (similarBookOpt.isPresent()) {
              var similarBook = similarBookOpt.orElseThrow();
              var body = Map.of("id", similarBook.getId(), "title", similarBook.getTitle(),
-                     "author", similarBook.getAuthor().getName(), "publisher", similarBook.getPublisher());
+                     "author", similarBook.getAuthor().getName(), "publisher", similarBook.getPublisher(),
+                     "publishedYear", similarBook.getPublishedYear());
              return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
         }
 
@@ -160,8 +161,10 @@ public class BookRestController {
 
     @PostMapping("books/register-book/{isbn}")
     public ResponseEntity<?> registerBookByIsbn(@ISBN @PathVariable String isbn) {
-        var bookInfos = bookApiService.searchBookByISBN(isbn).orElseThrow(() -> new BookNotFoundException(isbn));
-        var persistedBook = bookService.registerBook(bookInfos);
+        var persistedBook = bookService.findByISBN(isbn).orElseGet(() -> {
+            var bookInfos = bookApiService.searchBookByISBN(isbn).orElseThrow(() -> new BookNotFoundException(isbn));
+            return bookService.registerBook(bookInfos);
+        });
         return ResponseEntity.ok(Map.of("id", persistedBook.getId()));
     }
 

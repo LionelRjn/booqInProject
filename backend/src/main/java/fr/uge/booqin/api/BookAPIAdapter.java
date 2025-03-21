@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import org.springframework.util.StringUtils;
 
+import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -34,6 +35,8 @@ public interface BookAPIAdapter {
     }
 
     SearchResult EMPTY_SEARCH_RESULT = new SearchResult(0, List.of());
+
+    Duration TIMEOUT = Duration.ofSeconds(30L);
 
     record BookCriteria(
             @Size(max = MAX_TITLE_LENGTH, message = "{bookInfos.name.length}")

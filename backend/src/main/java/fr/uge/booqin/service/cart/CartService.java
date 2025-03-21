@@ -16,9 +16,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -122,13 +121,13 @@ public class CartService {
         return true;
     }
 
-    private void markItemsAsShippingAndRegisterLoan(User user, List<LoanableBook> validatedItems) {
+    private void markItemsAsShippingAndRegisterLoan(User borrower, List<LoanableBook> validatedItems) {
         var itemsByUser = validatedItems.stream().collect(Collectors.groupingBy(LoanableBook::getOwner));
         itemsByUser.forEach((owner, books) -> {
-           var label = createShippingLabel(user, owner);
+           var label = createShippingLabel(borrower, owner);
            books.forEach(loanableBook ->  {
-               registerItemLoan(user, loanableBook, label);
-               markItemAsShipping(loanableBook);
+               registerItemLoan(borrower, loanableBook, label);
+               markItemAsShipping(borrower, loanableBook);
            });
         });
     }
@@ -138,13 +137,12 @@ public class CartService {
     }
 
     private void registerItemLoan(User user, LoanableBook loanableBook, ShippingLabel label) {
-        var itemLoan = new Loan(loanableBook.getOwner(), user, loanableBook.getBook(), LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label);
+        var itemLoan = new Loan(loanableBook.getOwner(), user, loanableBook.getBook(), Loan.PaymentType.CREDIT_CARD, label);
         loanRepository.save(itemLoan);
     }
 
-    private void markItemAsShipping(LoanableBook loanableBook) {
-        loanableBook.setStatus(LoanableBook.Status.SHIPPING);
-        loanableBookRepository.save(loanableBook);
+    private void markItemAsShipping(User borrower, LoanableBook loanableBook) {
+        loanableBookService.markLoanableBookAsShipped(borrower, loanableBook.getId());
     }
 
     private List<LoanableBook> validateCartItems(Cart cart) {

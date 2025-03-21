@@ -3,10 +3,13 @@ package fr.uge.booqin.api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+
+import static fr.uge.booqin.api.BookAPIAdapter.TIMEOUT;
 
 @Slf4j
 public class RetrieverUtils {
@@ -37,10 +40,12 @@ public class RetrieverUtils {
                     .uri(link)
                     .retrieve()
                     .bodyToMono(byte[].class)
+                    .timeout(TIMEOUT)
+                    .onErrorComplete()
                     .block());
-        } catch (WebClientRequestException e) {
+        } catch (WebClientRequestException | WebClientResponseException e) {
             // happens sometimes with open library
-            // "Connection prematurely closed BEFORE response"
+            // WebClientRequestException "Connection prematurely closed BEFORE response"
             log.warn("Error while getting a cover from {}", link, e);
             return Optional.empty();
         }

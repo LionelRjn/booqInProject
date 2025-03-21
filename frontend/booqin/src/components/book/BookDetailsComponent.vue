@@ -81,6 +81,7 @@ const showModal = ref(false);
 const showResponseMessage = ref(false);
 const modalMessage = ref("");
 const responseMessage = ref("");
+const removable = ref(true); // TODO: false for normal user, and hide every other buttons
 
 const openCloseModal = () => {
   showModal.value = !showModal.value;
@@ -94,6 +95,7 @@ const deleteBook = async (id: number) => {
   const response = await fetch(API_ADMIN_REMOVE_BOOK(id.toString()), { method: "POST" });
   console.log(response)
   if (response.ok) {
+    removable.value = false;
     responseMessage.value = i18n.global.t('book.delete.response.success');
   } else {
     responseMessage.value = i18n.global.t('book.delete.response.error');
@@ -114,31 +116,39 @@ const deleteBook = async (id: number) => {
     <div v-else class="max-w-4xl mx-auto bg-white shadow-lg rounded-lg overflow-hidden relative">
       <div class="flex flex-col md:flex-row">
         <button
+            v-if="removable"
             type="button"
-            class="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 text-xs"
+            class="absolute top-2 right-2 px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-500"
             @click="openCloseModal"
         >
-          X
+          ✖
         </button>
 
         <!-- Fenêtre de confirmation -->
-        <div v-if="showModal" class="absolute top-1/3 left-1/2 transform -translate-x-1/2 bg-white p-5 rounded-lg shadow-lg text-center w-96">
-          <p class="text-lg">{{ $t('book.delete.confirmation.message') }}</p>
-          <div class="mt-4 flex justify-center gap-4">
-            <button @click="deleteBook(bookResponse.book.id)" class="bg-red-500 text-white px-4 py-2 rounded">{{ $t('book.delete.confirmation.yes') }}</button>
-            <button @click="openCloseModal" class="bg-gray-300 px-4 py-2 rounded">{{ $t('book.delete.confirmation.no') }}</button>
+        <div v-if="showModal" class="fixed inset-0 flex items-center justify-center bg-black/50">
+          <div class="bg-white p-5 rounded-lg shadow-lg text-center">
+            <p class="text-lg">{{ $t('book.delete.confirmation.message') }}</p>
+            <div class="mt-4 flex justify-center gap-4">
+              <button @click="deleteBook(bookResponse.book.id)" class="bg-red-500 text-white px-4 py-2 rounded">{{ $t('book.delete.confirmation.yes') }}</button>
+              <button @click="openCloseModal" class="bg-gray-300 px-4 py-2 rounded">{{ $t('book.delete.confirmation.no') }}</button>
+            </div>
           </div>
         </div>
 
         <!-- Réponse requête -->
-        <div v-if="showResponseMessage" class="absolute top-1/3 left-1/2 transform -translate-x-1/2 bg-white p-5 rounded-lg shadow-lg text-center w-96">
-          <button @click="openCloseResponseMessage" class="absolute top-2 right-2 text-gray-600 hover:text-gray-900">
-            ✕
-          </button>
-          <p class="text-lg">{{ responseMessage }}</p>
-          <RouterLink :to="SPA_HOME">
-            <p class="bg-blue-500 text-white px-4 py-2 rounded mt-4 inline-block">{{ $t('error.page.homeButton') }}</p>
-          </RouterLink>
+        <div v-if="showResponseMessage" class="fixed inset-0 flex items-center justify-center bg-black/50">
+          <div class="bg-white p-5 rounded-lg shadow-lg text-center relative w-96">
+            <button @click="openCloseResponseMessage" class="absolute top-2 right-2 text-gray-600 hover:text-gray-900">
+              ✖
+            </button>
+
+            <p class="text-lg">{{ responseMessage }}</p>
+            <RouterLink :to="SPA_HOME">
+              <p class="bg-blue-500 text-white px-4 py-2 rounded mt-4 inline-block">
+                {{ $t('error.page.homeButton') }}
+              </p>
+            </RouterLink>
+          </div>
         </div>
 
         <!-- Colonne gauche : Image et actions -->

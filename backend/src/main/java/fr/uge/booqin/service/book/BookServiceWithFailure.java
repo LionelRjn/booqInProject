@@ -6,6 +6,8 @@ import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.repository.book.BookRepository;
+import fr.uge.booqin.repository.book.LoanRepository;
+import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.repository.comment.BookCommentRepository;
 import fr.uge.booqin.repository.vote.BookCommentVoteRepository;
@@ -14,15 +16,16 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceUnit;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 /// A service for managing books.
 @Service
+@AllArgsConstructor
 public class BookServiceWithFailure {
 
     private final BookRepository bookRepository;
@@ -30,40 +33,14 @@ public class BookServiceWithFailure {
     private final AuthorService authorService;
     private final CollectionRepository collectionRepository;
     private final BookVoteRepository bookVoteRepository;
+    private final LoanableBookRepository loanableBookRepository;
+    private final LoanRepository loanRepository;
     private final BookCommentRepository bookCommentRepository;
     private final BookCommentVoteRepository bookCommentVoteRepository;
     @PersistenceUnit
     private final EntityManagerFactory emf;
     @PersistenceContext
     private final EntityManager em;
-
-    /// Initializes the book service with necessary dependencies.
-    ///
-    /// @param bookRepository The repository for accessing book data.
-    /// @param categoryService the service for managing book categories.
-    /// @param authorService the service for handling book authors.
-    /// @param emf The entity manager factory.
-    /// @param em The entity manager for database interactions.
-    public BookServiceWithFailure(
-            BookRepository bookRepository,
-            CategoryService categoryService,
-            AuthorService authorService,
-            CollectionRepository collectionRepository,
-            BookVoteRepository bookVoteRepository,
-            BookCommentRepository bookCommentRepository,
-            BookCommentVoteRepository bookCommentVoteRepository,
-            EntityManagerFactory emf,
-            EntityManager em) {
-        this.bookRepository = Objects.requireNonNull(bookRepository);
-        this.categoryService = Objects.requireNonNull(categoryService);
-        this.authorService = Objects.requireNonNull(authorService);
-        this.collectionRepository = Objects.requireNonNull(collectionRepository);
-        this.bookVoteRepository = Objects.requireNonNull(bookVoteRepository);
-        this.bookCommentRepository = Objects.requireNonNull(bookCommentRepository);
-        this.bookCommentVoteRepository = Objects.requireNonNull(bookCommentVoteRepository);
-        this.emf = Objects.requireNonNull(emf);
-        this.em = Objects.requireNonNull(em);
-    }
 
     /// Registers a new book and ensures the author's collection is created atomically.
     ///
@@ -114,22 +91,17 @@ public class BookServiceWithFailure {
     /// @return `true` if the book was deleted, `false` otherwise.
     @Transactional
     public boolean removeBook(long id) {
-        var bookOpt = bookRepository.findById(id);
+        var bookOpt = bookRepository.findByIdFetchCategoriesAndAuthor(id);
         if (bookOpt.isEmpty()) {
             return false;
         }
         var book = bookOpt.orElseThrow();
         // TODO: other entities
         book.removeCategories(book.getCategories());
-        var collections = collectionRepository.findCollectionsContainingBook(book);
-        for (var collection : collections) {
-            collection.removeBook(book);
-        }
-        // remove cascade => waitingList, comments, followers
-        var votes = bookVoteRepository.findByEntity(book);
-        for (var vote : votes) {
-            em.remove(vote);
-        }
+        collectionRepository.findCollectionsContainingBook(book).forEach(collection -> collection.removeBook(book));
+        loanRepository.findAllByBook(book).forEach(em::remove);
+        bookVoteRepository.findByEntity(book).forEach(em::remove);
+        // remove cascade => waitingList, comments, followers, loanableBooks
         var comments = bookCommentRepository.findByBook(book);
         for (var comment : comments){
             var commentVotes = bookCommentVoteRepository.findByEntity(comment);

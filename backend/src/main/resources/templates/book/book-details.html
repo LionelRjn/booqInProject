@@ -53,6 +53,10 @@
             toast?.classList.replace("visible", "hidden");
         }
 
+        function toggleLendForm() {
+            document.getElementById("lendForm").classList.toggle("hidden");
+        }
+
         const toastOpen = () => {
             const success = "[[${successMessage}]]"
             if (success.length === 0) return;
@@ -74,9 +78,9 @@
             <button
                     th:if="${removable}"
                     type="button"
-                    class="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 text-xs"
+                    class="absolute top-2 right-2 px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-500"
                     onclick="confirmDelete(this)">
-                X
+                ✖
             </button>
 
             <!-- Fenêtre de confirmation (invisible par défaut) -->
@@ -126,7 +130,31 @@
                        class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded">
                         Ajouter au panier
                     </a>
+                    <div th:if="${loanRequest != null}">
+                        <button th:text="#{button.lend.label}"
+                                onclick="toggleLendForm()"
+                                class="w-full text-center px-4 py-2 rounded block hover:bg-green-600 transition duration-200 bg-green-500 text-white">
+                        Lend
+                        </button>
 
+                        <!-- Formulaire de prêt caché par défaut -->
+                        <div id="lendForm" class="hidden mt-2">
+                            <form id="lendBookForm" th:action="@{/books/lend/{id}(id=${book.id})}" th:object="${loanRequest}" method="post">
+                                <input th:field="*{quantity}"
+                                       type="number"
+                                       min="1"
+                                       required
+                                       class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                       placeholder="Nombre d'exemplaires">
+                                <p th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}" class="mt-2 text-sm text-red-600 dark:text-red-500">Quantity Error</p>
+                                <button th:text="#{button.confirm.label}"
+                                        type="submit"
+                                        class="mt-4 inline-block bg-blue-500 text-white hover:bg-blue-600 px-4 py-2 rounded">
+                                    Confirm
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -184,7 +212,7 @@
                     </form>
                 </div>
 
-                <a th:href="@{/get-my-collections/{id}(id=${book.id})}" class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded">Ajouter à une collection</a>
+
             </div>
         </div>
 

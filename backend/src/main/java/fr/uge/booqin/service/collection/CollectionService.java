@@ -2,6 +2,7 @@ package fr.uge.booqin.service.collection;
 
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.model.search.Search;
+import fr.uge.booqin.observer.CollectionNotificationObserver;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.user.UserService;
@@ -24,6 +25,7 @@ public class CollectionService {
 
     private final CollectionRepository collectionRepository;
     private final BookService bookService;
+    private final CollectionNotificationObserver collectionObserver;
     private final UserService userService;
 
     /***
@@ -69,27 +71,34 @@ public class CollectionService {
         existingCollection.setLastUpdated(LocalDate.now());
 
         collectionRepository.save(existingCollection);
+        collectionObserver.onCollectionUpdated(existingCollection.getId(), existingCollection.getUser().getId());
+        System.out.println("userrrr = " + existingCollection.getUser().getUsername());
     }
 
     @Transactional
     public void delete(Long id){
         Objects.requireNonNull(id);
-        findById(id).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + id));
+        var collection = findById(id).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + id));
+        Long userId = collection.getUser().getId();
         collectionRepository.deleteById(id);
+
+
+        collectionObserver.onCollectionDeleted(id, userId);
     }
 
     @Transactional
     public void addBookToCollection(long collectionId, long bookId){
         var collection = collectionRepository.findByIdFetchBooksAndUser(collectionId).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collectionId));
-        var book = bookService.findById(bookId).orElseThrow(() -> new IllegalArgumentException("No book with id : " + bookId));
+        var book = bookService.findByIdFetchCategoriesAndAuthor(bookId).orElseThrow(() -> new IllegalArgumentException("No book with id : " + bookId));
         collection.getBooks().add(book);
         collectionRepository.save(collection);
+        collectionObserver.onBookAddedToCollection(collectionId, bookId, collection.getUser().getId());
     }
 
     @Transactional
     public void removeBookFromCollection(Long collectionId, Long bookId){
-        var collection = collectionRepository.findByIdFetchBooksAndUser(collectionId).orElseThrow(() -> new IllegalStateException("No collection with id : " + collectionId));
-        var book = bookService.findById(bookId).orElseThrow(() -> new IllegalStateException("No book with id : " + bookId));
+        var collection = collectionRepository.findByIdFetchBooksAndUser(collectionId).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collectionId));
+        var book = bookService.findByIdFetchCategoriesAndAuthor(bookId).orElseThrow(() -> new IllegalArgumentException("No book with id : " + bookId));
         collection.getBooks().remove(book);
         collectionRepository.save(collection);
     }

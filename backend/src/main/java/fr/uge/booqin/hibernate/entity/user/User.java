@@ -1,6 +1,5 @@
 package fr.uge.booqin.hibernate.entity.user;
 
-import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.follow.BookFollow;
@@ -60,10 +59,10 @@ public class User implements UserDetails {
     private BookCollection likedCollection;
 
     @OneToMany(mappedBy = "owner")
-    private List<Loan> loansGiven = new ArrayList<>();
+    private List<Loan> loansGiven = new ArrayList<>(); // TODO: unused?
 
     @OneToMany(mappedBy = "borrower")
-    private List<Loan> loansReceived = new ArrayList<>();
+    private List<Loan> loansReceived = new ArrayList<>(); // TODO: unused?
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<UserFollow> followingUsers = new ArrayList<>();
@@ -82,13 +81,14 @@ public class User implements UserDetails {
     @OneToOne(cascade = CascadeType.ALL)
     private Authority authority;
 
-    public User(String username, String firstname, String lastname, String email, String password, Authority authority) {
+    public User(String username, String firstname, String lastname, String email, String password, Authority authority, Address address) {
         this.username = Objects.requireNonNull(username);
         this.firstname = Objects.requireNonNull(firstname);
         this.lastname = Objects.requireNonNull(lastname);
         this.email = Objects.requireNonNull(email);
         this.password = Objects.requireNonNull(password);
         this.authority = authority;
+        this.address = Objects.requireNonNull(address);
     }
 
     @Override

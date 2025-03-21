@@ -2,10 +2,7 @@ package fr.uge.booqin.service.follow;
 
 import fr.uge.booqin.hibernate.entity.CompositeKeyUser;
 import fr.uge.booqin.hibernate.entity.book.Book;
-import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.follow.BookFollow;
-import fr.uge.booqin.hibernate.entity.follow.CollectionFollow;
-import fr.uge.booqin.hibernate.entity.follow.UserFollow;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.follow.BookFollowRepository;
 import fr.uge.booqin.service.book.BookService;
@@ -16,7 +13,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @AllArgsConstructor
 @Service
@@ -63,7 +59,7 @@ public class BookFollowService {
 
     @Transactional
     public boolean subscribeOrUnsubscribeToBook(User user, Long bookId) {
-        var book = bookService.findById(bookId).orElseThrow(() -> new RuntimeException("Book not found"));
+        var book = bookService.findByIdFetchCategoriesAndAuthor(bookId).orElseThrow(() -> new RuntimeException("Book not found"));
         if (isFollowing(user, bookId)) {
             unsubscribe(user, book);
             return true;

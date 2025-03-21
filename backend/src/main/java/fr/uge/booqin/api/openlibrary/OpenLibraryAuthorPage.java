@@ -1,11 +1,15 @@
 package fr.uge.booqin.api.openlibrary;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
+import static fr.uge.booqin.api.BookAPIAdapter.TIMEOUT;
 import static fr.uge.booqin.api.openlibrary.OpenLibraryAPI.OPEN_LIBRARY_BASE_URL;
 
+@Slf4j
 class OpenLibraryAuthorPage {
 
     private record AuthorInfos(
@@ -17,11 +21,19 @@ class OpenLibraryAuthorPage {
     }
 
     private static AuthorInfos retrieveAuthorInfos(WebClient webClient, String authorPage) {
-        return webClient.get()
-                .uri(OPEN_LIBRARY_BASE_URL + authorPage + ".json")
-                .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<AuthorInfos>() {})
-                .block();
+        var authorPageURI = OPEN_LIBRARY_BASE_URL + authorPage + ".json";
+        try {
+            return webClient.get()
+                    .uri(authorPageURI)
+                    .retrieve()
+                    .bodyToMono(new ParameterizedTypeReference<AuthorInfos>() {})
+                    .timeout(TIMEOUT)
+                    .onErrorComplete()
+                    .block();
+        } catch (WebClientResponseException e) {
+            log.warn("Could not retrieve author infos from {}", authorPageURI, e);
+            return null;
+        }
     }
 
     static String retrieveAuthorName(WebClient webClient, String authorPage) {

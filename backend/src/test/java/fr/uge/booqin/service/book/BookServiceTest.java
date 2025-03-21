@@ -5,7 +5,6 @@ import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.repository.book.AuthorRepository;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.CategoryRepository;
-import fr.uge.booqin.repository.collection.CollectionRepository;
 import net.datafaker.Faker;
 import org.assertj.core.util.Streams;
 import org.junit.jupiter.api.*;
@@ -19,7 +18,7 @@ import java.util.*;
 import java.util.stream.IntStream;
 
 @DataJpaTest
-@Import({BookService.class, BookServiceWithFailure.class, CategoryService.class, AuthorService.class, AuthorServiceWithFailure.class, LoanableBookService.class})
+@Import({BookService.class, BookServiceWithFailure.class, CategoryService.class, AuthorService.class, AuthorServiceWithFailure.class, LoanableBookService.class, LoanableBookServiceWithFailure.class})
 //@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 public class BookServiceTest {
 
@@ -206,14 +205,14 @@ public class BookServiceTest {
     public void shouldFindBookById() {
         var bookInfos = createBookInfos();
         var savedBook = bookService.registerBook(bookInfos);
-        var foundBook = bookService.findById(savedBook.getId());
+        var foundBook = bookService.findByIdFetchCategoriesAndAuthor(savedBook.getId());
         Assertions.assertTrue(foundBook.isPresent());
         Assertions.assertEquals(bookInfos.title(), foundBook.orElseThrow().getTitle());
     }
 
     @Test
     public void shouldReturnEmptyWhenBookNotFoundById() {
-        var foundBook = bookService.findById(9999L);
+        var foundBook = bookService.findByIdFetchCategoriesAndAuthor(9999L);
         Assertions.assertTrue(foundBook.isEmpty());
     }
 
@@ -330,7 +329,7 @@ public class BookServiceTest {
         Assertions.assertNotNull(persistedBook.getId());
         Assertions.assertTrue(bookService.removeBook(persistedBook.getId()));
         // TODO check other entities (comments, votes, etc.)
-        Assertions.assertTrue(bookService.findById(persistedBook.getId()).isEmpty());
+        Assertions.assertTrue(bookService.findByIdFetchCategoriesAndAuthor(persistedBook.getId()).isEmpty());
     }
 
     @Test
@@ -341,14 +340,14 @@ public class BookServiceTest {
         IntStream.range(0, numThreads).forEach(i -> {
             var thread = new Thread(() -> {
                 var persistedBook = bookService.registerBook(book);
-                Assertions.assertTrue(bookService.findById(persistedBook.getId()).isPresent());
+                Assertions.assertTrue(bookService.findByIdFetchCategoriesAndAuthor(persistedBook.getId()).isPresent());
                 try {
                     Thread.sleep(500);
                 } catch (InterruptedException e) {
                     throw new AssertionError(e);
                 }
                 var a = bookService.removeBook(persistedBook.getId());
-                Assertions.assertTrue(bookService.findById(persistedBook.getId()).isEmpty());
+                Assertions.assertTrue(bookService.findByIdFetchCategoriesAndAuthor(persistedBook.getId()).isEmpty());
                 System.out.println(a);
             });
             threads.add(thread);

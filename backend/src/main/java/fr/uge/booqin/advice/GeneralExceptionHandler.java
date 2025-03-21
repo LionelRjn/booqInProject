@@ -69,9 +69,20 @@ public class GeneralExceptionHandler {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public Object handleMethodArgumentTypeMismatch(MethodArgumentTypeMismatchException exc, HttpServletRequest request) {
-        // TODO
+        // TODO For example, when manually setting the id parameter in the browser's URL bar of an endpoint with a string
+        //  example : GET /books/toto
         throw exc;
     }
+
+//    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+//    public Object handleHttpRequestMethodNotSupported(HttpRequestMethodNotSupportedException exc, HttpServletRequest request) {
+//        // TODO When manually accessing an hidden endpoint normally used in a form (like telling the number of books we want to lend)
+//        //  Or when a request parameters doesn't match with the endpoint signature in the Controller
+//        //  The annotations validation doesn't work, for example when sending a string instead on an int in a DTO, this exception is thrown
+//        //  instead of having the BidingResult containing the error.
+//        //  example : POST /books/lend/5
+//        throw new AssertionError(exc);
+//    }
 
     // When a getting for example a String instead of an int for a REST request
     /// Handles `HttpMessageNotReadableException` by extracting the mismatched field and returning an error response.

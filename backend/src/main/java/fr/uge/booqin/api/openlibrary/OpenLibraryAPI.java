@@ -11,6 +11,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.*;
@@ -126,11 +127,19 @@ public class OpenLibraryAPI implements BookAPIAdapter {
                 .toUriString()
                 .replace(" ", "+");
         log.info(requestURL);
-        var infos = webClient.get()
-                .uri(requestURL)
-                .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<SearchQueryInfo>() {})
-                .block();
-        return retrieveSearchResult(infos);
+        try {
+            var infos = webClient.get()
+                    .uri(requestURL)
+                    .retrieve()
+                    .bodyToMono(new ParameterizedTypeReference<SearchQueryInfo>() {})
+                    .timeout(TIMEOUT)
+                    .onErrorComplete()
+                    .block();
+            return retrieveSearchResult(infos);
+        } catch (WebClientResponseException e) {
+            // WebClientResponseException$InternalServerError: 500 Internal Server Error from GET
+            log.warn("Error while retrieving search results", e);
+            return EMPTY_SEARCH_RESULT;
+        }
     }
 }

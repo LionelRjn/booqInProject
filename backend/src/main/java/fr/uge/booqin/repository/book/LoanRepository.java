@@ -1,5 +1,6 @@
 package fr.uge.booqin.repository.book;
 
+import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -36,4 +37,6 @@ public interface LoanRepository extends CrudRepository<Loan, Long> {
             left join fetch bo.author Where l.id = :id
             """)
     Optional<Loan> getBorrowingDetails(Long id);
+
+    List<Loan> findAllByBook(Book book);
 }
