@@ -18,6 +18,8 @@ export const API_ADMIN_REMOVE_BOOK = (id: string) => `${API_URL}/admin/remove-bo
 export const API_SUBSCRIBE_BOOK = `${API_URL}/subscribeBook`;
 export const API_SHIPPING_LABEL_DETAILS = (id: string) => `${API_URL}/shipping-label/${id}`
 export const API_BORROWING_DETAILS = (id: string) => `${API_URL}/borrowings/${id}`
+export const API_MY_SUBSCRIPTIONS = `${API_URL}/my-subscriptions`;
+export const API_USER_DETAILS= (id: string) => `${API_URL}/users/${id}`
 
 
 export const SPA_URL = "/spa";
@@ -29,3 +31,5 @@ export const SPA_VALIDATE = `${SPA_URL}/validate`
 export const SPA_COLLECTION_DETAILS = (id: string) => `${SPA_URL}/collections/${id}`
 export const SPA_SHIPPING_LABEL_DETAILS = (id: string) => `${SPA_URL}/shipping-label/${id}`
 export const SPA_BORROWING_DETAILS = (id: string) => `${SPA_URL}/borrowings/${id}`
+export const SPA_MY_SUBSCRIPTIONS = `${SPA_URL}/my-subscriptions`
+export const SPA_USER_DETAILS= (id: string) => `${SPA_URL}/users/${id}`

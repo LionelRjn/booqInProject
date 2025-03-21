@@ -29,32 +29,31 @@ const validateForm = () => {
   const usernamePattern = /^[a-zA-ZÀ-ÿ]+$/; // Permet uniquement des lettres (avec accents)
 
 
-  // 1. Validation du nom (prénom)
+
   if (!namePattern.test(user.firstname)) {
     errorMessage.value = "Le prénom ne peut contenir que des lettres.";
     return false;
   }
 
-  // 2. Validation du nom de famille
+
   if (!namePattern.test(user.lastname)) {
     errorMessage.value = "Le nom ne peut contenir que des lettres.";
     return false;
   }
 
-  // 3. Validation du nom d'utilisateur
+
   if (!usernamePattern.test(user.username)) {
     errorMessage.value = "Le nom d'utilisateur ne peut contenir que des lettres.";
     return false;
   }
 
-  // 4. Validation du numéro de rue (doit être un nombre positif)
   const streetNumber = Number(address.streetNumber);
   if (isNaN(streetNumber) || streetNumber < 0) {
     errorMessage.value = "Le numéro de rue ne peut pas être négatif ou invalide.";
     return false;
   }
 
-  // 5. Validation du code postal (doit être un nombre positif)
+
   const zipCode = Number(address.zipCode);
   if (isNaN(zipCode) || zipCode < 0) {
     errorMessage.value = "Le code postal ne peut pas être négatif ou invalide.";

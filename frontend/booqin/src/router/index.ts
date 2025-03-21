@@ -16,6 +16,8 @@ import PaymentStatus from "@/components/payment/PaymentStatus.vue";
 import CartPage from "@/components/cart/CartPage.vue";
 import ShippingLabelDetailsComponent from "@/components/User/ShippingLabelDetailsComponent.vue";
 import BorrowingDetailsComponent from "@/components/User/BorrowingDetailsComponent.vue";
+import SubscriptionComponent from "@/components/follow/SubscriptionComponent.vue";
+import UserDetailsComponent from "@/components/User/UserDetailsComponent.vue";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -29,6 +31,7 @@ const router = createRouter({
     { path: '/spa/alreadyLogged', name: 'alreadyLogged', component: AlreadyLoggedComponent },
     { path: '/spa/profile', name: 'profile', component: ProfileComponent },
     { path: '/spa/smart-collection', name: 'smart-collection', component: SmartCollectionComponent},
+    { path: '/spa/my-subscriptions', name: 'smart-collection', component: SubscriptionComponent},
     { path: '/spa/borrowing-requests', name: 'borrowing-requests', component: BorrowingRequestsComponent},
     { path: '/spa/borrowings', name: 'borrowings', component: BorrowingsComponent},
     { path: '/spa/payment-form', name: 'payment-form', component: PaymentForm},
@@ -36,6 +39,7 @@ const router = createRouter({
     { path: '/spa/cart', name: 'cart', component: CartPage},
     { path: '/spa/shipping-label/:id', component: ShippingLabelDetailsComponent },
     { path: '/spa/borrowings/:id', component: BorrowingDetailsComponent },
+    { path: '/spa/users/:id', component: UserDetailsComponent },
     { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound }
   ],
 })

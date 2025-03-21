@@ -2,10 +2,11 @@ package fr.uge.booqin.rest.user;
 
 import fr.uge.booqin.model.book.*;
 import fr.uge.booqin.hibernate.entity.user.User;
-import fr.uge.booqin.model.user.BorrowingResponseDTO;
-import fr.uge.booqin.model.user.UserDetailsDTO;
-import fr.uge.booqin.model.user.UserProfileDTO;
+import fr.uge.booqin.model.collection.CollectionDTO;
+import fr.uge.booqin.model.user.*;
+import fr.uge.booqin.rest.book.BookNotFoundException;
 import fr.uge.booqin.security.JwtService;
+import fr.uge.booqin.service.follow.UserFollowService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.user.UserValidationService;
 import lombok.AllArgsConstructor;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.security.Principal;
 import java.util.Optional;
 
 /// <summary>
@@ -28,6 +30,7 @@ import java.util.Optional;
 public class UserRestController {
     private final UserService userService;
     private final UserValidationService userValidationService;
+    private final UserFollowService userFollowService;
     private final JwtService jwtService;
 
     /// <summary>
@@ -84,4 +87,24 @@ public class UserRestController {
         }
         return BorrowingResponseDTO.from(userService.getUserBorrowing(id));
     }
+
+    @GetMapping("/users/{id}")
+    public ResponseEntity<UserResponseDTO> getUser(@PathVariable long id, Principal principal) {
+        boolean isFollowing = false;
+        String followText = "S'abonner";
+        var userDetails = userService.findById(id).orElseThrow(() -> new UsernameNotFoundException("username not found"));
+        userDetails.setCollections(userService.findByUsernameFetchCollections(userDetails.getUsername()).orElseThrow().getCollections());
+        if (principal != null) {
+            var userSession = userService.findByUsername(principal.getName())
+                    .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+            isFollowing = userFollowService.isFollowing(userSession, userDetails);
+            followText = isFollowing ? "Se désabonner" : "S'abonner";
+            var dto = new UserResponseDTO(UserDetailsWithCollectionsDTO.from(userDetails),isFollowing, followText);
+            return ResponseEntity.ok(dto);
+        }
+
+        var dto = new UserResponseDTO(UserDetailsWithCollectionsDTO.from(userDetails), isFollowing, followText);
+        return ResponseEntity.ok(dto);
+    }
+
 }

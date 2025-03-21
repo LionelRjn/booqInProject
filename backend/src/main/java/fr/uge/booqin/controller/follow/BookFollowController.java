@@ -24,7 +24,6 @@ public class BookFollowController {
     @PostMapping("/subscribeBook")
     public String subscribe(@RequestParam("bookId") Long bookId, Principal principal, HttpServletRequest request) {
         if (principal == null) {
-            System.out.println("enter in condition");
             return "redirect:/login";
         }
 
