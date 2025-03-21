@@ -33,6 +33,10 @@
         function closeNewCollectionModal() {
             document.getElementById('newCollectionModal').classList.add('hidden');
         }
+
+        function closeEditCollectionModal() {
+            document.getElementById('editCollectionModal').classList.add('hidden');
+        }
     </script>
 </head>
 <body>
@@ -49,9 +53,23 @@
 </div>
 
 
-<div th:if="${successMessage}" class="alert alert-success">
+<div th:if="${successMessage}"
+     id="success-alert"
+     class="fixed bottom-5 left-5 w-full max-w-sm p-4 text-sm text-green-800 bg-green-100 border border-green-300 rounded-lg shadow-md">
     <p th:text="${successMessage}"></p>
 </div>
+
+<script>
+    // Supprime le message après 3 secondes
+    setTimeout(() => {
+        const alert = document.getElementById('success-alert');
+        if (alert) {
+            alert.style.transition = "opacity 0.5s ease-out";
+            alert.style.opacity = "0";
+            setTimeout(() => alert.remove(), 500);
+        }
+    }, 3000);
+</script>
 
 <!-- Onglets (Tous, Publique, Privée) -->
 <div class="flex justify-center mb-6 border-b">
@@ -84,8 +102,7 @@
                   th:classappend="${collection.visible} ? 'text-green-500' : 'text-red-500'">
             </span>
 
-            <!-- Boutons Modifier et Supprimer -->
-            <div class="mt-4 flex justify-between">
+            <div class="mt-4 flex space-x-2">
                 <!-- Bouton Modifier -->
                 <a th:href="@{/edit-collection/{id}(id=${collection.id})}"
                    class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-500">
@@ -95,8 +112,8 @@
                 <!-- Bouton Supprimer (ouvre la modale) -->
                 <button type="button"
                         th:attr="onclick=|openDeleteModal(${collection.id}, '${collection.title}')|"
-                        class="px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-500">
-                    ✖
+                        class="bg-red-600 text-white rounded-full p-1 text-xs hover:bg-red-500">
+                    X
                 </button>
             </div>
         </div>
@@ -124,7 +141,7 @@
             <a th:href="@{/collection/{id}(id=${collection.id})}" class="text-xl font-semibold mb-2 text-blue-600 hover:underline" th:text="${collection.title}"></a>
             <p class="text-gray-600" th:text="${collection.description}">Description de la collection</p>
             <!-- Boutons Modifier et Supprimer -->
-            <div class="mt-4 flex justify-between">
+            <div class="mt-4 flex space-x-2">
                 <!-- Bouton Modifier -->
                 <a th:href="@{/edit-collection/{id}(id=${collection.id})}"
                    class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-500">
@@ -134,8 +151,8 @@
                 <!-- Bouton Supprimer (ouvre la modale) -->
                 <button type="button"
                         th:attr="onclick=|openDeleteModal(${collection.id}, '${collection.title}')|"
-                        class="px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-500">
-                    ✖
+                        class="bg-red-600 text-white rounded-full p-1 text-xs hover:bg-red-500">
+                    X
                 </button>
             </div>
         </div>
@@ -150,7 +167,7 @@
             <a th:href="@{/collection/{id}(id=${collection.id})}" class="text-xl font-semibold mb-2 text-blue-600 hover:underline" th:text="${collection.title}"></a>
             <p class="text-gray-600" th:text="${collection.description}">Description de la collection</p>
             <!-- Boutons Modifier et Supprimer -->
-            <div class="mt-4 flex justify-between">
+            <div class="mt-4 flex space-x-2">
                 <!-- Bouton Modifier -->
                 <a th:href="@{/edit-collection/{id}(id=${collection.id})}"
                    class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-500">
@@ -160,8 +177,8 @@
                 <!-- Bouton Supprimer (ouvre la modale) -->
                 <button type="button"
                         th:attr="onclick=|openDeleteModal(${collection.id}, '${collection.title}')|"
-                        class="px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-500">
-                    ✖
+                        class="bg-red-600 text-white rounded-full p-1 text-xs hover:bg-red-500">
+                    X
                 </button>
             </div>
         </div>
@@ -178,21 +195,20 @@
 
 
 <!-- Fenêtre modale de confirmation de suppression d'une collection -->
-<div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center">
-    <div class="bg-white rounded-lg shadow-lg w-96 p-6">
-        <h3 class="text-lg font-semibold mb-4">Confirmer la suppression</h3>
-        <p id="modalMessage" class="text-gray-700 mb-6"></p>
+<div id="deleteModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div class="bg-white p-5 rounded-lg shadow-lg text-center">
+        <p id="modalMessage" class="text-lg"></p>
 
-        <form id="deleteForm" method="post">
+        <form id="deleteForm" method="post" class="mt-4 flex justify-center gap-4">
             <input type="hidden" id="collectionId" name="id">
             <button type="submit"
-                    class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-500 mr-2">
-                Supprimer
+                    class="bg-red-500 text-white px-4 py-2 rounded">
+                Oui
             </button>
             <button type="button"
                     onclick="closeDeleteModal()"
-                    class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">
-                Annuler
+                    class="bg-gray-300 px-4 py-2 rounded">
+                Non
             </button>
         </form>
     </div>
@@ -241,6 +257,56 @@
             <div class="flex justify-end gap-2 pt-4">
                 <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Créer</button>
                 <button type="button" onclick="closeNewCollectionModal()" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition">Annuler</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- Modal d'édition de collection -->
+<div id="editCollectionModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center" th:if="${editCollection}">
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        var hasErrors = /*[[${hasErrors}]]*/ false;
+        if (hasErrors) {
+            document.getElementById("editCollectionModal").classList.remove("hidden");
+        }
+        /*]]>*/
+    </script>
+
+    <div class="bg-white p-6 rounded-lg shadow-lg w-96 space-y-4">
+        <h2 class="text-xl font-bold text-gray-800">Modifier collection</h2>
+        <form th:action="@{/edit-collection}" method="post" th:object="${editCollection}" class="space-y-4">
+
+            <input type="hidden" name="id" th:value="${editCollection.id}" />
+
+            <div class="space-y-1">
+                <label for="editTitle" class="block text-sm font-medium text-gray-700">Titre :</label>
+                <input type="text" id="editTitle" th:field="*{title}" placeholder="Entrez le titre"
+                       class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <span th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="text-sm text-red-500"></span>
+            </div>
+
+            <div class="space-y-1">
+                <label for="editDescription" class="block text-sm font-medium text-gray-700">Description :</label>
+                <textarea id="editDescription" th:field="*{description}" placeholder="Entrez la description"
+                          class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+                <span th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="text-sm text-red-500"></span>
+            </div>
+
+            <div class="space-y-1">
+                <label for="editVisibility" class="block text-sm font-medium text-gray-700">Visibilité :</label>
+                <select id="editVisibility" th:field="*{visible}"
+                        class="w-full px-3 py-2 border rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    <option value="true">Publique</option>
+                    <option value="false">Privée</option>
+                </select>
+                <span th:if="${#fields.hasErrors('visible')}" th:errors="*{visible}" class="text-sm text-red-500"></span>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-4">
+                <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Sauvegarder</button>
+                <button type="button" onclick="closeEditCollectionModal()" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition">Annuler</button>
             </div>
         </form>
     </div>

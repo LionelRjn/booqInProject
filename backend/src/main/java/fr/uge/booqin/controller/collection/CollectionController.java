@@ -86,23 +86,26 @@ public class CollectionController {
     }
 
     @GetMapping("/edit-collection/{id}")
-    public String editCollection(@PathVariable("id") Long id, Model model, Principal principal) {
+    public String editCollection(@PathVariable("id") Long id, Model model, Principal principal, RedirectAttributes redirectAttributes) {
         if (principal == null) {
             return "redirect:/login";
         }
         var collection = collectionService.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
         CollectionController.checkOwnership(collection, principal.getName());
-        model.addAttribute("collection", collection);
-        return "collection/edit-collection";
+        redirectAttributes.addFlashAttribute("editCollection", collection);
+        return "redirect:/my-collections";
     }
 
     @PostMapping("/edit-collection")
-    public String editCollectionProcess(@Valid @ModelAttribute("collection") BookCollection collection, BindingResult bindingResult, Model model) {
+    public String editCollectionProcess(@Valid @ModelAttribute("editCollection") BookCollection editCollection, BindingResult bindingResult, Model model, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            return "collection/edit-collection";
+            redirectAttributes.addFlashAttribute("hasErrors", true);
+            redirectAttributes.addFlashAttribute("editCollection", editCollection);
+            redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.editCollection", bindingResult);
+            return "redirect:/my-collections";
         }
         try{
-            collectionService.updateAfterEdit(collection);
+            collectionService.updateAfterEdit(editCollection);
         } catch (IllegalArgumentException e){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
