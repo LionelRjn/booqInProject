@@ -87,11 +87,11 @@ public class CollectionControllerTest {
     }
 
     @Test
-    public void shouldCreateEmptyCollectionForm() throws Exception {
+    public void shouldRedirectToMyCollectionsWhenCreatingEmptyCollection() throws Exception {
         mockMvc.perform(get("/create-empty-collection").with(user("testUser").password("password")))
-                .andExpect(status().isOk())
-                .andExpect(view().name("collection/create-empty-collection"))
-                .andExpect(model().attributeExists("collection"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/my-collections"))
+                .andExpect(flash().attributeExists("newCollection"));
     }
 
     @Test
@@ -124,16 +124,15 @@ public class CollectionControllerTest {
     }
 
     @Test
-    public void shouldAllowEditingWhenUserIsOwner() throws Exception {
+    public void shouldRedirectToMyCollectionsWhenEditingCollectionAndUserIsOwner() throws Exception {
         var username = "testUser";
         var collection = createMockCollection(username);
 
         Mockito.when(collectionService.findById(collection.getId())).thenReturn(Optional.of(collection));
 
         mockMvc.perform(get("/edit-collection/{id}", collection.getId()).with(user(username).password("password")))
-                .andExpect(status().isOk())
-                .andExpect(view().name("collection/edit-collection"))
-                .andExpect(model().attributeExists("collection"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/my-collections"));
     }
 
     @Test
@@ -170,24 +169,24 @@ public class CollectionControllerTest {
     }
 
     @Test
-    public void shouldRejectCreateEmptyCollectionFormWhenMissingTitle() throws Exception {
+    public void shouldRedirectToMyCollectionsWhenCreatingEmptyCollectionWithInvalidForm() throws Exception {
         mockMvc.perform(post("/create-empty-collection")
                         .with(user("testUser").password("password"))
                         .param("description", "A collection without a title"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("collection/create-empty-collection"))
-                .andExpect(model().attributeHasFieldErrors("collection", "title"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/my-collections"))
+                .andExpect(flash().attributeExists("hasErrors"));
     }
 
     @Test
-    public void shouldRejectEditCollectionFormWhenMissingTitle() throws Exception {
+    public void shouldRedirectToMyCollectionsWhenEditingCollectionWithInvalidForm() throws Exception {
         mockMvc.perform(post("/edit-collection")
                         .with(user("testUser").password("password"))
                         .param("id", "1")
                         .param("description", "Updated description but missing title"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("collection/edit-collection"))
-                .andExpect(model().attributeHasFieldErrors("collection", "title"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/my-collections"))
+                .andExpect(flash().attributeExists("hasErrors"));
     }
 
     @Test
