@@ -172,7 +172,8 @@ public class CollectionController {
         var isAdmin = RoleUtils.isAdmin(principal);
         var isOwner = CollectionService.isOwnerOfCollection(principal, collection);
         var isAdminOrOwner = isAdmin || isOwner;
-        if (!isAdminOrOwner && !collection.isVisible()) {
+        var isPrivate = !collection.isVisible();
+        if (!isAdminOrOwner && isPrivate) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "collection.private.forbidden");
         }
         model.addAttribute("collection", collection);
@@ -189,7 +190,8 @@ public class CollectionController {
             boolean isFollowing = collectionFollowService.isFollowing(user, collection);
             model.addAttribute("isFollowing", isFollowing);
             var buttonValue = isFollowing ? "Se désabonner" : "S'abonner";
-            buttonValue = isOwner ? "No Button" : buttonValue;
+            var noButton = isOwner || isPrivate;
+            buttonValue = noButton ? "No Button" : buttonValue;
             model.addAttribute("followText", buttonValue);
 
             // get the logged-in user's votes (collection + comments) (if authenticated)
