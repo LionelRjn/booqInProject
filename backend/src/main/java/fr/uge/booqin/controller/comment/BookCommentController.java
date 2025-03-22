@@ -3,7 +3,7 @@ package fr.uge.booqin.controller.comment;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.service.comment.BookCommentService;
 import fr.uge.booqin.service.vote.BookCommentVoteService;
-import fr.uge.booqin.utils.AdminUtils;
+import fr.uge.booqin.utils.RoleUtils;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -41,7 +41,7 @@ public class BookCommentController {
         var replies = bookCommentService.getReplies(commentId);
         model.addAttribute("replies", replies);
         model.addAttribute("basePath", "books");
-        model.addAttribute("isAdmin", AdminUtils.isAdmin(principal));
+        model.addAttribute("isAdmin", RoleUtils.isAdmin(principal));
 
         if (principal != null) {
             model.addAttribute("userVoteMap", bookCommentVoteService.getUserVotesForComments(principal.getName(), replies));

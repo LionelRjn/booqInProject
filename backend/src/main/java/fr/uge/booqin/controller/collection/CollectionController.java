@@ -9,7 +9,7 @@ import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.vote.BookCollectionCommentVoteService;
 import fr.uge.booqin.service.vote.BookCollectionVoteService;
 import fr.uge.booqin.service.vote.BookVoteService;
-import fr.uge.booqin.utils.AdminUtils;
+import fr.uge.booqin.utils.RoleUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -115,9 +115,18 @@ public class CollectionController {
     @PostMapping("/delete-collection/{id}")
     public String deleteCollection(@PathVariable("id") Long id, Principal principal, RedirectAttributes redirectAttributes) {
         var collection = collectionService.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
-        CollectionController.checkOwnership(collection, principal.getName());
+//        CollectionController.checkOwnership(collection, principal.getName());
+        var isCollectionDeletable = CollectionService.isCollectionDeletable(principal, collection);
+        if (!isCollectionDeletable){
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "tu ne peux pas supprimer cette collection");
+        }
         collectionService.delete(id);
         redirectAttributes.addFlashAttribute("successMessage", "Collection '" + collection.getTitle() + "' delete successfully!");
+        var isAdmin = RoleUtils.isAdmin(principal);
+        var isOwner = CollectionService.isOwnerOfCollection(principal, collection);
+        if (isAdmin && !isOwner){
+            return "redirect:/home";
+        }
         return "redirect:/my-collections";
     }
 
@@ -160,13 +169,15 @@ public class CollectionController {
     @GetMapping("/collection/{id}")
     public String getCollection(@PathVariable long id, Principal principal, Model model) {
         var collection = collectionService.findByIdFetchBooksAndUser(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
-        var isAdminOrOwner = CollectionService.isAdminOrOwnerOfCollection(principal, collection);
+        var isAdmin = RoleUtils.isAdmin(principal);
+        var isAdminOrOwner = isAdmin || CollectionService.isOwnerOfCollection(principal, collection);
         if (!isAdminOrOwner && !collection.isVisible()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "collection.private.forbidden");
         }
         model.addAttribute("collection", collection);
         model.addAttribute("editable", isAdminOrOwner);
-        model.addAttribute("isAdmin", AdminUtils.isAdmin(principal));
+        model.addAttribute("isAdmin", isAdmin);
+        model.addAttribute("isCollectionDeletable", CollectionService.isCollectionDeletable(principal, collection));
 
         var comments = bookCollectionCommentService.getCommentsForCollection(id);
         model.addAttribute("comments", comments);

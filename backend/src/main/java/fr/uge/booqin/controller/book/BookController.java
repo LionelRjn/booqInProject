@@ -9,11 +9,11 @@ import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.book.LoanableBookService;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.user.UserService;
+import fr.uge.booqin.utils.RoleUtils;
 import jakarta.validation.Valid;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import fr.uge.booqin.service.vote.BookCommentVoteService;
-import fr.uge.booqin.utils.AdminUtils;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import fr.uge.booqin.service.follow.BookFollowService;
@@ -67,7 +67,7 @@ public class BookController {
             model.addAttribute("book", bookDetails);
             model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(bookDetails.author().name()).orElseThrow());
             model.addAttribute("removable", BookService.userCanDeleteBook(principal));
-            model.addAttribute("isAdmin", AdminUtils.isAdmin(principal));
+            model.addAttribute("isAdmin", RoleUtils.isAdmin(principal));
             var comments = bookCommentService.getCommentsForBook(id);
             model.addAttribute("comments", comments);
             var user = userService.findByUsername(principal.getName())

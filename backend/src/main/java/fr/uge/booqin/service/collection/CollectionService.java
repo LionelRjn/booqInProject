@@ -6,6 +6,7 @@ import fr.uge.booqin.observer.CollectionNotificationObserver;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.user.UserService;
+import fr.uge.booqin.utils.RoleUtils;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
@@ -78,12 +79,14 @@ public class CollectionService {
     @Transactional
     public void delete(Long id){
         Objects.requireNonNull(id);
+
         var collection = findById(id).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + id));
-        Long userId = collection.getUser().getId();
+        var user = collection.getUser();
+        if (user != null){ // c'est pas une collection globale ou la collection "Liked"
+            Long userId = user.getId();
+            collectionObserver.onCollectionDeleted(id, userId);
+        }
         collectionRepository.deleteById(id);
-
-
-        collectionObserver.onCollectionDeleted(id, userId);
     }
 
     @Transactional
@@ -110,7 +113,7 @@ public class CollectionService {
         addBookToCollection(c.getId(), bookId);
     }
 
-    public static boolean isAdminOrOwnerOfCollection(Principal principal, BookCollection collection) {
+    public static boolean isOwnerOfCollection(Principal principal, BookCollection collection) {
         if (principal == null) {
             return false;
         }
@@ -118,15 +121,13 @@ public class CollectionService {
         var owner = collection.getUser();
         var likedCollectionOwner = collection.getOwner();
 
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        if (authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .anyMatch(role -> role.equals("ROLE_ADMIN"))){
-            return true;
-        }
-
         return (owner != null && currentUser.equals(owner.getUsername())) ||
                 (likedCollectionOwner != null && currentUser.equals(likedCollectionOwner.getUsername()));
+    }
+
+    public static boolean isCollectionDeletable(Principal principal, BookCollection collection) {
+        // tu es un admin ou un owner et c'est pas la collection privée "Liked"
+        return (RoleUtils.isAdmin(principal) || isOwnerOfCollection(principal, collection))
+                && !collection.isLikedCollection();
     }
 }

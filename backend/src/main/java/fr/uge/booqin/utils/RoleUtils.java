@@ -5,7 +5,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.security.Principal;
 
-public class AdminUtils {
+public class RoleUtils {
 
     /// Checks if the currently authenticated user has the "ROLE_ADMIN" authority.
     ///
