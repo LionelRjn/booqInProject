@@ -1,4 +1,4 @@
 package fr.uge.booqin.model.user;
 
 
-public record UserResponseDTO(UserDetailsWithCollectionsDTO book, boolean isFollowing, String followText) { }
+public record UserResponseDTO(UserDetailsWithCollectionsDTO user, boolean isFollowing, String followText) { }

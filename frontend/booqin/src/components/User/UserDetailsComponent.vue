@@ -1,17 +1,13 @@
 <script setup lang="ts">
 import {ref, watch} from 'vue';
 import {useRoute} from 'vue-router';
-import {API_SUBSCRIBE_BOOK, API_USER_DETAILS} from '@/url.ts';
+import {API_SUBSCRIBE_USER, API_USER_DETAILS} from '@/url.ts';
 import type { UserDetailsReponse } from "@/models/user/UserDetailsResponse.ts";
 
 const route = useRoute();
 const userResponse = ref<UserDetailsReponse | null>(null);
 const followText = ref<string>('');
 
-
-
-
-// Fonction pour récupérer les détails de l'utilisateur
 const fetchUserDetails = (newId: string) => {
   fetch(API_USER_DETAILS(newId), {
     method: "GET",
@@ -19,8 +15,9 @@ const fetchUserDetails = (newId: string) => {
   })
       .then((resp) => resp.json())
       .then((data) => {
-        userResponse.value = data.user;
-        followText.value = data.followText
+        console.log("API Response:", data);
+        userResponse.value = data;
+        followText.value = data.followText;
       })
       .catch((error) => {
         console.error("Erreur lors de la récupération des détails de l'utilisateur", error);
@@ -30,8 +27,8 @@ const fetchUserDetails = (newId: string) => {
 const toggleSubscription = async () => {
   if (!userResponse.value) return;
 
-  const bookId = userResponse.value.user.id;
-  const url = `${API_SUBSCRIBE_BOOK}?bookId=${bookId}`;
+  const userId = userResponse.value.user.id;
+  const url = `${API_SUBSCRIBE_USER}?followedId=${userId}`;  // Changed parameter name to match backend
 
   const response = await fetch(url, {
     method: "POST",
@@ -43,7 +40,6 @@ const toggleSubscription = async () => {
     userResponse.value.followText = userResponse.value.isFollowing ? "Se désabonner" : "S'abonner";
   }
 };
-
 
 
 fetchUserDetails(route.params.id.toString());
@@ -68,12 +64,15 @@ watch(
       </div>
 
       <!-- Bouton de suivi de l'utilisateur (si applicable) -->
-      <div class="flex justify-center mt-4">
-          <input type="hidden" :value="userResponse?.user.id" />
-          <button type="submit" class="py-2 px-6 rounded-full hover:bg-blue-600 transition duration-200 bg-blue-500 text-white">
-            {{ followText }}
-          </button>
+      <div v-if="followText !== 'No Button'">
+        <button
+            class="w-full mt-4 py-2 rounded-full bg-blue-500 text-white hover:bg-blue-600 transition duration-200"
+            @click="toggleSubscription"
+        >
+          {{ userResponse?.followText }}
+        </button>
       </div>
+
 
       <!-- Affichage du nombre de collections publiques -->
       <div v-if="userResponse?.user.bookCollections.length" class="space-y-4 mt-6">

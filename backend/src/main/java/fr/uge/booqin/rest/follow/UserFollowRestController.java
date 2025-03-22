@@ -34,12 +34,10 @@ public class UserFollowRestController {
         var followed = userService.findById(followedId)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found during follow"));
 
-        if (userFollowService.isFollowing(user, followed)) {
-            userFollowService.unsubscribe(user, followed);
+        if (userFollowService.subscribeOrUnsubscribeToUser(user, followedId)) {
             return ResponseEntity.ok(Map.of("message", "Unsubscribed successfully"));
-        } else {
-            userFollowService.subscribe(user, followed);
-            return ResponseEntity.ok(Map.of("message", "Subscribed successfully"));
         }
+        return ResponseEntity.ok(Map.of("message", "Subscribed successfully"));
+
     }
 }

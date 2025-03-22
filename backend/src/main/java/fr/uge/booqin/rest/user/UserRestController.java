@@ -99,6 +99,7 @@ public class UserRestController {
                     .orElseThrow(() -> new UsernameNotFoundException("User not found"));
             isFollowing = userFollowService.isFollowing(userSession, userDetails);
             followText = isFollowing ? "Se désabonner" : "S'abonner";
+            followText = userSession.getUsername().equals(userDetails.getUsername()) ? "No Button" : followText;
             var dto = new UserResponseDTO(UserDetailsWithCollectionsDTO.from(userDetails),isFollowing, followText);
             return ResponseEntity.ok(dto);
         }

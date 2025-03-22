@@ -20,7 +20,7 @@ export const API_SHIPPING_LABEL_DETAILS = (id: string) => `${API_URL}/shipping-l
 export const API_BORROWING_DETAILS = (id: string) => `${API_URL}/borrowings/${id}`
 export const API_MY_SUBSCRIPTIONS = `${API_URL}/my-subscriptions`;
 export const API_USER_DETAILS= (id: string) => `${API_URL}/users/${id}`
-
+export const API_SUBSCRIBE_USER= `${API_URL}/subscribeUser`
 
 export const SPA_URL = "/spa";
 

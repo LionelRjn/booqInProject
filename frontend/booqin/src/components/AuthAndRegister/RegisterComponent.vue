@@ -128,7 +128,7 @@ const register = async () => {
         <button type="submit" class="w-full bg-blue-500 text-white p-2 rounded mt-4 hover:bg-blue-600 text-sm">S'inscrire</button>
       </form>
       <div class="mt-3 text-xs text-gray-600 text-center">
-        <p>Déjà un compte ? <a href="/login" class="text-blue-500 hover:underline">Connexion</a></p>
+        <p>Déjà un compte ? <a href="/spa/login" class="text-blue-500 hover:underline">Connexion</a></p>
       </div>
     </div>
   </div>

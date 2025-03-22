@@ -6,8 +6,7 @@ import fr.uge.booqin.hibernate.entity.user.User;
 
 import java.util.List;
 
-public record FollowUserDetailsDTO(Long id, String username, String firstname, String lastname, String email, @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) String password,
-                                   List<UserFollow> followingUsers) {
+public record FollowUserDetailsDTO(Long id, String username, String firstname, String lastname, String email, @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) String password) {
 
     public static FollowUserDetailsDTO from(User user) {
         return new FollowUserDetailsDTO(
@@ -16,8 +15,7 @@ public record FollowUserDetailsDTO(Long id, String username, String firstname, S
                 user.getFirstname(),
                 user.getLastname(),
                 user.getEmail(),
-                user.getPassword(),
-                user.getFollowingUsers()
+                user.getPassword()
         );
     }
 
