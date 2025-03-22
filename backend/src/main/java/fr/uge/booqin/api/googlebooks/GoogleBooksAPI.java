@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -23,7 +22,6 @@ import java.util.Objects;
 public class GoogleBooksAPI implements BookAPIAdapter {
     private static final String GOOGLE_BOOKS_API_BASE_URL = "https://www.googleapis.com/books/v1/volumes";
     private static final int MAX_RESULTS = 10;
-    private static final Duration TIMEOUT = Duration.ofSeconds(30L);
 
     private final WebClient webClient;
 

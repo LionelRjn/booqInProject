@@ -3,20 +3,12 @@ package fr.uge.booqin.service.cart;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.cart.Reservation;
 import fr.uge.booqin.hibernate.entity.user.User;
-import fr.uge.booqin.repository.book.BookRepository;
-import fr.uge.booqin.repository.book.LoanRepository;
-import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.cart.ReservationRepository;
-import fr.uge.booqin.rest.book.BookNotFoundException;
-import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.book.LoanableBookService;
 import lombok.AllArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 /// <summary>
 /// The `ReservationService` class is a service layer component responsible for managing
@@ -26,8 +18,6 @@ import java.util.List;
 @AllArgsConstructor()
 public class ReservationService {
     private final ReservationRepository reservationRepository;
-    private final LoanableBookRepository loanableBookRepository;
-    private final LoanRepository loanRepository;
     private final LoanableBookService loanableBookService;
 
     /// <summary>

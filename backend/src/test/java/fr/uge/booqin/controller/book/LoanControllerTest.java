@@ -1,0 +1,119 @@
+package fr.uge.booqin.controller.book;
+
+import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.service.book.LoanableBookService;
+import fr.uge.booqin.service.user.UserService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.Optional;
+import java.util.Set;
+
+import static fr.uge.booqin.utils.MockUserUtils.withUsername;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+public class LoanControllerTest {
+
+    @MockitoBean
+    private UserService userService;
+
+    @MockitoBean
+    private LoanableBookService loanableBookService;
+
+    @MockitoBean
+    private HttpServletRequest request;
+
+    @Autowired
+    private LoanController loanController;
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    private final User user = withUsername("toto");
+
+    @Test
+    public void testGetToLendCollectionSuccess() throws Exception {
+        when(userService.findByUsername(user.getUsername())).thenReturn(Optional.of(user));
+        when(loanableBookService.fetchToLendCollection(user)).thenReturn(Set.of());
+
+        mockMvc.perform(get("/my-collections/to-lend")
+                        .with(user(user.getUsername()).password(user.getPassword())))
+                .andExpect(status().isOk())
+                .andExpect(view().name("collection/collection-book-status"))
+                .andExpect(model().attributeExists("loanableBooks"))
+                .andExpect(model().attribute("isOwner", true));
+    }
+
+    @Test
+    public void testGetToLendCollectionUserNotFound() throws Exception {
+        when(userService.findByUsername("xXD4rkS4suk3Du77Xx")).thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/my-collections/to-lend")
+                        .with(user("xXD4rkS4suk3Du77Xx").password("motdepasse")))
+                .andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    public void testGetBorrowedCollectionSuccess() throws Exception {
+        when(userService.findByUsername(user.getUsername())).thenReturn(Optional.of(user));
+        when(loanableBookService.fetchBorrowedCollection(user)).thenReturn(Set.of());
+
+        mockMvc.perform(get("/my-collections/borrowed")
+                        .with(user(user.getUsername()).password(user.getPassword())))
+                .andExpect(status().isOk())
+                .andExpect(view().name("collection/collection-book-status"))
+                .andExpect(model().attributeExists("loanableBooks"))
+                .andExpect(model().attribute("isOwner", false));
+    }
+
+    @Test
+    public void testDeleteLoanableBookSuccess() throws Exception {
+        when(loanableBookService.removeLoanableBook(user.getUsername(), 1L)).thenReturn(true);
+
+        mockMvc.perform(post("/loans/delete/1")
+                        .with(user(user.getUsername()).password(user.getPassword())))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/my-collections/to-lend"));
+    }
+
+    @Test
+    public void testDeleteLoanableBookForbidden() throws Exception {
+        when(loanableBookService.removeLoanableBook(user.getUsername(), 1L)).thenReturn(false);
+
+        mockMvc.perform(post("/loans/delete/1")
+                        .with(user(user.getUsername()).password(user.getPassword())))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    public void testUpdateLoanableBookStatusSuccess() throws Exception {
+        when(loanableBookService.updateLoanableBookStatus(user.getUsername(), 1L)).thenReturn(true);
+        when(request.getHeader("Referer")).thenReturn("/my-collections/to-lend");
+
+        mockMvc.perform(post("/loans/update-status/1")
+                        .with(user(user.getUsername()).password(user.getPassword()))
+                        .header("Referer", "/my-collections/to-lend"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/my-collections/to-lend"));
+    }
+
+    @Test
+    public void testUpdateLoanableBookStatusForbidden() throws Exception {
+        when(loanableBookService.updateLoanableBookStatus(user.getUsername(), 1L)).thenReturn(false);
+
+        mockMvc.perform(post("/loans/update-status/1")
+                .with(user(user.getUsername()).password(user.getPassword())))
+                .andExpect(status().isForbidden());
+    }
+}

@@ -10,6 +10,7 @@ import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.vote.BookCollectionCommentVoteService;
 import fr.uge.booqin.service.vote.BookCollectionVoteService;
 import fr.uge.booqin.service.vote.BookVoteService;
+import fr.uge.booqin.utils.RoleUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -54,27 +55,30 @@ public class CollectionController {
     }
 
     @GetMapping("/create-empty-collection")
-    public String createEmptyCollection(Model model) {
-        model.addAttribute("collection", new BookCollection());
-        return "collection/create-empty-collection";
+    public String createEmptyCollection(Model model, Principal principal, RedirectAttributes redirectAttributes) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
+        redirectAttributes.addFlashAttribute("newCollection", new BookCollection());
+        return "redirect:/my-collections";
     }
 
     @PostMapping("/create-empty-collection")
-    public String createEmptyCollectionProcess(@Valid @ModelAttribute("collection") BookCollection collection, BindingResult bindingResult, Model model, Principal principal, RedirectAttributes redirectAttributes) {
+    public String createEmptyCollectionProcess(@Valid @ModelAttribute("newCollection") BookCollection newCollection, BindingResult bindingResult, Model model, Principal principal, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            return "collection/create-empty-collection";
-        }
-        if (principal == null) {
-            return "redirect:/login";
+            redirectAttributes.addFlashAttribute("hasErrors", true);
+            redirectAttributes.addFlashAttribute("newCollection", newCollection);
+            redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.newCollection", bindingResult);
+            return "redirect:/my-collections";
         }
 
         var username = principal.getName();
         try{
-            userService.addCollectionToUser(username, collection);
+            userService.addCollectionToUser(username, newCollection);
         } catch (IllegalArgumentException e){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
-        redirectAttributes.addFlashAttribute("successMessage", "Collection '" + collection.getTitle() + "' created successfully!");
+        redirectAttributes.addFlashAttribute("successMessage", "Collection '" + newCollection.getTitle() + "' created successfully!");
         return "redirect:/my-collections";
     }
 
@@ -85,23 +89,26 @@ public class CollectionController {
     }
 
     @GetMapping("/edit-collection/{id}")
-    public String editCollection(@PathVariable("id") Long id, Model model, Principal principal) {
+    public String editCollection(@PathVariable("id") Long id, Model model, Principal principal, RedirectAttributes redirectAttributes) {
         if (principal == null) {
             return "redirect:/login";
         }
         var collection = collectionService.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
         CollectionController.checkOwnership(collection, principal.getName());
-        model.addAttribute("collection", collection);
-        return "collection/edit-collection";
+        redirectAttributes.addFlashAttribute("editCollection", collection);
+        return "redirect:/my-collections";
     }
 
     @PostMapping("/edit-collection")
-    public String editCollectionProcess(@Valid @ModelAttribute("collection") BookCollection collection, BindingResult bindingResult, Model model) {
+    public String editCollectionProcess(@Valid @ModelAttribute("editCollection") BookCollection editCollection, BindingResult bindingResult, Model model, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            return "collection/edit-collection";
+            redirectAttributes.addFlashAttribute("hasErrors", true);
+            redirectAttributes.addFlashAttribute("editCollection", editCollection);
+            redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.editCollection", bindingResult);
+            return "redirect:/my-collections";
         }
         try{
-            collectionService.updateAfterEdit(collection);
+            collectionService.updateAfterEdit(editCollection);
         } catch (IllegalArgumentException e){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
@@ -111,9 +118,18 @@ public class CollectionController {
     @PostMapping("/delete-collection/{id}")
     public String deleteCollection(@PathVariable("id") Long id, Principal principal, RedirectAttributes redirectAttributes) {
         var collection = collectionService.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
-        CollectionController.checkOwnership(collection, principal.getName());
+//        CollectionController.checkOwnership(collection, principal.getName());
+        var isCollectionDeletable = CollectionService.isCollectionDeletable(principal, collection);
+        if (!isCollectionDeletable){
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "tu ne peux pas supprimer cette collection");
+        }
         collectionService.delete(id);
         redirectAttributes.addFlashAttribute("successMessage", "Collection '" + collection.getTitle() + "' delete successfully!");
+        var isAdmin = RoleUtils.isAdmin(principal);
+        var isOwner = CollectionService.isOwnerOfCollection(principal, collection);
+        if (isAdmin && !isOwner){
+            return "redirect:/home";
+        }
         return "redirect:/my-collections";
     }
 
@@ -156,12 +172,17 @@ public class CollectionController {
     @GetMapping("/collection/{id}")
     public String getCollection(@PathVariable long id, Principal principal, Model model) {
         var collection = collectionService.findByIdFetchBooksAndUser(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
-        var isAdminOrOwner = CollectionService.isAdminOrOwnerOfCollection(principal, collection);
-        if (!isAdminOrOwner && !collection.isVisible()) {
+        var isAdmin = RoleUtils.isAdmin(principal);
+        var isOwner = CollectionService.isOwnerOfCollection(principal, collection);
+        var isAdminOrOwner = isAdmin || isOwner;
+        var isPrivate = !collection.isVisible();
+        if (!isAdminOrOwner && isPrivate) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "collection.private.forbidden");
         }
         model.addAttribute("collection", collection);
         model.addAttribute("editable", isAdminOrOwner);
+        model.addAttribute("isAdmin", isAdmin);
+        model.addAttribute("isCollectionDeletable", CollectionService.isCollectionDeletable(principal, collection));
 
         var comments = bookCollectionCommentService.getCommentsForCollection(id);
         model.addAttribute("comments", comments);
@@ -172,7 +193,8 @@ public class CollectionController {
             boolean isFollowing = collectionFollowService.isFollowing(user, collection);
             model.addAttribute("isFollowing", isFollowing);
             var buttonValue = isFollowing ? "Se désabonner" : "S'abonner";
-            buttonValue = isAdminOrOwner ? "No Button" : buttonValue;
+            var noButton = isOwner || isPrivate;
+            buttonValue = noButton ? "No Button" : buttonValue;
             model.addAttribute("followText", buttonValue);
 
             // get the logged-in user's votes (collection + comments) (if authenticated)

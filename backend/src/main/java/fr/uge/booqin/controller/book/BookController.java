@@ -2,11 +2,17 @@ package fr.uge.booqin.controller.book;
 
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.model.book.BookDetailsDTO;
-import fr.uge.booqin.model.search.Search;
-import fr.uge.booqin.model.search.SearchCriteria;
+import fr.uge.booqin.model.book.LoanRequestDTO;
 import fr.uge.booqin.rest.book.BookNotFoundException;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.service.book.LoanableBookService;
+import fr.uge.booqin.service.follow.BookFollowService;
+import fr.uge.booqin.service.user.UserService;
+import fr.uge.booqin.utils.RoleUtils;
+import jakarta.validation.Valid;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import fr.uge.booqin.service.vote.BookCommentVoteService;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -20,9 +26,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
@@ -34,6 +39,7 @@ import java.security.Principal;
 /// - `GET /books/{id}` : Retrieves book details by book identifier.
 /// - `GET /recently-added` : Retrieves books that were inserted into the database in the last 30 days.
 /// - `POST /admin/remove-book/{id}`: Removes a book with the specified ID.
+/// - `POST /books/lend/{id}`: Registers a book as loanable for the authenticated user.
 @Controller
 @AllArgsConstructor
 public class BookController {
@@ -42,6 +48,7 @@ public class BookController {
     private final MessageSource messageSource;
     private final UserService  userService;
     private final BookFollowService bookFollowService;
+    private final LoanableBookService loanableBookService;
     private final BookVoteService bookVoteService;
     private final BookCommentService bookCommentService;
     private final BookCommentVoteService bookCommentVoteService;
@@ -60,6 +67,7 @@ public class BookController {
             model.addAttribute("book", bookDetails);
             model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(bookDetails.author().name()).orElseThrow());
             model.addAttribute("removable", BookService.userCanDeleteBook(principal));
+            model.addAttribute("isAdmin", RoleUtils.isAdmin(principal));
             var comments = bookCommentService.getCommentsForBook(id);
             model.addAttribute("comments", comments);
             var user = userService.findByUsername(principal.getName())
@@ -67,12 +75,13 @@ public class BookController {
             boolean isFollowing = bookFollowService.isFollowing(user, bookDetails.id());
             model.addAttribute("isFollowing", isFollowing);
             model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
+            model.addAttribute("loanRequest", LoanRequestDTO.DEFAULT_QUANTITY);
             // get the logged-in user's votes (book + comments) (if authenticated)
             model.addAttribute("userVote", bookVoteService.getUserVote(principal.getName(), bookDetails.id()).orElse(null));
             model.addAttribute("userVoteMap", bookCommentVoteService.getUserVotesForComments(principal.getName(), comments));
             return "book/book-details";
         }
-        var book = bookService.findById(id).orElseThrow(() -> new BookNotFoundException(id));
+        var book = bookService.findByIdFetchCategoriesAndAuthor(id).orElseThrow(() -> new BookNotFoundException(id));
         model.addAttribute("book", BookDetailsDTO.from(book, 0));
         model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(book.getAuthor().getName()).orElseThrow());
         model.addAttribute("isFollowing", false);
@@ -104,16 +113,42 @@ public class BookController {
     ///   do not support `DELETE` natively.
     ///
     /// @param id The ID of the book to remove.
-    /// @param model The model used to store attributes for rendering the home page.
     /// @return The `"home"` view.
     /// @throws ResponseStatusException If the book is not found.
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/admin/remove-book/{id}") // Request method 'DELETE' is not supported
-    public String removeBook(@PathVariable long id, Model model) {
+    public String removeBook(@PathVariable long id) {
         if (!bookService.removeBook(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "book.get.notFound");
         }
-        model.addAttribute("search", new Search("", SearchCriteria.ALL));
-        return "home";
+        return "redirect:/home";
+    }
+
+    /// Adds a book to the user's loanable collection.
+    ///
+    /// @param id The ID of the book to lend.
+    /// @param loanRequest The validated DTO containing loan request details.
+    /// @param principal The currently authenticated user.
+    /// @param result The binding result containing validation errors.
+    /// @param model The model for view rendering.
+    /// @return A redirect to `"my-collections/to-lend"` on success, otherwise reloads the book details page.
+    @PostMapping("/books/lend/{id}")
+    public String addLoanableBook(
+            @PathVariable long id,
+            @Valid @RequestBody @ModelAttribute("loanRequest") LoanRequestDTO loanRequest,
+            Principal principal,
+            BindingResult result,
+            Model model) {
+        /* the BindingResult doesn't work with int for some reason, it keeps throwing an exceptions :
+        org.springframework.web.bind.MethodArgumentNotValidException: Validation failed for argument [...]
+        and
+        org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' is not supported
+         */
+        if (result.hasErrors()) {
+            model.addAttribute("loanRequest", loanRequest);
+            return "book/book-details";
+        }
+        loanableBookService.registerLoanableBookForUser(principal.getName(), id, loanRequest.quantity());
+        return "redirect:/my-collections/to-lend";
     }
 }

@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -38,10 +37,10 @@ public class LoanRepositoryTest {
         var label1 = em.persist(new ShippingLabel(owner, borrower));
         var label2 = em.persist(new ShippingLabel(owner, otherBorrower));
 
-        var loan1 = em.persist( new Loan(owner, borrower, b1, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label1));
-        var loan2 = em.persist( new Loan(owner, borrower, b2, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label1));
-        var loan3 = em.persist( new Loan(owner, borrower, b3, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label1));
-        var loan4 = em.persist( new Loan(owner, otherBorrower, b2, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label2));
+        var loan1 = em.persist( new Loan(owner, borrower, b1, Loan.PaymentType.CREDIT_CARD, label1));
+        var loan2 = em.persist( new Loan(owner, borrower, b2, Loan.PaymentType.CREDIT_CARD, label1));
+        var loan3 = em.persist( new Loan(owner, borrower, b3, Loan.PaymentType.CREDIT_CARD, label1));
+        var loan4 = em.persist( new Loan(owner, otherBorrower, b2, Loan.PaymentType.CREDIT_CARD, label2));
 
         var borrowings = loanRepository.findAllByBorrowerIdFetchBookAndOwner(borrower.getId());
         Assertions.assertEquals(3, borrowings.size());
@@ -62,11 +61,11 @@ public class LoanRepositoryTest {
         var label2 = em.persist(new ShippingLabel(owner, otherBorrower));
         var label3 = em.persist(new ShippingLabel(borrower, otherBorrower));
 
-        var loan1 = em.persist( new Loan(owner, borrower, b1, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label1));
-        var loan2 = em.persist( new Loan(owner, borrower, b2, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label1));
-        var loan3 = em.persist( new Loan(owner, borrower, b3, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label1));
-        var loan4 = em.persist( new Loan(owner, otherBorrower, b2, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label2));
-        var loan5 = em.persist( new Loan(borrower, otherBorrower, b2, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label3));
+        var loan1 = em.persist( new Loan(owner, borrower, b1, Loan.PaymentType.CREDIT_CARD, label1));
+        var loan2 = em.persist( new Loan(owner, borrower, b2, Loan.PaymentType.CREDIT_CARD, label1));
+        var loan3 = em.persist( new Loan(owner, borrower, b3, Loan.PaymentType.CREDIT_CARD, label1));
+        var loan4 = em.persist( new Loan(owner, otherBorrower, b2, Loan.PaymentType.CREDIT_CARD, label2));
+        var loan5 = em.persist( new Loan(borrower, otherBorrower, b2, Loan.PaymentType.CREDIT_CARD, label3));
 
         var borrowingRequests = loanRepository.findAllByOwnerIdFetchBookAndBorrower(owner.getId());
         Assertions.assertEquals(4, borrowingRequests.size());
@@ -79,7 +78,7 @@ public class LoanRepositoryTest {
         var owner = em.persist(MockUserUtils.withUsername("Yann"));
         var book = em.persist(MockBookUtils.fromName("Java Programming"));
         var label = em.persist(new ShippingLabel(owner, borrower));
-        var loan = em.persist(new Loan(owner, borrower, book, LocalDateTime.now(), Loan.PaymentType.CREDIT_CARD, label));
+        var loan = em.persist(new Loan(owner, borrower, book, Loan.PaymentType.CREDIT_CARD, label));
         em.flush();
 
         Optional<Loan> foundLoan = loanRepository.getBorrowingDetails(loan.getId());

@@ -16,6 +16,24 @@
         </div>
     </div>
 
+
+    <!-- Fenêtre de confirmation pour supprimer un commentaire (invisible par défaut) -->
+    <div id="confirmDeleteCommentModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+        <div class="bg-white p-5 rounded-lg shadow-lg text-center">
+            <p th:text="#{book.delete.comment.confirmation.message}" class="text-lg"></p>
+            <div class="mt-4 flex justify-center gap-4">
+                <a href="#" onclick="document.getElementById('deleteCommentForm').submit();"
+                   class="bg-red-500 text-white px-4 py-2 rounded">
+                    <button th:text="#{book.delete.comment.confirmation.yes}" type="button"></button>
+                </a>
+                <!-- Formulaire caché -->
+                <form id="deleteCommentForm" action="#" method="post">
+                </form>
+                <button th:text="#{book.delete.comment.confirmation.no}" id="confirmDeleteCommentNo" class="bg-gray-300 px-4 py-2 rounded"></button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // formulaire de réponse
         function showReplyForm(button) {
@@ -84,5 +102,20 @@
             const dateStr = span.getAttribute("data-created-at");
             span.textContent = timeAgo(dateStr);
         });
+
+
+        function confirmDeleteComment(button, commentId) {
+            const modal = document.getElementById('confirmDeleteCommentModal');
+            const confirmNo = document.getElementById('confirmDeleteCommentNo');
+            const deleteForm = document.getElementById('deleteCommentForm');
+            const basePath = button.getAttribute("data-base-path");
+            const entityId = button.getAttribute("data-entity-id");
+
+            // Met à jour l'action du formulaire avec l'ID du commentaire
+            deleteForm.action = `/${basePath}/admin/remove-comment/${entityId}/${commentId}`;
+
+            modal.classList.remove('hidden');
+            confirmNo.onclick = () => modal.classList.add('hidden');
+        }
     </script>
 </div>

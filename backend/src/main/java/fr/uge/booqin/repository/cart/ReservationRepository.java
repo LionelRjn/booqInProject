@@ -1,15 +1,11 @@
 package fr.uge.booqin.repository.cart;
 
-import fr.uge.booqin.hibernate.entity.book.Author;
-import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.cart.Reservation;
-import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,4 +31,6 @@ public interface ReservationRepository extends CrudRepository<Reservation, Long>
     /// </returns>
     @Query("Select r from Reservation r left join fetch r.book where r.expiresAt > NOW() AND r.book = :book")
     Optional<Reservation> findReservationByBook(LoanableBook book);
+
+    List<Reservation> findAllByBook(LoanableBook book);
 }

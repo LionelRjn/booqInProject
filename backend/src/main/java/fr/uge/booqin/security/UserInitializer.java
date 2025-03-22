@@ -1,5 +1,6 @@
 package fr.uge.booqin.security;
 
+import fr.uge.booqin.hibernate.entity.user.Address;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
@@ -49,7 +50,8 @@ public class UserInitializer implements CommandLineRunner {
                             "Admin",
                             email,
                             passwordEncoder.encode(password),
-                            adminAuthority
+                            adminAuthority,
+                            new Address(12, "rue Broca", 75005, "Paris", Address.Country.FRANCE)
                     );
                     admin.setActive(true);
                     var likedCollection = new BookCollection("Liked", false, null, new HashSet<>());
@@ -69,7 +71,8 @@ public class UserInitializer implements CommandLineRunner {
                       "azerty",
                       "azerty@azerty.com",
                       passwordEncoder.encode("azerty"),
-                      new Authority(Authority.AuthorityLevel.USER)
+                      new Authority(Authority.AuthorityLevel.USER),
+                      new Address(14, "rue Mouffetard", 75005, "Paris", Address.Country.FRANCE)
               );
               user.setActive(true);
               var likedCollection = new BookCollection("Liked", false, null, new HashSet<>());

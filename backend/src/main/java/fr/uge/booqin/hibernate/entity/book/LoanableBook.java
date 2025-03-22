@@ -14,7 +14,30 @@ import lombok.Setter;
 public class LoanableBook {
 
     public enum Status {
-        LOANABLE, SHIPPING, LOANED, RETURNED_OR_NEED_TO_BE_RETURNED
+        LOANABLE, SHIPPING, LOANED, RETURNED_OR_NEED_TO_BE_RETURNED;
+
+        public Status nextStatusValue() {
+            return switch (this) {
+                case LOANABLE -> SHIPPING;
+                case SHIPPING -> LOANED;
+                case LOANED -> RETURNED_OR_NEED_TO_BE_RETURNED;
+                case RETURNED_OR_NEED_TO_BE_RETURNED -> LOANABLE;
+            };
+        }
+
+        public boolean isOwnerTurnToChangeStatus() {
+            return switch(this) {
+                case RETURNED_OR_NEED_TO_BE_RETURNED -> true;
+                case SHIPPING, LOANED, LOANABLE -> false;
+            };
+        }
+
+        public boolean isBorrowerTurnToChangeStatus() {
+            if (this == LOANABLE) {
+                return false;
+            }
+            return !isOwnerTurnToChangeStatus();
+        }
     }
 
     @Id
@@ -26,6 +49,9 @@ public class LoanableBook {
 
     @ManyToOne(fetch = FetchType.LAZY)
     private User owner;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    private User currentBorrower;
 
     private Status status;
 
@@ -44,13 +70,13 @@ public class LoanableBook {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof LoanableBook book)) {
+        if (!(o instanceof LoanableBook loanableBook)) {
             return false;
         }
         if (id == null) {
             return false;
         }
-        return id.equals(book.id);
+        return id.equals(loanableBook.id);
     }
 
     /// Computes the hash code based on the `id` field.

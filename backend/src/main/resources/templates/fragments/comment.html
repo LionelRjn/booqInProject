@@ -1,4 +1,14 @@
 <div th:fragment="commentBlock(comment, basePath, entityId)" xmlns:th="http://www.thymeleaf.org">
+    <button
+            th:if="${isAdmin}"
+            type="button"
+            class="bg-red-500 text-white rounded-full p-1 text-xs"
+            th:data-entity-id="${entityId}"
+            th:data-base-path="${basePath}"
+            th:attr="onclick=|confirmDeleteComment(this, '${comment.id}')|">
+        X
+    </button>
+
     <p class="font-bold">
         <span th:text="${comment.user.username}"></span> •
         <span th:data-created-at="${comment.createdAt}" class="text-gray-500 text-sm relative-time"></span>

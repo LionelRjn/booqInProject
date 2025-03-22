@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <title th:with="titleKey=${isOwner} ? 'home.navbar.button.toLend' : 'home.navbar.button.borrowed'"
+           th:text="#{${titleKey}}">
+        To Lend
+    </title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+<div th:insert="~{/navbar::body}"></div>
+
+<div class="p-6 bg-gray-100 text-gray-900">
+
+    <div class="max-w-3xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <h1 class="text-2xl font-bold"
+            th:with="titleKey=${isOwner} ? 'home.navbar.button.toLend' : 'home.navbar.button.borrowed'"
+            th:text="#{${titleKey}}">
+        </h1>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+            <div class="border p-2 rounded-lg bg-gray-50 relative" th:each="loanableBook : ${loanableBooks}">
+                <a th:href="@{/books/{id}(id=${loanableBook.book.id})}">
+                    <img th:if="${loanableBook.book.cover != null}" th:src="${loanableBook.book.getCoverImageAsBase64()}" alt="Couverture du livre" class="w-full h-40 object-contain rounded">
+                    <div th:if="${loanableBook.book.cover == null}" th:text="#{book.details.noImage}" class="w-full h-40 bg-gray-200 flex items-center justify-center rounded"></div>
+                    <p class="text-center mt-2 text-sm font-medium" th:text="${loanableBook.book.title}"></p>
+                </a>
+
+                <p class="text-center mt-1 text-xs font-semibold" th:text="#{'loanable.book.status.' + ${loanableBook.status}}"></p>
+                <div th:if="${loanableBook.currentBorrower != null}">
+
+                </div>
+                <p class="text-center mt-1 text-xs font-medium text-gray-700" th:if="${!isOwner}" th:text="#{collection.lendBy} + ' : ' + ${loanableBook.owner.username}"></p>
+                <p class="text-center mt-1 text-xs font-medium text-gray-700" th:if="${isOwner}" th:text="#{collection.borrowedBy} +' : ' + ${loanableBook.currentBorrower.username}"></p>
+
+                <button th:if="${(isOwner && loanableBook.status.isOwnerTurnToChangeStatus()) || (!isOwner && loanableBook.status.isBorrowerTurnToChangeStatus())}"
+                        class="block mx-auto mt-1 px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-400 transition"
+
+                        th:data-next-status="#{'loanable.book.status.' + ${loanableBook.status}}"
+
+                        th:attr="data-modal-title=#{collection.modal.status.book.title},
+                 data-modal-confirmMessage=#{collection.modal.status.book.message(#{'loanable.book.status.' + ${loanableBook.status.nextStatusValue()}})},
+                 data-modal-yesMessage=#{collection.modal.status.book.yes},
+                 data-modal-noMessage=#{collection.modal.status.book.no},
+                 data-modal-endpoint=|/loans/update-status/${loanableBook.id}|"
+                        onclick="openModal(this)">
+                    Changer statut
+                </button>
+
+                <!-- Bouton de suppression-->
+                <button th:if="${isOwner && loanableBook.status == T(fr.uge.booqin.hibernate.entity.book.LoanableBook.Status).LOANABLE}"
+                        class="absolute top-2 right-2 px-1 py-0 bg-red-600 text-white text-sm rounded hover:bg-red-500"
+                        th:attr="data-modal-title=#{collection.modal.delete.book.title},
+                        data-modal-confirmMessage=#{collection.modal.delete.book.message},
+                        data-modal-yesMessage=#{collection.modal.delete.book.yes},
+                        data-modal-noMessage=#{collection.modal.delete.book.no},
+                        data-modal-endpoint=|/loans/delete/${loanableBook.id}|"
+                        onclick="openModal(this)">
+                    ✖
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale de confirmation -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+        <div class="bg-white p-5 rounded-lg shadow-lg text-center">
+            <h2 id="modalTitle" class="text-lg font-semibold"></h2>
+            <p id="modalConfirmMessage" class="mt-2"></p>
+            <div class="mt-4 flex justify-center gap-4">
+                <form id="modal-form" method="post">
+                    <button id="modalYes" type="submit" class="bg-red-500 text-white px-4 py-2 rounded"></button>
+                </form>
+                <button id="modalNo" class="bg-gray-300 px-4 py-2 rounded mr-2" onclick="closeModal()"></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal(button) {
+            const title = button.getAttribute('data-modal-title');
+            const confirmMessage = button.getAttribute('data-modal-confirmMessage');
+            const yesMessage = button.getAttribute('data-modal-yesMessage');
+            const noMessage = button.getAttribute('data-modal-noMessage');
+            const modal = document.getElementById('modal');
+
+            document.getElementById('modalTitle').innerHTML = title;
+            document.getElementById('modalConfirmMessage').innerHTML = confirmMessage;
+            document.getElementById('modalYes').innerHTML = yesMessage;
+            document.getElementById('modalNo').innerHTML = noMessage;
+            modal.classList.remove('hidden');
+
+            const endpoint = button.getAttribute('data-modal-endpoint');
+            document.getElementById('modal-form').setAttribute('action', endpoint);
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+        }
+    </script>
+</div>
+</body>
+</html>

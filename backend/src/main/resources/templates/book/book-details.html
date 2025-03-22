@@ -5,8 +5,12 @@
     <title th:text="${book.title}">Book Details</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        function toggleModal() {
-            document.getElementById("collectionModal").classList.toggle("hidden");
+        function closeCollectionModal() {
+            document.getElementById('collectionModal').classList.add('hidden');
+        }
+
+        function closeNewCollectionModal() {
+            document.getElementById('newCollectionModal').classList.add('hidden');
         }
 
         function showMessage(message, isSuccess = true) {
@@ -49,6 +53,10 @@
             toast?.classList.replace("visible", "hidden");
         }
 
+        function toggleLendForm() {
+            document.getElementById("lendForm").classList.toggle("hidden");
+        }
+
         const toastOpen = () => {
             const success = "[[${successMessage}]]"
             if (success.length === 0) return;
@@ -61,7 +69,7 @@
         window.onload = toastOpen
     </script>
 </head>
-<body class="bg-gray-100 text-gray-900" th:attr="onload=${myCollectionsAdd != null ? 'toggleModal()' : null}">
+<body class="bg-gray-100 text-gray-900">
 <div th:insert="~{/navbar::body}"></div>
 
 <div class="container mx-auto px-4 py-10">
@@ -70,9 +78,9 @@
             <button
                     th:if="${removable}"
                     type="button"
-                    class="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 text-xs"
+                    class="absolute top-2 right-2 px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-500"
                     onclick="confirmDelete(this)">
-                X
+                ✖
             </button>
 
             <!-- Fenêtre de confirmation (invisible par défaut) -->
@@ -122,7 +130,31 @@
                        class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded">
                         Ajouter au panier
                     </a>
+                    <div th:if="${loanRequest != null}">
+                        <button th:text="#{button.lend.label}"
+                                onclick="toggleLendForm()"
+                                class="w-full text-center px-4 py-2 rounded block hover:bg-green-600 transition duration-200 bg-green-500 text-white">
+                        Lend
+                        </button>
 
+                        <!-- Formulaire de prêt caché par défaut -->
+                        <div id="lendForm" class="hidden mt-2">
+                            <form id="lendBookForm" th:action="@{/books/lend/{id}(id=${book.id})}" th:object="${loanRequest}" method="post">
+                                <input th:field="*{quantity}"
+                                       type="number"
+                                       min="1"
+                                       required
+                                       class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                       placeholder="Nombre d'exemplaires">
+                                <p th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}" class="mt-2 text-sm text-red-600 dark:text-red-500">Quantity Error</p>
+                                <button th:text="#{button.confirm.label}"
+                                        type="submit"
+                                        class="mt-4 inline-block bg-blue-500 text-white hover:bg-blue-600 px-4 py-2 rounded">
+                                    Confirm
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -192,7 +224,7 @@
 </div>
 
 <!-- Modal -->
-<div id="collectionModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden">
+<div id="collectionModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center" th:if="${myCollectionsAdd}">
     <div id="collectionMessage" class="hidden fixed top-10 left-1/2 transform -translate-x-1/2 bg-green-500 text-white py-2 px-4 rounded shadow-lg">
     </div>
     <div class="bg-white p-6 rounded-lg shadow-lg w-96">
@@ -204,7 +236,7 @@
             </label>
         </div>
         <a th:href="@{'/create-new-collection-and-add-a-book-to-it/' + ${book.id}}" class="mt-2 bg-green-600 text-white px-4 py-2 rounded">+ Nouvelle collection</a>
-        <a th:href="@{/books/{id}(id=${book.id})}" class="mt-4 bg-gray-600 text-white px-4 py-2 rounded">Fermer</a>
+        <button onclick="closeCollectionModal()" class="mt-4 bg-gray-600 text-white px-4 py-2 rounded">Fermer</button>
     </div>
 </div>
 
@@ -248,8 +280,8 @@
             </div>
 
             <div class="flex justify-end gap-2 pt-4">
-                <a th:href="@{/books/{id}(id=${book.id})}" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition">Annuler</a>
                 <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Créer</button>
+                <button type="button" onclick="closeNewCollectionModal()" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition">Annuler</button>
             </div>
         </form>
     </div>

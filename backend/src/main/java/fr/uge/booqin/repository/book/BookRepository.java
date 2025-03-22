@@ -53,6 +53,19 @@ public interface BookRepository extends CrudRepository<Book, Long> {
     """)
     Optional<Book> findByIsbn(String isbn10, String isbn13);
 
+    /// Finds a book by its ISBN.
+    ///
+    /// @param isbn The ISBN of the book.
+    /// @return An `Optional<Book>` containing the book if found.
+    @Query("""
+        SELECT b
+        FROM Book b
+        LEFT JOIN FETCH b.author
+        WHERE b.isbn10 = :isbn
+            OR b.isbn13 = :isbn
+    """)
+    Optional<Book> findByIsbn(String isbn);
+
     @Query("""
     SELECT b
     FROM Book b
@@ -117,5 +130,5 @@ public interface BookRepository extends CrudRepository<Book, Long> {
     /// @param id The ID of the book to retrieve.
     /// @return An `Optional<Book>` containing the book if found.
     @Query("SELECT b FROM Book b LEFT JOIN FETCH b.categories LEFT JOIN FETCH b.author WHERE b.id= :id")
-    Optional<Book> findById(long id);
+    Optional<Book> findByIdFetchCategoriesAndAuthor(long id);
 }

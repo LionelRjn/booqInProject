@@ -50,4 +50,9 @@ public class Address {
         this.city = Objects.requireNonNull(city);
         this.country = Objects.requireNonNull(country);
     }
+
+    @Override
+    public String toString() {
+        return streetNumber + ' ' + streetName + ", " + zipCode + ' ' + city + ", " + country;
+    }
 }

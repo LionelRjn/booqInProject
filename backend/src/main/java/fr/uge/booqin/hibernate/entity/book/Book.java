@@ -217,4 +217,12 @@ public class Book {
         this.categories.removeAll(categories);
         categories.forEach(category -> category.getBooks().remove(this));
     }
+
+    public void addLoanableBooks(Set<LoanableBook> loanableBooks) {
+        this.loanableBooks.addAll(loanableBooks);
+    }
+
+    public void removeLoanableBook(LoanableBook loanableBook) {
+        this.loanableBooks.remove(loanableBook);
+    }
 }

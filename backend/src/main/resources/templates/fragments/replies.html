@@ -1,5 +1,15 @@
 <div th:fragment="repliesList" xmlns:th="http://www.thymeleaf.org">
     <div th:each="reply : ${replies}" class="ml-4 p-2 bg-gray-200 rounded">
+        <button
+                th:if="${isAdmin}"
+                type="button"
+                class="bg-red-500 text-white rounded-full p-1 text-xs"
+                th:data-entity-id="${basePath == 'books' ? reply.book.id : reply.collection.id}"
+                th:data-base-path="${basePath}"
+                th:attr="onclick=|confirmDeleteComment(this, '${reply.id}')|">
+            X
+        </button>
+
         <p class="font-bold">
             <span th:text="${reply.user.username}"></span> •
             <span th:data-created-at="${reply.createdAt}" class="text-gray-500 text-sm relative-time"></span>

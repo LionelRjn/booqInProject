@@ -10,6 +10,7 @@ import fr.uge.booqin.model.search.SearchCriteria;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.LoanRepository;
 import fr.uge.booqin.repository.user.UserRepository;
+import fr.uge.booqin.service.follow.UserFollowService;
 import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockCollectionUtils;
 import fr.uge.booqin.utils.MockUserUtils;
@@ -59,6 +60,9 @@ public class UserServiceTest {
     @MockitoBean
     private LoanRepository loanRepository;
 
+    @MockitoBean
+    private UserFollowService userFollowService;
+
     @Autowired
     private UserService userService;
 
@@ -99,7 +103,7 @@ public class UserServiceTest {
     public void whenSearchCollections_thenShouldReturnEmptyList() {
         var search = new Search("Content", SearchCriteria.COLLECTIONS);
         var result = userService.search(search);
-        Mockito.verifyNoInteractions(userValidationService);
+        //Mockito.verifyNoInteractions(userValidationService); // there is a thread cleaning up inactive account that are not validated
         Mockito.verifyNoInteractions(userRepository);
         Assertions.assertTrue(result.isEmpty());
     }
@@ -136,6 +140,7 @@ public class UserServiceTest {
         var username = "toto";
         var user = MockUserUtils.withUsername(username);
         when(userRepository.findByUsernameFetchCollections(username)).thenReturn(Optional.of(user));
+        when(userFollowService.findAllUsersByEntity(anyLong())).thenReturn(List.of(user)); // bypass the collectionObserver thing
         var collection = MockCollectionUtils.privateCollectionWithTitle("collection");
         userService.addCollectionToUser(username, collection);
 

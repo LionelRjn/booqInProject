@@ -11,6 +11,7 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 
 import java.util.List;
 
+import static fr.uge.booqin.api.BookAPIAdapter.TIMEOUT;
 import static fr.uge.booqin.api.openlibrary.OpenLibraryAPI.OPEN_LIBRARY_BASE_URL;
 
 @Slf4j
@@ -73,10 +74,11 @@ class OpenLibraryBookPage {
             return webClient.get()
                     .uri(uri)
                     .retrieve()
-                    .bodyToMono(new ParameterizedTypeReference<BookPageInfos>() {
-                    })
+                    .bodyToMono(new ParameterizedTypeReference<BookPageInfos>() {})
+                    .timeout(TIMEOUT)
+                    .onErrorComplete()
                     .block();
-        } catch (WebClientResponseException.NotFound | WebClientResponseException.TooManyRequests e) {
+        } catch (WebClientResponseException e) {
             log.warn("Error while getting a book by its ISBN \"{}\" : {}", isbn, e.getMessage());
             return null;
         }
@@ -86,10 +88,18 @@ class OpenLibraryBookPage {
         if (!coverEditionKey.startsWith("/books/")) {
             coverEditionKey = "/books/" + coverEditionKey;
         }
-        return webClient.get()
-                .uri(OPEN_LIBRARY_BASE_URL + coverEditionKey + ".json")
-                .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<BookPageInfos>() {})
-                .block();
+        var bookPageURI = OPEN_LIBRARY_BASE_URL + coverEditionKey + ".json";
+        try {
+            return webClient.get()
+                    .uri(bookPageURI)
+                    .retrieve()
+                    .bodyToMono(new ParameterizedTypeReference<BookPageInfos>() {})
+                    .timeout(TIMEOUT)
+                    .onErrorComplete()
+                    .block();
+        } catch (WebClientResponseException e) {
+            log.warn("Error while retrieving book page infos from {}", bookPageURI, e);
+            return null;
+        }
     }
 }

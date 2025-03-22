@@ -6,6 +6,7 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface BookCollectionCommentRepository extends CrudRepository<BookCollectionComment, Long> {
@@ -15,4 +16,6 @@ public interface BookCollectionCommentRepository extends CrudRepository<BookColl
 
     @Query("SELECT bcc FROM BookCollectionComment bcc LEFT JOIN FETCH bcc.user LEFT JOIN FETCH bcc.replies LEFT JOIN FETCH bcc.collection WHERE bcc.parentComment.id = :parentCommentId")
     List<BookCollectionComment> findByParentCommentId(Long parentCommentId);
+
+    Optional<BookCollectionComment> findById(Long id);
 }

@@ -7,6 +7,7 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface BookCommentRepository extends CrudRepository<BookComment, Long> {
@@ -19,4 +20,6 @@ public interface BookCommentRepository extends CrudRepository<BookComment, Long>
     List<BookComment> findByParentCommentId(Long parentCommentId);
 
     List<BookComment> findByBook(Book book);
+
+    Optional<BookComment> findById(Long id);
 }

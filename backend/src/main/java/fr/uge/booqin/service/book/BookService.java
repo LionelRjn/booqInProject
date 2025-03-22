@@ -87,13 +87,17 @@ public class BookService {
     /// @param id The ID of the book to retrieve.
     /// @return An `Optional<Book>` containing the book if found.
     @Transactional
-    public Optional<Book> findById(long id) {
-        return bookRepository.findById(id);
+    public Optional<Book> findByIdFetchCategoriesAndAuthor(long id) {
+        return bookRepository.findByIdFetchCategoriesAndAuthor(id);
+    }
+
+    public Optional<Book> findByISBN(String isbn) {
+        return bookRepository.findByIsbn(isbn);
     }
 
     @Transactional
     public BookDetailsDTO getBookDetails(String username, long id) {
-        var book = findById(id).orElseThrow(() -> new BookNotFoundException(id));
+        var book = findByIdFetchCategoriesAndAuthor(id).orElseThrow(() -> new BookNotFoundException(id));
         var user = userRepository.findByUsername(username).orElseThrow(() -> new IllegalArgumentException("User " + username + " not found !"));
         var availableCopies = loanableBookService.retrieveAllAvailableLoanableBooksForUser(user, id).size();
         return BookDetailsDTO.from(book, availableCopies);

@@ -111,4 +111,8 @@ public class BookCollection {
     public boolean containsBookWithId(Long bookId) {
         return books.stream().anyMatch(book -> book.getId().equals(bookId));
     }
+
+    public boolean isLikedCollection(){
+        return owner != null;
+    }
 }

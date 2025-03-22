@@ -1,6 +1,5 @@
 package fr.uge.booqin.security;
 
-import fr.uge.booqin.repository.user.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,7 +25,7 @@ public class ApplicationSecurityConfig {
                         .authorizeHttpRequests(
                                 authorize -> {
                                     authorize.requestMatchers("/admin/**").hasRole("ADMIN");
-                                    authorize.requestMatchers("/register-book-*","/profile","/already-logged", "/my-collections").authenticated();
+                                    authorize.requestMatchers("/register-book-*","/profile","/already-logged", "/my-collections/**", "/loans/**").authenticated();
                                     authorize.anyRequest().permitAll();
                                 }
                         )

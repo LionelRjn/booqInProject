@@ -4,10 +4,6 @@ import { ref, reactive } from "vue";
 import {SPA_BOOK_DETAILS, API_REGISTER_BOOK} from "@/url.ts";
 import {useRouter} from "vue-router";
 
-enum Status {
-  NOT_FOR_LOAN, LOANABLE, SHIPPING, LOANED, RETURNED_OR_NEED_TO_BE_RETURNED
-}
-
 interface BookInfos {
   title: string;
   author: string;
@@ -17,9 +13,8 @@ interface BookInfos {
   isbn10: string;
   isbn13: string;
   description: string;
-  cover: string | null;
+  cover: null;
   categories: string[];
-  status: Status;
 }
 
 const book = reactive<BookInfos>({
@@ -33,7 +28,6 @@ const book = reactive<BookInfos>({
   description: "",
   cover: null,
   categories: [],
-  status: Status.NOT_FOR_LOAN
 });
 
 const router = useRouter();
@@ -41,7 +35,7 @@ const newCategory = ref("");
 const previewImage = ref<string | null>(null);
 const errors = ref<Partial<BookInfos>>({});
 const errorMessage = ref<string | null>(null);
-const similarBook = ref<{ id: number, title: string, author: string, publisher: string } | null>(null);
+const similarBook = ref<{ id: number, title: string, author: string, publisher: string, publishedYear: number } | null>(null);
 const coverFile = ref<File | null>(null);
 const inputRef = ref<HTMLInputElement | null>(null);
 
@@ -223,7 +217,7 @@ const submitForm = async () => {
         <hr class="h-px my-8 bg-gray-200 border-0 dark:bg-gray-700">
         <RouterLink :to="SPA_BOOK_DETAILS(similarBook.id.toString())">
           <p class="block mb-2 text-sm font-medium">{{ $t('book.form.register.similarBook') }} :</p>
-          <p class="block mb-2 text-sm font-medium underline">{{ $t('book.form.register.similarBook.infos', [similarBook.title, similarBook.author, similarBook.publisher]) }}</p>
+          <p class="block mb-2 text-sm font-medium underline">{{ $t('book.form.register.similarBook.infos', [similarBook.title, similarBook.author, similarBook.publisher, similarBook.publishedYear]) }}</p>
         </RouterLink>
       </div>
     </div>
