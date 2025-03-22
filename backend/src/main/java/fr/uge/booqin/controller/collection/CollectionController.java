@@ -170,7 +170,8 @@ public class CollectionController {
     public String getCollection(@PathVariable long id, Principal principal, Model model) {
         var collection = collectionService.findByIdFetchBooksAndUser(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
         var isAdmin = RoleUtils.isAdmin(principal);
-        var isAdminOrOwner = isAdmin || CollectionService.isOwnerOfCollection(principal, collection);
+        var isOwner = CollectionService.isOwnerOfCollection(principal, collection);
+        var isAdminOrOwner = isAdmin || isOwner;
         if (!isAdminOrOwner && !collection.isVisible()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "collection.private.forbidden");
         }
@@ -188,7 +189,7 @@ public class CollectionController {
             boolean isFollowing = collectionFollowService.isFollowing(user, collection);
             model.addAttribute("isFollowing", isFollowing);
             var buttonValue = isFollowing ? "Se désabonner" : "S'abonner";
-            buttonValue = isAdminOrOwner ? "No Button" : buttonValue;
+            buttonValue = isOwner ? "No Button" : buttonValue;
             model.addAttribute("followText", buttonValue);
 
             // get the logged-in user's votes (collection + comments) (if authenticated)
