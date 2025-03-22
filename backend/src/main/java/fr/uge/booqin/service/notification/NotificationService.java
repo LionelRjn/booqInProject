@@ -49,6 +49,7 @@ public class NotificationService {
 
     @Transactional
     public void saveNotification(Notification notification) {
+        System.out.println("save new notification: " );
         notificationRepository.save(notification);
     }
 }

@@ -1,11 +1,7 @@
 package fr.uge.booqin.model.user;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import fr.uge.booqin.hibernate.entity.follow.UserFollow;
 import fr.uge.booqin.hibernate.entity.user.Address;
 import fr.uge.booqin.hibernate.entity.user.User;
-
-import java.util.List;
 
 public record UserProfileDTO(Long id, String username, String firstname, String lastname, String email, Address address) {
 

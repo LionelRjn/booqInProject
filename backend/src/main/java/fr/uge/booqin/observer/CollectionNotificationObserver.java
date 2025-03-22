@@ -1,7 +1,9 @@
 package fr.uge.booqin.observer;
 
+import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.notification.Notification;
 import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.service.follow.UserFollowService;
 import fr.uge.booqin.service.notification.NotificationService;
 import lombok.AllArgsConstructor;
@@ -15,11 +17,14 @@ public class CollectionNotificationObserver implements CollectionObserver {
 
     private final NotificationService notificationService;
     private final UserFollowService userFollowService;
+    private final CollectionRepository bookCollection;
 
 
     @Override
     public void onBookAddedToCollection(Long collectionId, Long bookId, Long userId) {
         List<User> followers = userFollowService.findAllUsersByEntity(userId);
+        var collection = bookCollection.findById(collectionId).orElseThrow(() -> new RuntimeException("Collection not found"));
+        if (!collection.isVisible()) return;
         followers.forEach(follower -> {
             Notification notification = new Notification(
                 follower,
