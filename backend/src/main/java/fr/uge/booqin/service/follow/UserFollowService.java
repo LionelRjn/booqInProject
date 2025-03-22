@@ -16,10 +16,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @AllArgsConstructor
@@ -87,7 +84,6 @@ public class UserFollowService {
             var followers = userFollowRepository.findAllFollowers(followed.getUsername());
             followers.removeIf(uf -> uf.getEntity().equals(followed));
             followed.setFollowers(followers);
-            System.out.println("sssiiiiiizzzeeee " + followers.size());
         }
     }
 
@@ -119,5 +115,22 @@ public class UserFollowService {
         }
         subscribe(user, userFollowed);
         return false;
+    }
+
+
+    public List<BookCollection> findAllFollowedUsersCollections(User user) {
+        user = userRepository.findById(user.getId()).orElseThrow(() -> new RuntimeException("user not found"));
+        var lstUserFollow = userFollowRepository.findAllFollowingUsers(user.getUsername());
+        var lstFollowedUser = lstUserFollow.stream().map(UserFollow::getEntity).toList();
+        var listOfFollowedUserCollection = new ArrayList<BookCollection>();
+        for (var entity : lstFollowedUser) {
+            var userFollowCollection = entity.getCollections().stream()
+                    .filter(BookCollection::isVisible)
+                    .toList();
+
+            var allBooks = userFollowCollection.stream().flatMap(x -> x.getBooks().stream()).collect(Collectors.toSet());
+            listOfFollowedUserCollection.add(new BookCollection(entity.getUsername() + "'s Books", false, "", allBooks));
+        }
+        return  listOfFollowedUserCollection;
     }
 }

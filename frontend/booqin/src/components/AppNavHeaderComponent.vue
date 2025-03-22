@@ -80,13 +80,9 @@ const toggleSidebar = () => {
                 {{ $t('home.navbar.button.borrowings') }}
               </RouterLink>
             </li>
+
             <li>
-              <RouterLink :to="{ name: 'my-collections' }" class="block py-2 px-3 hover:bg-gray-700">
-                {{ $t('home.navbar.button.myCollections') }}
-              </RouterLink>
-            </li>
-            <li>
-              <RouterLink :to="{ name: 'subscriptions' }" class="block py-2 px-3 hover:bg-gray-700">
+              <RouterLink :to="{ name: 'my-subscriptions' }" class="block py-2 px-3 hover:bg-gray-700">
                 {{ $t('home.navbar.button.mySubscriptions') }}
               </RouterLink>
             </li>

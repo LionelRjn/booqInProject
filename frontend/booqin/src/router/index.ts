@@ -31,7 +31,7 @@ const router = createRouter({
     { path: '/spa/alreadyLogged', name: 'alreadyLogged', component: AlreadyLoggedComponent },
     { path: '/spa/profile', name: 'profile', component: ProfileComponent },
     { path: '/spa/smart-collection', name: 'smart-collection', component: SmartCollectionComponent},
-    { path: '/spa/my-subscriptions', name: 'smart-collection', component: SubscriptionComponent},
+    { path: '/spa/my-subscriptions', name: 'my-subscriptions', component: SubscriptionComponent},
     { path: '/spa/borrowing-requests', name: 'borrowing-requests', component: BorrowingRequestsComponent},
     { path: '/spa/borrowings', name: 'borrowings', component: BorrowingsComponent},
     { path: '/spa/payment-form', name: 'payment-form', component: PaymentForm},
