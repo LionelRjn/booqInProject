@@ -3,6 +3,7 @@ package fr.uge.booqin.service.collection;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.observer.CollectionNotificationObserver;
+import fr.uge.booqin.repository.book.AuthorRepository;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.user.UserService;
@@ -30,6 +31,7 @@ public class CollectionService {
     private final CollectionNotificationObserver collectionObserver;
     private final UserService userService;
     private final CollectionServiceWithFailure collectionServiceWithFailure;
+    private final AuthorRepository authorRepository;
 
     /***
      * @param search Search
@@ -129,9 +131,16 @@ public class CollectionService {
                 (likedCollectionOwner != null && currentUser.equals(likedCollectionOwner.getUsername()));
     }
 
-    public static boolean isCollectionDeletable(Principal principal, BookCollection collection) {
-        // tu es un admin ou un owner et c'est pas la collection privée "Liked"
-        return (RoleUtils.isAdmin(principal) || isOwnerOfCollection(principal, collection))
-                && !collection.isLikedCollection();
+    public boolean isCollectionDeletable(Principal principal, BookCollection collection) {
+        var isAdminOrOwner = RoleUtils.isAdmin(principal) || isOwnerOfCollection(principal, collection);
+
+        var authorName = collection.getTitle().replace(" books", "");
+
+        // vérifie si la collection correspond à une collection globale d'un auteur
+        var isAuthorCollection = authorRepository.findAuthorCollection(authorName)
+                .map(authorCollection -> authorCollection.getId().equals(collection.getId()))
+                .orElse(false);
+
+        return !isAuthorCollection && !collection.isLikedCollection() && isAdminOrOwner;
     }
 }
