@@ -129,7 +129,7 @@ public class BookRestControllerTest {
     }
 
     @Test
-    public void shouldProcessSearchFormWithValidData() throws Exception {
+    public void shouldNotProcessRegisterFormWhenNotAuthenticated() throws Exception {
         var bookInfos = new BookInfos(
                 "Spring Boot", "Craig Walls", "Manning", 2016, 328,
                 null, "9781617292545", "A book about Spring Boot", null, Set.of("Programming")
@@ -146,10 +146,36 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
                         .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    public void shouldProcessRegisterFormWithValidData() throws Exception {
+        var bookInfos = new BookInfos(
+                "Spring Boot", "Craig Walls", "Manning", 2016, 328,
+                null, "9781617292545", "A book about Spring Boot", null, Set.of("Programming")
+        );
+        var persistedBook = new Book();
+        persistedBook.setId(1L);
+
+        given(bookService.findByInfos(any(BookInfos.class))).willReturn(Optional.empty());
+        given(bookService.registerBook(any(BookInfos.class))).willReturn(persistedBook);
+
+        var coverFile = new MockMultipartFile("cover", (byte[]) null);
+        var bookInfosPart = new MockMultipartFile(
+                "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
+                objectMapper.writeValueAsBytes(bookInfos)
+        );
+
+        mockMvc.perform(multipart("/api/v1/register-book-form")
+                        .file(coverFile)
+                        .file(bookInfosPart)
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").exists());
     }
@@ -167,10 +193,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.isbn10").exists());
     }
@@ -188,10 +215,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.isbn13").exists());
     }
@@ -209,10 +237,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.title").exists());
     }
@@ -230,10 +259,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.author").exists());
     }
@@ -251,10 +281,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.publisher").exists());
     }
@@ -272,10 +303,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.publishedYear").exists());
     }
@@ -293,10 +325,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.pagesCount").exists());
     }
@@ -314,10 +347,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.categories").exists());
 
@@ -328,10 +362,11 @@ public class BookRestControllerTest {
         bookInfosPart = new MockMultipartFile(
                 "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
                 objectMapper.writeValueAsBytes(bookInfos));
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.categories").exists());
     }
@@ -353,10 +388,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.categories").exists());
     }
@@ -374,10 +410,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.categories").exists());
 
@@ -388,10 +425,11 @@ public class BookRestControllerTest {
             bookInfosPart = new MockMultipartFile(
                     "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
                     objectMapper.writeValueAsBytes(bookInfos));
-            mockMvc.perform(multipart("/api/v1/books/register-book")
+            mockMvc.perform(multipart("/api/v1/register-book-form")
                             .file(coverFile)
                             .file(bookInfosPart)
-                            .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                            .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                            .with(user("testUser").password("password")))
                     .andExpect(status().is4xxClientError())
                     .andExpect(jsonPath("$.categories").exists());
         }
@@ -410,10 +448,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.cover").exists());
     }
@@ -443,10 +482,11 @@ public class BookRestControllerTest {
         Mockito.doThrow(new MaxUploadSizeExceededException(1024 * 1024))
                 .when(bookService).registerBook(Mockito.any());
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.cover").exists());
     }
@@ -464,10 +504,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.title").exists());
     }
@@ -485,10 +526,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.title").exists());
 
@@ -500,10 +542,11 @@ public class BookRestControllerTest {
                 "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
                 objectMapper.writeValueAsBytes(bookInfos)
         );
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.title").exists());
     }
@@ -521,10 +564,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.author").exists());
     }
@@ -542,10 +586,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.author").exists());
 
@@ -557,10 +602,11 @@ public class BookRestControllerTest {
                 "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
                 objectMapper.writeValueAsBytes(bookInfos)
         );
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.author").exists());
     }
@@ -578,10 +624,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.publisher").exists());
     }
@@ -599,10 +646,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.publisher").exists());
 
@@ -614,10 +662,11 @@ public class BookRestControllerTest {
                 "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
                 objectMapper.writeValueAsBytes(bookInfos)
         );
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.publisher").exists());
     }
@@ -635,10 +684,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.publishedYear").exists());
 
@@ -650,10 +700,11 @@ public class BookRestControllerTest {
                 "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
                 objectMapper.writeValueAsBytes(bookInfos)
         );
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.publishedYear").exists());
     }
@@ -671,10 +722,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.pagesCount").exists());
 
@@ -686,10 +738,11 @@ public class BookRestControllerTest {
                 "bookInfos", "", MediaType.APPLICATION_JSON_VALUE,
                 objectMapper.writeValueAsBytes(bookInfos)
         );
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.pagesCount").exists());
     }
@@ -709,10 +762,11 @@ public class BookRestControllerTest {
                     objectMapper.writeValueAsBytes(bookInfos)
             );
 
-            mockMvc.perform(multipart("/api/v1/books/register-book")
+            mockMvc.perform(multipart("/api/v1/register-book-form")
                             .file(coverFile)
                             .file(bookInfosPart)
-                            .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                            .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                            .with(user("testUser").password("password")))
                     .andExpect(status().is4xxClientError())
                     .andExpect(jsonPath("$.isbn10").exists());
         }
@@ -727,10 +781,11 @@ public class BookRestControllerTest {
                     objectMapper.writeValueAsBytes(bookInfos)
             );
 
-            mockMvc.perform(multipart("/api/v1/books/register-book")
+            mockMvc.perform(multipart("/api/v1/register-book-form")
                             .file(coverFile)
                             .file(bookInfosPart)
-                            .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                            .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                            .with(user("testUser").password("password")))
                     .andExpect(status().is4xxClientError())
                     .andExpect(jsonPath("$.isbn13").exists());
         }
@@ -749,10 +804,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.description").exists());
     }
@@ -774,10 +830,11 @@ public class BookRestControllerTest {
         Mockito.when(bookService.findByInfos(bookInfos)).thenReturn(Optional.empty());
         Mockito.when(bookService.registerBook(Mockito.any())).thenReturn(savedBook);
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").exists());
     }
@@ -799,10 +856,11 @@ public class BookRestControllerTest {
         Mockito.when(bookService.findByInfos(bookInfos)).thenReturn(Optional.empty());
         Mockito.when(bookService.registerBook(Mockito.any())).thenReturn(savedBook);
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").exists());
     }
@@ -826,10 +884,11 @@ public class BookRestControllerTest {
 
         Mockito.when(bookService.findByInfos(bookInfos)).thenReturn(Optional.of(existingBook));
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.id").exists())
                 .andExpect(jsonPath("$.title").exists())
@@ -850,10 +909,11 @@ public class BookRestControllerTest {
                 objectMapper.writeValueAsBytes(bookInfos)
         );
 
-        mockMvc.perform(multipart("/api/v1/books/register-book")
+        mockMvc.perform(multipart("/api/v1/register-book-form")
                         .file(coverFile)
                         .file(bookInfosPart)
-                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+                        .contentType(MediaType.MULTIPART_FORM_DATA_VALUE)
+                        .with(user("testUser").password("password")))
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.title").exists())
                 .andExpect(jsonPath("$.author").exists())

@@ -1,5 +1,6 @@
 package fr.uge.booqin.utils;
 
+import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.hibernate.entity.user.User;
 
 public class MockUserUtils {
@@ -13,6 +14,7 @@ public class MockUserUtils {
         user.setFirstname("Loremp ipsum");
         user.setLastname("Loremp ipsum");
         user.setPassword("Loremp ipsum");
+        user.setAuthority(new Authority(Authority.AuthorityLevel.USER));
         return user;
     }
 

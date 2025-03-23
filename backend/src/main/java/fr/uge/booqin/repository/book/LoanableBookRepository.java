@@ -1,7 +1,11 @@
 package fr.uge.booqin.repository.book;
 
+import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.user.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
@@ -34,13 +38,22 @@ public interface LoanableBookRepository extends CrudRepository<LoanableBook, Lon
     ///
     /// @param owner The user who owns the loanable books.
     /// @return A set of `LoanableBook` entities owned by the user.
-    @Query("SELECT l FROM LoanableBook  l LEFT JOIN FETCH l.currentBorrower LEFT JOIN FETCH l.book WHERE l.owner = :owner")
-    Set<LoanableBook> findAllByOwnerFetchBooks(User owner);
+    @EntityGraph(attributePaths = {
+            "book",
+            "currentLoan",
+            "currentLoan.borrower"
+    })
+    @Query("SELECT l FROM LoanableBook l WHERE l.owner = :owner")
+    Page<LoanableBook> findAllByOwnerWithLoanInfo(User owner, Pageable pageable);
 
     /// Finds all loanable books currently borrowed by a specific user, fetching the associated book details.
     ///
     /// @param borrower The user who is currently borrowing the books.
     /// @return A set of `LoanableBook` entities currently borrowed by the user.
-    @Query("SELECT  l FROM LoanableBook  l LEFT JOIN FETCH l.owner LEFT JOIN FETCH l.book WHERE l.currentBorrower = :borrower")
-    Set<LoanableBook> findAllByCurrentBorrowerFetchBooks(User borrower);
+    @EntityGraph(attributePaths = {
+            "book", "owner"
+    })
+    Page<LoanableBook> findAllByCurrentLoan_Borrower(User borrower, Pageable pageable);
+
+    Set<LoanableBook> findAllByBook(Book book);
 }

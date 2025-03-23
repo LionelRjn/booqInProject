@@ -10,6 +10,9 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import java.util.Arrays;
+import java.util.stream.Stream;
+
 @Configuration
 @AllArgsConstructor
 @EnableWebSecurity
@@ -18,14 +21,29 @@ public class ApplicationSecurityConfig {
     private final JwtFilter jwtFilter;
     private final ProtectedEntryPointRedirection protectedRedirection;
 
+    private static String[] withApiPrefix(String... paths) {
+        return Stream.concat(
+                Arrays.stream(paths),
+                Arrays.stream(paths).map(p -> "/api/v1" + (p.startsWith("/") ? p : "/" + p))
+        ).toArray(String[]::new);
+    }
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         return httpSecurity
                         .csrf(AbstractHttpConfigurer::disable)
                         .authorizeHttpRequests(
                                 authorize -> {
-                                    authorize.requestMatchers("/admin/**").hasRole("ADMIN");
-                                    authorize.requestMatchers("/register-book-*","/profile","/already-logged", "/my-collections/**", "/loans/**").authenticated();
+                                    authorize.requestMatchers("/admin/**", "/api/v1/admin/**").hasRole("ADMIN");
+                                    authorize.requestMatchers(withApiPrefix(
+                                            "/register-book-*",
+                                            "/register-book*",
+                                            "/register-book/**",
+                                            "/profile",
+                                            "/already-logged",
+                                            "/my-collections/**",
+                                            "/loans/**"
+                                    )).authenticated();
                                     authorize.anyRequest().permitAll();
                                 }
                         )

@@ -3,7 +3,7 @@ export const API_URL = "http://localhost:8080/api/v1";
 export const API_BOOK_DETAILS = (id: string) => `${API_URL}/books/${id}`
 export const API_LOGIN = `${API_URL}/login`;
 export const API_LOGOUT = `${API_URL}/logout`
-export const API_REGISTER_BOOK = `${API_URL}/books/register-book`;
+export const API_REGISTER_BOOK = `${API_URL}/register-book-form`;
 export const API_REGISTER_USER = `${API_URL}/register`;
 export const API_VALIDATION = `${API_URL}/validation`;
 export const API_SMART_COLLECTION = `${API_URL}/smart-collection`;

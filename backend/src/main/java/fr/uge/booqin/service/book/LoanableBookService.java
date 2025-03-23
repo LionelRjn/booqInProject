@@ -1,5 +1,6 @@
 package fr.uge.booqin.service.book;
 
+import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.book.LoanRepository;
@@ -8,6 +9,10 @@ import fr.uge.booqin.repository.cart.ReservationRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -104,9 +109,10 @@ public class LoanableBookService {
     /// @param user The owner of the books.
     /// @return A set of loanable books.
     @Transactional
-    public Set<LoanableBook> fetchToLendCollection(User user) {
+    public Page<LoanableBook> fetchToLendCollection(User user, int page, int size) {
         Objects.requireNonNull(user);
-        return loanableBookRepository.findAllByOwnerFetchBooks(user);
+        var pageable = PageRequest.of(page, size, Sort.by("status").descending().and(Sort.by("book.title").ascending()));
+        return loanableBookRepository.findAllByOwnerWithLoanInfo(user, pageable);
     }
 
     /// Fetches all loanable books currently borrowed by a user.
@@ -114,9 +120,10 @@ public class LoanableBookService {
     /// @param user The borrower.
     /// @return A set of borrowed books.
     @Transactional
-    public Set<LoanableBook> fetchBorrowedCollection(User user) {
+    public Page<LoanableBook> fetchBorrowedCollection(User user, int page, int size) {
         Objects.requireNonNull(user);
-        return loanableBookRepository.findAllByCurrentBorrowerFetchBooks(user);
+        var pageable = PageRequest.of(page, size, Sort.by("status").descending().and(Sort.by("book.title").ascending()));
+        return loanableBookRepository.findAllByCurrentLoan_Borrower(user, pageable);
     }
 
     /// Removes a loanable book if the user is its owner.
@@ -141,19 +148,6 @@ public class LoanableBookService {
         }
     }
 
-    /// Marks a loanable book as shipped to a borrower.
-    ///
-    /// @param borrower The borrower receiving the book.
-    /// @param loanableBookId The ID of the loanable book.
-    @Transactional
-    public void markLoanableBookAsShipped(User borrower, long loanableBookId) {
-        Objects.requireNonNull(borrower);
-        var loanableBook = loanableBookRepository.findById(loanableBookId).orElseThrow(() -> new IllegalArgumentException("No loanable book found with id: " + loanableBookId));
-        loanableBook.setStatus(LoanableBook.Status.SHIPPING);
-        loanableBook.setCurrentBorrower(borrower);
-        loanableBookRepository.save(loanableBook);
-    }
-
     /// Updates the status of a loanable book.
     ///
     /// @param userName The username of the user attempting the update.
@@ -164,7 +158,7 @@ public class LoanableBookService {
         Objects.requireNonNull(userName);
         var loanableBook = loanableBookRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("No loanable book found with id: " + id));
         var isOwner = userName.equals(loanableBook.getOwner().getUsername());
-        var isBorrower = userName.equals(loanableBook.getCurrentBorrower().getUsername());
+        var isBorrower = userName.equals(loanableBook.getCurrentLoan().getBorrower().getUsername());
         if (!isOwner && !isBorrower) {
             return false;
         }
@@ -176,7 +170,7 @@ public class LoanableBookService {
         }
         var nextStatus = currentStatus.nextStatusValue();
         if (nextStatus == LoanableBook.Status.LOANABLE) {
-            loanableBook.setCurrentBorrower(null);
+            loanableBook.setCurrentLoan(null);
         }
         loanableBook.setStatus(nextStatus);
         return true;

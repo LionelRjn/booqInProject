@@ -191,12 +191,12 @@ const submitForm = async () => {
 
           <div>
             <label for="cover-input" class="block mb-2 text-sm font-medium">{{ $t('book.form.cover') }}</label>
-            <input ref="inputRef" type="file" name="file" accept="image/*" id="cover-input" @change="handleFileUpload" aria-describedby="cover_help"
+            <input ref="inputRef" type="file" name="cover" accept="image/*" id="cover-input" @change="handleFileUpload" aria-describedby="cover_help"
                    class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400
                            focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 file:mr-4 file:py-2 file:px-4
                            file:rounded-l-lg file:border-0 file:text-sm file:font-medium
                            file:bg-gray-600 file:text-white hover:file:bg-gray-500">
-            <div id="cover_help" class="mt-1 text-sm text-gray-500 dark:text-gray-300">{{ $t('book.form.register.cover.resize') }}</div>
+            <div id="cover_help" class="mt-1 text-sm text-gray-600">{{ $t('book.form.register.cover.resize') }}</div>
             <button v-if="previewImage" type="button" @click="removeImage" class="px-4 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-800 focus:outline-none focus:ring focus:ring-blue-200">
               {{ $t('book.form.register.cover.delete') }}
             </button>

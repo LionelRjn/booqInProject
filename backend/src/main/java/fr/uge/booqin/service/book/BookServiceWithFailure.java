@@ -5,11 +5,15 @@ import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
+import fr.uge.booqin.repository.book.AuthorRepository;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.LoanRepository;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
+import fr.uge.booqin.repository.cart.CartRepository;
+import fr.uge.booqin.repository.cart.ReservationRepository;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.repository.comment.BookCommentRepository;
+import fr.uge.booqin.repository.follow.BookFollowRepository;
 import fr.uge.booqin.repository.vote.BookCommentVoteRepository;
 import fr.uge.booqin.repository.vote.BookVoteRepository;
 import jakarta.persistence.EntityManager;
@@ -33,14 +37,18 @@ public class BookServiceWithFailure {
     private final AuthorService authorService;
     private final CollectionRepository collectionRepository;
     private final BookVoteRepository bookVoteRepository;
-    private final LoanableBookRepository loanableBookRepository;
     private final LoanRepository loanRepository;
     private final BookCommentRepository bookCommentRepository;
     private final BookCommentVoteRepository bookCommentVoteRepository;
+    private final BookFollowRepository bookFollowRepository;
+    private final LoanableBookRepository loanableBookRepository;
+    private final ReservationRepository reservationRepository;
+    private final CartRepository cartRepository;
     @PersistenceUnit
     private final EntityManagerFactory emf;
     @PersistenceContext
     private final EntityManager em;
+    private final AuthorRepository authorRepository;
 
     /// Registers a new book and ensures the author's collection is created atomically.
     ///
@@ -91,17 +99,25 @@ public class BookServiceWithFailure {
     /// @return `true` if the book was deleted, `false` otherwise.
     @Transactional
     public boolean removeBook(long id) {
-        var bookOpt = bookRepository.findByIdFetchCategoriesAndAuthor(id);
+        var bookOpt = bookRepository.findById(id);
         if (bookOpt.isEmpty()) {
             return false;
         }
         var book = bookOpt.orElseThrow();
-        // TODO: other entities
+
         book.removeCategories(book.getCategories());
+        authorRepository.findAuthorCollection(book.getAuthor().getName()).orElseThrow().removeBook(book);
         collectionRepository.findCollectionsContainingBook(book).forEach(collection -> collection.removeBook(book));
         loanRepository.findAllByBook(book).forEach(em::remove);
+        loanableBookRepository.findAllByBook(book).forEach(loanableBook -> {
+            cartRepository.findAllByItemsContaining(loanableBook).forEach(cart -> cart.getItems().remove(loanableBook));
+            reservationRepository.findAllByBook(loanableBook).forEach(em::remove);
+            loanableBook.getBook().removeLoanableBook(loanableBook);
+            em.remove(loanableBook);
+        });
         bookVoteRepository.findByEntity(book).forEach(em::remove);
-        // remove cascade => waitingList, comments, followers, loanableBooks
+        bookFollowRepository.findAllByEntity(book).forEach(em::remove);
+        // remove cascade => waitingList
         var comments = bookCommentRepository.findByBook(book);
         for (var comment : comments){
             var commentVotes = bookCommentVoteRepository.findByEntity(comment);

@@ -1,12 +1,15 @@
 package fr.uge.booqin.repository.book;
 
+import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
+import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.data.domain.PageRequest;
 
 import java.util.Optional;
 import java.util.Set;
@@ -72,32 +75,76 @@ public class LoanableBookRepositoryTest {
     }
 
     @Test
-    public void testFindAllByOwnerFetchBooks() {
-        var book = entityManager.persist(MockBookUtils.fromName("Java Programming"));
-        var owner = entityManager.persist(MockUserUtils.withUsername("Yann"));
-        var loanableBook1 = new LoanableBook(book, owner);
-        var loanableBook2 = new LoanableBook(book, owner);
-
-        loanableBookRepository.save(loanableBook1);
-        loanableBookRepository.save(loanableBook2);
-
-        var loanableBooks = loanableBookRepository.findAllByOwnerFetchBooks(owner);
-        assertEquals(2, loanableBooks.size());
-        loanableBooks.forEach(loanableBook -> assertEquals(owner, loanableBook.getOwner()));
-    }
-
-    @Test
-    public void testFindAllByCurrentBorrowerFetchBooks() {
+    public void testFindAllByOwnerWithLoanInfo() {
         var book = entityManager.persist(MockBookUtils.fromName("Java Programming"));
         var owner = entityManager.persist(MockUserUtils.withUsername("Yann"));
         var borrower = entityManager.persist(MockUserUtils.withUsername("Lionel"));
-        var loanableBook2 = new LoanableBook(book, owner);
-        loanableBookRepository.save(loanableBook2);
+        var lb1 = entityManager.persist(new LoanableBook(book, owner));
+        var lb2 = entityManager.persist(new LoanableBook(book, owner));
+        var shippingLabel = entityManager.persist(new ShippingLabel(owner, borrower));
+        var loan = entityManager.persist(new Loan(owner, borrower, book, Loan.PaymentType.CREDIT_CARD, shippingLabel));
+        lb2.setCurrentLoan(loan);
+        loanableBookRepository.save(lb2);
 
-        loanableBook2.setCurrentBorrower(borrower);
+        var result = loanableBookRepository.findAllByOwnerWithLoanInfo(owner, PageRequest.of(0, 10));
+        assertEquals(2, result.getTotalElements());
+        assertTrue(result.getContent().stream().allMatch(lb -> lb.getOwner().equals(owner)));
+        assertNotNull(result.getContent().get(1).getBook());
+        assertNotNull(result.getContent().get(1).getCurrentLoan());
+        assertNotNull(result.getContent().get(1).getCurrentLoan().getBorrower());
+    }
 
-        var borrowedBooks = loanableBookRepository.findAllByCurrentBorrowerFetchBooks(borrower);
-        assertEquals(1, borrowedBooks.size());
-        borrowedBooks.forEach(loanableBook -> assertEquals(borrower, loanableBook.getCurrentBorrower()));
+    @Test
+    public void testFindAllByCurrentLoan_Borrower() {
+        var book = entityManager.persist(MockBookUtils.fromName("Java Programming"));
+        var owner = entityManager.persist(MockUserUtils.withUsername("Yann"));
+        var borrower = entityManager.persist(MockUserUtils.withUsername("Lionel"));
+        var lb1 = entityManager.persist(new LoanableBook(book, owner));
+        var lb2 = entityManager.persist(new LoanableBook(book, owner));
+        var shippingLabel = entityManager.persist(new ShippingLabel(owner, borrower));
+        var loan = entityManager.persist(new Loan(owner, borrower, book, Loan.PaymentType.CREDIT_CARD, shippingLabel));
+        lb2.setCurrentLoan(loan);
+        loanableBookRepository.save(lb2);
+
+        var result = loanableBookRepository.findAllByCurrentLoan_Borrower(borrower, PageRequest.of(0, 10));
+        assertEquals(1, result.getTotalElements());
+        assertEquals(borrower, result.getContent().get(0).getCurrentLoan().getBorrower());
+        assertNotNull(result.getContent().get(0).getBook());
+        assertNotNull(result.getContent().get(0).getOwner());
+    }
+
+    @Test
+    public void testFindAllByOwnerWithLoanInfoEmptyPage() {
+        var anotherUser = entityManager.persist(MockUserUtils.withUsername("Lionel"));
+        var result = loanableBookRepository.findAllByOwnerWithLoanInfo(anotherUser, PageRequest.of(0, 10));
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void testFindAllByCurrentLoan_BorrowerEmptyPage() {
+        var user = entityManager.persist(MockUserUtils.withUsername("Yann"));
+
+        var result = loanableBookRepository.findAllByCurrentLoan_Borrower(user, PageRequest.of(0, 10));
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void testFindAllByOwnerWithLoanInfoPaginationLimit() {
+        var book = entityManager.persist(MockBookUtils.fromName("Java Programming"));
+        var owner = entityManager.persist(MockUserUtils.withUsername("Yann"));
+        var borrower = entityManager.persist(MockUserUtils.withUsername("Lionel"));
+        var lb1 = entityManager.persist(new LoanableBook(book, owner));
+        var lb2 = entityManager.persist(new LoanableBook(book, owner));
+        var shippingLabel = entityManager.persist(new ShippingLabel(owner, borrower));
+        var loan = entityManager.persist(new Loan(owner, borrower, book, Loan.PaymentType.CREDIT_CARD, shippingLabel));
+        lb2.setCurrentLoan(loan);
+        loanableBookRepository.save(lb2);
+
+        var firstPage = loanableBookRepository.findAllByOwnerWithLoanInfo(owner, PageRequest.of(0, 1));
+        var secondPage = loanableBookRepository.findAllByOwnerWithLoanInfo(owner, PageRequest.of(1, 1));
+
+        assertEquals(1, firstPage.getNumberOfElements());
+        assertEquals(1, secondPage.getNumberOfElements());
+        assertNotEquals(firstPage.getContent().get(0).getId(), secondPage.getContent().get(0).getId());
     }
 }
