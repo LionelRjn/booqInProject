@@ -22,7 +22,7 @@ public class BookCollectionVoteController {
             return "redirect:/login";
         }
         try{
-            bookCollectionVoteService.createOrUpdateVote(principal.getName(), collectionId, voteType);
+            bookCollectionVoteService.vote(principal.getName(), collectionId, voteType);
         } catch (IllegalStateException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }

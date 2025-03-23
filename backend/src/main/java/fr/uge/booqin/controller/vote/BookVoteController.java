@@ -24,7 +24,7 @@ public class BookVoteController {
             return "redirect:/login";
         }
         try{
-            bookVoteService.createOrUpdateVote(principal.getName(), bookId, voteType);
+            bookVoteService.vote(principal.getName(), bookId, voteType);
         } catch (IllegalStateException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }

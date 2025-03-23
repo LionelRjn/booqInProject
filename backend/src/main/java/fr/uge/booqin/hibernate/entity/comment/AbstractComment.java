@@ -21,6 +21,9 @@ abstract class AbstractComment {
     private String content;
     private LocalDateTime createdAt;
 
+    @Version
+    private Long version;
+
     AbstractComment() {
 
     }
