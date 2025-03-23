@@ -19,7 +19,7 @@
             th:text="#{${titleKey}}">
         </h1>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
-            <div class="border p-2 rounded-lg bg-gray-50 relative" th:each="loanableBook : ${loanableBooks}">
+            <div class="border p-2 rounded-lg bg-gray-50 relative" th:each="loanableBook : ${loanableBooksPage.getContent()}">
                 <a th:with="bookUrl=${loanableBook.isLoanable()} ? @{/books/{id}(id=${loanableBook.book.id})} : @{/borrowings/{id}(id=${loanableBook.currentLoan.id})}"
                    th:href="${bookUrl}">
                     <img th:if="${loanableBook.book.cover != null}" th:src="${loanableBook.book.getCoverImageAsBase64()}" alt="Couverture du livre" class="w-full h-40 object-contain rounded">
@@ -61,6 +61,51 @@
                 </button>
             </div>
         </div>
+
+        <!-- Pagination -->
+        <div class="flex flex-col items-center mt-6">
+            <!-- Help text -->
+            <span class="text-sm text-gray-700">
+            <span th:text="#{pagination.showing}">Showing</span>
+            <span class="font-semibold text-gray-900"
+                  th:text="${loanableBooksPage.number * loanableBooksPage.size + 1}">1</span>
+            <span th:text="#{pagination.to}">to</span>
+            <span class="font-semibold text-gray-900"
+                  th:text="${T(java.lang.Math).min(((loanableBooksPage.number + 1) * loanableBooksPage.size).longValue(), loanableBooksPage.totalElements)}">10</span>
+            <span th:text="#{pagination.of}">of</span>
+            <span class="font-semibold text-gray-900"
+                  th:text="${loanableBooksPage.totalElements}">100</span>
+            <span th:text="#{pagination.entries}">Entries</span>
+        </span>
+
+            <!-- Prev / Next buttons -->
+            <div class="inline-flex mt-2 space-x-1">
+                <!-- Prev -->
+                <a th:if="${loanableBooksPage.hasPrevious()}"
+                   th:with="previousPage=${isOwner} ? @{/my-collections/to-lend(page=${loanableBooksPage.number - 1})} : @{/my-collections/borrowed(page=${loanableBooksPage.number - 1})}"
+                   th:href="${previousPage}"
+                   class="px-3 py-1 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 transition">
+                    ←
+                </a>
+                <span th:unless="${loanableBooksPage.hasPrevious()}"
+                      class="px-3 py-1 bg-gray-100 text-gray-400 rounded cursor-not-allowed">←</span>
+
+                <!-- Active page (current) -->
+                <span class="px-3 py-1 bg-blue-500 text-white rounded" th:text="${loanableBooksPage.number + 1}">1</span>
+
+                <!-- Next -->
+                <a th:if="${loanableBooksPage.hasNext()}"
+                   th:with="nextPage=${isOwner} ? @{/my-collections/to-lend(page=${loanableBooksPage.number + 1})} : @{/my-collections/borrowed(page=${loanableBooksPage.number + 1})}"
+                   th:href="${nextPage}"
+                   class="px-3 py-1 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 transition">
+                    →
+                </a>
+                <span th:unless="${loanableBooksPage.hasNext()}"
+                      class="px-3 py-1 bg-gray-100 text-gray-400 rounded cursor-not-allowed">→</span>
+            </div>
+        </div>
+
+
     </div>
 
     <!-- Modale de confirmation -->

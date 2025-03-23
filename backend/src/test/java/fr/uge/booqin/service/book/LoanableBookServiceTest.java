@@ -12,10 +12,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 import static fr.uge.booqin.utils.MockBookUtils.fromName;
 import static fr.uge.booqin.utils.MockUserUtils.withUsername;
@@ -54,23 +57,39 @@ public class LoanableBookServiceTest {
     }
 
     @Test
-    public void testFetchToLendCollection() {
-        when(loanableBookRepository.findAllByOwnerFetchBooks(owner)).thenReturn(Set.of(loanableBook));
-        
-        var result = loanableBookService.fetchToLendCollection(owner);
-        
-        assertEquals(1, result.size());
-        assertTrue(result.contains(loanableBook));
+    public void testFetchToLendCollection_ReturnsPage() {
+        var pageable = PageRequest.of(0, 5, Sort.by("status").descending().and(Sort.by("book.title").ascending()));
+        var page = new PageImpl<>(List.of(loanableBook));
+
+        when(loanableBookRepository.findAllByOwnerWithLoanInfo(owner, pageable)).thenReturn(page);
+
+        var result = loanableBookService.fetchToLendCollection(owner, 0, 5);
+
+        assertEquals(1, result.getTotalElements());
+        assertEquals(loanableBook, result.getContent().get(0));
     }
 
     @Test
-    public void testFetchBorrowedCollection() {
-        when(loanableBookRepository.findAllByCurrentBorrowerFetchBooks(borrower)).thenReturn(Set.of(loanableBook));
-        
-        var result = loanableBookService.fetchBorrowedCollection(borrower);
-        
-        assertEquals(1, result.size());
-        assertTrue(result.contains(loanableBook));
+    public void testFetchBorrowedCollection_ReturnsPage() {
+        var pageable = PageRequest.of(0, 5, Sort.by("status").descending().and(Sort.by("book.title").ascending()));
+        var page = new PageImpl<>(List.of(loanableBook));
+
+        when(loanableBookRepository.findAllByCurrentLoan_Borrower(borrower, pageable)).thenReturn(page);
+
+        var result = loanableBookService.fetchBorrowedCollection(borrower, 0, 5);
+
+        assertEquals(1, result.getTotalElements());
+        assertEquals(loanableBook, result.getContent().get(0));
+    }
+
+    @Test
+    public void testFetchToLendCollection_NullUser() {
+        assertThrows(NullPointerException.class, () -> loanableBookService.fetchToLendCollection(null, 0, 5));
+    }
+
+    @Test
+    public void testFetchBorrowedCollection_NullUser() {
+        assertThrows(NullPointerException.class, () -> loanableBookService.fetchBorrowedCollection(null, 0, 5));
     }
 
     @Test

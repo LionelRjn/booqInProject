@@ -1,5 +1,7 @@
 package fr.uge.booqin.controller.book;
 
+import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.service.book.LoanableBookService;
 import fr.uge.booqin.service.user.UserService;
@@ -8,13 +10,19 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
+import static fr.uge.booqin.utils.MockBookUtils.fromName;
 import static fr.uge.booqin.utils.MockUserUtils.withUsername;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -41,18 +49,58 @@ public class LoanControllerTest {
     private MockMvc mockMvc;
 
     private final User user = withUsername("toto");
+    private final Book book = fromName("Super Book");
+    private final LoanableBook loanableBook = new LoanableBook(book, user);
+    private final Page<LoanableBook> page = new PageImpl<>(List.of(loanableBook), PageRequest.of(0, 10), 1);
 
     @Test
-    public void testGetToLendCollectionSuccess() throws Exception {
+    public void testGetToLendCollectionViewReturned() throws Exception {
         when(userService.findByUsername(user.getUsername())).thenReturn(Optional.of(user));
-        when(loanableBookService.fetchToLendCollection(user)).thenReturn(Set.of());
+        when(loanableBookService.fetchToLendCollection(eq(user), eq(0), eq(10))).thenReturn(page);
 
         mockMvc.perform(get("/my-collections/to-lend")
-                        .with(user(user.getUsername()).password(user.getPassword())))
+                        .with(user(user)))
                 .andExpect(status().isOk())
                 .andExpect(view().name("collection/collection-book-status"))
-                .andExpect(model().attributeExists("loanableBooks"))
+                .andExpect(model().attributeExists("loanableBooksPage"))
                 .andExpect(model().attribute("isOwner", true));
+    }
+
+    @Test
+    public void testGetBorrowedCollectionViewReturned() throws Exception {
+        when(userService.findByUsername(user.getUsername())).thenReturn(Optional.of(user));
+        when(loanableBookService.fetchBorrowedCollection(eq(user), eq(0), eq(10))).thenReturn(page);
+
+        mockMvc.perform(get("/my-collections/borrowed")
+                        .with(user(user)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("collection/collection-book-status"))
+                .andExpect(model().attributeExists("loanableBooksPage"))
+                .andExpect(model().attribute("isOwner", false));
+    }
+
+    @Test
+    public void testGetToLendCollectionRedirectIfPageOutOfBounds() throws Exception {
+        var emptyPage = new PageImpl<>(List.<LoanableBook>of(), PageRequest.of(1, 10), 10);
+        when(userService.findByUsername(user.getUsername())).thenReturn(Optional.of(user));
+        when(loanableBookService.fetchToLendCollection(eq(user), eq(999), anyInt())).thenReturn(emptyPage);
+
+        mockMvc.perform(get("/my-collections/to-lend?page=999&size=10")
+                        .with(user(user)))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/my-collections/to-lend?page=0&size=10"));
+    }
+
+    @Test
+    public void testGetBorrowedCollectionRedirectIfPageOutOfBounds() throws Exception {
+        var emptyPage = new PageImpl<>(List.<LoanableBook>of(), PageRequest.of(1, 10), 10);
+        when(userService.findByUsername(user.getUsername())).thenReturn(Optional.of(user));
+        when(loanableBookService.fetchBorrowedCollection(eq(user), eq(999), anyInt())).thenReturn(emptyPage);
+
+        mockMvc.perform(get("/my-collections/borrowed?page=999&size=10")
+                        .with(user(user)))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/my-collections/borrowed?page=0&size=10"));
     }
 
     @Test
@@ -65,16 +113,9 @@ public class LoanControllerTest {
     }
 
     @Test
-    public void testGetBorrowedCollectionSuccess() throws Exception {
-        when(userService.findByUsername(user.getUsername())).thenReturn(Optional.of(user));
-        when(loanableBookService.fetchBorrowedCollection(user)).thenReturn(Set.of());
-
-        mockMvc.perform(get("/my-collections/borrowed")
-                        .with(user(user.getUsername()).password(user.getPassword())))
-                .andExpect(status().isOk())
-                .andExpect(view().name("collection/collection-book-status"))
-                .andExpect(model().attributeExists("loanableBooks"))
-                .andExpect(model().attribute("isOwner", false));
+    public void testGetToLendCollectionPrincipalNull() throws Exception {
+        mockMvc.perform(get("/my-collections/to-lend"))
+                .andExpect(status().is3xxRedirection());
     }
 
     @Test

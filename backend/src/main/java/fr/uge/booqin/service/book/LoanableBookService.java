@@ -9,6 +9,10 @@ import fr.uge.booqin.repository.cart.ReservationRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -105,9 +109,10 @@ public class LoanableBookService {
     /// @param user The owner of the books.
     /// @return A set of loanable books.
     @Transactional
-    public Set<LoanableBook> fetchToLendCollection(User user) {
+    public Page<LoanableBook> fetchToLendCollection(User user, int page, int size) {
         Objects.requireNonNull(user);
-        return loanableBookRepository.findAllByOwnerFetchBooks(user);
+        var pageable = PageRequest.of(page, size, Sort.by("status").descending().and(Sort.by("book.title").ascending()));
+        return loanableBookRepository.findAllByOwnerWithLoanInfo(user, pageable);
     }
 
     /// Fetches all loanable books currently borrowed by a user.
@@ -115,9 +120,10 @@ public class LoanableBookService {
     /// @param user The borrower.
     /// @return A set of borrowed books.
     @Transactional
-    public Set<LoanableBook> fetchBorrowedCollection(User user) {
+    public Page<LoanableBook> fetchBorrowedCollection(User user, int page, int size) {
         Objects.requireNonNull(user);
-        return loanableBookRepository.findAllByCurrentBorrowerFetchBooks(user);
+        var pageable = PageRequest.of(page, size, Sort.by("status").descending().and(Sort.by("book.title").ascending()));
+        return loanableBookRepository.findAllByCurrentLoan_Borrower(user, pageable);
     }
 
     /// Removes a loanable book if the user is its owner.
