@@ -44,25 +44,16 @@ public class UserFollowService {
         }
         userFollowRepository.save(userFollow);
 
-        // Mettre à jour la liste des utilisateurs suivis par 'user'
+
         user.setFollowingUsers(userFollowRepository.findAllFollowingUsers(user.getUsername()));
         if (!user.getFollowingUsers().contains(userFollow)) {
             user.getFollowingUsers().add(userFollow);
         }
 
-        // Récupération de l'entité avec ses collections
+
         entity = userRepository.findUserWithCollections(entity.getId()).orElseThrow();
         user = userRepository.findUserWithCollections(user.getId()).orElseThrow();
 
-        var userFollowCollection = entity.getCollections().stream()
-                .filter(BookCollection::isVisible)
-                .toList();
-
-        var allBooks = userFollowCollection.stream().flatMap(x -> x.getBooks().stream()).collect(Collectors.toSet());
-        var followCollection = new BookCollection(entity.getUsername() + "'s Books", false, "", allBooks);
-
-        user.getCollections().add(followCollection);
-        followCollection.setUser(user);
         userRepository.save(user);
 
         // Mettre à jour la liste des followers de 'entity'
