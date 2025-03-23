@@ -10,7 +10,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 @SpringBootApplication(exclude = { SecurityAutoConfiguration.class })
-@EnableScheduling
 public class Application {
     public static void main(String[] args) {
         SpringApplication.run(Application.class);
