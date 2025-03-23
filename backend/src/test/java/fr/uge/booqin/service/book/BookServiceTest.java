@@ -2,19 +2,41 @@ package fr.uge.booqin.service.book;
 
 import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.book.Book;
-import fr.uge.booqin.repository.book.AuthorRepository;
-import fr.uge.booqin.repository.book.BookRepository;
-import fr.uge.booqin.repository.book.CategoryRepository;
+import fr.uge.booqin.hibernate.entity.book.Loan;
+import fr.uge.booqin.hibernate.entity.book.LoanableBook;
+import fr.uge.booqin.hibernate.entity.cart.Cart;
+import fr.uge.booqin.hibernate.entity.cart.Reservation;
+import fr.uge.booqin.hibernate.entity.collection.BookCollection;
+import fr.uge.booqin.hibernate.entity.comment.BookComment;
+import fr.uge.booqin.hibernate.entity.follow.BookFollow;
+import fr.uge.booqin.hibernate.entity.user.Address;
+import fr.uge.booqin.hibernate.entity.user.Authority;
+import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.hibernate.entity.vote.BookCommentVote;
+import fr.uge.booqin.hibernate.entity.vote.BookVote;
+import fr.uge.booqin.hibernate.entity.vote.VoteType;
+import fr.uge.booqin.repository.book.*;
+import fr.uge.booqin.repository.cart.CartRepository;
+import fr.uge.booqin.repository.cart.ReservationRepository;
+import fr.uge.booqin.repository.collection.CollectionRepository;
+import fr.uge.booqin.repository.comment.BookCommentRepository;
+import fr.uge.booqin.repository.follow.BookFollowRepository;
+import fr.uge.booqin.repository.vote.BookCommentVoteRepository;
+import fr.uge.booqin.repository.vote.BookVoteRepository;
 import net.datafaker.Faker;
 import org.assertj.core.util.Streams;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.annotation.DirtiesContext;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 @DataJpaTest
@@ -34,10 +56,29 @@ public class BookServiceTest {
     @Autowired
     private TestEntityManager em;
 
-
     private final Faker faker = new Faker();
     private final Random random = new Random();
+
+    @Autowired
+    private CollectionRepository collectionRepository;
+    @Autowired
+    private LoanableBookRepository loanableBookRepository;
+    @Autowired
+    private LoanRepository loanRepository;
+    @Autowired
+    private BookVoteRepository bookVoteRepository;
+    @Autowired
+    private BookCommentRepository bookCommentRepository;
+    @Autowired
+    private BookCommentVoteRepository bookCommentVoteRepository;
+    @Autowired
     private BookRepository bookRepository;
+    @Autowired
+    private BookFollowRepository bookFollowRepository;
+    @Autowired
+    private CartRepository cartRepository;
+    @Autowired
+    private ReservationRepository reservationRepository;
 
     private BookInfos createBookInfos() {
         return new BookInfos(
@@ -323,13 +364,62 @@ public class BookServiceTest {
     }
 
     @Test
-    public void shouldDeleteBook() {
+    public void shouldDeleteBookAndEverythingRelated() {
         var book = createFakerBook();
         var persistedBook = bookService.registerBook(book);
-        Assertions.assertNotNull(persistedBook.getId());
-        Assertions.assertTrue(bookService.removeBook(persistedBook.getId()));
-        // TODO check other entities (comments, votes, etc.)
-        Assertions.assertTrue(bookService.findByIdFetchCategoriesAndAuthor(persistedBook.getId()).isEmpty());
+        em.flush();
+        em.clear();
+        // get a book managed by the entity manager because persistedBook is detached
+        var bookEm = em.find(Book.class, persistedBook.getId());
+        Assertions.assertNotNull(bookEm);
+        Assertions.assertNotNull(bookEm.getId());
+
+        em.persist(new BookCollection("collec", true, null, Set.of(bookEm)));
+        var address = new Address(1, "1", 1, "1", Address.Country.FRANCE);
+        var persistedUser = new User("a", "a", "a", "a@a.com", "aaaaaa", new Authority(Authority.AuthorityLevel.USER), address);
+        var loanableBook = em.persist(new LoanableBook(bookEm, persistedUser));
+        em.persist(new Cart(persistedUser)).getItems().add(loanableBook);
+        em.persist(new Reservation(loanableBook, persistedUser));
+        em.persist(new Loan(persistedUser, persistedUser, bookEm, Loan.PaymentType.CREDIT_CARD, null));
+        em.persist(new BookVote(persistedUser, bookEm, VoteType.UPVOTE));
+        var comment = em.persist(new BookComment(persistedUser, "a", bookEm, null));
+        em.persist(new BookCommentVote(persistedUser, comment, VoteType.UPVOTE));
+        em.persist(new BookFollow(persistedUser, bookEm));
+        var author = Streams.stream(authorRepository.findAll()).findFirst().orElseThrow();
+        var authorCollection = authorRepository.findAuthorCollection(author.getName()).orElseThrow();
+
+        Assertions.assertNotNull(bookEm.getId());
+        Assertions.assertFalse(bookRepository.findById(bookEm.getId()).isEmpty());
+        var categories = categoryRepository.findAllByBooksContaining(bookEm);
+        Assertions.assertFalse(categories.isEmpty());
+        categories.forEach(category -> Assertions.assertTrue(category.getBooks().contains(bookEm)));
+        Assertions.assertTrue(authorCollection.getBooks().contains(bookEm));
+        Assertions.assertFalse(collectionRepository.findCollectionsContainingBook(bookEm).isEmpty());
+        Assertions.assertFalse(loanableBookRepository.findAllByBook(bookEm).isEmpty());
+        Assertions.assertFalse(cartRepository.findAllByItemsContaining(loanableBook).isEmpty());
+        Assertions.assertFalse(reservationRepository.findAllByBook(loanableBook).isEmpty());
+        Assertions.assertFalse(loanRepository.findAllByBook(bookEm).isEmpty());
+        Assertions.assertFalse(bookVoteRepository.findByEntity(bookEm).isEmpty());
+        Assertions.assertFalse(bookCommentRepository.findByBook(bookEm).isEmpty());
+        Assertions.assertFalse(bookCommentVoteRepository.findByEntity(comment).isEmpty());
+        Assertions.assertFalse(bookFollowRepository.findAllByEntity(bookEm).isEmpty());
+
+        Assertions.assertTrue(bookService.removeBook(bookEm.getId()));
+        //em.flush();
+        //em.clear();
+
+        Assertions.assertTrue(bookRepository.findById(bookEm.getId()).isEmpty());
+        Assertions.assertTrue(categoryRepository.findAllByBooksContaining(bookEm).isEmpty());
+        Assertions.assertFalse(authorCollection.getBooks().contains(bookEm));
+        Assertions.assertTrue(collectionRepository.findCollectionsContainingBook(bookEm).isEmpty());
+        Assertions.assertTrue(loanableBookRepository.findAllByBook(bookEm).isEmpty());
+        Assertions.assertTrue(cartRepository.findAllByItemsContaining(loanableBook).isEmpty());
+        Assertions.assertTrue(reservationRepository.findAllByBook(loanableBook).isEmpty());
+        Assertions.assertTrue(loanRepository.findAllByBook(bookEm).isEmpty());
+        Assertions.assertTrue(bookVoteRepository.findByEntity(bookEm).isEmpty());
+        Assertions.assertTrue(bookCommentRepository.findByBook(bookEm).isEmpty());
+        Assertions.assertTrue(bookCommentVoteRepository.findByEntity(comment).isEmpty());
+        Assertions.assertTrue(bookFollowRepository.findAllByEntity(bookEm).isEmpty());
     }
 
     @Test

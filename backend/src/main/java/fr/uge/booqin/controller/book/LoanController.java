@@ -11,7 +11,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 
@@ -35,11 +37,26 @@ public class LoanController {
     /// @param model The model used for rendering the view.
     /// @return The `"collection/collection-book-status"` view.
     @GetMapping("/my-collections/to-lend")
-    public String getToLendCollection(Principal principal, Model model) {
+    public String getToLendCollection(
+            Principal principal,
+            Model model,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            RedirectAttributes redirectAttributes) {
         var user = userService.findByUsername(principal.getName())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-        var toLend = loanableBookService.fetchToLendCollection(user);
-        model.addAttribute("loanableBooks", toLend);
+
+        var validatedSize = Math.max(10, Math.min(size, 20));
+        var validatedPage = Math.max(0, page);
+        var loanableBooksPage = loanableBookService.fetchToLendCollection(user, validatedPage, validatedSize);
+
+        var totalPages = loanableBooksPage.getTotalPages();
+        if (validatedPage >= totalPages && totalPages > 0) {
+            redirectAttributes.addAttribute("page", totalPages - 1);
+            redirectAttributes.addAttribute("size", validatedSize);
+            return "redirect:/my-collections/to-lend";
+        }
+        model.addAttribute("loanableBooksPage", loanableBooksPage);
         model.addAttribute("isOwner", true);
         return "collection/collection-book-status";
     }
@@ -50,11 +67,26 @@ public class LoanController {
     /// @param model The model used for rendering the view.
     /// @return The `"collection/collection-book-status"` view.
     @GetMapping("/my-collections/borrowed")
-    public String getBorrowedCollection(Principal principal, Model model) {
+    public String getBorrowedCollection(
+            Principal principal,
+            Model model,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            RedirectAttributes redirectAttributes) {
         var user = userService.findByUsername(principal.getName())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-        var borrowed = loanableBookService.fetchBorrowedCollection(user);
-        model.addAttribute("loanableBooks", borrowed);
+
+        var validatedSize = Math.max(10, Math.min(size, 20));
+        var validatedPage = Math.max(0, page);
+        var loanableBooksPage = loanableBookService.fetchBorrowedCollection(user, validatedPage, validatedSize);
+
+        var totalPages = loanableBooksPage.getTotalPages();
+        if (validatedPage >= totalPages && totalPages > 0) {
+            redirectAttributes.addAttribute("page", totalPages - 1);
+            redirectAttributes.addAttribute("size", validatedSize);
+            return "redirect:/my-collections/borrowed";
+        }
+        model.addAttribute("loanableBooksPage", loanableBooksPage);
         model.addAttribute("isOwner", false);
         return "collection/collection-book-status";
     }

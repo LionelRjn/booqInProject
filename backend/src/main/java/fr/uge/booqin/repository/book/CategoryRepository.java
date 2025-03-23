@@ -1,9 +1,11 @@
 package fr.uge.booqin.repository.book;
 
+import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 /// Repository interface for managing {@link Category} entities.
@@ -18,4 +20,6 @@ public interface CategoryRepository extends CrudRepository<Category, Long> {
     Optional<Category> findByNameIgnoreCase(String name);
 
     Optional<Category> findByNameContainingIgnoreCase(String name);
+
+    List<Category> findAllByBooksContaining(Book book); // book deletion (testing)
 }

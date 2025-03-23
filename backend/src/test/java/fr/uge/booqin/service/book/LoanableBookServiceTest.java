@@ -1,6 +1,8 @@
 package fr.uge.booqin.service.book;
 
+import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
+import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.user.UserRepository;
@@ -10,10 +12,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 import static fr.uge.booqin.utils.MockBookUtils.fromName;
 import static fr.uge.booqin.utils.MockUserUtils.withUsername;
@@ -39,32 +44,52 @@ public class LoanableBookServiceTest {
     private User owner;
     private User borrower;
     private LoanableBook loanableBook;
+    private Loan loan;
 
     @BeforeEach
     public void setUp() {
         owner = withUsername("toto");
         borrower = withUsername("titi");
-        loanableBook = new LoanableBook(fromName("Super book"), owner);
+        var book = fromName("Super book");
+        loanableBook = new LoanableBook(book, owner);
+        var shippingLabel = new ShippingLabel(owner, borrower);
+        loan = new Loan(owner, borrower, book, Loan.PaymentType.CREDIT_CARD, shippingLabel);
     }
 
     @Test
-    public void testFetchToLendCollection() {
-        when(loanableBookRepository.findAllByOwnerFetchBooks(owner)).thenReturn(Set.of(loanableBook));
-        
-        var result = loanableBookService.fetchToLendCollection(owner);
-        
-        assertEquals(1, result.size());
-        assertTrue(result.contains(loanableBook));
+    public void testFetchToLendCollection_ReturnsPage() {
+        var pageable = PageRequest.of(0, 5, Sort.by("status").descending().and(Sort.by("book.title").ascending()));
+        var page = new PageImpl<>(List.of(loanableBook));
+
+        when(loanableBookRepository.findAllByOwnerWithLoanInfo(owner, pageable)).thenReturn(page);
+
+        var result = loanableBookService.fetchToLendCollection(owner, 0, 5);
+
+        assertEquals(1, result.getTotalElements());
+        assertEquals(loanableBook, result.getContent().get(0));
     }
 
     @Test
-    public void testFetchBorrowedCollection() {
-        when(loanableBookRepository.findAllByCurrentBorrowerFetchBooks(borrower)).thenReturn(Set.of(loanableBook));
-        
-        var result = loanableBookService.fetchBorrowedCollection(borrower);
-        
-        assertEquals(1, result.size());
-        assertTrue(result.contains(loanableBook));
+    public void testFetchBorrowedCollection_ReturnsPage() {
+        var pageable = PageRequest.of(0, 5, Sort.by("status").descending().and(Sort.by("book.title").ascending()));
+        var page = new PageImpl<>(List.of(loanableBook));
+
+        when(loanableBookRepository.findAllByCurrentLoan_Borrower(borrower, pageable)).thenReturn(page);
+
+        var result = loanableBookService.fetchBorrowedCollection(borrower, 0, 5);
+
+        assertEquals(1, result.getTotalElements());
+        assertEquals(loanableBook, result.getContent().get(0));
+    }
+
+    @Test
+    public void testFetchToLendCollection_NullUser() {
+        assertThrows(NullPointerException.class, () -> loanableBookService.fetchToLendCollection(null, 0, 5));
+    }
+
+    @Test
+    public void testFetchBorrowedCollection_NullUser() {
+        assertThrows(NullPointerException.class, () -> loanableBookService.fetchBorrowedCollection(null, 0, 5));
     }
 
     @Test
@@ -87,18 +112,8 @@ public class LoanableBookServiceTest {
     }
 
     @Test
-    public void testMarkLoanableBookAsShipped() {
-        when(loanableBookRepository.findById(1L)).thenReturn(Optional.of(loanableBook));
-        
-        loanableBookService.markLoanableBookAsShipped(borrower, 1L);
-        
-        assertEquals(LoanableBook.Status.SHIPPING, loanableBook.getStatus());
-        assertEquals(borrower, loanableBook.getCurrentBorrower());
-    }
-
-    @Test
     public void testUpdateLoanableBookStatusSuccess() {
-        loanableBook.setCurrentBorrower(borrower);
+        loanableBook.setCurrentLoan(loan);
         loanableBook.setStatus(LoanableBook.Status.SHIPPING);
         when(loanableBookRepository.findById(1L)).thenReturn(Optional.of(loanableBook));
         
@@ -117,7 +132,7 @@ public class LoanableBookServiceTest {
 
     @Test
     public void testWrongSideUpdateLoanableBookStatusFail() {
-        loanableBook.setCurrentBorrower(borrower);
+        loanableBook.setCurrentLoan(loan);
         when(loanableBookRepository.findById(1L)).thenReturn(Optional.of(loanableBook));
 
         loanableBook.setStatus(LoanableBook.Status.SHIPPING);
@@ -164,15 +179,5 @@ public class LoanableBookServiceTest {
         boolean result = loanableBookService.removeLoanableBook(owner.getUsername(), 1L);
         
         assertTrue(result);
-    }
-
-    @Test
-    public void testMarkLoanableBookAsShipped_NotFound() {
-        when(loanableBookRepository.findById(1L)).thenReturn(Optional.empty());
-        
-        IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> {
-            loanableBookService.markLoanableBookAsShipped(borrower, 1L);
-        });
-        assertEquals("No loanable book found with id: 1", thrown.getMessage());
     }
 }

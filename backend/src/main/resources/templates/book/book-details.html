@@ -123,11 +123,11 @@
                     </form>
 
                     <a th:href="@{/get-my-collections/{id}(id=${book.id})}"
-                       class="w-full text-center bg-blue-600 text-white px-4 py-2 rounded block">
+                       class="w-full text-center hover:bg-blue-600 bg-blue-500 text-white px-4 py-2 rounded block">
                         Ajouter à une collection
                     </a>
                     <a th:if="${book.availableCopies() > 0}" th:href="@{/cart/add-to-cart/{id}(id=${book.id})}" th:text="#{book.detailspage.buttons.borrow}"
-                       class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded">
+                       class="w-full text-center mt-4 inline-block hover:bg-blue-600 bg-blue-500 text-white px-4 py-2 rounded">
                         Ajouter au panier
                     </a>
                     <div th:if="${loanRequest != null}">

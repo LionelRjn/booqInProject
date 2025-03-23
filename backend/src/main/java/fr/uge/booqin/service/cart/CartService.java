@@ -126,8 +126,8 @@ public class CartService {
         itemsByUser.forEach((owner, books) -> {
            var label = createShippingLabel(borrower, owner);
            books.forEach(loanableBook ->  {
-               registerItemLoan(borrower, loanableBook, label);
-               markItemAsShipping(borrower, loanableBook);
+               var loan = registerItemLoan(borrower, loanableBook, label);
+               markItemAsShipping(loan, loanableBook);
            });
         });
     }
@@ -136,13 +136,16 @@ public class CartService {
         return shippingLabelRepository.save(new ShippingLabel(lender, recipient));
     }
 
-    private void registerItemLoan(User user, LoanableBook loanableBook, ShippingLabel label) {
+    private Loan registerItemLoan(User user, LoanableBook loanableBook, ShippingLabel label) {
         var itemLoan = new Loan(loanableBook.getOwner(), user, loanableBook.getBook(), Loan.PaymentType.CREDIT_CARD, label);
-        loanRepository.save(itemLoan);
+        return loanRepository.save(itemLoan);
     }
 
-    private void markItemAsShipping(User borrower, LoanableBook loanableBook) {
-        loanableBookService.markLoanableBookAsShipped(borrower, loanableBook.getId());
+    private void markItemAsShipping(Loan loan, LoanableBook loanableBook) {
+        // we are still in a transaction (validateUserCart)
+        loanableBook.setStatus(LoanableBook.Status.SHIPPING);
+        loanableBook.setCurrentLoan(loan);
+        loanableBookRepository.save(loanableBook);
     }
 
     private List<LoanableBook> validateCartItems(Cart cart) {

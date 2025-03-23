@@ -3,8 +3,6 @@ package fr.uge.booqin.repository.follow;
 import fr.uge.booqin.hibernate.entity.CompositeKeyUser;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.follow.BookFollow;
-import fr.uge.booqin.hibernate.entity.follow.CollectionFollow;
-import fr.uge.booqin.hibernate.entity.follow.UserFollow;
 import fr.uge.booqin.hibernate.entity.user.User;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -32,5 +30,5 @@ public interface BookFollowRepository extends CrudRepository<BookFollow, Composi
     @Query("SELECT uf FROM BookFollow uf WHERE uf.user.username = :username AND uf.entity = :followed")
     BookFollow findByUserAndEntity(@Param("username") String username, @Param("followed") Book followed);
 
-
+    List<BookFollow> findAllByEntity(Book book);
 }
