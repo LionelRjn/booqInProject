@@ -1,5 +1,7 @@
-<div th:fragment="commentsSection(entityId, basePath, comments)">
+<div th:fragment="commentsSection(entityId, basePath, comments)" xmlns:th="http://www.thymeleaf.org">
     <div class="max-w-2xl mx-auto bg-white p-4 rounded-lg shadow-md">
+
+        <h2 class="text-2xl font-semibold mb-4">Commentaires</h2>
 
         <!-- Formulaire d'ajout de commentaire -->
         <form th:action="@{'/' + ${basePath} + '/' + ${entityId} + '/comment'}" method="post" class="mb-4">
