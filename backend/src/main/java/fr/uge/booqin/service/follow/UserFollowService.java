@@ -6,6 +6,7 @@ import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.follow.UserFollow;
 import fr.uge.booqin.hibernate.entity.notification.Notification;
 import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.repository.follow.UserFollowRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.service.notification.NotificationService;
@@ -23,6 +24,7 @@ import java.util.stream.Collectors;
 @Service
 public class UserFollowService {
 
+    private final CollectionRepository collectionRepository;
     @PersistenceContext
     private EntityManager entityManager;
     private final UserFollowRepository userFollowRepository;
@@ -118,19 +120,36 @@ public class UserFollowService {
     }
 
 
+    @Transactional
     public List<BookCollection> findAllFollowedUsersCollections(User user) {
         user = userRepository.findById(user.getId()).orElseThrow(() -> new RuntimeException("user not found"));
         var lstUserFollow = userFollowRepository.findAllFollowingUsers(user.getUsername());
         var lstFollowedUser = lstUserFollow.stream().map(UserFollow::getEntity).toList();
-        var listOfFollowedUserCollection = new ArrayList<BookCollection>();
-        for (var entity : lstFollowedUser) {
-            var userFollowCollection = entity.getCollections().stream()
-                    .filter(BookCollection::isVisible)
-                    .toList();
 
-            var allBooks = userFollowCollection.stream().flatMap(x -> x.getBooks().stream()).collect(Collectors.toSet());
-            listOfFollowedUserCollection.add(new BookCollection(entity.getUsername() + "'s Books", false, "", allBooks));
-        }
-        return  listOfFollowedUserCollection;
+        return lstFollowedUser.stream().map(entity -> {
+            var userFollow = userRepository.findUserWithCollections(entity.getId()).orElseThrow();
+            var allBooks = getBooksFromUserCollections(userFollow);
+
+            var bookCollection = new BookCollection(entity.getUsername() + "'s Books", false, "", allBooks);
+            bookCollection.setUser(entity);
+            return bookCollection;
+        }).toList();
+    }
+
+    @Transactional
+    public BookCollection findFollowedCollection(long id) {
+        var userFollow = userRepository.findUserWithCollections(id).orElseThrow();
+        var allBooks = getBooksFromUserCollections(userFollow);
+        System.out.println("debut " +allBooks.stream().map(Book::getTitle).collect(Collectors.joining(", ")));
+        var bookCollection = new BookCollection(userFollow.getUsername() + "'s Books", false, "", allBooks);
+        bookCollection.setUser(userFollow);
+        return bookCollection;
+    }
+
+    private Set<Book> getBooksFromUserCollections(User user) {
+        return user.getCollections().stream()
+                .filter(BookCollection::isVisible)
+                .flatMap(collection -> collection.getBooks().stream())
+                .collect(Collectors.toSet());
     }
 }

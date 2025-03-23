@@ -122,6 +122,17 @@
             </div>
         </div>
 
+
+        <!-- Following User Collection -->
+        <div th:each="collection : ${userFollowedCollection}" class="bg-white rounded-lg shadow-md p-4 border">
+            <a th:href="@{/get-my-follow-collections/{id}(id=${collection.user.id})}" class="text-xl font-semibold mb-2 text-blue-600 hover:underline" th:text="${collection.title}"></a>
+            <p class="text-gray-600" th:text="${collection.description}">Description de la collection</p>
+
+            <span class="text-sm font-medium"
+                  th:text="${collection.visible} ? 'Publique' : 'Privée'"
+                  th:classappend="${collection.visible} ? 'text-green-500' : 'text-red-500'">
+            </span>
+        </div>
         <!-- Collection Liked -->
         <div th:if="${likedCollection != null}" class="bg-white rounded-lg shadow-md p-4 border">
             <a th:href="@{/collection/{id}(id=${likedCollection.id})}"
@@ -187,6 +198,17 @@
                     ✖
                 </button>
             </div>
+        </div>
+
+        <!-- Following User Collection -->
+        <div th:each="collection : ${userFollowedCollection}" class="bg-white rounded-lg shadow-md p-4 border">
+            <a th:href="@{/get-my-follow-collections/{id}(id=${collection.user.id})}" class="text-xl font-semibold mb-2 text-blue-600 hover:underline" th:text="${collection.title}"></a>
+            <p class="text-gray-600" th:text="${collection.description}">Description de la collection</p>
+
+            <span class="text-sm font-medium"
+                  th:text="${collection.visible} ? 'Publique' : 'Privée'"
+                  th:classappend="${collection.visible} ? 'text-green-500' : 'text-red-500'">
+            </span>
         </div>
 
         <!-- Collection Liked -->

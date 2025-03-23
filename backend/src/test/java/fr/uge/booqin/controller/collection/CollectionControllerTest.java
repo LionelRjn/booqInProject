@@ -4,6 +4,7 @@ import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.service.collection.CollectionService;
+import fr.uge.booqin.service.follow.UserFollowService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.utils.MockBookUtils;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -32,6 +34,9 @@ public class CollectionControllerTest {
 
     @MockitoBean
     private UserService userService;
+
+    @MockitoBean
+    private UserFollowService userFollowService;
 
     @MockitoBean
     private CollectionService collectionService;
@@ -60,6 +65,7 @@ public class CollectionControllerTest {
         var username = "testUser";
         var collections = List.of(new BookCollection());
         var likedCollections = new BookCollection();
+        var userFollowedCollection = new ArrayList<>();
         var user = new User();
         user.setCollections(collections);
         user.setLikedCollection(likedCollections);
@@ -67,13 +73,18 @@ public class CollectionControllerTest {
         Mockito.when(userService.findByUsernameFetchCollections(username))
                 .thenReturn(Optional.of(user));
 
+        Mockito.when(userFollowService.findAllFollowedUsersCollections(user))
+                .thenReturn(new ArrayList<>());
+
         mockMvc.perform(get("/my-collections").with(user(username).password("password")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("collection/my-collections"))
                 .andExpect(model().attributeExists("collections"))
                 .andExpect(model().attribute("collections", collections))
                 .andExpect(model().attributeExists("likedCollection"))
-                .andExpect(model().attribute("likedCollection", likedCollections));
+                .andExpect(model().attribute("likedCollection", likedCollections))
+                .andExpect(model().attributeExists("userFollowedCollection"))
+                .andExpect(model().attribute("userFollowedCollection", userFollowedCollection));
     }
 
     @Test
