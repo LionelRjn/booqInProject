@@ -1,5 +1,6 @@
 package fr.uge.booqin.repository.book;
 
+import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.user.User;
 import org.springframework.data.jpa.repository.Query;
@@ -43,4 +44,6 @@ public interface LoanableBookRepository extends CrudRepository<LoanableBook, Lon
     /// @return A set of `LoanableBook` entities currently borrowed by the user.
     @Query("SELECT  l FROM LoanableBook  l LEFT JOIN FETCH l.owner LEFT JOIN FETCH l.book WHERE l.currentBorrower = :borrower")
     Set<LoanableBook> findAllByCurrentBorrowerFetchBooks(User borrower);
+
+    Set<LoanableBook> findAllByBook(Book book);
 }

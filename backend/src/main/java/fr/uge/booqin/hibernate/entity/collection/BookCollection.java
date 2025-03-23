@@ -80,7 +80,7 @@ public class BookCollection {
         this.description = description; // can be null
         this.createdAt = LocalDate.now();
         this.lastUpdated = LocalDate.now();
-        this.books = Objects.requireNonNull(books);
+        this.books = new HashSet<>(Objects.requireNonNull(books));
     }
 
     /// Adds a book to the collection.
