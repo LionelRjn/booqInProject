@@ -53,6 +53,6 @@ public class Address {
 
     @Override
     public String toString() {
-        return streetNumber + ' ' + streetName + ", " + zipCode + ' ' + city + ", " + country;
+        return streetNumber + " " + streetName + ", " + zipCode + " " + city + ", " + country;
     }
 }
