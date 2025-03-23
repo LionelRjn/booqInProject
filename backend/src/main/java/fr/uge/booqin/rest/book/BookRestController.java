@@ -4,6 +4,7 @@ import fr.uge.booqin.api.BookApiService;
 import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.book.BookResponseDTO;
+import fr.uge.booqin.model.book.BooksInfosByAuthor;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.user.UserService;
@@ -36,6 +37,8 @@ import java.util.stream.Collectors;
 /// - `GET /api/v1/books/{id}`: Retrieves the details of a book based on its ID.
 /// - `POST /api/v1/books/register-book` (Multipart Form-Data): Registers a new book.
 /// - `POST /admin/remove-book/{id}`: Removes a book with the specified ID.
+/// - `POST /books/register-book/{isbn}`: Registers a book by its ISBN.
+/// - `POST /books/register-books-by-author`: Registers a batch of books associated with a given author.
 @RestController
 @RequestMapping("/api/v1")
 @Validated
@@ -159,6 +162,10 @@ public class BookRestController {
         return ResponseEntity.ok(Map.of("id", persistedBook.getId()));
     }
 
+    /// Registers a book by its ISBN, using external APIs if not already in the system.
+    ///
+    /// @param isbn A valid ISBN (10 or 13 digits, optionally ending with X).
+    /// @return `200 OK` with the persisted book's ID in the response body.
     @PostMapping("books/register-book/{isbn}")
     public ResponseEntity<?> registerBookByIsbn(@ISBN @PathVariable String isbn) {
         var persistedBook = bookService.findByISBN(isbn).orElseGet(() -> {
@@ -166,6 +173,16 @@ public class BookRestController {
             return bookService.registerBook(bookInfos);
         });
         return ResponseEntity.ok(Map.of("id", persistedBook.getId()));
+    }
+
+    /// Registers a batch of books associated with a given author.
+    ///
+    /// @param booksInfosByAuthor The author's name and the list of books to register.
+    /// @return `200 OK` with the number of books successfully persisted.
+    @PostMapping("books/register-books-by-author")
+    public ResponseEntity<?> registerBooksByAuthor(@RequestBody BooksInfosByAuthor booksInfosByAuthor) {
+        var persistedBooks = bookService.registerBooksByAuthor(booksInfosByAuthor.author(), booksInfosByAuthor.books());
+        return ResponseEntity.ok(Map.of("persisted", persistedBooks.size()));
     }
 
     /// Deletes a book by its ID, accessible only to administrators.

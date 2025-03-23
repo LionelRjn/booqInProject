@@ -138,8 +138,8 @@ public class BookService {
         var registered =  new ArrayList<Book>(bookInfosList.size());
         for (var bookInfos : bookInfosList) {
             log.info("Book: {} | {} | {} | {}", bookInfos.title(), bookInfos.author(), bookInfos.publisher(), bookInfos.publishedYear());
-            if (!bookInfos.author().equals(author)) {
-                throw new IllegalStateException(bookInfos.author() + " != " + author);
+            if (!author.equals(bookInfos.author())) {
+                throw new IllegalArgumentException(bookInfos.author() + " != " + author);
             }
             while (true) {
                 if (findByInfos(bookInfos).isPresent()) {
