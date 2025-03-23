@@ -3,6 +3,8 @@ package fr.uge.booqin.security;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
@@ -10,6 +12,7 @@ import java.io.IOException;
 
 /// A custom authentication entry point that redirects unauthorized users to the login page.
 @Component
+@Slf4j
 public class ProtectedEntryPointRedirection implements AuthenticationEntryPoint {
 
     /// Handles unauthorized access by redirecting to the login page.
@@ -24,7 +27,13 @@ public class ProtectedEntryPointRedirection implements AuthenticationEntryPoint 
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) 
             throws IOException {
-        System.err.println("Accès non autorisé à : " + request.getRequestURI() + " -> Redirection vers /login");
-        response.sendRedirect("/login"); // Redirige vers la page de connexion si non authentifié
+        var uri = request.getRequestURI();
+        log.warn("Unauthorized access to : {}", uri);
+        if (uri.startsWith("/api/v1/")) {
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+        } else {
+            // Sinon (client léger), on redirige vers /login si non authentifié
+            response.sendRedirect("/login");
+        }
     }
 }

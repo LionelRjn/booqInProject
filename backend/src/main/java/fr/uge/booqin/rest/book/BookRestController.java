@@ -2,6 +2,7 @@ package fr.uge.booqin.rest.book;
 
 import fr.uge.booqin.api.BookApiService;
 import fr.uge.booqin.controller.book.BookInfos;
+import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.book.BookResponseDTO;
 import fr.uge.booqin.model.book.BooksInfosByAuthor;
@@ -18,6 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -76,7 +78,7 @@ public class BookRestController {
     /// @param id The identifier of the book to be retrieved.
     /// @return A {@link BookDetailsDTO} containing the book's details.
     /// @throws BookNotFoundException if the book with the given ID doesn't exist.
-    @GetMapping("books/{id}")
+    @GetMapping("/books/{id}")
     public ResponseEntity<BookResponseDTO> getBookById(@PathVariable long id, Principal principal) {
         boolean isFollowing = false;
         String followText = "S'abonner";
@@ -132,7 +134,7 @@ public class BookRestController {
     /// @param bookInfos The book information to register.
     /// @param file The optional book cover image.
     /// @return A response entity with success or error information.
-    @PostMapping(path = "books/register-book", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(path = "/register-book-form", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> registerBook(
             @RequestPart("bookInfos") BookInfos bookInfos,
             @RequestPart(value = "cover", required = false) MultipartFile file) {
@@ -166,7 +168,7 @@ public class BookRestController {
     ///
     /// @param isbn A valid ISBN (10 or 13 digits, optionally ending with X).
     /// @return `200 OK` with the persisted book's ID in the response body.
-    @PostMapping("books/register-book/{isbn}")
+    @PostMapping("/register-book/{isbn}")
     public ResponseEntity<?> registerBookByIsbn(@ISBN @PathVariable String isbn) {
         var persistedBook = bookService.findByISBN(isbn).orElseGet(() -> {
             var bookInfos = bookApiService.searchBookByISBN(isbn).orElseThrow(() -> new BookNotFoundException(isbn));
@@ -179,7 +181,7 @@ public class BookRestController {
     ///
     /// @param booksInfosByAuthor The author's name and the list of books to register.
     /// @return `200 OK` with the number of books successfully persisted.
-    @PostMapping("books/register-books-by-author")
+    @PostMapping("/register-books-by-author")
     public ResponseEntity<?> registerBooksByAuthor(@RequestBody BooksInfosByAuthor booksInfosByAuthor) {
         var persistedBooks = bookService.registerBooksByAuthor(booksInfosByAuthor.author(), booksInfosByAuthor.books());
         return ResponseEntity.ok(Map.of("persisted", persistedBooks.size()));
@@ -194,7 +196,7 @@ public class BookRestController {
     /// @param id The ID of the book to remove.
     /// @return A `ResponseEntity` indicating the result of the deletion.
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("admin/remove-book/{id}")
+    @PostMapping("/admin/remove-book/{id}")
     public ResponseEntity<?> removeBook(@PathVariable long id) {
         if (!bookService.removeBook(id)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("book.get.notFound");
