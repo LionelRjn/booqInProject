@@ -120,7 +120,9 @@ public class CollectionController {
         if (!isCollectionDeletable){
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "tu ne peux pas supprimer cette collection");
         }
-        collectionService.delete(id);
+        if (!collectionService.removeCollection(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "collection not found"); //collection.get.notFound
+        }
         redirectAttributes.addFlashAttribute("successMessage", "Collection '" + collection.getTitle() + "' delete successfully!");
         var isAdmin = RoleUtils.isAdmin(principal);
         var isOwner = CollectionService.isOwnerOfCollection(principal, collection);

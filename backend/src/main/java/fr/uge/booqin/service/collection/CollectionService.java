@@ -9,6 +9,7 @@ import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.utils.RoleUtils;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,7 @@ public class CollectionService {
     private final BookService bookService;
     private final CollectionNotificationObserver collectionObserver;
     private final UserService userService;
+    private final CollectionServiceWithFailure collectionServiceWithFailure;
 
     /***
      * @param search Search
@@ -76,17 +78,19 @@ public class CollectionService {
         System.out.println("userrrr = " + existingCollection.getUser().getUsername());
     }
 
-    @Transactional
-    public void delete(Long id){
-        Objects.requireNonNull(id);
-
-        var collection = findById(id).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + id));
-        var user = collection.getUser();
-        if (user != null){ // c'est pas une collection globale ou la collection "Liked"
-            Long userId = user.getId();
-            collectionObserver.onCollectionDeleted(id, userId);
+    /// Attempts to remove a collection by its ID, retrying in case of concurrent update failures.
+    ///
+    ///
+    /// @param id The ID of the collection to remove.
+    /// @return `true` if the collection was deleted, `false` otherwise.
+    public boolean removeCollection(long id) {
+        while (true) {
+            try {
+                return collectionServiceWithFailure.removeCollection(id);
+            } catch (OptimisticLockingFailureException e) {
+                continue;
+            }
         }
-        collectionRepository.deleteById(id);
     }
 
     @Transactional
