@@ -5,6 +5,7 @@ import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.comment.BookCollectionCommentService;
 import fr.uge.booqin.service.follow.CollectionFollowService;
+import fr.uge.booqin.service.follow.UserFollowService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.vote.BookCollectionCommentVoteService;
 import fr.uge.booqin.service.vote.BookCollectionVoteService;
@@ -31,6 +32,7 @@ public class CollectionController {
     private final UserService userService;
     private final CollectionService collectionService;
     private final BookVoteService bookVoteService;
+    private final UserFollowService userFollowService;
     private final AuthorService authorService;
     private final CollectionFollowService collectionFollowService;
     private final BookCollectionVoteService bookCollectionVoteService;
@@ -46,6 +48,7 @@ public class CollectionController {
 //        var collections = collectionService.findAllByUserUsername(username);
 //        model.addAttribute("collections", collections);
         var user = userService.findByUsernameFetchCollections(username).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User with username : " + username + " not found"));
+        //var userFollowedCollection = userFollowService.findAllFollowedUsersCollections(user);
         model.addAttribute("collections", user.getCollections());
         model.addAttribute("likedCollection", user.getLikedCollection());
         return "collection/my-collections";

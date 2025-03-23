@@ -53,7 +53,7 @@ public class PaymentService {
                 .map(LoanableBook::getId)
                 .collect(Collectors.toSet());
         cartNotificationObserver.onBooksRented(username, bookIds);
-
+        System.out.println("payement succcccccccceeeeeeeeeeeeesssss");
         // TODO Cart validation succeeded => store in db that payment record
         System.err.println("Payment confirmation successful");
         return true;

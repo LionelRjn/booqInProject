@@ -19,6 +19,7 @@ public class CartNotificationObserver implements CartObserver {
 
     @Override
     public void onBooksRented(String username, Set<Long> bookIds) {
+        System.out.println("enter in method new notification: " );
         User renter = userService.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
 
@@ -33,6 +34,7 @@ public class CartNotificationObserver implements CartObserver {
                     Notification.NotificationType.LOAN_RESPONSE,
                     "Votre livre a été loué par " + renter.getUsername() + "."
             );
+            System.out.println("create new notification: " );
             notificationService.saveNotification(notification);
         }
     }

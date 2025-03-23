@@ -1,6 +1,7 @@
 package fr.uge.booqin.service.follow;
 
 import fr.uge.booqin.hibernate.entity.CompositeKeyUser;
+import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.follow.UserFollow;
 import fr.uge.booqin.hibernate.entity.notification.Notification;
@@ -15,9 +16,8 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @AllArgsConstructor
 @Service
@@ -51,16 +51,17 @@ public class UserFollowService {
         // Récupération de l'entité avec ses collections
         entity = userRepository.findUserWithCollections(entity.getId()).orElseThrow();
         user = userRepository.findUserWithCollections(user.getId()).orElseThrow();
-        var newCollection = new HashSet<>(user.getCollections());
 
         var userFollowCollection = entity.getCollections().stream()
                 .filter(BookCollection::isVisible)
                 .toList();
 
-        // Rendre les collections invisibles et les ajouter
-        userFollowCollection.forEach(x -> x.setVisible(false));
-        newCollection.addAll(userFollowCollection);
-        user.setCollections(newCollection.stream().toList());
+        var allBooks = userFollowCollection.stream().flatMap(x -> x.getBooks().stream()).collect(Collectors.toSet());
+        var followCollection = new BookCollection(entity.getUsername() + "'s Books", false, "", allBooks);
+
+        user.getCollections().add(followCollection);
+        followCollection.setUser(user);
+        userRepository.save(user);
 
         // Mettre à jour la liste des followers de 'entity'
         entity.setFollowers(userFollowRepository.findAllFollowers(entity.getUsername()));
@@ -83,7 +84,6 @@ public class UserFollowService {
             var followers = userFollowRepository.findAllFollowers(followed.getUsername());
             followers.removeIf(uf -> uf.getEntity().equals(followed));
             followed.setFollowers(followers);
-            System.out.println("sssiiiiiizzzeeee " + followers.size());
         }
     }
 
@@ -104,5 +104,33 @@ public class UserFollowService {
     public List<User> findAllUsersByEntity(Long userId) {
         var user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("user not found"));
         return userFollowRepository.findAllUsersByEntity(user.getUsername());
+    }
+
+    @Transactional
+    public boolean subscribeOrUnsubscribeToUser(User user, Long userId) {
+        var userFollowed = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("Book not found"));
+        if (isFollowing(user, userFollowed)) {
+            unsubscribe(user, userFollowed);
+            return true;
+        }
+        subscribe(user, userFollowed);
+        return false;
+    }
+
+
+    public List<BookCollection> findAllFollowedUsersCollections(User user) {
+        user = userRepository.findById(user.getId()).orElseThrow(() -> new RuntimeException("user not found"));
+        var lstUserFollow = userFollowRepository.findAllFollowingUsers(user.getUsername());
+        var lstFollowedUser = lstUserFollow.stream().map(UserFollow::getEntity).toList();
+        var listOfFollowedUserCollection = new ArrayList<BookCollection>();
+        for (var entity : lstFollowedUser) {
+            var userFollowCollection = entity.getCollections().stream()
+                    .filter(BookCollection::isVisible)
+                    .toList();
+
+            var allBooks = userFollowCollection.stream().flatMap(x -> x.getBooks().stream()).collect(Collectors.toSet());
+            listOfFollowedUserCollection.add(new BookCollection(entity.getUsername() + "'s Books", false, "", allBooks));
+        }
+        return  listOfFollowedUserCollection;
     }
 }

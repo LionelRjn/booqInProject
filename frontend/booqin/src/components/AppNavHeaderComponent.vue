@@ -22,9 +22,11 @@ const toggleSidebar = () => {
           <RouterLink :to="{ name: 'register' }" class="text-gray-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-500">
             {{ $t('home.navbar.button.register') }}
           </RouterLink>
+
           <RouterLink :to="{ name: 'cart' }" class="text-gray-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-500">
             {{ $t('home.navbar.button.cart') }}
           </RouterLink>
+
 
         </div>
         <button id="sidebarToggle" class="text-gray-500 dark:text-white p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg" @click="toggleSidebar">
@@ -78,11 +80,13 @@ const toggleSidebar = () => {
                 {{ $t('home.navbar.button.borrowings') }}
               </RouterLink>
             </li>
+
             <li>
-              <RouterLink :to="{ name: 'my-collections' }" class="block py-2 px-3 hover:bg-gray-700">
-                {{ $t('home.navbar.button.myCollections') }}
+              <RouterLink :to="{ name: 'my-subscriptions' }" class="block py-2 px-3 hover:bg-gray-700">
+                {{ $t('home.navbar.button.mySubscriptions') }}
               </RouterLink>
             </li>
+
           </ul>
         </li>
       </ul>

@@ -17,7 +17,10 @@
         }
 
         // ouvre la fenêtre modale avec les infos de la collection pour confirmer sa suppression
-        function openDeleteModal(id, title) {
+        function openDeleteModal(button) {
+            let id = button.getAttribute('data-id');
+            let title = button.getAttribute('data-title');
+
             document.getElementById('modalMessage').innerText =
                 `Voulez-vous vraiment supprimer la collection "${title}" ?`;
             document.getElementById('collectionId').value = id;
@@ -111,7 +114,8 @@
 
                 <!-- Bouton Supprimer (ouvre la modale) -->
                 <button type="button"
-                        th:attr="onclick=|openDeleteModal(${collection.id}, '${collection.title}')|"
+                        th:attr="data-id=${collection.id}, data-title=${collection.title}"
+                        onclick="openDeleteModal(this)"
                         class="px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-500">
                     ✖
                 </button>
@@ -150,7 +154,8 @@
 
                 <!-- Bouton Supprimer (ouvre la modale) -->
                 <button type="button"
-                        th:attr="onclick=|openDeleteModal(${collection.id}, '${collection.title}')|"
+                        th:attr="data-id=${collection.id}, data-title=${collection.title}"
+                        onclick="openDeleteModal(this)"
                         class="px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-500">
                     ✖
                 </button>
@@ -176,7 +181,8 @@
 
                 <!-- Bouton Supprimer (ouvre la modale) -->
                 <button type="button"
-                        th:attr="onclick=|openDeleteModal(${collection.id}, '${collection.title}')|"
+                        th:attr="data-id=${collection.id}, data-title=${collection.title}"
+                        onclick="openDeleteModal(this)"
                         class="px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-500">
                     ✖
                 </button>

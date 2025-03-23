@@ -28,6 +28,11 @@ public interface UserFollowRepository extends CrudRepository<UserFollow, Composi
 
     void deleteById(CompositeKeyUser id);
 
+    /**
+     *
+     * @param username
+     * @return The users that username user is following
+     */
     @Query("SELECT uf FROM UserFollow uf LEFT JOIN FETCH uf.user LEFT JOIN FETCH uf.entity WHERE uf.user.username = :username")
     List<UserFollow> findAllFollowingUsers(@Param("username") String username);
 

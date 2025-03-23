@@ -54,8 +54,8 @@ const login = async () => {
       </form>
 
       <div class="mt-4 text-sm text-gray-600 text-center">
-        <p>Pas encore confirmé l'inscription ? <a href="/validation" class="text-blue-500 hover:underline">Confirmer le compte</a></p>
-        <p>Pas encore inscrit ? <a href="/register" class="text-blue-500 hover:underline">Créer un compte</a></p>
+        <p>Pas encore confirmé l'inscription ? <a href="/spa/validate" class="text-blue-500 hover:underline">Confirmer le compte</a></p>
+        <p>Pas encore inscrit ? <a href="/spa/register" class="text-blue-500 hover:underline">Créer un compte</a></p>
       </div>
     </div>
   </div>

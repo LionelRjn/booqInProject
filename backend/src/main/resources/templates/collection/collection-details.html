@@ -12,7 +12,8 @@
 
 <div class="max-w-3xl mx-auto bg-white p-6 rounded-lg shadow-lg relative">
     <button th:if="${isCollectionDeletable}" type="button"
-            th:attr="onclick=|openDeleteCollectionModal(${collection.id}, '${collection.title}')|"
+            th:attr="data-id=${collection.id}, data-title=${collection.title}"
+            onclick="openDeleteCollectionModal(this)"
             class="absolute top-2 right-2 px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-500">
         ✖
     </button>
@@ -128,7 +129,10 @@
     }
 
     // ouvre la fenêtre modale avec les infos de la collection pour confirmer sa suppression
-    function openDeleteCollectionModal(id, title) {
+    function openDeleteCollectionModal(button) {
+        let id = button.getAttribute('data-id');
+        let title = button.getAttribute('data-title');
+
         document.getElementById('deleteCollectionModalMessage').innerText =
             `Voulez-vous vraiment supprimer la collection "${title}" ?`;
         document.getElementById('deleteCollectionModalCollectionId').value = id;
