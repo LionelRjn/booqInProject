@@ -35,14 +35,14 @@ public interface LoanableBookRepository extends CrudRepository<LoanableBook, Lon
     ///
     /// @param owner The user who owns the loanable books.
     /// @return A set of `LoanableBook` entities owned by the user.
-    @Query("SELECT l FROM LoanableBook  l LEFT JOIN FETCH l.currentBorrower LEFT JOIN FETCH l.book WHERE l.owner = :owner")
+    @Query("SELECT l FROM LoanableBook  l LEFT JOIN FETCH l.currentLoan LEFT JOIN FETCH l.currentLoan.borrower LEFT JOIN FETCH l.book WHERE l.owner = :owner")
     Set<LoanableBook> findAllByOwnerFetchBooks(User owner);
 
     /// Finds all loanable books currently borrowed by a specific user, fetching the associated book details.
     ///
     /// @param borrower The user who is currently borrowing the books.
     /// @return A set of `LoanableBook` entities currently borrowed by the user.
-    @Query("SELECT  l FROM LoanableBook  l LEFT JOIN FETCH l.owner LEFT JOIN FETCH l.book WHERE l.currentBorrower = :borrower")
+    @Query("SELECT  l FROM LoanableBook  l LEFT JOIN FETCH l.owner LEFT JOIN FETCH l.book WHERE l.currentLoan.borrower = :borrower")
     Set<LoanableBook> findAllByCurrentBorrowerFetchBooks(User borrower);
 
     Set<LoanableBook> findAllByBook(Book book);

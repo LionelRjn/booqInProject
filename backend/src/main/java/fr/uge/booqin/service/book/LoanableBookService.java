@@ -1,5 +1,6 @@
 package fr.uge.booqin.service.book;
 
+import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.book.LoanRepository;
@@ -141,19 +142,6 @@ public class LoanableBookService {
         }
     }
 
-    /// Marks a loanable book as shipped to a borrower.
-    ///
-    /// @param borrower The borrower receiving the book.
-    /// @param loanableBookId The ID of the loanable book.
-    @Transactional
-    public void markLoanableBookAsShipped(User borrower, long loanableBookId) {
-        Objects.requireNonNull(borrower);
-        var loanableBook = loanableBookRepository.findById(loanableBookId).orElseThrow(() -> new IllegalArgumentException("No loanable book found with id: " + loanableBookId));
-        loanableBook.setStatus(LoanableBook.Status.SHIPPING);
-        loanableBook.setCurrentBorrower(borrower);
-        loanableBookRepository.save(loanableBook);
-    }
-
     /// Updates the status of a loanable book.
     ///
     /// @param userName The username of the user attempting the update.
@@ -164,7 +152,7 @@ public class LoanableBookService {
         Objects.requireNonNull(userName);
         var loanableBook = loanableBookRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("No loanable book found with id: " + id));
         var isOwner = userName.equals(loanableBook.getOwner().getUsername());
-        var isBorrower = userName.equals(loanableBook.getCurrentBorrower().getUsername());
+        var isBorrower = userName.equals(loanableBook.getCurrentLoan().getBorrower().getUsername());
         if (!isOwner && !isBorrower) {
             return false;
         }
@@ -176,7 +164,7 @@ public class LoanableBookService {
         }
         var nextStatus = currentStatus.nextStatusValue();
         if (nextStatus == LoanableBook.Status.LOANABLE) {
-            loanableBook.setCurrentBorrower(null);
+            loanableBook.setCurrentLoan(null);
         }
         loanableBook.setStatus(nextStatus);
         return true;

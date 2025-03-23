@@ -1,6 +1,8 @@
 package fr.uge.booqin.repository.book;
 
+import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
+import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Test;
@@ -94,10 +96,12 @@ public class LoanableBookRepositoryTest {
         var loanableBook2 = new LoanableBook(book, owner);
         loanableBookRepository.save(loanableBook2);
 
-        loanableBook2.setCurrentBorrower(borrower);
+        var shippingLabel = entityManager.persist(new ShippingLabel(owner, borrower));
+        var loan = entityManager.persist(new Loan(owner, borrower, book, Loan.PaymentType.CREDIT_CARD, shippingLabel));
+        loanableBook2.setCurrentLoan(loan);
 
         var borrowedBooks = loanableBookRepository.findAllByCurrentBorrowerFetchBooks(borrower);
         assertEquals(1, borrowedBooks.size());
-        borrowedBooks.forEach(loanableBook -> assertEquals(borrower, loanableBook.getCurrentBorrower()));
+        borrowedBooks.forEach(loanableBook -> assertEquals(borrower, loanableBook.getCurrentLoan().getBorrower()));
     }
 }

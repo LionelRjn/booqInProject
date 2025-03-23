@@ -1,6 +1,8 @@
 package fr.uge.booqin.service.book;
 
+import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
+import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.user.UserRepository;
@@ -39,12 +41,16 @@ public class LoanableBookServiceTest {
     private User owner;
     private User borrower;
     private LoanableBook loanableBook;
+    private Loan loan;
 
     @BeforeEach
     public void setUp() {
         owner = withUsername("toto");
         borrower = withUsername("titi");
-        loanableBook = new LoanableBook(fromName("Super book"), owner);
+        var book = fromName("Super book");
+        loanableBook = new LoanableBook(book, owner);
+        var shippingLabel = new ShippingLabel(owner, borrower);
+        loan = new Loan(owner, borrower, book, Loan.PaymentType.CREDIT_CARD, shippingLabel);
     }
 
     @Test
@@ -87,18 +93,8 @@ public class LoanableBookServiceTest {
     }
 
     @Test
-    public void testMarkLoanableBookAsShipped() {
-        when(loanableBookRepository.findById(1L)).thenReturn(Optional.of(loanableBook));
-        
-        loanableBookService.markLoanableBookAsShipped(borrower, 1L);
-        
-        assertEquals(LoanableBook.Status.SHIPPING, loanableBook.getStatus());
-        assertEquals(borrower, loanableBook.getCurrentBorrower());
-    }
-
-    @Test
     public void testUpdateLoanableBookStatusSuccess() {
-        loanableBook.setCurrentBorrower(borrower);
+        loanableBook.setCurrentLoan(loan);
         loanableBook.setStatus(LoanableBook.Status.SHIPPING);
         when(loanableBookRepository.findById(1L)).thenReturn(Optional.of(loanableBook));
         
@@ -117,7 +113,7 @@ public class LoanableBookServiceTest {
 
     @Test
     public void testWrongSideUpdateLoanableBookStatusFail() {
-        loanableBook.setCurrentBorrower(borrower);
+        loanableBook.setCurrentLoan(loan);
         when(loanableBookRepository.findById(1L)).thenReturn(Optional.of(loanableBook));
 
         loanableBook.setStatus(LoanableBook.Status.SHIPPING);
@@ -164,15 +160,5 @@ public class LoanableBookServiceTest {
         boolean result = loanableBookService.removeLoanableBook(owner.getUsername(), 1L);
         
         assertTrue(result);
-    }
-
-    @Test
-    public void testMarkLoanableBookAsShipped_NotFound() {
-        when(loanableBookRepository.findById(1L)).thenReturn(Optional.empty());
-        
-        IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> {
-            loanableBookService.markLoanableBookAsShipped(borrower, 1L);
-        });
-        assertEquals("No loanable book found with id: 1", thrown.getMessage());
     }
 }

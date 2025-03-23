@@ -51,7 +51,7 @@ public class LoanableBook {
     private User owner;
 
     @OneToOne(fetch = FetchType.LAZY)
-    private User currentBorrower;
+    private Loan currentLoan;
 
     private Status status;
 
