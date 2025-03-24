@@ -28,12 +28,13 @@ public class ProtectedEntryPointRedirection implements AuthenticationEntryPoint 
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) 
             throws IOException {
         var uri = request.getRequestURI();
-        log.warn("Unauthorized access to : {}", uri);
+        log.warn("Unauthorized access to : {} {}", request.getMethod(), uri);
         if (uri.startsWith("/api/v1/")) {
+            log.info("Unauthorized heavy client");
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
-        } else {
-            // Sinon (client léger), on redirige vers /login si non authentifié
-            response.sendRedirect("/login");
+            return;
         }
+        // Sinon (client léger), on redirige vers /login si non authentifié
+        response.sendRedirect("/login");
     }
 }
