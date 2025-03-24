@@ -3,6 +3,7 @@ package fr.uge.booqin.rest.follow;
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.collection.CollectionDTO;
 import fr.uge.booqin.model.follow.FollowUserDetailsDTO;
+import fr.uge.booqin.model.follow.SubscriptionsResponse;
 import fr.uge.booqin.model.user.UserDetailsDTO;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.follow.CollectionFollowService;
@@ -36,10 +37,10 @@ public class SubscriptionRestController {
     }
 
     @GetMapping("/my-subscriptions")
-    public ResponseEntity<Map<String, Object>> mySubscriptions(Principal principal) {
+    public ResponseEntity<SubscriptionsResponse> mySubscriptions(Principal principal) {
         System.out.println("iofdhzehfzeiufohezifhzoiufhzeiu");
         if (principal == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message", "User is not authenticated"));
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
 
         var user = userService.findByUsername(principal.getName())
@@ -59,11 +60,13 @@ public class SubscriptionRestController {
                 .map(CollectionDTO::from)
                 .toList();
 
+        return ResponseEntity.ok(new SubscriptionsResponse(userDetailsDTO, followedUsers,followedBooks,followedCollections));
+/*
         return ResponseEntity.ok(Map.of(
                 "user", userDetailsDTO,
                 "followedUsers", followedUsers,
                 "followedBooks", followedBooks,
                 "followedCollections", followedCollections
-        ));
+        ));*/
     }
 }
