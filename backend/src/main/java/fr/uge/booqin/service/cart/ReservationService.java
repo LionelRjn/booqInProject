@@ -6,6 +6,9 @@ import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.cart.ReservationRepository;
 import fr.uge.booqin.service.book.LoanableBookService;
 import lombok.AllArgsConstructor;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +28,7 @@ public class ReservationService {
     /// and selects the most suitable loanable book based on the owner's borrowing history.
     /// </summary>
     /// <exception cref="IllegalArgumentException">Thrown if no loanable books are available for the specified book.</exception>
+    @Retryable(retryFor = ObjectOptimisticLockingFailureException.class)
     @Transactional
     public Reservation createReservationForBook(Long bookId, User user) {
         var chosenLoanableBook = loanableBookService.findBestLoanableBookCandidate(user, bookId).orElseThrow(() -> new IllegalArgumentException("Book not for loan at the moment"));
@@ -36,6 +40,7 @@ public class ReservationService {
     /// Cleans up expired reservations by deleting them from the database.
     /// This method is scheduled to run every minute.
     /// </summary>
+    @Retryable(retryFor = ObjectOptimisticLockingFailureException.class)
     @Scheduled(fixedRate = 60_000)
     @Transactional
     public void cleanupExpiredReservations() {
@@ -48,6 +53,7 @@ public class ReservationService {
     /// The loanable book becomes available for loan again after the reservation is deleted.
     /// </summary>
     /// <exception cref="BookNotFoundException">Thrown if no book is found with the provided ID.</exception>
+    @Retryable(retryFor = ObjectOptimisticLockingFailureException.class)
     @Transactional
     public void deleteReservationForLoanableBook(LoanableBook loanableBook) {
         reservationRepository.findReservationByBook(loanableBook).ifPresent(reservationRepository::delete);

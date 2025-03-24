@@ -28,6 +28,9 @@ public class Cart {
     @OneToOne(fetch = FetchType.LAZY)
     private User owner;
 
+    @Version
+    private Long version;
+
     public Cart(User owner) {
         this.owner = owner;
     }

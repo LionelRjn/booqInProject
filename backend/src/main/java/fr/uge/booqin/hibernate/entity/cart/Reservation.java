@@ -28,6 +28,9 @@ public class Reservation {
     @ManyToOne(fetch = FetchType.LAZY)
     private User user;
 
+    @Version
+    private Long version;
+
     public Reservation(LoanableBook book, User user) {
         this.book = book;
         this.user = user;
