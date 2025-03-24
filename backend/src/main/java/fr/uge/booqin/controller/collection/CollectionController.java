@@ -1,5 +1,6 @@
 package fr.uge.booqin.controller.collection;
 
+import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.collection.CollectionService;
@@ -24,6 +25,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
+import java.util.stream.Collectors;
 
 @AllArgsConstructor
 @Controller
@@ -48,7 +50,8 @@ public class CollectionController {
 //        var collections = collectionService.findAllByUserUsername(username);
 //        model.addAttribute("collections", collections);
         var user = userService.findByUsernameFetchCollections(username).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User with username : " + username + " not found"));
-        //var userFollowedCollection = userFollowService.findAllFollowedUsersCollections(user);
+        var userFollowedCollection = userFollowService.findAllFollowedUsersCollections(user);
+        model.addAttribute("userFollowedCollection", userFollowedCollection);
         model.addAttribute("collections", user.getCollections());
         model.addAttribute("likedCollection", user.getLikedCollection());
         return "collection/my-collections";
@@ -226,12 +229,32 @@ public class CollectionController {
             return "redirect:/books/"+ bookId;
         }
         var username = principal.getName();
-
         try{
             collectionService.createCollectionAndAddABook(username, newCollection, bookId);
         } catch (IllegalArgumentException e){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
         return "redirect:/books/"+ bookId;
+    }
+
+
+    @GetMapping("/get-my-follow-collections/{id}")
+    public String getFollowedCollection(@PathVariable long id, Principal principal, Model model, RedirectAttributes redirectAttributes) {
+        var collection = userFollowService.findFollowedCollection(id);
+        var isAdmin = false;
+        var isAdminOrOwner = false;
+
+        model.addAttribute("collection", collection);
+        model.addAttribute("editable", isAdminOrOwner);
+        model.addAttribute("isAdmin", isAdmin);
+        model.addAttribute("isCollectionDeletable", false);
+        var comments = bookCollectionCommentService.getCommentsForCollection(id);
+        model.addAttribute("comments", comments);
+        model.addAttribute("isFollowing", false);
+        model.addAttribute("followText", "No Button");
+        model.addAttribute("userVote", null);
+        model.addAttribute("userVoteMap", null);
+
+        return "collection/collection-details";
     }
 }

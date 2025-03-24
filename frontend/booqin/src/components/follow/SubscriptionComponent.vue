@@ -51,6 +51,8 @@ const unfollow = async (endpoint: string, id: number) => {
   }
 };
 
+
+
 onMounted(fetchSubscriptions);
 </script>
 
