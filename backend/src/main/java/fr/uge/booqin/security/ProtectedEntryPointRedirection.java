@@ -31,7 +31,10 @@ public class ProtectedEntryPointRedirection implements AuthenticationEntryPoint 
         log.warn("Unauthorized access to : {} {}", request.getMethod(), uri);
         if (uri.startsWith("/api/v1/")) {
             log.info("Unauthorized heavy client");
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+            // https://stackoverflow.com/a/19788700
+            response.setContentType("application/json");
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.getOutputStream().println("{ \"message\": \"" + authException.getMessage() + "\" }");
             return;
         }
         // Sinon (client léger), on redirige vers /login si non authentifié
