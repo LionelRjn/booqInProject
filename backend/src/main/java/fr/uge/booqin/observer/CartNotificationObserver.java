@@ -9,7 +9,10 @@ import org.springframework.stereotype.Service;
 
 import java.util.Set;
 
-
+/**
+ * Observer for cart-related notifications. This observer is triggered when books are rented, creating notifications
+ * for the owners of the books about the rental.
+ */
 @Service
 @AllArgsConstructor
 public class CartNotificationObserver implements CartObserver {
@@ -17,6 +20,12 @@ public class CartNotificationObserver implements CartObserver {
     private final NotificationService notificationService;
     private final UserService userService;
 
+    /**
+     * Triggered when books are rented. Creates notifications for the owners of the rented books.
+     *
+     * @param username The username of the renter
+     * @param bookIds A set of book IDs that are rented
+     */
     @Override
     public void onBooksRented(String username, Set<Long> bookIds) {
         System.out.println("enter in method new notification: " );

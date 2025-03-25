@@ -126,11 +126,6 @@ public class UserService {
         return userRepository.findByUsername(username);
     }
 
-    @Transactional
-    public Optional<User> findByUsernameWithCollection(String username) {
-        Objects.requireNonNull(username);
-        return userRepository.findByUsernameWithCollection(username);
-    }
 
     /// <summary>
     /// Finds a user by their email.

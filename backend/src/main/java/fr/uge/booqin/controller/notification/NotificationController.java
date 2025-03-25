@@ -14,30 +14,51 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * Controller for managing user notifications (retrieving and marking notifications as read).
+ */
 @Controller
 @AllArgsConstructor
 public class NotificationController {
     private final NotificationService notificationService; // Injection du service
 
-    // Récupère toutes les notifications de l'utilisateur connecté
+    /**
+     * Retrieves all notifications for the currently logged-in user.
+     *
+     * @param user The currently logged-in user, injected using @AuthenticationPrincipal
+     * @return A list of notifications for the user
+     */
     @GetMapping("/notifications")
     public List<Notification> getNotifications(@AuthenticationPrincipal User user) {
         return notificationService.getNotificationsForUser(user);
     }
 
-    // Récupère toutes les notifications non lues de l'utilisateur connecté
+    /**
+     * Retrieves all unread notifications for the currently logged-in user.
+     *
+     * @param user The currently logged-in user, injected using @AuthenticationPrincipal
+     * @return A list of unread notifications for the user
+     */
     @GetMapping("/notifications/unread")
     public List<Notification> getUnreadNotifications(@AuthenticationPrincipal User user) {
         return notificationService.getUnreadNotificationsForUser(user);
     }
 
-    // Marque une notification spécifique comme lue
+    /**
+     * Marks a specific notification as read.
+     *
+     * @param id The ID of the notification to mark as read
+     */
     @PostMapping("/notifications/mark-as-read/{id}")
     public void markAsRead(@PathVariable Long id) {
         notificationService.markAsRead(id);
     }
 
-    // Marque toutes les notifications de l'utilisateur connecté comme lues
+    /**
+     * Marks all notifications for the currently logged-in user as read.
+     *
+     * @param user The currently logged-in user, injected using @AuthenticationPrincipal
+     */
     @PostMapping("/notifications/mark-all-as-read")
     public void markAllAsRead(@AuthenticationPrincipal User user) {
         notificationService.markAllAsRead(user);

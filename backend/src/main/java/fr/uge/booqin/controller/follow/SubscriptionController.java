@@ -17,6 +17,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import java.security.Principal;
 import java.util.stream.Collectors;
 
+/**
+ * Controller for managing the user's subscriptions (users, books, and collections they follow).
+ */
 @AllArgsConstructor
 @Controller
 public class SubscriptionController {
@@ -26,6 +29,15 @@ public class SubscriptionController {
     private final UserFollowService userFollowService;
     private final UserService userService;
 
+    /**
+     * Retrieves and displays all the current user's subscriptions (followed users, books, and collections).
+     * Redirects to the login page if the user is not logged in.
+     *
+     * @param model     Model for the view, used to pass the data to the frontend
+     * @param principal Information about the currently logged-in user
+     * @return          The view name for displaying the user's subscriptions
+     * @throws UsernameNotFoundException If the user is not found in the system
+     */
     @GetMapping("/my-subscriptions")
     public String mySubscriptions(Model model, Principal principal) {
         if (principal == null) {
