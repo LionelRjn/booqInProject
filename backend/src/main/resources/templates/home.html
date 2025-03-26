@@ -102,9 +102,9 @@
         <div class="grid grid-cols-2 md:grid-cols-12 gap-4">
             <div th:each="book: ${books}">
                 <img class="h-64 w-full rounded-lg" th:if="${book.cover() != null}" th:src="*{book.cover()}" alt=""
-                     th:onclick="|redirect('${book.getBookId}', '/books/')|">
+                     th:onclick="|redirect('${book.id}', '/books/')|">
                 <div th:unless="${book.cover() != null}" class="h-64 w-full flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg"
-                     th:onclick="|redirect('${book.getBookId}', '/books/')|">
+                     th:onclick="|redirect('${book.id}', '/books/')|">
                     <p th:text="#{book.details.noImage}"></p>
                 </div>
                 <p class="mt-2 text-sm text-center text-gray-500 dark:text-gray-400" th:text="${book.title()}">Image caption</p>
