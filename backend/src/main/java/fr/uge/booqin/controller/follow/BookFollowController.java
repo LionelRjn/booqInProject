@@ -43,6 +43,6 @@ public class BookFollowController {
         bookFollowService.subscribeOrUnsubscribeToBook(user, bookId);
 
         String currentUrl = request.getHeader("Referer");
-        return "redirect:" + (currentUrl != null ? currentUrl : "/books/" + bookId);  // Redirection vers la page courante ou fallback
+        return "redirect:" + (currentUrl != null ? currentUrl : "/books/" + bookId);
     }
 }

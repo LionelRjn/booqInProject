@@ -7,10 +7,7 @@ import fr.uge.booqin.service.notification.NotificationService;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -21,6 +18,12 @@ import java.util.List;
 @AllArgsConstructor
 public class NotificationController {
     private final NotificationService notificationService; // Injection du service
+
+
+    @ModelAttribute("items") // Permet de rendre cette liste dispo sur toutes les pages
+    public List<String> populateItems() {
+        return List.of("Livre 1", "Livre 2", "Livre 3", "Livre 4");
+    }
 
     /**
      * Retrieves all notifications for the currently logged-in user.

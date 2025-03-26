@@ -197,7 +197,9 @@ public class UserService {
 
         user.getCollections().add(collection);
         collection.setUser(user);
-        collectionObserver.onCollectionCreated(collection.getId(), user.getId());
+        if (collection.isVisible()) {
+            collectionObserver.onCollectionCreated(collection.getId(), user.getId());
+        }
         userRepository.save(user);
     }
 
@@ -283,10 +285,6 @@ public class UserService {
         return passwordEncoder.encode(password);
     }
 
-
-    public Optional<User> findByUsernameWithLoan(long id) {
-        return userRepository.findUserWithLoan(id);
-    }
 
     public Optional<User> findOwnerOfBook(Long bookId) {
         return userRepository.findOwnerOfBook(bookId);

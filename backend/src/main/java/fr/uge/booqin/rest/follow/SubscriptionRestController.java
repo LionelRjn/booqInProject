@@ -38,7 +38,6 @@ public class SubscriptionRestController {
 
     @GetMapping("/my-subscriptions")
     public ResponseEntity<SubscriptionsResponse> mySubscriptions(Principal principal) {
-        System.out.println("iofdhzehfzeiufohezifhzoiufhzeiu");
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
@@ -61,12 +60,5 @@ public class SubscriptionRestController {
                 .toList();
 
         return ResponseEntity.ok(new SubscriptionsResponse(userDetailsDTO, followedUsers,followedBooks,followedCollections));
-/*
-        return ResponseEntity.ok(Map.of(
-                "user", userDetailsDTO,
-                "followedUsers", followedUsers,
-                "followedBooks", followedBooks,
-                "followedCollections", followedCollections
-        ));*/
     }
 }

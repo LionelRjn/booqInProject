@@ -31,10 +31,7 @@ public class HomeController {
     private final CollectionService collectionService;
     private final AuthorService authorService;
 
-    @ModelAttribute("items") // Permet de rendre cette liste dispo sur toutes les pages
-    public List<String> populateItems() {
-        return List.of("Livre 1", "Livre 2", "Livre 3", "Livre 4");
-    }
+
 
     /// <summary>
     /// This method initializes the home page and adds a `Search` object to the model.

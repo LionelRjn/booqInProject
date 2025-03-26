@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Service // Indique que cette classe est un service Spring
 @AllArgsConstructor // Lombok : génère un constructeur avec tous les arguments
@@ -21,7 +22,9 @@ public class NotificationService {
     // Récupère toutes les notifications d'un utilisateur, triées par date de création
     @Transactional // Lecture seule (optimisation des performances)
     public List<Notification> getNotificationsForUser(User user) {
-        return notificationRepository.findByUserOrderByCreatedAtDesc(user);
+        var notifs =  notificationRepository.findByUserOrderByCreatedAtDesc(user);
+        System.out.println("notification pour le user " + user.getUsername() + " :" + notifs.stream().map(Notification::getContent).collect(Collectors.joining(" ,")));
+        return notifs;
     }
 
 
@@ -51,5 +54,17 @@ public class NotificationService {
     public void saveNotification(Notification notification) {
         System.out.println("save new notification: " );
         notificationRepository.save(notification);
+    }
+
+
+    @Transactional
+    public void deleteNotification(Long id) {
+        notificationRepository.deleteById(id);
+    }
+
+    @Transactional
+    public void deleteAllNotificationsForUser(User user) {
+        List<Notification> userNotifications = notificationRepository.findByUserOrderByCreatedAtDesc(user);
+        notificationRepository.deleteAll(userNotifications);
     }
 }

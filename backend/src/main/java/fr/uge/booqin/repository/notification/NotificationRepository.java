@@ -3,7 +3,9 @@ package fr.uge.booqin.repository.notification;
 
 import fr.uge.booqin.hibernate.entity.notification.Notification;
 import fr.uge.booqin.hibernate.entity.user.User;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -26,7 +28,8 @@ public interface NotificationRepository extends CrudRepository<Notification, Lon
      * @param user The user whose notifications are to be retrieved
      * @return A list of notifications for the given user, ordered by creation date (most recent first)
      */
-    List<Notification> findByUserOrderByCreatedAtDesc(User user);
+    @Query("SELECT n FROM Notification n JOIN FETCH n.user WHERE n.user = :user ORDER BY n.createdAt DESC")
+    List<Notification> findByUserOrderByCreatedAtDesc(@Param("user") User user);
 
     /**
      * Retrieves all unread notifications for a specific user, ordered by the creation date in descending order.

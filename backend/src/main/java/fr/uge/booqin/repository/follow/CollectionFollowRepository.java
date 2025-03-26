@@ -51,7 +51,7 @@ public interface CollectionFollowRepository extends CrudRepository<CollectionFol
         LEFT JOIN FETCH f.user fu 
         JOIN FETCH bc.user u 
         JOIN CollectionFollow cf ON cf.entity = bc 
-        JOIN cf.user cu "
+        JOIN cf.user cu 
         WHERE cu.username = :username
     """)
     List<BookCollection> findAllEntityByUser(@Param("username") String username);

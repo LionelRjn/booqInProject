@@ -8,6 +8,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Observer for cart-related notifications. This observer is triggered when books are rented, creating notifications
@@ -31,11 +32,11 @@ public class CartNotificationObserver implements CartObserver {
         System.out.println("enter in method new notification: " );
         User renter = userService.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
-
-        for (Long bookId : bookIds) {
+        System.out.println("Books :" + bookIds.stream().map(Object::toString).collect(Collectors.joining(", ")));
+        for (var bookId : bookIds) {
             User bookOwner = userService.findOwnerOfBook(bookId)
                     .orElseThrow(() -> new IllegalArgumentException("Owner not found for book: " + bookId));
-
+            System.out.println("Owner found: " + bookOwner.getUsername());
             Notification notification = new Notification(
                     bookOwner,
                     bookId,
