@@ -21,6 +21,11 @@ export const API_BORROWING_DETAILS = (id: string) => `${API_URL}/borrowings/${id
 export const API_MY_SUBSCRIPTIONS = `${API_URL}/my-subscriptions`;
 export const API_USER_DETAILS= (id: string) => `${API_URL}/users/${id}`
 export const API_SUBSCRIBE_USER= `${API_URL}/subscribeUser`
+export const API_COLLECTION_TO_LEND = (page: string, size: string) => `${API_URL}/my-collections/to-lend?page=${page}&size=${size}`
+export const API_COLLECTION_BORROWED = (page: string, size: string) => `${API_URL}/my-collections/borrowed?page=${page}&size=${size}`
+export const API_LOANS_DELETE = (id: string) => `${API_URL}/loans/delete/${id}`
+export const API_LOANS_UPDATE_STATUS = (id: string) => `${API_URL}/loans/update-status/${id}`
+export const API_LEND_BOOK = (id: string) => `${API_URL}/books/lend/${id}`
 
 export const SPA_URL = "/spa";
 
@@ -33,3 +38,5 @@ export const SPA_SHIPPING_LABEL_DETAILS = (id: string) => `${SPA_URL}/shipping-l
 export const SPA_BORROWING_DETAILS = (id: string) => `${SPA_URL}/borrowings/${id}`
 export const SPA_MY_SUBSCRIPTIONS = `${SPA_URL}/my-subscriptions`
 export const SPA_USER_DETAILS= (id: string) => `${SPA_URL}/users/${id}`
+export const SPA_COLLECTION_TO_LEND = `${SPA_URL}/my-collections/to-lend`
+export const SPA_COLLECTION_BORROWED = `${SPA_URL}/my-collections/borrowed`

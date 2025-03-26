@@ -6,11 +6,14 @@ import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.book.BookResponseDTO;
 import fr.uge.booqin.model.book.BooksInfosByAuthor;
+import fr.uge.booqin.model.book.LoanRequestDTO;
 import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.service.book.LoanableBookService;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.utils.ImageUtils;
 import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Valid;
 import jakarta.validation.Validator;
 import org.hibernate.validator.constraints.ISBN;
 import org.springframework.context.MessageSource;
@@ -21,6 +24,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -49,6 +54,7 @@ public class BookRestController {
     private final BookFollowService bookFollowService;
     private final BookApiService bookApiService;
     private final UserService userService;
+    private final LoanableBookService loanableBookService;
     private final MessageSource messageSource;
     private final Validator validator;
 
@@ -63,12 +69,14 @@ public class BookRestController {
             BookFollowService bookFollowService,
             BookApiService bookApiService,
             UserService userService,
+            LoanableBookService loanableBookService,
             MessageSource messageSource,
             Validator validator) {
         this.bookService = Objects.requireNonNull(bookService);
         this.bookFollowService = Objects.requireNonNull(bookFollowService);
         this.bookApiService = Objects.requireNonNull(bookApiService);
         this.userService = Objects.requireNonNull(userService);
+        this.loanableBookService = Objects.requireNonNull(loanableBookService);
         this.messageSource = Objects.requireNonNull(messageSource);
         this.validator = Objects.requireNonNull(validator);
     }
@@ -202,5 +210,18 @@ public class BookRestController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("book.get.notFound");
         }
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/books/lend/{id}")
+    public ResponseEntity<?> addLoanableBook(
+            @AuthenticationPrincipal User user,
+            @PathVariable long id,
+            @Valid @RequestBody LoanRequestDTO loanRequest) {
+        var violations = validator.validate(loanRequest);
+        if (!violations.isEmpty()) {
+            return ResponseEntity.badRequest().body("loanRequest.range");
+        }
+        loanableBookService.registerLoanableBookForUser(user.getUsername(), id, loanRequest.quantity());
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 }

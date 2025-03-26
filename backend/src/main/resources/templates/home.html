@@ -101,13 +101,13 @@
         <h1 th:text="#{searchbar.resultpage.bookresulttitle}"> Books : </h1>
         <div class="grid grid-cols-2 md:grid-cols-12 gap-4">
             <div th:each="book: ${books}">
-                <img class="h-64 w-full rounded-lg" th:if="${book.getBase64Image() != null}" th:src="*{'data:image/png;base64,'+book.getBase64Image()}" alt=""
-                     th:onclick="|redirect('${book.getBookId}', '/books/')|">
-                <div th:unless="${book.getBase64Image() != null}" class="h-64 w-full flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg"
-                     th:onclick="|redirect('${book.getBookId}', '/books/')|">
+                <img class="h-64 w-full rounded-lg" th:if="${book.cover() != null}" th:src="*{book.cover()}" alt=""
+                     th:onclick="|redirect('${book.id}', '/books/')|">
+                <div th:unless="${book.cover() != null}" class="h-64 w-full flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg"
+                     th:onclick="|redirect('${book.id}', '/books/')|">
                     <p th:text="#{book.details.noImage}"></p>
                 </div>
-                <p class="mt-2 text-sm text-center text-gray-500 dark:text-gray-400" th:text="${book.getTitle()}">Image caption</p>
+                <p class="mt-2 text-sm text-center text-gray-500 dark:text-gray-400" th:text="${book.title()}">Image caption</p>
             </div>
         </div>
     </div>
@@ -118,8 +118,8 @@
         <div class="grid grid-cols-2 md:grid-cols-12 gap-4">
             <div th:each="collection: ${collections}">
                 <img th:src="@{images/bookshelf.svg}" class="h-fit w-full rounded-lg" alt="Collection Image"
-                     th:onclick="|redirect('${collection.getId}', '/collection/')|"/>
-                <p class="mt-2 text-sm text-center text-gray-500 dark:text-gray-400" th:text="${collection.getTitle()}">Image caption</p>
+                     th:onclick="|redirect('${collection.id}', '/collection/')|"/>
+                <p class="mt-2 text-sm text-center text-gray-500 dark:text-gray-400" th:text="${collection.title()}">Image caption</p>
             </div>
         </div>
     </div>
@@ -130,9 +130,9 @@
         <div class="grid grid-cols-2 md:grid-cols-12 gap-4">
             <div th:each="user: ${users}">
                 <img th:src="@{images/user.svg}" class="h-fit w-full rounded-lg"
-                     th:data-username="${user.getUsername()}"
-                     th:onclick="|redirect('${user.getId}', '/users/')|" alt="User image"/>
-                <p class="mt-2 text-sm text-center text-gray-500 dark:text-gray-400" th:text="${user.getUsername()}">Image caption</p>
+                     th:data-username="${user.username()}"
+                     th:onclick="|redirect('${user.id}', '/users/')|" alt="User image"/>
+                <p class="mt-2 text-sm text-center text-gray-500 dark:text-gray-400" th:text="${user.username()}">Image caption</p>
             </div>
         </div>
     </div>

@@ -27,10 +27,6 @@ public class LoanableBookServiceWithFailure {
     private final UserRepository userRepository;
     private final CartRepository cartRepository;
     private final ReservationRepository reservationRepository;
-    @PersistenceUnit
-    private final EntityManagerFactory emf;
-    @PersistenceContext
-    private final EntityManager em;
 
     /// Registers a set of loanable books for a user.
     ///
@@ -50,8 +46,7 @@ public class LoanableBookServiceWithFailure {
         var book = bookOpt.orElseThrow();
         var loanableBooks = IntStream.range(0, quantity).mapToObj(i -> {
             var loanableBook = new LoanableBook(book, user);
-            em.persist(loanableBook);
-            return loanableBook;
+            return loanableBookRepository.save(loanableBook);
         }).collect(Collectors.toSet());
         book.addLoanableBooks(loanableBooks);
         return loanableBooks;
@@ -65,8 +60,8 @@ public class LoanableBookServiceWithFailure {
     public void removeLoanableBook(long loanableBookId) {
         var loanableBook = loanableBookRepository.findById(loanableBookId).orElseThrow();
         cartRepository.findAllByItemsContaining(loanableBook).forEach(cart -> cart.getItems().remove(loanableBook));
-        reservationRepository.findAllByBook(loanableBook).forEach(em::remove);
+        reservationRepository.deleteAll(reservationRepository.findAllByBook(loanableBook));
         loanableBook.getBook().removeLoanableBook(loanableBook);
-        em.remove(loanableBook);
+        loanableBookRepository.delete(loanableBook);
     }
 }

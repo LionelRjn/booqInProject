@@ -240,7 +240,16 @@ onUnmounted(() => {
                 {{ $t('home.navbar.button.borrowings') }}
               </RouterLink>
             </li>
-
+            <li>
+              <RouterLink :to="{ name: 'to-lend' }" class="block py-2 px-3 hover:bg-gray-700">
+                {{ $t('home.navbar.button.toLend') }}
+              </RouterLink>
+            </li>
+            <li>
+              <RouterLink :to="{ name: 'borrowed' }" class="block py-2 px-3 hover:bg-gray-700">
+                {{ $t('home.navbar.button.borrowed') }}
+              </RouterLink>
+            </li>
             <li>
               <RouterLink :to="{ name: 'my-subscriptions' }" class="block py-2 px-3 hover:bg-gray-700">
                 {{ $t('home.navbar.button.mySubscriptions') }}

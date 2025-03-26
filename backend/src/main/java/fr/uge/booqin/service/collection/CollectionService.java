@@ -15,10 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.security.Principal;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 @AllArgsConstructor
 @Service
@@ -134,5 +131,16 @@ public class CollectionService {
         // tu es un admin ou un owner et c'est pas la collection privée "Liked"
         return (RoleUtils.isAdmin(principal) || isOwnerOfCollection(principal, collection))
                 && !collection.isLikedCollection();
+    }
+
+    /***
+     * @param search Search
+     * @return Corresponding collection of BookCollection based on the search criteria and content including private collections
+     */
+    public List<BookCollection> searchIncludingPrivate(Search search) {
+        return switch (search.criteria()) {
+            case COLLECTIONS, ALL -> collectionRepository.findByTitleContainingIgnoreCase(search.content());
+            case BOOKS, CATEGORIES, USERS, AUTHORS -> List.of();
+        };
     }
 }

@@ -5,6 +5,7 @@ import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.model.search.SearchCriteria;
 import fr.uge.booqin.repository.collection.CollectionRepository;
+import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.utils.MockCollectionUtils;
 import org.junit.jupiter.api.Assertions;
@@ -13,6 +14,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.List;
@@ -21,6 +23,7 @@ import java.util.Set;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@ActiveProfiles("test")
 public class CollectionServiceTest {
 
     @MockitoBean
@@ -29,13 +32,13 @@ public class CollectionServiceTest {
     @MockitoBean
     private AuthorService authorService;
 
-
-
     @Autowired
     private CollectionService collectionService;
+    @MockitoBean
+    private UserRepository userRepository;
 
     @Test
-    public void whenSearchAll_thenShouldReturnBooks() {
+    public void whenSearchAll_thenShouldReturnCollections() {
         var collections = List.of(MockCollectionUtils.publicCollectionWithTitle("collection 1"),
                 MockCollectionUtils.publicCollectionWithTitle("collection 2"), MockCollectionUtils.publicCollectionWithTitle("collection 3"));
         Mockito.when(collectionRepository.findByTitleContainingIgnoreCaseAndVisibleTrue(Mockito.any(String.class))).thenReturn(collections);
@@ -46,12 +49,23 @@ public class CollectionServiceTest {
     }
 
     @Test
-    public void whenSearchCollections_thenShouldReturnBooks() {
+    public void whenSearchCollections_thenShouldReturnCollections() {
         var collections = List.of(MockCollectionUtils.publicCollectionWithTitle("collection 1"),
                 MockCollectionUtils.publicCollectionWithTitle("collection 2"), MockCollectionUtils.publicCollectionWithTitle("collection 3"));
         Mockito.when(collectionRepository.findByTitleContainingIgnoreCaseAndVisibleTrue(Mockito.any(String.class))).thenReturn(collections);
         var search = new Search("Content", SearchCriteria.COLLECTIONS);
         var result = collectionService.search(search);
+        Assertions.assertFalse(result.isEmpty());
+        Assertions.assertEquals(collections, result);
+    }
+
+    @Test
+    public void whenSearchCollectionsEvenPrivate_thenShouldReturnCollections() {
+        var collections = List.of(MockCollectionUtils.publicCollectionWithTitle("collection 1"),
+                MockCollectionUtils.publicCollectionWithTitle("collection 2"), MockCollectionUtils.privateCollectionWithTitle("collection 3"));
+        Mockito.when(collectionRepository.findByTitleContainingIgnoreCase(Mockito.any(String.class))).thenReturn(collections);
+        var search = new Search("Content", SearchCriteria.COLLECTIONS);
+        var result = collectionService.searchIncludingPrivate(search);
         Assertions.assertFalse(result.isEmpty());
         Assertions.assertEquals(collections, result);
     }
@@ -121,9 +135,12 @@ public class CollectionServiceTest {
     public void whenUpdateAfterEdit_thenShouldUpdateCollection() {
         var existingCollection = MockCollectionUtils.publicCollectionWithTitle("Old Title");
         existingCollection.setId(1L);
-        var user = new User(); // needed for the observer
+        // <Observer>
+        var user = new User();
         user.setId(1L);
         existingCollection.setUser(user);
+        Mockito.when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        // </Observer>
         var updatedCollection = MockCollectionUtils.publicCollectionWithTitle("New Title");
         updatedCollection.setId(1L);
         updatedCollection.setDescription("Updated Description");
@@ -142,9 +159,6 @@ public class CollectionServiceTest {
     public void whenDelete_thenShouldRemoveCollection() {
         var collection = MockCollectionUtils.publicCollectionWithTitle("collection");
         collection.setId(1L);
-        var user = new User(); // needed for the observer
-        user.setId(1L);
-        collection.setUser(user);
         Mockito.when(collectionRepository.findById(1L)).thenReturn(Optional.of(collection));
         collectionService.delete(1L);
         Mockito.verify(collectionRepository).deleteById(1L);

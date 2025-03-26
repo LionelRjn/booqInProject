@@ -13,6 +13,8 @@ import fr.uge.booqin.repository.cart.CartRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.service.book.LoanableBookService;
 import lombok.AllArgsConstructor;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,6 +49,7 @@ public class CartService {
     /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
     /// <exception cref="BookNotFoundException">Thrown if no book is found with the provided ID.</exception>
     /// <exception cref="IllegalArgumentException">Thrown if no loanable books are available for the specified book.</exception>
+    @Retryable(retryFor = ObjectOptimisticLockingFailureException.class)
     @Transactional
     public Cart addBookToUserCart(String username, Long bookId) {
         Objects.requireNonNull(username);
@@ -64,6 +67,7 @@ public class CartService {
     /// <param name="itemId">The ID of the item to remove from the cart. Must not be null.</param>
     /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
     /// <exception cref="BookNotFoundException">Thrown if no item is found with the provided ID.</exception>
+    @Retryable(retryFor = ObjectOptimisticLockingFailureException.class)
     @Transactional
     public Cart removeBookFromUserCart(String username, Long itemId) {
         Objects.requireNonNull(username);
@@ -80,6 +84,7 @@ public class CartService {
     /// </summary>
     /// <param name="username">The username of the user. Must not be null.</param>
     /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
+    @Retryable(retryFor = ObjectOptimisticLockingFailureException.class)
     @Transactional
     public Cart clearUserCart(String username) {
         Objects.requireNonNull(username);
@@ -109,6 +114,7 @@ public class CartService {
         return newCart;
     }
 
+    @Retryable(retryFor = ObjectOptimisticLockingFailureException.class)
     @Transactional
     public boolean validateUserCart(String username) {
         Objects.requireNonNull(username);

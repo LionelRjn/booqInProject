@@ -36,13 +36,15 @@ public class ApplicationSecurityConfig {
                                 authorize -> {
                                     authorize.requestMatchers("/admin/**", "/api/v1/admin/**").hasRole("ADMIN");
                                     authorize.requestMatchers(withApiPrefix(
-                                            "/register-book-*",
-                                            "/register-book*",
+                                            "/register-book-form",
+                                            "/register-books-by-author",
                                             "/register-book/**",
                                             "/profile",
                                             "/already-logged",
                                             "/my-collections/**",
-                                            "/loans/**"
+                                            "/loans/**",
+                                            "search",
+                                            "search-result"
                                     )).authenticated();
                                     authorize.anyRequest().permitAll();
                                 }
