@@ -36,9 +36,6 @@ public class SearchRestController {
         if (search == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search is required");
         }
-        if (principal == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Login is required");
-        }
         return searchFactory.getStrategy(principal).search(search);
     }
 }

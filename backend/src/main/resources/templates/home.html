@@ -132,7 +132,7 @@
                 <img th:src="@{images/user.svg}" class="h-fit w-full rounded-lg"
                      th:data-username="${user.username()}"
                      th:onclick="|redirect('${user.id}', '/users/')|" alt="User image"/>
-                <p class="mt-2 text-sm text-center text-gray-500 dark:text-gray-400" th:text="${user.username()()}">Image caption</p>
+                <p class="mt-2 text-sm text-center text-gray-500 dark:text-gray-400" th:text="${user.username()}">Image caption</p>
             </div>
         </div>
     </div>
