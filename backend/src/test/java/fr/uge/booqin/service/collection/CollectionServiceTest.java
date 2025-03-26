@@ -38,7 +38,7 @@ public class CollectionServiceTest {
     private UserRepository userRepository;
 
     @Test
-    public void whenSearchAll_thenShouldReturnBooks() {
+    public void whenSearchAll_thenShouldReturnCollections() {
         var collections = List.of(MockCollectionUtils.publicCollectionWithTitle("collection 1"),
                 MockCollectionUtils.publicCollectionWithTitle("collection 2"), MockCollectionUtils.publicCollectionWithTitle("collection 3"));
         Mockito.when(collectionRepository.findByTitleContainingIgnoreCaseAndVisibleTrue(Mockito.any(String.class))).thenReturn(collections);
@@ -49,12 +49,23 @@ public class CollectionServiceTest {
     }
 
     @Test
-    public void whenSearchCollections_thenShouldReturnBooks() {
+    public void whenSearchCollections_thenShouldReturnCollections() {
         var collections = List.of(MockCollectionUtils.publicCollectionWithTitle("collection 1"),
                 MockCollectionUtils.publicCollectionWithTitle("collection 2"), MockCollectionUtils.publicCollectionWithTitle("collection 3"));
         Mockito.when(collectionRepository.findByTitleContainingIgnoreCaseAndVisibleTrue(Mockito.any(String.class))).thenReturn(collections);
         var search = new Search("Content", SearchCriteria.COLLECTIONS);
         var result = collectionService.search(search);
+        Assertions.assertFalse(result.isEmpty());
+        Assertions.assertEquals(collections, result);
+    }
+
+    @Test
+    public void whenSearchCollectionsEvenPrivate_thenShouldReturnCollections() {
+        var collections = List.of(MockCollectionUtils.publicCollectionWithTitle("collection 1"),
+                MockCollectionUtils.publicCollectionWithTitle("collection 2"), MockCollectionUtils.privateCollectionWithTitle("collection 3"));
+        Mockito.when(collectionRepository.findByTitleContainingIgnoreCase(Mockito.any(String.class))).thenReturn(collections);
+        var search = new Search("Content", SearchCriteria.COLLECTIONS);
+        var result = collectionService.searchIncludingPrivate(search);
         Assertions.assertFalse(result.isEmpty());
         Assertions.assertEquals(collections, result);
     }

@@ -9,6 +9,13 @@ import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
+
+/// <summary>
+/// The `DefaultSearch` class implements the `SearchStrategy` interface to provide
+/// standard search functionality for regular users. This implementation provides
+/// basic search capabilities with access restricted to public content only.
+/// </summary>
 @Service
 @AllArgsConstructor
 public class DefaultSearch implements SearchStrategy {
@@ -17,9 +24,13 @@ public class DefaultSearch implements SearchStrategy {
     private final CollectionService collectionService;
     private final UserService userService;
 
+    /// <summary>
+    /// Performs a search operation with standard user privileges.
+    /// </summary>
     @Override
     @Transactional
     public SearchResult search(Search search) {
+        Objects.requireNonNull(search);
         var books = bookService.search(search).stream().map(BookSearchDTO::from).toList();
         var collections = collectionService.search(search).stream().map(BookCollectionSearchDTO::from).toList();
         var users = userService.search(search).stream().map(UserSearchDTO::from).toList();

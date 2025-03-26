@@ -8,6 +8,14 @@ import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
+
+/// <summary>
+/// The `AdminSearch` class implements the `SearchStrategy` interface to provide
+/// search functionality with administrative privileges. This implementation allows
+/// access to private collections and additional search capabilities not available
+/// to regular users.
+/// </summary>
 @Service
 @AllArgsConstructor
 public class AdminSearch implements SearchStrategy {
@@ -16,11 +24,15 @@ public class AdminSearch implements SearchStrategy {
     private final CollectionService collectionService;
     private final UserService userService;
 
+    /// <summary>
+    /// Performs a search operation with administrative privileges.
+    /// </summary>
     @Override
     @Transactional
     public SearchResult search(Search search) {
+        Objects.requireNonNull(search);
         var books = bookService.search(search).stream().map(BookSearchDTO::from).toList();
-        var collections = collectionService.searchIncludingPrivate(search).stream().map(BookCollectionSearchDTO::from).toList(); // TODO make it see private coll also
+        var collections = collectionService.searchIncludingPrivate(search).stream().map(BookCollectionSearchDTO::from).toList();
         var users = userService.search(search).stream().map(UserSearchDTO::from).toList();
         return new SearchResult(books, collections, users);
     }
