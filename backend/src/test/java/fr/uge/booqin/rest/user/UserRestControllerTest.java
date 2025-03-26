@@ -12,6 +12,7 @@ import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -53,11 +54,7 @@ public class UserRestControllerTest {
     // Test for GET /api/v1/profile with authenticated user
     @Test
     public void testGetUserDetails_AuthenticatedUser() throws Exception {
-        User fakeUser = new User();
-        fakeUser.setUsername("Yannn");
-        fakeUser.setPassword("azerty");
-        fakeUser.setAuthority(new Authority(Authority.AuthorityLevel.USER));
-        fakeUser.setAddress(new Address(10, "Rue de Paris", 75000, "Paris", Address.Country.FRANCE));
+        var fakeUser = MockUserUtils.withUserRole();
 
         when(userService.findByUsername("Yannn")).thenReturn(Optional.of(fakeUser));
 
@@ -77,10 +74,7 @@ public class UserRestControllerTest {
     @Test
     public void testGetBorrowingRequests_AuthenticatedUser() throws Exception {
 
-        User fakeUser = new User();
-        fakeUser.setUsername("Yannn");
-        fakeUser.setPassword("azerty");
-        fakeUser.setAuthority(new Authority(Authority.AuthorityLevel.USER));
+        User fakeUser = MockUserUtils.withUserRole();
 
         var b1 = (MockBookUtils.buildMockBook("Harry Potter", "Sami", "loremploremp ipsum loremp ipsum loremp ipsum loremp ipsum  ipsum", Set.of()));
         var b2 =( MockBookUtils.buildMockBook("Hunger Games", "Lionel", "Une histoire de fou avec un protagoniste qui s'appelle pas Potter.", Set.of()));
@@ -126,10 +120,7 @@ public class UserRestControllerTest {
     @Test
     public void testGetBorrowings_AuthenticatedUser() throws Exception {
 
-        User fakeUser = new User();
-        fakeUser.setUsername("Yannn");
-        fakeUser.setPassword("azerty");
-        fakeUser.setAuthority(new Authority(Authority.AuthorityLevel.USER));
+        User fakeUser = MockUserUtils.withUserRole();
 
         var b1 = (MockBookUtils.buildMockBook("Harry Potter", "Sami", "loremploremp ipsum loremp ipsum loremp ipsum loremp ipsum  ipsum", Set.of()));
         var b2 =( MockBookUtils.buildMockBook("Hunger Games", "Lionel", "Une histoire de fou avec un protagoniste qui s'appelle pas Potter.", Set.of()));
