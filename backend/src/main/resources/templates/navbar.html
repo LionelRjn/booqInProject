@@ -7,62 +7,6 @@
 </head>
 <body>
 
-
-<script>
-  function toggleDataBlock() {
-    let dataBlock = document.getElementById("dataBlock");
-    let dataList = document.getElementById("dataList");
-
-    // Afficher / cacher le menu
-    dataBlock.classList.toggle("hidden");
-
-    // Vider la liste pour éviter les doublons
-    dataList.innerHTML = "";
-
-    // Récupérer les éléments
-    let notificationElement = document.getElementById("notification");
-    let items = notificationElement.getAttribute("data-items");
-
-
-    if (items) {
-      items = items.replace(/[\[\]]/g, "").split(","); // Convertir en tableau
-      if (items.length === 0) {
-        items.push("No notifications");
-      }
-      // Ajouter les éléments à la liste
-      items.forEach((item, index) => {
-        let li = document.createElement("li");
-        li.classList.add("flex", "justify-between", "items-center", "p-1", "border-b");
-
-        let span = document.createElement("span");
-        span.textContent = item.trim();
-
-        let removeBtn = document.createElement("button");
-        removeBtn.textContent = "✖";
-        removeBtn.classList.add("text-red-500", "hover:text-red-700", "ml-2", "text-sm");
-        removeBtn.onclick = function () {
-          li.remove(); // Supprimer l'élément
-        };
-
-        li.appendChild(span);
-        li.appendChild(removeBtn);
-        dataList.appendChild(li);
-      });
-
-      // Ajouter le bouton "Clear All"
-      let clearAllBtn = document.createElement("button");
-      clearAllBtn.textContent = "Clear All";
-      clearAllBtn.classList.add("mt-2", "w-full", "bg-red-500", "text-white", "py-1", "rounded", "hover:bg-red-700");
-      clearAllBtn.onclick = function () {
-        dataList.innerHTML = ""; // Vider la liste complète
-      };
-
-      dataList.appendChild(clearAllBtn);
-    }
-  }
-</script>
-
-
 <nav th:fragment="navbar" class="bg-white border-gray-200 dark:bg-gray-900">
   <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
     <a th:href="@{/home}" class="flex items-center space-x-3 rtl:space-x-reverse">
@@ -72,22 +16,6 @@
       <div class="hidden md:flex space-x-8">
         <a th:href="@{/login}" th:text="#{home.navbar.button.login}" class="text-gray-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-500">Login</a>
         <a th:href="@{/register}" th:text="#{home.navbar.button.register}" class="text-gray-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-500">Register</a>
-        <div class="relative">
-          <a class="size-6 relative" id="notification" onclick="toggleDataBlock()" th:data-items="${items}">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                 stroke="currentColor" class="w-6 h-6 stroke-black dark:stroke-white">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
-            </svg>
-          </a>
-
-          <div id="dataBlock" class="hidden bg-white border rounded shadow-md absolute p-2 mt-2 w-48 right-0 z-50">
-            <ul id="dataList" class="list-disc pl-4 text-black"></ul>
-          </div>
-        </div>
-
-
-
         <a th:href="@{/logout}" class="size-6">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 stroke-black dark:stroke-white">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />

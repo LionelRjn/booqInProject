@@ -1,10 +1,14 @@
 package fr.uge.booqin.observer;
 
+import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.notification.Notification;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.service.notification.NotificationService;
 import fr.uge.booqin.service.user.UserService;
 import lombok.AllArgsConstructor;
+import org.aspectj.apache.bcel.util.ClassPath;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.PropertySource;
 import org.springframework.stereotype.Service;
 
 import java.util.Set;
@@ -15,37 +19,32 @@ import java.util.stream.Collectors;
  * for the owners of the books about the rental.
  */
 @Service
-@AllArgsConstructor
+@PropertySource("classpath:messages.properties")
 public class CartNotificationObserver implements CartObserver {
 
     private final NotificationService notificationService;
-    private final UserService userService;
 
+
+    private final String notificationTopic;
+
+
+    public CartNotificationObserver(NotificationService notificationService, @Value("${observer.payment.notification.message}") String notificationTopic) {
+        this.notificationService = notificationService;
+        this.notificationTopic = notificationTopic;
+    }
     /**
      * Triggered when books are rented. Creates notifications for the owners of the rented books.
      *
-     * @param username The username of the renter
-     * @param bookIds A set of book IDs that are rented
      */
     @Override
-    public void onBooksRented(String username, Set<Long> bookIds) {
-        System.out.println("enter in method new notification: " );
-        User renter = userService.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
-        System.out.println("Books :" + bookIds.stream().map(Object::toString).collect(Collectors.joining(", ")));
-        for (var bookId : bookIds) {
-            User bookOwner = userService.findOwnerOfBook(bookId)
-                    .orElseThrow(() -> new IllegalArgumentException("Owner not found for book: " + bookId));
-            System.out.println("Owner found: " + bookOwner.getUsername());
-            Notification notification = new Notification(
-                    bookOwner,
-                    bookId,
-                    Notification.ResourceType.BOOK,
-                    Notification.NotificationType.LOAN_RESPONSE,
-                    "Votre livre a été loué par " + renter.getUsername() + "."
-            );
-            System.out.println("create new notification: " );
-            notificationService.saveNotification(notification);
-        }
+    public void onBooksRented(User borrower, User owner, Book book) {
+        Notification notification = new Notification(
+                owner,
+                book.getId(),
+                Notification.ResourceType.BOOK,
+                Notification.NotificationType.LOAN_RESPONSE,
+                notificationTopic + " " + borrower.getUsername() + "."
+        );
+        notificationService.saveNotification(notification);
     }
 }

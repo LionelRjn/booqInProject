@@ -99,7 +99,7 @@ public interface UserRepository extends CrudRepository<User, Long> {
      * @param bookId The ID of the book to find the owner of
      * @return An optional containing the user who owns the book, if found, or empty if no owner exists for the book
      */
-    @Query("SELECT lb.owner FROM LoanableBook lb WHERE lb.book.id = :bookId")
+    @Query("SELECT lb.owner FROM LoanableBook lb WHERE lb.id = :bookId")
     Optional<User> findOwnerOfBook(@Param("bookId") Long bookId);
 
 }

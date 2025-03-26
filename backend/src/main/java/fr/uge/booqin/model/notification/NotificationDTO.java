@@ -10,8 +10,7 @@ public record NotificationDTO(
         String username,
         Long resourceId,
         String content,
-        LocalDateTime createdAt,
-        boolean read
+        LocalDateTime createdAt
 ) {
     public static NotificationDTO from(Notification notification) {
         return new NotificationDTO(
@@ -19,8 +18,7 @@ public record NotificationDTO(
                 notification.getUser().getUsername(),
                 notification.getResourceId(),
                 notification.getContent(),
-                notification.getCreatedAt(),
-                notification.isRead()
+                notification.getCreatedAt()
         );
     }
 }

@@ -5,6 +5,7 @@ import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.hibernate.entity.cart.Cart;
 import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.observer.CartNotificationObserver;
 import fr.uge.booqin.repository.book.LoanRepository;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.book.ShippingLabelRepository;
@@ -35,6 +36,7 @@ public class CartService {
     private final LoanableBookService loanableBookService;
     private final LoanRepository loanRepository;
     private final ShippingLabelRepository shippingLabelRepository;
+    private final CartNotificationObserver cartNotificationObserver;
 
     /// <summary>
     /// Adds a book to the cart of a specific user. If the cart does not exist, it creates a new one.
@@ -124,6 +126,7 @@ public class CartService {
     private void markItemsAsShippingAndRegisterLoan(User borrower, List<LoanableBook> validatedItems) {
         var itemsByUser = validatedItems.stream().collect(Collectors.groupingBy(LoanableBook::getOwner));
         itemsByUser.forEach((owner, books) -> {
+           books.forEach(loanableBook  -> cartNotificationObserver.onBooksRented(borrower,owner,loanableBook.getBook()));
            var label = createShippingLabel(borrower, owner);
            books.forEach(loanableBook ->  {
                var loan = registerItemLoan(borrower, loanableBook, label);

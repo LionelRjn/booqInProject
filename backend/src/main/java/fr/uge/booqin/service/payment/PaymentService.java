@@ -43,20 +43,11 @@ public class PaymentService {
 
     @Transactional
     public boolean attemptToConfirmPayment(String username, String paymentIntentId) throws StripeException {
-        var cart = cartService.getUserCart(username);
-
-        System.out.println("item in cart " + cart.getItems().stream().map(x -> x.getBook().getTitle()).collect(Collectors.joining(", ")));
         if (!cartService.validateUserCart(username)) {
             RefundCreateParams refundCreateParams = RefundCreateParams.builder().setPaymentIntent(paymentIntentId).build();
             Refund.create(refundCreateParams);
             return false;
         }
-        System.out.println("item in cart " + cart.getItems().stream().map(x -> x.getBook().getTitle()).collect(Collectors.joining(", ")));
-        var bookIds = cart.getItems().stream()
-                .map(loan -> loan.getBook().getId())
-                .collect(Collectors.toSet());
-        cartNotificationObserver.onBooksRented(username, bookIds);
-        System.out.println("payement succcccccccceeeeeeeeeeeeesssss");
         // TODO Cart validation succeeded => store in db that payment record
         System.err.println("Payment confirmation successful");
         return true;
