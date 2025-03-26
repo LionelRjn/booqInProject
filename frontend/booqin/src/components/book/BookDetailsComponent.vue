@@ -2,8 +2,16 @@
 import {useRoute} from "vue-router";
 import {ref, watch} from "vue";
 import type {BookResponseDTO} from "@/models/book/BookResponseDTO.ts";
-import {API_ADD_TO_CART, API_ADMIN_REMOVE_BOOK, API_BOOK_DETAILS, API_SUBSCRIBE_BOOK, SPA_HOME} from "@/url.ts";
+import {
+  API_ADD_TO_CART,
+  API_ADMIN_REMOVE_BOOK,
+  API_BOOK_DETAILS,
+  API_LEND_BOOK,
+  API_SUBSCRIBE_BOOK, SPA_BOOK_DETAILS, SPA_COLLECTION_TO_LEND,
+  SPA_HOME
+} from "@/url.ts";
 import i18n from "@/i18n.ts";
+import router from "@/router";
 
 const route = useRoute();
 const bookResponse = ref<BookResponseDTO | null>(null);
@@ -77,6 +85,8 @@ function toggleModal() {
   document.getElementById("collectionModal")?.classList.toggle("hidden");
 }
 
+// Delete the book
+
 const showModal = ref(false);
 const showResponseMessage = ref(false);
 const modalMessage = ref("");
@@ -101,12 +111,36 @@ const deleteBook = async (id: number) => {
     responseMessage.value = i18n.global.t('book.delete.response.error');
   }
 
-  if (!response.ok) {
-    throw new Error("Erreur lors de la suppression");
-  }
-
   openCloseModal();
   openCloseResponseMessage();
+};
+
+// Lend the book
+
+const showLendForm = ref(false);
+const quantity = ref<number>(1);
+const errorLendMessage = ref<string | null>(null);
+
+const toggleLendForm = () => {
+  showLendForm.value = !showLendForm.value;
+};
+
+const submitLendForm = async () => {
+  errorLendMessage.value = null;
+  const response = await fetch(API_LEND_BOOK(bookResponse.value!.book.id.toString()), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ quantity: quantity.value }),
+    //credentials: "include",
+  });
+
+  if (response.ok) {
+    await router.push(SPA_COLLECTION_TO_LEND);
+  } else {
+    //quantity.value = 1;
+    //showLendForm.value = false;
+    errorLendMessage.value = await response.text();
+  }
 };
 </script>
 
@@ -160,7 +194,7 @@ const deleteBook = async (id: number) => {
               class="w-48 h-auto rounded-lg shadow-md"
           />
           <div v-else class="w-48 h-64 flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg">
-            <p>Pas d'image</p>
+            <p>{{ $t('book.details.noImage') }}</p>
           </div>
 
           <button
@@ -177,10 +211,41 @@ const deleteBook = async (id: number) => {
             Ajouter à une collection
           </button>
           <div v-if="bookResponse.book.availableCopies > 0">
-            <button @click="addToCart" class="w-full mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded">
+            <button @click="addToCart" class="w-full text-center mt-2 px-4 py-2 rounded bg-blue-600 text-white">
               {{ $t('book.detailspage.buttons.borrow')}}
             </button>
             <p v-if="error != null" style="color: red"> An error has occurred : {{error}}</p>
+          </div>
+
+          <button
+              @click="toggleLendForm"
+              class="w-full text-center mt-2 px-4 py-2 rounded hover:bg-green-600 transition duration-200 bg-green-500 text-white"
+          >
+            {{ $t('button.lend.label') }}
+          </button>
+
+          <!-- Lend form -->
+          <div v-if="showLendForm" class="mt-2">
+            <form @submit.prevent="submitLendForm">
+              <input
+                  v-model="quantity"
+                  type="number"
+                  min="1"
+                  max="100"
+                  required
+                  class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Nombre d'exemplaires"
+              />
+              <p v-if="errorLendMessage" class="mt-2 text-sm text-red-600">
+                {{ errorLendMessage }}
+              </p>
+              <button
+                  type="submit"
+                  class="mt-4 inline-block bg-blue-500 text-white hover:bg-blue-600 px-4 py-2 rounded"
+              >
+                {{ $t('button.confirm.label') }}
+              </button>
+            </form>
           </div>
         </div>
 

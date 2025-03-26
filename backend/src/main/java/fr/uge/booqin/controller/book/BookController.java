@@ -135,7 +135,7 @@ public class BookController {
     @PostMapping("/books/lend/{id}")
     public String addLoanableBook(
             @PathVariable long id,
-            @Valid @RequestBody @ModelAttribute("loanRequest") LoanRequestDTO loanRequest,
+            @Valid @ModelAttribute("loanRequest") LoanRequestDTO loanRequest,
             Principal principal,
             BindingResult result,
             Model model) {

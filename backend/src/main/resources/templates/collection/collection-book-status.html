@@ -29,8 +29,8 @@
 
                 <p class="text-center mt-1 text-xs font-semibold" th:text="#{'loanable.book.status.' + ${loanableBook.status}}"></p>
                 <div th:if="${loanableBook.currentLoan != null}">
-                    <p class="text-center mt-1 text-xs font-medium text-gray-700" th:if="${!isOwner}" th:text="#{collection.lendBy} + ' : ' + ${loanableBook.owner.username}"></p>
-                    <p class="text-center mt-1 text-xs font-medium text-gray-700" th:if="${isOwner}" th:text="#{collection.borrowedBy} +' : ' + ${loanableBook.currentLoan.borrower.username}"></p>
+                    <p class="text-center mt-1 text-xs font-medium text-gray-700" th:if="${!isOwner}" th:text="#{collection.lendBy(${loanableBook.owner.username})}"></p>
+                    <p class="text-center mt-1 text-xs font-medium text-gray-700" th:if="${isOwner}" th:text="#{collection.borrowedBy(${loanableBook.currentLoan.borrower.username})}"></p>
                 </div>
 
                 <!-- Bouton de changement de statut -->
@@ -63,20 +63,20 @@
         </div>
 
         <!-- Pagination -->
-        <div class="flex flex-col items-center mt-6">
+        <div th:if="${loanableBooksPage.totalElements > loanableBooksPage.size}" class="flex flex-col items-center mt-6">
             <!-- Help text -->
             <span class="text-sm text-gray-700">
-            <span th:text="#{pagination.showing}">Showing</span>
-            <span class="font-semibold text-gray-900"
-                  th:text="${loanableBooksPage.number * loanableBooksPage.size + 1}">1</span>
-            <span th:text="#{pagination.to}">to</span>
-            <span class="font-semibold text-gray-900"
-                  th:text="${T(java.lang.Math).min(((loanableBooksPage.number + 1) * loanableBooksPage.size).longValue(), loanableBooksPage.totalElements)}">10</span>
-            <span th:text="#{pagination.of}">of</span>
-            <span class="font-semibold text-gray-900"
-                  th:text="${loanableBooksPage.totalElements}">100</span>
-            <span th:text="#{pagination.entries}">Entries</span>
-        </span>
+                <span th:text="#{pagination.showing}">Showing</span>
+                <span class="font-semibold text-gray-900"
+                      th:text="${loanableBooksPage.number * loanableBooksPage.size + 1}">1</span>
+                <span th:text="#{pagination.to}">to</span>
+                <span class="font-semibold text-gray-900"
+                      th:text="${T(java.lang.Math).min(((loanableBooksPage.number + 1) * loanableBooksPage.size).longValue(), loanableBooksPage.totalElements)}">10</span>
+                <span th:text="#{pagination.of}">of</span>
+                <span class="font-semibold text-gray-900"
+                      th:text="${loanableBooksPage.totalElements}">100</span>
+                <span th:text="#{pagination.entries}">Entries</span>
+            </span>
 
             <!-- Prev / Next buttons -->
             <div class="inline-flex mt-2 space-x-1">
