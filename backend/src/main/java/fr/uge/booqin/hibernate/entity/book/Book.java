@@ -153,7 +153,9 @@ public class Book {
     public Book(String title, Author author, String description, String isbn10, String isbn13, String publisher, int publishedYear, int pagesCount, byte[] cover) {
         this.title = Objects.requireNonNull(title).trim();
         this.author = Objects.requireNonNull(author);
-        this.description = description;
+        if (StringUtils.hasText(description)) {
+            this.description = description;
+        }
         if (StringUtils.hasText(isbn10)) {
             this.isbn10 = isbn10;
         }
