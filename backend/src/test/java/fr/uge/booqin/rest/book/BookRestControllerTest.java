@@ -1,14 +1,19 @@
 package fr.uge.booqin.rest.book;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.uge.booqin.api.BookApiService;
 import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
+import fr.uge.booqin.model.book.BooksInfosByAuthor;
+import fr.uge.booqin.model.book.LoanRequestDTO;
 import fr.uge.booqin.service.book.BookService;
+import fr.uge.booqin.service.book.LoanableBookService;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.utils.MockBookUtils;
+import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +32,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -55,7 +61,14 @@ public class BookRestControllerTest {
     @MockitoBean
     private UserService userService;
 
+    @MockitoBean
+    private LoanableBookService loanableBookService;
+
+    @MockitoBean
+    private BookApiService bookApiService;
+
     private final ObjectMapper objectMapper = new ObjectMapper();
+
     /* Auth not working for the test
     @Test
     public void whenAuthenticated_shouldReturnBookDetailsWhenBookExists() throws Exception {
@@ -954,24 +967,130 @@ public class BookRestControllerTest {
         verify(bookService, times(1)).removeBook(bookId);
     }
 
+    @Test
+    @WithMockUser(roles = "USER")
+    public void shouldReturnForbiddenWhenUserIsNotAdmin() throws Exception {
+        var bookId = 1L;
+
+        mockMvc.perform(post("/api/v1/admin/remove-book/{id}", bookId))
+                .andExpect(status().isForbidden());
+
+        verify(bookService, never()).removeBook(anyLong());
+    }
+
+    @Test
+    public void shouldReturnUnauthorizedWhenUserIsNotAuthenticated() throws Exception {
+        var bookId = 1L;
+
+        mockMvc.perform(post("/api/v1/admin/remove-book/{id}", bookId))
+                .andExpect(status().isUnauthorized()); // returned by ProtectedEntryPointRedirection
+
+        verify(bookService, never()).removeBook(anyLong());
+    }
+
+    @Test
+    public void testAddLoanableBookSuccess() throws Exception {
+        var request = new LoanRequestDTO(5);
+        var jsonRequest = objectMapper.writeValueAsString(request);
+        var user = MockUserUtils.withUsername("testUser");
+
+        mockMvc.perform(post("/api/v1/books/lend/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonRequest)
+                        .with(user(user)))
+                .andExpect(status().isCreated());
+
+        verify(loanableBookService).registerLoanableBookForUser(user.getUsername(), 1L, request.quantity());
+    }
+// The validator annotations doesn't work :(
 //    @Test
-//    @WithMockUser(roles = "USER")
-//    public void shouldReturnForbiddenWhenUserIsNotAdmin() throws Exception {
-//        var bookId = 1L;
+//    public void testAddLoanableBookInvalidQuantity() throws Exception {
+//        var request = new LoanRequestDTO(0); // Invalid quantity (out of range)
+//        var jsonRequest = objectMapper.writeValueAsString(request);
+//        var user = MockUserUtils.withUsername("testUser");
 //
-//        mockMvc.perform(post("/api/v1/admin/remove-book/{id}", bookId))
-//                .andExpect(status().isForbidden());
-//
-//        verify(bookService, never()).removeBook(anyLong());
+//        mockMvc.perform(post("/api/v1/books/lend/1")
+//                        .contentType(MediaType.APPLICATION_JSON)
+//                        .content(jsonRequest)
+//                        .with(user(user)))
+//                .andExpect(status().isBadRequest())
+//                .andExpect(content().string("loanRequest.range"));
 //    }
 //
 //    @Test
-//    public void shouldReturnUnauthorizedWhenUserIsNotAuthenticated() throws Exception {
-//        var bookId = 1L;
+//    public void testAddLoanableBook_NullQuantity() throws Exception {
+//        var request = new LoanRequestDTO(null); // Null quantity
+//        var jsonRequest = objectMapper.writeValueAsString(request);
+//        var user = MockUserUtils.withUsername("testUser");
 //
-//        mockMvc.perform(post("/api/v1/admin/remove-book/{id}", bookId))
-//                .andExpect(status().is3xxRedirection());
-//
-//        verify(bookService, never()).removeBook(anyLong());
+//        mockMvc.perform(post("/api/v1/books/lend/1")
+//                        .contentType(MediaType.APPLICATION_JSON)
+//                        .content(jsonRequest)
+//                        .with(user(user)))
+//                .andExpect(status().isBadRequest())
+//                .andExpect(content().string("loanRequest.range"));
 //    }
+
+    @Test
+    public void testRegisterBookByIsbnBookExists() throws Exception {
+        var book = new Book();
+        book.setId(1L);
+        book.setTitle("Effective Java");
+        book.setIsbn13("9780134685991");
+        when(bookService.findByISBN(book.getIsbn13())).thenReturn(Optional.of(book));
+
+        mockMvc.perform(post("/api/v1/register-book/" + book.getIsbn13())
+                        .with(user("testUser").password("password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(book.getId()));
+    }
+
+    @Test
+    public void testRegisterBookByIsbnBookNotExistsFoundExternally() throws Exception {
+        var bookInfos = new BookInfos(
+                "Spring Boot", "Craig Walls", "Manning", 2016, 328,
+                null, "9781617292545", "A book about Spring Boot", null, Set.of("Programming")
+        );
+        var book = new Book();
+        book.setId(1L);
+        book.setIsbn13("9781617292545");
+        when(bookService.findByISBN(bookInfos.isbn13())).thenReturn(Optional.empty());
+        when(bookApiService.searchBookByISBN(bookInfos.isbn13())).thenReturn(Optional.of(bookInfos));
+        when(bookService.registerBook(bookInfos)).thenReturn(book);
+
+        mockMvc.perform(post("/api/v1/register-book/" + bookInfos.isbn13())
+                        .with(user("testUser").password("password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(book.getId()));
+    }
+
+    @Test
+    public void testRegisterBookByIsbnBookNotFoundExternally() throws Exception {
+        var book = new Book();
+        book.setId(1L);
+        book.setIsbn13("9781617292545");
+        when(bookService.findByISBN(book.getIsbn13())).thenReturn(Optional.empty());
+        when(bookApiService.searchBookByISBN(book.getIsbn13())).thenReturn(Optional.empty());
+
+        mockMvc.perform(post("/register-book/" + book.getIsbn13())
+                        .with(user("testUser").password("password")))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void testRegisterBooksByAuthorSuccess() throws Exception {
+        var bookInfos = new BookInfos(
+                "Spring Boot", "Craig Walls", "Manning", 2016, 328,
+                null, "9781617292545", "A book about Spring Boot", null, Set.of("Programming")
+        );
+
+        when(bookService.registerBooksByAuthor("Joshua Bloch", List.of(bookInfos))).thenReturn(List.of(new Book()));
+
+        mockMvc.perform(post("/api/v1/register-books-by-author")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(List.of(bookInfos)))
+                        .with(user("testUser").password("password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.persisted").value(1));
+    }
 }
