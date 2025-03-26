@@ -2,7 +2,6 @@ package fr.uge.booqin.controller.user;
 
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.hibernate.entity.user.UserValidation;
-import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.security.JwtService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.service.user.UserValidationService;
@@ -23,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @AllArgsConstructor
 @Controller
-public class AuthentificationController {
+public class AuthenticationController {
     private final UserService userService;
     private final UserValidationService userValidationService;
     private final JwtService jwtService;
@@ -59,9 +58,9 @@ public class AuthentificationController {
         if (userService.authenticate(username, password)) {
             var jwt = jwtService.generateJwt(username);
             Cookie cookie = new Cookie("JWT", jwt);
-            cookie.setHttpOnly(true);  // Prevents access to the cookie via JavaScript
-            cookie.setSecure(true);    // Ensures the cookie is sent only over HTTPS
-            cookie.setPath("/");       // The cookie is available throughout the site
+            cookie.setHttpOnly(true);
+            cookie.setSecure(true);
+            cookie.setPath("/");
             response.addCookie(cookie);
             return "redirect:/home";
         }

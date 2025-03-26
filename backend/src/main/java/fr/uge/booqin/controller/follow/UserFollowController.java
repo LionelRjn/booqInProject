@@ -47,6 +47,6 @@ public class UserFollowController {
 
 
         String currentUrl = request.getHeader("Referer");
-        return "redirect:" + (currentUrl != null ? currentUrl : "/users/" + followedId);  // Redirection vers la page courante ou fallback
+        return "redirect:" + (currentUrl != null ? currentUrl : "/users/" + followedId);
     }
 }

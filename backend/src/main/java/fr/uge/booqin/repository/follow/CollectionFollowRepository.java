@@ -21,13 +21,6 @@ import java.util.List;
 @Repository
 public interface CollectionFollowRepository extends CrudRepository<CollectionFollow, CompositeKeyUser> {
 
-    /**
-     * Retrieves all CollectionFollow entries for a specific user.
-     *
-     * @param user The user whose followed collections are to be retrieved
-     * @return A list of CollectionFollow objects for the given user
-     */
-    List<CollectionFollow> findAllByUser(User user);
 
     /**
      * Checks if a user is following a collection.

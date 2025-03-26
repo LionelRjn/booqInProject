@@ -17,7 +17,7 @@ import java.util.List;
 @Controller
 @AllArgsConstructor
 public class NotificationController {
-    private final NotificationService notificationService; // Injection du service
+    private final NotificationService notificationService; 
 
 
 

@@ -45,7 +45,6 @@ public class UserRestController {
         if (user != null) {
             var userProfile = userService.findByUsername(user.getUsername()).orElseThrow(() -> new UsernameNotFoundException("username not found"));
             var dto = new UserProfileDTO(userProfile.getId(), userProfile.getUsername(), userProfile.getFirstname(), userProfile.getLastname(), userProfile.getEmail(),  userProfile.getAddress());
-            System.out.println(dto.toString());
             return ResponseEntity.ok(dto);
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

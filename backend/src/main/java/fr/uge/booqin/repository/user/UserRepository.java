@@ -84,14 +84,6 @@ public interface UserRepository extends CrudRepository<User, Long> {
     @Query("SELECT u FROM User u LEFT JOIN FETCH u.collections WHERE u.id = :id")
     Optional<User> findUserWithCollections(@Param("id") Long id);
 
-    /**
-     * Finds a user by their ID, fetching associated loans given.
-     *
-     * @param id The ID of the user to retrieve
-     * @return An optional containing the user, if found, or empty if no user exists with the provided ID
-     */
-    @Query("SELECT u FROM User u LEFT JOIN FETCH u.loansGiven WHERE u.id = :id")
-    Optional<User> findUserWithLoan(@Param("id") Long id);
 
     /**
      * Finds the owner of a book by its ID.

@@ -22,12 +22,10 @@ public class PaymentService {
 
     private final String stripePrivateKey;
     private final CartService cartService;
-    private final CartNotificationObserver cartNotificationObserver;
 
-    public PaymentService(@Value("${STRIPE_PRIVATE_KEY}") String stripePrivateKey, CartService cartService, CartNotificationObserver notificationObserver) {
+    public PaymentService(@Value("${STRIPE_PRIVATE_KEY}") String stripePrivateKey, CartService cartService) {
         this.stripePrivateKey = stripePrivateKey;
         this.cartService = cartService;
-        this.cartNotificationObserver = notificationObserver;
     }
 
     public PaymentIntent createPaymentIntent(String username) throws StripeException {

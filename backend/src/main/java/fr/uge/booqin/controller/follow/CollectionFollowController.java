@@ -41,7 +41,6 @@ public class CollectionFollowController {
             return "redirect:/login";
         }
         var user = userService.findByUsername(principal.getName()).orElseThrow(() -> new UsernameNotFoundException("User not found during collection follow"));
-
         var collection = collectionService.findById(collectionId).orElseThrow(() -> new RuntimeException("Collection not found"));
 
         if (collectionFollowService.isFollowing(user, collection)) {
@@ -49,7 +48,6 @@ public class CollectionFollowController {
         } else {
             collectionFollowService.subscribe(user, collection);
         }
-
 
         String currentUrl = request.getHeader("Referer");
         return "redirect:" + currentUrl;

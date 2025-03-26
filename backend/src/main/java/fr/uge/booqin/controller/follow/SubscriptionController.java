@@ -55,8 +55,6 @@ public class SubscriptionController {
                 .map(x -> BookDetailsDTO.from(x, 0))
                 .toList();
 
-        var col = collectionFollowService.findFollows(user).stream().map(x -> x.getId() + x.getFollowers().stream().map(y -> y.getUser().getUsername()).collect(Collectors.joining(","))).collect(Collectors.joining(","));
-
         var followedCollections = collectionFollowService.findFollows(user).stream()
                 .map(CollectionDTO::from)
                 .toList();

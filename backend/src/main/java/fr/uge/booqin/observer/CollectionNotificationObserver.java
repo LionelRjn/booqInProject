@@ -26,7 +26,6 @@ public class CollectionNotificationObserver implements CollectionObserver {
     private final CollectionRepository bookCollection;
 
 
-
     /**
      * Notifies followers when a book is added to a collection.
      *

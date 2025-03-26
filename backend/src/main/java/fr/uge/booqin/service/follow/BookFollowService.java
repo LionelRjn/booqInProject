@@ -21,8 +21,6 @@ public class BookFollowService {
     private final BookService bookService;
     private BookFollowRepository bookFollowRepository;
 
-
-
     @Transactional
     public void subscribe(User user, Book entity) {
         var bookFollow = new BookFollow();
@@ -39,7 +37,7 @@ public class BookFollowService {
     public void unsubscribe(User user, Book followed) {
         BookFollow bookFollow = bookFollowRepository.findByUserAndEntity(user.getUsername(), followed);
         if (bookFollow != null) {
-            CompositeKeyUser id = new CompositeKeyUser(user.getId(), followed.getId()); // Clé composite
+            CompositeKeyUser id = new CompositeKeyUser(user.getId(), followed.getId());
             bookFollowRepository.deleteById(id);
             var followingBooks = bookFollowRepository.findAllFollowingBooks(user.getUsername());
             followingBooks.removeIf(uf -> uf.getEntity().equals(followed));
@@ -51,8 +49,6 @@ public class BookFollowService {
         return bookFollowRepository.existsByUserAndEntityId(user, bookId);
     }
 
-
-    @Transactional
     public Set<Book> findFollows(User user) {
         return new HashSet<>(bookFollowRepository.findAllEntityByUser(user.getUsername()));
     }

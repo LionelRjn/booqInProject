@@ -19,13 +19,6 @@ import java.util.List;
 @Repository
 public interface BookFollowRepository extends CrudRepository<BookFollow, CompositeKeyUser> {
 
-    /**
-     * Retrieves all BookFollow entries for a specific user.
-     *
-     * @param user The user whose followed books are to be retrieved
-     * @return A list of BookFollow objects for the given user
-     */
-    List<BookFollow> findAllByUser(User user);
 
     /**
      * Checks if a user is following a book with a specific entity ID.
@@ -44,7 +37,7 @@ public interface BookFollowRepository extends CrudRepository<BookFollow, Composi
      * @return A list of books followed by the user, with their associated authors and categories
      */
     @Query("SELECT bf.entity FROM BookFollow bf LEFT JOIN FETCH bf.entity.author LEFT JOIN FETCH bf.entity.categories WHERE bf.user.username = :username")
-    List<Book> findAllEntityByUser(@Param("username") String username); //LazyBase64BookDTO
+    List<Book> findAllEntityByUser(@Param("username") String username);
 
 
 

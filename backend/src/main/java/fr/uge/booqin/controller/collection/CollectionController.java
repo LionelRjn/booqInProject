@@ -60,8 +60,6 @@ public class CollectionController {
             return "redirect:/login";
         }
         var username = principal.getName();
-//        var collections = collectionService.findAllByUserUsername(username);
-//        model.addAttribute("collections", collections);
         var user = userService.findByUsernameFetchCollections(username).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User with username : " + username + " not found"));
         var userFollowedCollection = userFollowService.findAllFollowedUsersCollections(user);
         model.addAttribute("userFollowedCollection", userFollowedCollection);
@@ -191,7 +189,6 @@ public class CollectionController {
     @PostMapping("/delete-collection/{id}")
     public String deleteCollection(@PathVariable("id") Long id, Principal principal, RedirectAttributes redirectAttributes) {
         var collection = collectionService.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
-//        CollectionController.checkOwnership(collection, principal.getName());
         var isCollectionDeletable = CollectionService.isCollectionDeletable(principal, collection);
         if (!isCollectionDeletable){
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "tu ne peux pas supprimer cette collection");
@@ -269,8 +266,6 @@ public class CollectionController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
         return "redirect:/collection/"+ collectionId;
-//        var referer = request.getHeader("Referer"); // récup l'url de la page précédente
-//        return "redirect:" + (referer != null ? referer : "/collection/" + collectionId);
     }
 
     /**

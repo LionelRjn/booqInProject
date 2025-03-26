@@ -55,15 +55,11 @@ public class UserService {
         Objects.requireNonNull(user);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setAuthority(new Authority(Authority.AuthorityLevel.USER));
-        // liked collection
         var likedCollection = new BookCollection("Liked", false, null, new HashSet<>());
         likedCollection.setOwner(user);
         user.setLikedCollection(likedCollection);
         user = userRepository.save(user);
         userValidationService.registerValidation(user);
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        //System.out.println("Authenticated user: " + authentication.getPrincipal());
-        //System.out.println("a \n a \n a \n a");
     }
 
     /// <summary>
@@ -120,7 +116,6 @@ public class UserService {
      * @return An {@code Optional<User>} containing the user if found, otherwise empty.
      * @throws NullPointerException if the username is null.
      */
-    @Transactional
     public Optional<User> findByUsername(String username) {
         Objects.requireNonNull(username);
         return userRepository.findByUsername(username);
@@ -276,7 +271,6 @@ public class UserService {
      *
      * @param user The user to save.
      */
-    @Transactional
     public void save(User user) {
         userRepository.save(user);
     }
@@ -285,10 +279,6 @@ public class UserService {
         return passwordEncoder.encode(password);
     }
 
-
-    public Optional<User> findOwnerOfBook(Long bookId) {
-        return userRepository.findOwnerOfBook(bookId);
-    }
 
 
 
