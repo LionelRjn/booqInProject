@@ -76,7 +76,7 @@
     <div class="max-w-3xl mx-auto bg-white shadow-lg rounded-lg overflow-hidden relative">
         <div class="flex flex-col md:flex-row">
             <button
-                    th:if="${removable}"
+                    th:if="${isAdmin}"
                     type="button"
                     class="absolute top-2 right-2 px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-500"
                     onclick="confirmDelete(this)">
