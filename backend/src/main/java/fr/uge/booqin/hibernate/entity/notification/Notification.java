@@ -15,54 +15,54 @@ import java.util.Objects;
 @Setter
 @NoArgsConstructor
 public class Notification {
-    public enum NotificationType {
-        COMMENT_RESPONSE,
-        LOAN_RESPONSE,
-        BOOK_ACTIVITY,
-        USER_ACTIVITY,
-        COLLECTION_ACTIVITY
-    }
+  public enum NotificationType {
+    COMMENT_RESPONSE,
+    LOAN_RESPONSE,
+    BOOK_ACTIVITY,
+    USER_ACTIVITY,
+    COLLECTION_ACTIVITY
+  }
 
-    public enum ResourceType {
-        BOOK,
-        COLLECTION,
-        USER,
-        COMMENT
-    }
+  public enum ResourceType {
+    BOOK,
+    COLLECTION,
+    USER,
+    COMMENT
+  }
 
-    @Id
-    @GeneratedValue
-    private Long id;
+  @Id
+  @GeneratedValue
+  private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
-    private User user;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "user_id")
+  private User user;
 
-    private Long resourceId;
-    private ResourceType resourceType;
-    private NotificationType type;
-    private String content;
-    private LocalDateTime createdAt;
+  private Long resourceId;
+  private ResourceType resourceType;
+  private NotificationType type;
+  private String content;
+  private LocalDateTime createdAt;
 
-    public Notification(User user, Long resourceId, ResourceType resourceType,  NotificationType type, String content) {
-        this.user = Objects.requireNonNull(user);
-        this.resourceId = resourceId;
-        this.resourceType = resourceType;
-        this.type = Objects.requireNonNull(type);
-        this.content = Objects.requireNonNull(content);
-        this.createdAt = LocalDateTime.now();
-    }
+  public Notification(User user, Long resourceId, ResourceType resourceType, NotificationType type, String content) {
+    this.user = Objects.requireNonNull(user);
+    this.resourceId = resourceId;
+    this.resourceType = resourceType;
+    this.type = Objects.requireNonNull(type);
+    this.content = Objects.requireNonNull(content);
+    this.createdAt = LocalDateTime.now();
+  }
 
-    @Override
-    public String toString() {
-        return "Notification{" +
-                "id=" + id +
-                ", username=" + (user != null ? user.getUsername() : null) +
-                ", resourceId=" + resourceId +
-                ", resourceType=" + resourceType +
-                ", type=" + type +
-                ", content='" + content + '\'' +
-                ", createdAt=" + createdAt +
-                '}';
-    }
+  @Override
+  public String toString() {
+    return "Notification{" +
+      "id=" + id +
+      ", username=" + (user != null ? user.getUsername() : null) +
+      ", resourceId=" + resourceId +
+      ", resourceType=" + resourceType +
+      ", type=" + type +
+      ", content='" + content + '\'' +
+      ", createdAt=" + createdAt +
+      '}';
+  }
 }

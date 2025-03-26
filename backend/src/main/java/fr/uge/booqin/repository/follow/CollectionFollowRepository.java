@@ -22,23 +22,23 @@ import java.util.List;
 public interface CollectionFollowRepository extends CrudRepository<CollectionFollow, CompositeKeyUser> {
 
 
-    /**
-     * Checks if a user is following a collection.
-     *
-     * @param follower The user following the collection
-     * @param followed The collection being followed
-     * @return True if the user is following the collection, otherwise false
-     */
-    boolean existsByUserAndEntity(User follower, BookCollection followed);
+  /**
+   * Checks if a user is following a collection.
+   *
+   * @param follower The user following the collection
+   * @param followed The collection being followed
+   * @return True if the user is following the collection, otherwise false
+   */
+  boolean existsByUserAndEntity(User follower, BookCollection followed);
 
 
-    /**
-     * Retrieves all collections followed by a user, with additional fetch of related entities such as followers and users.
-     *
-     * @param username The username of the user whose followed collections are to be retrieved
-     * @return A list of collections followed by the user, with their associated followers and user details
-     */
-    @Query("""
+  /**
+   * Retrieves all collections followed by a user, with additional fetch of related entities such as followers and users.
+   *
+   * @param username The username of the user whose followed collections are to be retrieved
+   * @return A list of collections followed by the user, with their associated followers and user details
+   */
+  @Query("""
         SELECT bc FROM BookCollection bc 
         LEFT JOIN FETCH bc.followers f 
         LEFT JOIN FETCH f.user fu 
@@ -47,28 +47,27 @@ public interface CollectionFollowRepository extends CrudRepository<CollectionFol
         JOIN cf.user cu 
         WHERE cu.username = :username
     """)
-    List<BookCollection> findAllEntityByUser(@Param("username") String username);
+  List<BookCollection> findAllEntityByUser(@Param("username") String username);
 
 
-    /**
-     * Retrieves all CollectionFollow entries for a specific user, with additional fetch of user and collection entity.
-     *
-     * @param username The username of the user whose followed collections are to be retrieved
-     * @return A list of CollectionFollow objects for the given user, with their associated collections
-     */
-    @Query("SELECT uf FROM CollectionFollow uf LEFT JOIN FETCH uf.user LEFT JOIN FETCH uf.entity WHERE uf.user.username = :username")
-    List<CollectionFollow> findAllFollowingCollections(@Param("username") String username);
+  /**
+   * Retrieves all CollectionFollow entries for a specific user, with additional fetch of user and collection entity.
+   *
+   * @param username The username of the user whose followed collections are to be retrieved
+   * @return A list of CollectionFollow objects for the given user, with their associated collections
+   */
+  @Query("SELECT uf FROM CollectionFollow uf LEFT JOIN FETCH uf.user LEFT JOIN FETCH uf.entity WHERE uf.user.username = :username")
+  List<CollectionFollow> findAllFollowingCollections(@Param("username") String username);
 
-    /**
-     * Retrieves a CollectionFollow entry by user and followed collection.
-     *
-     * @param username The username of the user
-     * @param followed The collection being followed
-     * @return The CollectionFollow object representing the user's follow of the given collection
-     */
-    @Query("SELECT uf FROM CollectionFollow uf WHERE uf.user.username = :username AND uf.entity = :followed")
-    CollectionFollow findByUserAndEntity(@Param("username") String username, @Param("followed") BookCollection followed);
-
+  /**
+   * Retrieves a CollectionFollow entry by user and followed collection.
+   *
+   * @param username The username of the user
+   * @param followed The collection being followed
+   * @return The CollectionFollow object representing the user's follow of the given collection
+   */
+  @Query("SELECT uf FROM CollectionFollow uf WHERE uf.user.username = :username AND uf.entity = :followed")
+  CollectionFollow findByUserAndEntity(@Param("username") String username, @Param("followed") BookCollection followed);
 
 
 }

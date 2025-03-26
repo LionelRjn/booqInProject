@@ -22,29 +22,29 @@ import java.util.stream.Collectors;
 @PropertySource("classpath:messages.properties")
 public class CartNotificationObserver implements CartObserver {
 
-    private final NotificationService notificationService;
+  private final NotificationService notificationService;
 
 
-    private final String notificationTopic;
+  private final String notificationTopic;
 
 
-    public CartNotificationObserver(NotificationService notificationService, @Value("${observer.payment.notification.message}") String notificationTopic) {
-        this.notificationService = notificationService;
-        this.notificationTopic = notificationTopic;
-    }
-    /**
-     * Triggered when books are rented. Creates notifications for the owners of the rented books.
-     *
-     */
-    @Override
-    public void onBooksRented(User borrower, User owner, Book book) {
-        Notification notification = new Notification(
-                owner,
-                book.getId(),
-                Notification.ResourceType.BOOK,
-                Notification.NotificationType.LOAN_RESPONSE,
-                notificationTopic + " " + borrower.getUsername() + "."
-        );
-        notificationService.saveNotification(notification);
-    }
+  public CartNotificationObserver(NotificationService notificationService, @Value("${observer.payment.notification.message}") String notificationTopic) {
+    this.notificationService = notificationService;
+    this.notificationTopic = notificationTopic;
+  }
+
+  /**
+   * Triggered when books are rented. Creates notifications for the owners of the rented books.
+   */
+  @Override
+  public void onBooksRented(User borrower, User owner, Book book) {
+    Notification notification = new Notification(
+      owner,
+      book.getId(),
+      Notification.ResourceType.BOOK,
+      Notification.NotificationType.LOAN_RESPONSE,
+      notificationTopic + " " + borrower.getUsername() + "."
+    );
+    notificationService.saveNotification(notification);
+  }
 }

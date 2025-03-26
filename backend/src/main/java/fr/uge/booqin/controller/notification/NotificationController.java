@@ -17,19 +17,18 @@ import java.util.List;
 @Controller
 @AllArgsConstructor
 public class NotificationController {
-    private final NotificationService notificationService; 
+  private final NotificationService notificationService;
 
 
-
-    /**
-     * Retrieves all notifications for the currently logged-in user.
-     *
-     * @param user The currently logged-in user, injected using @AuthenticationPrincipal
-     * @return A list of notifications for the user
-     */
-    @GetMapping("/notifications")
-    public List<Notification> getNotifications(@AuthenticationPrincipal User user) {
-        return notificationService.getNotificationsForUser(user);
-    }
+  /**
+   * Retrieves all notifications for the currently logged-in user.
+   *
+   * @param user The currently logged-in user, injected using @AuthenticationPrincipal
+   * @return A list of notifications for the user
+   */
+  @GetMapping("/notifications")
+  public List<Notification> getNotifications(@AuthenticationPrincipal User user) {
+    return notificationService.getNotificationsForUser(user);
+  }
 
 }
