@@ -17,10 +17,6 @@ import java.util.Objects;
 public class Loan {
     private static final int MAX_LOAN_WEEK = 4;
 
-    public enum PaymentType {
-        CREDIT_CARD
-    }
-
     @Id
     @GeneratedValue
     private Long id;

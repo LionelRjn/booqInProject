@@ -2,6 +2,7 @@ package fr.uge.booqin.service.book;
 
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
+import fr.uge.booqin.hibernate.entity.book.PaymentType;
 import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
@@ -55,7 +56,7 @@ public class LoanableBookServiceTest {
         var book = fromName("Super book");
         loanableBook = new LoanableBook(book, owner);
         var shippingLabel = new ShippingLabel(owner, borrower);
-        loan = new Loan(owner, borrower, book, Loan.PaymentType.CREDIT_CARD, shippingLabel);
+        loan = new Loan(owner, borrower, book, PaymentType.CREDIT_CARD, shippingLabel);
     }
 
     @Test

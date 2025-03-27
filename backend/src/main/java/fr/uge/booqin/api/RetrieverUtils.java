@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import reactor.core.publisher.Mono;
 
 import java.util.List;
 import java.util.Optional;
@@ -35,19 +36,17 @@ public class RetrieverUtils {
     }
 
     public static Optional<byte[]> retrieveCover(WebClient webClient, String link) {
-        try {
-            return Optional.ofNullable(webClient.get()
-                    .uri(link)
-                    .retrieve()
-                    .bodyToMono(byte[].class)
-                    .timeout(TIMEOUT)
-                    .onErrorComplete()
-                    .block());
-        } catch (WebClientRequestException | WebClientResponseException e) {
-            // happens sometimes with open library
-            // WebClientRequestException "Connection prematurely closed BEFORE response"
-            log.warn("Error while getting a cover from {}", link, e);
-            return Optional.empty();
-        }
+        return Optional.ofNullable(webClient.get()
+                .uri(link)
+                .retrieve()
+                .bodyToMono(byte[].class)
+                .timeout(TIMEOUT)
+                .onErrorResume(e -> {
+                    // happens sometimes with open library
+                    // WebClientRequestException "Connection prematurely closed BEFORE response"
+                    log.warn("Error while getting a cover from {}", link, e);
+                    return Mono.empty();
+                })
+                .block());
     }
 }

@@ -31,7 +31,6 @@ public class LoanableBookService {
     private final ReservationRepository reservationRepository;
     private final LoanableBookServiceWithFailure loanableBookServiceWithFailure;
     private final LoanRepository loanRepository;
-    private final UserRepository userRepository;
 
     @Transactional
     public List<LoanableBook> retrieveAllAvailableLoanableBooksForUser(User user, Long bookId) {

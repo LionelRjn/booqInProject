@@ -46,6 +46,7 @@ import java.util.stream.Collectors;
 /// - `POST /admin/remove-book/{id}`: Removes a book with the specified ID.
 /// - `POST /books/register-book/{isbn}`: Registers a book by its ISBN.
 /// - `POST /books/register-books-by-author`: Registers a batch of books associated with a given author.
+/// - `POST /books/lend/{id}`: Adds a book to the user's loanable collection.
 @RestController
 @RequestMapping("/api/v1")
 @Validated
@@ -212,6 +213,12 @@ public class BookRestController {
         return ResponseEntity.noContent().build();
     }
 
+    /// Adds a book to the user's loanable collection.
+    ///
+    /// @param user The authenticated user making the request.
+    /// @param id The ID of the book to lend.
+    /// @param loanRequest The validated DTO containing loan request details.
+    /// @return `201 Created` if the book was successfully added to the loanable collection, `400 Bad Request` if validation fails.
     @PostMapping("/books/lend/{id}")
     public ResponseEntity<?> addLoanableBook(
             @AuthenticationPrincipal User user,

@@ -1,6 +1,7 @@
 package fr.uge.booqin.repository.book;
 
 import fr.uge.booqin.hibernate.entity.book.Loan;
+import fr.uge.booqin.hibernate.entity.book.PaymentType;
 import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockUserUtils;
@@ -37,10 +38,10 @@ public class LoanRepositoryTest {
         var label1 = em.persist(new ShippingLabel(owner, borrower));
         var label2 = em.persist(new ShippingLabel(owner, otherBorrower));
 
-        var loan1 = em.persist( new Loan(owner, borrower, b1, Loan.PaymentType.CREDIT_CARD, label1));
-        var loan2 = em.persist( new Loan(owner, borrower, b2, Loan.PaymentType.CREDIT_CARD, label1));
-        var loan3 = em.persist( new Loan(owner, borrower, b3, Loan.PaymentType.CREDIT_CARD, label1));
-        var loan4 = em.persist( new Loan(owner, otherBorrower, b2, Loan.PaymentType.CREDIT_CARD, label2));
+        var loan1 = em.persist( new Loan(owner, borrower, b1, PaymentType.CREDIT_CARD, label1));
+        var loan2 = em.persist( new Loan(owner, borrower, b2, PaymentType.CREDIT_CARD, label1));
+        var loan3 = em.persist( new Loan(owner, borrower, b3, PaymentType.CREDIT_CARD, label1));
+        var loan4 = em.persist( new Loan(owner, otherBorrower, b2, PaymentType.CREDIT_CARD, label2));
 
         var borrowings = loanRepository.findAllByBorrowerIdFetchBookAndOwner(borrower.getId());
         Assertions.assertEquals(3, borrowings.size());
@@ -61,11 +62,11 @@ public class LoanRepositoryTest {
         var label2 = em.persist(new ShippingLabel(owner, otherBorrower));
         var label3 = em.persist(new ShippingLabel(borrower, otherBorrower));
 
-        var loan1 = em.persist( new Loan(owner, borrower, b1, Loan.PaymentType.CREDIT_CARD, label1));
-        var loan2 = em.persist( new Loan(owner, borrower, b2, Loan.PaymentType.CREDIT_CARD, label1));
-        var loan3 = em.persist( new Loan(owner, borrower, b3, Loan.PaymentType.CREDIT_CARD, label1));
-        var loan4 = em.persist( new Loan(owner, otherBorrower, b2, Loan.PaymentType.CREDIT_CARD, label2));
-        var loan5 = em.persist( new Loan(borrower, otherBorrower, b2, Loan.PaymentType.CREDIT_CARD, label3));
+        var loan1 = em.persist( new Loan(owner, borrower, b1, PaymentType.CREDIT_CARD, label1));
+        var loan2 = em.persist( new Loan(owner, borrower, b2, PaymentType.CREDIT_CARD, label1));
+        var loan3 = em.persist( new Loan(owner, borrower, b3, PaymentType.CREDIT_CARD, label1));
+        var loan4 = em.persist( new Loan(owner, otherBorrower, b2, PaymentType.CREDIT_CARD, label2));
+        var loan5 = em.persist( new Loan(borrower, otherBorrower, b2, PaymentType.CREDIT_CARD, label3));
 
         var borrowingRequests = loanRepository.findAllByOwnerIdFetchBookAndBorrower(owner.getId());
         Assertions.assertEquals(4, borrowingRequests.size());
@@ -78,7 +79,7 @@ public class LoanRepositoryTest {
         var owner = em.persist(MockUserUtils.withUsername("Yann"));
         var book = em.persist(MockBookUtils.fromName("Java Programming"));
         var label = em.persist(new ShippingLabel(owner, borrower));
-        var loan = em.persist(new Loan(owner, borrower, book, Loan.PaymentType.CREDIT_CARD, label));
+        var loan = em.persist(new Loan(owner, borrower, book, PaymentType.CREDIT_CARD, label));
         em.flush();
 
         Optional<Loan> foundLoan = loanRepository.getBorrowingDetails(loan.getId());

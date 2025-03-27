@@ -9,16 +9,15 @@ import java.util.Objects;
 
 @Component
 @AllArgsConstructor
-public class SearchFactory {
-    private final AdminSearch adminSearch;
-    private final DefaultSearch defaultSearch;
+public class SearchStrategyFactory {
+    private final AdminSearchStrategy adminSearchStrategy;
+    private final DefaultSearchStrategy defaultSearchStrategy;
 
     public SearchStrategy getStrategy(Principal principal) {
-        Objects.requireNonNull(principal);
         if (RoleUtils.isAdmin(principal)) {
-            return adminSearch;
+            return adminSearchStrategy;
         }
-        return defaultSearch;
+        return defaultSearchStrategy;
     }
 
 }

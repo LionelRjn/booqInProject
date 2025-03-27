@@ -3,35 +3,22 @@ package fr.uge.booqin.rest.search;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
-import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.search.*;
-import fr.uge.booqin.service.book.BookService;
-import fr.uge.booqin.service.collection.CollectionService;
-import fr.uge.booqin.service.search.AdminSearch;
-import fr.uge.booqin.service.search.DefaultSearch;
-import fr.uge.booqin.service.search.SearchFactory;
-import fr.uge.booqin.service.user.UserService;
+import fr.uge.booqin.service.search.AdminSearchStrategy;
+import fr.uge.booqin.service.search.DefaultSearchStrategy;
+import fr.uge.booqin.service.search.SearchStrategyFactory;
 import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockCollectionUtils;
 import fr.uge.booqin.utils.MockUserUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -52,13 +39,13 @@ public class SearchRestControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private SearchFactory searchFactory;
+    private SearchStrategyFactory searchStrategyFactory;
 
     @MockitoBean
-    private AdminSearch adminSearch;
+    private AdminSearchStrategy adminSearchStrategy;
 
     @MockitoBean
-    private DefaultSearch defaultSearch;
+    private DefaultSearchStrategy defaultSearchStrategy;
 
     @Test
     public void testSearch_success() throws Exception {
@@ -75,8 +62,8 @@ public class SearchRestControllerTest {
         var user2 = MockUserUtils.withUsername("sami");
         var users = Stream.of(user1, user2).map(UserSearchDTO::from).toList();
 
-        when(searchFactory.getStrategy(any())).thenReturn(defaultSearch);
-        when(defaultSearch.search(any())).thenReturn(new SearchResult(books, cols, users));
+        when(searchStrategyFactory.getStrategy(any())).thenReturn(defaultSearchStrategy);
+        when(defaultSearchStrategy.search(any())).thenReturn(new SearchResult(books, cols, users));
 
         mockMvc.perform(post("/api/v1/search")
                         .with(user((MockUserUtils.withUserRole())))
@@ -96,14 +83,6 @@ public class SearchRestControllerTest {
     private <T> T asParsedJson(Object obj) throws JsonProcessingException {
         String json = new ObjectMapper().writeValueAsString(obj);
         return JsonPath.read(json, "$");
-    }
-
-    @Test
-    void testSearch_Unauthorized() throws Exception {
-        mockMvc.perform(post("/api/v1/search")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"content\":\"book title\", \"criteria\": 0}"))
-                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -129,8 +108,8 @@ public class SearchRestControllerTest {
         var user2 = MockUserUtils.withUsername("sami");
         var users = Stream.of(user1, user2).map(UserSearchDTO::from).toList();
 
-        when(searchFactory.getStrategy(any())).thenReturn(adminSearch);
-        when(adminSearch.search(any())).thenReturn(new SearchResult(books, cols, users));
+        when(searchStrategyFactory.getStrategy(any())).thenReturn(adminSearchStrategy);
+        when(adminSearchStrategy.search(any())).thenReturn(new SearchResult(books, cols, users));
 
         mockMvc.perform(post("/api/v1/search")
                         .with(user((MockUserUtils.withAdminRole())))
