@@ -43,10 +43,7 @@ public abstract class AbstractActivityObserver<T> {
     }
 
     public void onComment(User user, T resource) {
-        String message = String.format("%s %s %s",
-          user.getUsername(),
-          commentMessageTemplate,
-          getResourceTitle(resource));
+        String message = String.format("%s %s %s", user.getUsername(), commentMessageTemplate, getResourceTitle(resource));
         createAndSaveNotification(user, resource, getCommentResourceType(), message);
     }
 

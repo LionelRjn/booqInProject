@@ -70,7 +70,7 @@ public class CollectionService {
 
         collectionRepository.save(existingCollection);
         if (existingCollection.isVisible()) {
-            collectionObserver.onCollectionUpdated(existingCollection.getId(), existingCollection.getUser().getId());
+            collectionObserver.onCollectionUpdated(existingCollection, existingCollection.getUser().getId());
         }
     }
 
@@ -84,6 +84,7 @@ public class CollectionService {
             Long userId = user.getId();
             if (collection.isVisible()) {
                 collectionRepository.delete(collection);
+                collectionObserver.onCollectionDeleted( collection, user.getId());
             }
         }
         collectionRepository.deleteById(id);
@@ -96,7 +97,7 @@ public class CollectionService {
         collection.getBooks().add(book);
         collectionRepository.save(collection);
         if (collection.isVisible()) {
-            collectionObserver.onBookAddedToCollection(collectionId, bookId, collection.getUser().getId());
+            collectionObserver.onBookAddedToCollection(collection, bookId, collection.getUser().getId());
         }
     }
 

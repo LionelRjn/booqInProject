@@ -8,14 +8,15 @@ import fr.uge.booqin.service.notification.NotificationService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.text.MessageFormat;
 import java.util.List;
 
 @Service
 public class UserBookNotificationObserver extends AbstractActivityObserver<Book> implements UserBookNotification {
 
     public UserBookNotificationObserver(NotificationService notificationService,
-                                        @Value("${observer.user.comment.notification.message}") String commentMessageTemplate,
-                                        @Value("${observer.user.vote.notification.message}") String voteMessageTemplate,
+                                        @Value("${observer.user.book.comment.notification.message}") String commentMessageTemplate,
+                                        @Value("${observer.user.book.vote.notification.message}") String voteMessageTemplate,
                                         UserFollowService userFollowService) {
         super(notificationService, commentMessageTemplate, voteMessageTemplate, userFollowService);
     }
@@ -28,7 +29,7 @@ public class UserBookNotificationObserver extends AbstractActivityObserver<Book>
 
     @Override
     public void onComment(User user, Book book) {
-        String message = String.format("%s %s", commentMessageTemplate, user.getUsername());
+        String message = MessageFormat.format(commentMessageTemplate, user.getUsername(), book.getTitle());
         List<User> followers = userFollowService.findAllUsersByEntity(user.getId());
         for (var follower : followers) {
             createAndSaveNotification(follower, book, getCommentResourceType(), message);
@@ -38,7 +39,7 @@ public class UserBookNotificationObserver extends AbstractActivityObserver<Book>
 
     @Override
     public void onVote(User user, Book book) {
-        String message = String.format("%s %s", voteMessageTemplate, user.getUsername());
+        String message = MessageFormat.format(voteMessageTemplate, user.getUsername(), book.getTitle());
         List<User> followers = userFollowService.findAllUsersByEntity(user.getId());
         for (var follower : followers) {
             createAndSaveNotification(follower, book, getCommentResourceType(), message);

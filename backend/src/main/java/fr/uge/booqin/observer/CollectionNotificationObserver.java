@@ -8,9 +8,11 @@ import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.service.follow.UserFollowService;
 import fr.uge.booqin.service.notification.NotificationService;
+import org.hibernate.mapping.Collection;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.text.MessageFormat;
 import java.util.List;
@@ -31,6 +33,8 @@ public class CollectionNotificationObserver extends AbstractActivityObserver<Boo
   private final String updatedMessage;
   private final String deletedMessage;
   private final String createdMessage;
+  private final String commentMessage;
+  private final String voteMessage;
   private final UserRepository userRepository;
 
 
@@ -41,6 +45,8 @@ public class CollectionNotificationObserver extends AbstractActivityObserver<Boo
                                         @Value("${observer.collection.updated}") String updatedMessage,
                                         @Value("${observer.collection.deleted}") String deletedMessage,
                                         @Value("${observer.collection.created}") String createdMessage,
+                                        @Value("${observer.user.collection.comment.notification.message}") String commentMessage,
+                                        @Value("${observer.user.collection.vote.notification.message}") String voteMessage,
                                         UserRepository userRepository) {
     super(notificationService, "", "", userFollowService);
     this.userFollowService = userFollowService;
@@ -50,6 +56,8 @@ public class CollectionNotificationObserver extends AbstractActivityObserver<Boo
     this.deletedMessage = deletedMessage;
     this.createdMessage = createdMessage;
     this.userRepository = userRepository;
+    this.voteMessage = voteMessage;
+    this.commentMessage = commentMessage;
   }
 
   @Override
@@ -73,46 +81,44 @@ public class CollectionNotificationObserver extends AbstractActivityObserver<Boo
   }
 
   @Override
-  public void onBookAddedToCollection(Long collectionId, Long bookId, Long userId) {
-    notifyFollowers(collectionId, userId, bookAddedMessage + "%s");
+  public void onBookAddedToCollection(BookCollection collection, Long bookId, Long userId) {
+    var user  = userRepository.findById(userId).orElseThrow(RuntimeException::new);
+    notifyFollowers(collection, user, bookAddedMessage + "%s");
   }
 
   @Override
-  public void onCollectionUpdated(Long collectionId, Long userId) {
-    var collection = collectionRepository.findById(collectionId).orElseThrow(RuntimeException::new);
+  public void onCollectionUpdated(BookCollection collection, Long userId) {
+    var user  = userRepository.findById(userId).orElseThrow(RuntimeException::new);
     var message = MessageFormat.format(updatedMessage, collection.getTitle());
-    notifyFollowers(collectionId, userId, message);
+    notifyFollowers(collection, user, message);
   }
 
   @Override
-  public void onCollectionDeleted(Long collectionId, Long userId) {
-    var collection = collectionRepository.findById(collectionId).orElseThrow(RuntimeException::new);
+  public void onCollectionDeleted(BookCollection collection, Long userId) {
+    var user  = userRepository.findById(userId).orElseThrow(RuntimeException::new);
     var message = MessageFormat.format(deletedMessage, collection.getTitle());
-    notifyFollowers(collectionId, userId, message);
+    notifyFollowers(collection, user, message);
   }
 
   @Override
-  public void onCollectionCreated(Long collectionId, Long userId) {
+  public void onCollectionCreated(BookCollection collection, Long userId) {
     var user  = userRepository.findById(userId).orElseThrow(RuntimeException::new);
     var message = MessageFormat.format(createdMessage, user.getUsername());
-    notifyFollowers(collectionId, userId, message);
+    notifyFollowers(collection, user, message);
   }
 
-  private void notifyFollowers(Long collectionId, Long userId, String messageTemplate) {
-    BookCollection collection = collectionRepository.findById(collectionId)
-      .orElseThrow(() -> new RuntimeException("Collection not found"));
 
+  private void notifyFollowers(BookCollection collection, User user, String message) {
     if (!collection.isVisible()) return;
-    List<User> followers = userFollowService.findAllUsersByEntity(userId);
+    List<User> followers = userFollowService.findAllUsersByEntity(user.getId());
     followers.forEach(follower -> {
-      String message = String.format(messageTemplate, collection.getTitle());
       createAndSaveNotification(follower, collection, Notification.ResourceType.COLLECTION, message);
     });
   }
 
   @Override
   public void onComment(User user, BookCollection collection) {
-    String message = String.format("%s %s", commentMessageTemplate, user.getUsername());
+    String message = MessageFormat.format(commentMessage, user.getUsername(), collection.getTitle());
     for (var follower : collection.getFollowers()) {
       createAndSaveNotification(follower.getUser(), collection, getCommentResourceType(), message);
     }
@@ -120,7 +126,7 @@ public class CollectionNotificationObserver extends AbstractActivityObserver<Boo
 
   @Override
   public void onVote(User user, BookCollection collection) {
-    String message = String.format("%s %s", voteMessageTemplate, user.getUsername());
+    String message = MessageFormat.format(voteMessage, user.getUsername(), collection.getTitle());
     for (var follower : collection.getFollowers()) {
       createAndSaveNotification(follower.getUser(), collection, getCommentResourceType(), message);
     }

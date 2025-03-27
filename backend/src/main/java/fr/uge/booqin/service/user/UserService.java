@@ -192,10 +192,11 @@ public class UserService {
 
         user.getCollections().add(collection);
         collection.setUser(user);
-        if (collection.isVisible()) {
-            collectionObserver.onCollectionCreated(collection.getId(), user.getId());
-        }
+
         userRepository.save(user);
+        if (collection.isVisible()) {
+            collectionObserver.onCollectionCreated(collection, user.getId());
+        }
     }
 
     /// <summary>

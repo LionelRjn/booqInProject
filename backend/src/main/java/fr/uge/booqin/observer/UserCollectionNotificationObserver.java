@@ -9,14 +9,15 @@ import fr.uge.booqin.service.notification.NotificationService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.text.MessageFormat;
 import java.util.List;
 
 @Service
 public class UserCollectionNotificationObserver extends AbstractActivityObserver<BookCollection> implements UserCollectionNotification {
     
     public UserCollectionNotificationObserver(NotificationService notificationService,
-                                              @Value("${observer.user.comment.notification.message}") String commentMessageTemplate,
-                                              @Value("${observer.user.vote.notification.message}") String voteMessageTemplate,
+                                              @Value("${observer.user.collection.comment.notification.message}") String commentMessageTemplate,
+                                              @Value("${observer.user.collection.vote.notification.message}") String voteMessageTemplate,
                                               UserFollowService userFollowService) {
         super(notificationService, commentMessageTemplate, voteMessageTemplate, userFollowService);
     }
@@ -29,7 +30,7 @@ public class UserCollectionNotificationObserver extends AbstractActivityObserver
 
     @Override
     public void onComment(User user, BookCollection collection) {
-        String message = String.format("%s %s", commentMessageTemplate, user.getUsername());
+        String message = MessageFormat.format(commentMessageTemplate, user.getUsername(), collection.getTitle());
         List<User> followers = userFollowService.findAllUsersByEntity(user.getId());
         for (var follower : followers) {
             createAndSaveNotification(follower, collection, getCommentResourceType(), message);
@@ -39,7 +40,7 @@ public class UserCollectionNotificationObserver extends AbstractActivityObserver
     //List<User> followers = userFollowService.findAllUsersByEntity(userId);
     @Override
     public void onVote(User user, BookCollection collection) {
-        String message = String.format("%s %s", voteMessageTemplate, user.getUsername());
+        String message = MessageFormat.format(voteMessageTemplate, user.getUsername(), collection.getTitle());
         List<User> followers = userFollowService.findAllUsersByEntity(user.getId());
         for (var follower : followers) {
             createAndSaveNotification(follower, collection, getCommentResourceType(), message);
