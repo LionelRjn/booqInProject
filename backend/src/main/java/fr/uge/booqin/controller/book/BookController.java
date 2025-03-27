@@ -66,7 +66,6 @@ public class BookController {
             var bookDetails = bookService.getBookDetails(principal.getName(), id);
             model.addAttribute("book", bookDetails);
             model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(bookDetails.author().name()).orElseThrow());
-            model.addAttribute("removable", BookService.userCanDeleteBook(principal));
             model.addAttribute("isAdmin", RoleUtils.isAdmin(principal));
             var comments = bookCommentService.getCommentsForBook(id);
             model.addAttribute("comments", comments);

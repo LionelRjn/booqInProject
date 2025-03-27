@@ -1,6 +1,5 @@
 package fr.uge.booqin.rest.collection;
 
-import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.collection.BookCollectionCreationResultDTO;
 import fr.uge.booqin.model.collection.SmartCollectionCriteria;
@@ -10,14 +9,11 @@ import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.security.Principal;
 
 /// <summary>
 /// The `SmartCollectionRestController` class is a REST controller responsible for handling HTTP requests

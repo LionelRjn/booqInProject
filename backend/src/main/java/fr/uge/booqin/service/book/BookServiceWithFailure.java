@@ -5,7 +5,10 @@ import fr.uge.booqin.hibernate.entity.book.Author;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Category;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
-import fr.uge.booqin.repository.book.*;
+import fr.uge.booqin.repository.book.AuthorRepository;
+import fr.uge.booqin.repository.book.BookRepository;
+import fr.uge.booqin.repository.book.LoanRepository;
+import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.cart.CartRepository;
 import fr.uge.booqin.repository.cart.ReservationRepository;
 import fr.uge.booqin.repository.collection.CollectionRepository;
@@ -41,8 +44,11 @@ public class BookServiceWithFailure {
     private final LoanableBookRepository loanableBookRepository;
     private final ReservationRepository reservationRepository;
     private final CartRepository cartRepository;
+    @PersistenceUnit
+    private final EntityManagerFactory emf;
+    @PersistenceContext
+    private final EntityManager em;
     private final AuthorRepository authorRepository;
-    private final CategoryRepository categoryRepository;
 
     /// Registers a new book and ensures the author's collection is created atomically.
     ///
@@ -52,7 +58,8 @@ public class BookServiceWithFailure {
     public Book registerBook(BookInfos bookInfos) {
         var authorName = bookInfos.author();
         var persistedAuthor = authorService.findByNameIgnoreCase(authorName).orElseGet(() -> {
-            var author = authorRepository.save(new Author(authorName));
+            var author = new Author(authorName);
+            em.persist(author);
             // A thread safe way to create an author's collection is to create it at the same time as the author entity.
             // Only one thread is guaranteed to execute this code, as all others will have thrown an exception with the em.persist above
             // (thanks to the unique constraint on the author name).
@@ -68,7 +75,7 @@ public class BookServiceWithFailure {
             // @UniqueConstraint(name = "unique_user_collection", columnNames = {"title", "user_id"})
             var collection = new BookCollection(authorName + " books", true, null, new HashSet<>());
             collection.setUser(null);
-            collectionRepository.save(collection);
+            em.persist(collection);
             return author;
         });
         var book = new Book(bookInfos.title(), persistedAuthor, bookInfos.description(), bookInfos.isbn10(),
@@ -76,11 +83,13 @@ public class BookServiceWithFailure {
                 bookInfos.cover());
         var categories = bookInfos.categories().stream()
                 .map(category -> categoryService.findByNameIgnoreCase(category).orElseGet(() -> {
-                    return categoryRepository.save(new Category(category));
+                    var persistedCategory = new Category(category);
+                    em.persist(persistedCategory);
+                    return persistedCategory;
                 }))
                 .collect(Collectors.toSet());
-        var persistedBook = bookRepository.save(book);
-        persistedBook.addCategories(categories);
+        em.persist(book);
+        book.addCategories(categories);
         return book;
     }
 
@@ -99,22 +108,24 @@ public class BookServiceWithFailure {
         book.removeCategories(book.getCategories());
         authorRepository.findAuthorCollection(book.getAuthor().getName()).orElseThrow().removeBook(book);
         collectionRepository.findCollectionsContainingBook(book).forEach(collection -> collection.removeBook(book));
-        loanRepository.deleteAll(loanRepository.findAllByBook(book));
+        loanRepository.findAllByBook(book).forEach(em::remove);
         loanableBookRepository.findAllByBook(book).forEach(loanableBook -> {
             cartRepository.findAllByItemsContaining(loanableBook).forEach(cart -> cart.getItems().remove(loanableBook));
-            reservationRepository.deleteAll(reservationRepository.findAllByBook(loanableBook));
+            reservationRepository.findAllByBook(loanableBook).forEach(em::remove);
             loanableBook.getBook().removeLoanableBook(loanableBook);
-            loanableBookRepository.delete(loanableBook);
+            em.remove(loanableBook);
         });
-        bookVoteRepository.deleteAll(bookVoteRepository.findByEntity(book));
-        bookFollowRepository.deleteAll(bookFollowRepository.findAllByEntity(book));
+        bookVoteRepository.findByEntity(book).forEach(em::remove);
+        bookFollowRepository.findAllByEntity(book).forEach(em::remove);
         // remove cascade => waitingList
         var comments = bookCommentRepository.findByBook(book);
         for (var comment : comments){
             var commentVotes = bookCommentVoteRepository.findByEntity(comment);
-            bookCommentVoteRepository.deleteAll(commentVotes);
+            for (var vote : commentVotes){
+                em.remove(vote);
+            }
         }
-        bookRepository.delete(book);
+        em.remove(book);
         return true;
     }
 }

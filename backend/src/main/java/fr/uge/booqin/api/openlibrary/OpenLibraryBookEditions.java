@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import reactor.core.publisher.Mono;
 
 import java.util.Comparator;
 import java.util.List;
@@ -44,18 +45,16 @@ class OpenLibraryBookEditions {
 
     private static EditionList retrieveAllEditions(WebClient webClient, String worksPage) {
         var editionsURI = OPEN_LIBRARY_BASE_URL + worksPage + "/editions.json";
-        try {
-            return webClient.get()
-                    .uri(editionsURI)
-                    .retrieve()
-                    .bodyToMono(new ParameterizedTypeReference<EditionList>() {})
-                    .timeout(TIMEOUT)
-                    .onErrorComplete()
-                    .block();
-        } catch (WebClientResponseException e) {
-            log.warn("Error while retrieving editions from {}", editionsURI, e);
-            return null;
-        }
+        return webClient.get()
+                .uri(editionsURI)
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<EditionList>() {})
+                .timeout(TIMEOUT)
+                .onErrorResume(e -> {
+                    log.warn("Error while retrieving editions from {}", editionsURI, e);
+                    return Mono.empty();
+                })
+                .block();
     }
 
     static Edition searchPotentialBestEdition(WebClient webClient, String worksPage) {

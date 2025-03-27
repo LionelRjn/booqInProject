@@ -38,7 +38,6 @@ public class UserFollowService {
         userFollow.setEntity(entity);
         userFollow.setFollowedAt(LocalDateTime.now());
 
-        // Vérification avant de sauvegarder
         if (!entityManager.contains(userFollow)) {
             userFollow = entityManager.merge(userFollow);
         }
@@ -56,7 +55,6 @@ public class UserFollowService {
 
         userRepository.save(user);
 
-        // Mettre à jour la liste des followers de 'entity'
         entity.setFollowers(userFollowRepository.findAllFollowers(entity.getUsername()));
         if (!entity.getFollowers().contains(userFollow)) {
             entity.getFollowers().add(userFollow);
@@ -68,7 +66,7 @@ public class UserFollowService {
     public void unsubscribe(User user, User followed) {
         UserFollow userFollow = userFollowRepository.findByUserAndEntity(user.getUsername(), followed);
         if (userFollow != null) {
-            CompositeKeyUser id = new CompositeKeyUser(user.getId(), followed.getId()); // Clé composite
+            CompositeKeyUser id = new CompositeKeyUser(user.getId(), followed.getId());
             userFollowRepository.deleteById(id);
             var followingUsers = userFollowRepository.findAllFollowingUsers(user.getUsername());
             followingUsers.removeIf(uf -> uf.getEntity().equals(followed));
@@ -84,16 +82,12 @@ public class UserFollowService {
         return userFollowRepository.existsByUserAndEntity(user, followed);
     }
 
-    @Transactional
+
     public Set<User> findFollows(User user) {
         return new HashSet<>(userFollowRepository.findAllEntityByUser(user.getUsername()));
     }
 
     @Transactional
-    public Set<User> findFollowers(User user) {
-        return new HashSet<>(userFollowRepository.findAllUsersByEntity(user.getUsername()));
-    }
-
     public List<User> findAllUsersByEntity(Long userId) {
         var user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("user not found"));
         return userFollowRepository.findAllUsersByEntity(user.getUsername());
@@ -131,7 +125,6 @@ public class UserFollowService {
     public BookCollection findFollowedCollection(long id) {
         var userFollow = userRepository.findUserWithCollections(id).orElseThrow();
         var allBooks = getBooksFromUserCollections(userFollow);
-        System.out.println("debut " +allBooks.stream().map(Book::getTitle).collect(Collectors.joining(", ")));
         var bookCollection = new BookCollection(userFollow.getUsername() + "'s Books", false, "", allBooks);
         bookCollection.setUser(userFollow);
         return bookCollection;

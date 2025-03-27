@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import reactor.core.publisher.Mono;
 
 import java.util.List;
 
@@ -28,17 +29,15 @@ class OpenLibraryWorks {
 
     static WorksInfos retrieveWorksInfos(WebClient webClient, String worksPage) {
         var worksURI = OPEN_LIBRARY_BASE_URL + worksPage + ".json";
-        try {
-            return webClient.get()
-                    .uri(worksURI)
-                    .retrieve()
-                    .bodyToMono(new ParameterizedTypeReference<WorksInfos>() {})
-                    .timeout(TIMEOUT)
-                    .onErrorComplete()
-                    .block();
-        } catch (WebClientResponseException e) {
-            log.warn("Error while retrieving works infos from {}", worksURI, e);
-            return null;
-        }
+        return webClient.get()
+                .uri(worksURI)
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<WorksInfos>() {})
+                .timeout(TIMEOUT)
+                .onErrorResume(e -> {
+                    log.warn("Error while retrieving works infos from {}", worksURI, e);
+                    return Mono.empty();
+                })
+                .block();
     }
 }

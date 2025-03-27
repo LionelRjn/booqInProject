@@ -27,6 +27,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
 import java.util.stream.Collectors;
 
+/**
+ * Controller managing book collections.
+ * Allows users to create, edit, delete, and view their collections.
+ */
 @AllArgsConstructor
 @Controller
 public class CollectionController {
@@ -41,14 +45,21 @@ public class CollectionController {
     private final BookCollectionCommentService bookCollectionCommentService;
     private final BookCollectionCommentVoteService bookCollectionCommentVoteService;
 
+
+    /**
+     * Retrieves and displays the collections of the logged-in user.
+     *
+     * @param model     Model for the view
+     * @param principal Logged-in user information
+     * @return The user's collections page
+     * @throws ResponseStatusException If the user is not found
+     */
     @GetMapping("/my-collections")
     public String myCollections(Model model, Principal principal) {
         if (principal == null) {
             return "redirect:/login";
         }
         var username = principal.getName();
-//        var collections = collectionService.findAllByUserUsername(username);
-//        model.addAttribute("collections", collections);
         var user = userService.findByUsernameFetchCollections(username).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User with username : " + username + " not found"));
         var userFollowedCollection = userFollowService.findAllFollowedUsersCollections(user);
         model.addAttribute("userFollowedCollection", userFollowedCollection);
@@ -57,6 +68,15 @@ public class CollectionController {
         return "collection/my-collections";
     }
 
+
+    /**
+     * Initializes the creation of an empty collection.
+     *
+     * @param model              Model for the view
+     * @param principal          Logged-in user information
+     * @param redirectAttributes Redirect attributes
+     * @return Redirect to the user's collections page
+     */
     @GetMapping("/create-empty-collection")
     public String createEmptyCollection(Model model, Principal principal, RedirectAttributes redirectAttributes) {
         if (principal == null) {
@@ -66,6 +86,17 @@ public class CollectionController {
         return "redirect:/my-collections";
     }
 
+    /**
+     * Handles the creation of an empty collection.
+     *
+     * @param newCollection      New collection to be created
+     * @param bindingResult      Validation results
+     * @param model              Model for the view
+     * @param principal          Logged-in user information
+     * @param redirectAttributes Redirect attributes
+     * @return Redirect to the collections page
+     * @throws ResponseStatusException If the user is not found
+     */
     @PostMapping("/create-empty-collection")
     public String createEmptyCollectionProcess(@Valid @ModelAttribute("newCollection") BookCollection newCollection, BindingResult bindingResult, Model model, Principal principal, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
@@ -85,12 +116,29 @@ public class CollectionController {
         return "redirect:/my-collections";
     }
 
+    /**
+     * Checks if the user is the owner of the collection.
+     *
+     * @param collection The collection to check
+     * @param username   The username of the logged-in user
+     * @throws ResponseStatusException If the user is not the owner
+     */
     public static void checkOwnership(BookCollection collection, String username) {
         if (!collection.getUser().getUsername().equals(username)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied! this collection does not belong to you!");
         }
     }
 
+    /**
+     * Initializes the editing of a collection.
+     *
+     * @param id                 ID of the collection
+     * @param model              Model for the view
+     * @param principal          Information about the currently logged-in user
+     * @param redirectAttributes Attributes for the redirection
+     * @return Redirection to the collections page
+     * @throws ResponseStatusException If the collection is not found
+     */
     @GetMapping("/edit-collection/{id}")
     public String editCollection(@PathVariable("id") Long id, Model model, Principal principal, RedirectAttributes redirectAttributes) {
         if (principal == null) {
@@ -102,6 +150,17 @@ public class CollectionController {
         return "redirect:/my-collections";
     }
 
+
+    /**
+     * Handles the editing of a collection.
+     *
+     * @param editCollection     Modified collection
+     * @param bindingResult      Validation results
+     * @param model              Model for the view
+     * @param redirectAttributes Attributes for the redirection
+     * @return Redirection to the collections page
+     * @throws ResponseStatusException If the collection is not found
+     */
     @PostMapping("/edit-collection")
     public String editCollectionProcess(@Valid @ModelAttribute("editCollection") BookCollection editCollection, BindingResult bindingResult, Model model, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
@@ -118,6 +177,15 @@ public class CollectionController {
         return "redirect:/my-collections";
     }
 
+    /**
+     * Deletes a collection if the user has the right to do so.
+     *
+     * @param id                 ID of the collection to delete
+     * @param principal          Information about the currently logged-in user
+     * @param redirectAttributes Attributes for the redirection
+     * @return Redirection to the collections page or the homepage if an admin deletes a collection that doesn't belong to them
+     * @throws ResponseStatusException If the collection does not exist or the user is not authorized to delete it
+     */
     @PostMapping("/delete-collection/{id}")
     public String deleteCollection(@PathVariable("id") Long id, Principal principal, RedirectAttributes redirectAttributes) {
         var collection = collectionService.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
@@ -139,6 +207,15 @@ public class CollectionController {
     }
 
 
+    /**
+     * Retrieves the collections of the currently logged-in user to add a book.
+     *
+     * @param bookId             ID of the book to add
+     * @param principal          Information about the currently logged-in user
+     * @param model              Model for the view
+     * @param redirectAttributes Attributes for the redirection
+     * @return Redirection to the book's page
+     */
     @GetMapping("/get-my-collections/{bookId}")
     public String getMyCollections(@PathVariable long bookId, Principal principal, Model model, RedirectAttributes redirectAttributes) {
         if (principal == null) {
@@ -151,6 +228,17 @@ public class CollectionController {
         return "redirect:/books/" + bookId;
     }
 
+
+    /**
+     * Adds a book to a collection.
+     *
+     * @param collectionId ID of the collection
+     * @param bookId       ID of the book to add
+     * @param principal    Information about the currently logged-in user
+     * @param model        Model for the view
+     * @return Redirection to the book's page
+     * @throws ResponseStatusException If the collection or the book is not found
+     */
     @PostMapping("/add-book-to-collection/{collectionId}/{bookId}")
     public String addBookToCollectionProcess(@PathVariable("collectionId") long collectionId, @PathVariable("bookId") long bookId, Principal principal, Model model) {
         try{
@@ -161,6 +249,17 @@ public class CollectionController {
         return "redirect:/books/"+ bookId;
     }
 
+    /**
+     * Removes a book from a collection.
+     *
+     * @param collectionId ID of the collection
+     * @param bookId       ID of the book to remove
+     * @param principal    Information about the currently logged-in user
+     * @param model        Model for the view
+     * @param request      HTTP request to retrieve the previous URL
+     * @return Redirection to the collection or the previous page
+     * @throws ResponseStatusException If the removal fails
+     */
     @PostMapping("/delete-book-from-collection/{collectionId}/{bookId}")
     public String deleteBookFromCollectionProcess(@PathVariable("collectionId") Long collectionId, @PathVariable("bookId") Long bookId, Principal principal, Model model, HttpServletRequest request) {
         try{
@@ -170,10 +269,17 @@ public class CollectionController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
         return "redirect:/collection/"+ collectionId;
-//        var referer = request.getHeader("Referer"); // récup l'url de la page précédente
-//        return "redirect:" + (referer != null ? referer : "/collection/" + collectionId);
     }
 
+    /**
+     * Retrieves a specific collection.
+     *
+     * @param id        ID of the collection
+     * @param principal Information about the currently logged-in user
+     * @param model     Model for the view
+     * @return The details page of the collection
+     * @throws ResponseStatusException If the collection is private and the user is not authorized
+     */
     @GetMapping("/collection/{id}")
     public String getCollection(@PathVariable long id, Principal principal, Model model) {
         var collection = collectionService.findByIdFetchBooksAndUser(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
@@ -214,12 +320,36 @@ public class CollectionController {
         return "collection/collection-details";
     }
 
+
+    /**
+     * Initializes the creation of a new collection and the addition of a book.
+     *
+     * @param bookId             ID of the book to add
+     * @param model              Model for the view
+     * @param principal          Information about the currently logged-in user
+     * @param redirectAttributes Attributes for the redirection
+     * @return Redirection to the book's page
+     */
     @GetMapping("/create-new-collection-and-add-a-book-to-it/{bookId}")
     public String createCollectionAndAddABook(@PathVariable("bookId") long bookId, Model model, Principal principal, RedirectAttributes redirectAttributes) {
         redirectAttributes.addFlashAttribute("newCollection", new BookCollection());
         return "redirect:/books/" + bookId;
     }
 
+
+    /**
+     * Manages the creation of a new collection and the addition of a book.
+     *
+     * @param newCollection      New collection to be created
+     * @param bindingResult      Validation results
+     * @param bookId             ID of the book to add
+     * @param model              Model for the view
+     * @param principal          Information about the currently logged-in user
+     * @param request            HTTP request
+     * @param redirectAttributes Attributes for the redirection
+     * @return Redirection to the book's page
+     * @throws ResponseStatusException If the addition fails
+     */
     @PostMapping("/create-new-collection-and-add-a-book-to-it/{bookId}")
     public String createCollectionAndAddABookProcess(@Valid @ModelAttribute("newCollection") BookCollection newCollection, BindingResult bindingResult, @PathVariable("bookId") long bookId, Model model, Principal principal, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
@@ -238,6 +368,15 @@ public class CollectionController {
     }
 
 
+    /**
+     * Retrieves a collection of a user followed by the currently logged-in user.
+     *
+     * @param id                 ID of the followed collection
+     * @param principal          Information about the currently logged-in user
+     * @param model              Model for the view
+     * @param redirectAttributes Attributes for the redirection
+     * @return The details page of the followed collection
+     */
     @GetMapping("/get-my-follow-collections/{id}")
     public String getFollowedCollection(@PathVariable long id, Principal principal, Model model, RedirectAttributes redirectAttributes) {
         var collection = userFollowService.findFollowedCollection(id);

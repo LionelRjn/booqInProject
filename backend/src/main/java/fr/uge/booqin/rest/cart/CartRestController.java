@@ -28,30 +28,21 @@ public class CartRestController {
 
     @GetMapping("/cart")
     @ResponseStatus(HttpStatus.OK)
-    public CartDetailsDTO getUserCart(@AuthenticationPrincipal User user) {
-        if (user == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required");
-        }
-        var cart = cartService.getUserCart(user.getUsername());
+    public CartDetailsDTO getUserCart(Principal principal) {
+        var cart = cartService.getUserCart(principal.getName());
         return CartDetailsDTO.from(cart);
     }
 
     @PostMapping("/cart/remove/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public CartDetailsDTO removeBookFromUserCart(@AuthenticationPrincipal User user, @PathVariable("id") Long id) {
-        if (user == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required");
-        }
-        return CartDetailsDTO.from(cartService.removeBookFromUserCart(user.getUsername(), id));
+    public CartDetailsDTO removeBookFromUserCart(Principal principal, @PathVariable("id") Long id) {
+        return CartDetailsDTO.from(cartService.removeBookFromUserCart(principal.getName(), id));
     }
 
     @PostMapping("/cart/add/{id}")
     @ResponseStatus(HttpStatus.CREATED)
-    public BookDetailsDTO addBookToUserCart(@AuthenticationPrincipal User user, @PathVariable("id") Long id) {
-        if (user == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required");
-        }
-        cartService.addBookToUserCart(user.getUsername(), id);
-        return bookService.getBookDetails(user.getUsername(), id);
+    public BookDetailsDTO addBookToUserCart(Principal principal, @PathVariable("id") Long id) {
+        cartService.addBookToUserCart(principal.getName(), id);
+        return bookService.getBookDetails(principal.getName(), id);
     }
 }

@@ -2,6 +2,7 @@ package fr.uge.booqin.repository.collection;
 
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
@@ -35,4 +36,7 @@ public interface CollectionRepository extends CrudRepository<BookCollection, Lon
     /// @return A set of `BookCollection` entities containing the book.
     @Query("SELECT c FROM BookCollection c LEFT JOIN FETCH c.books WHERE :book MEMBER OF c.books")
     Set<BookCollection> findCollectionsContainingBook(Book book);
+
+    List<BookCollection> findByTitleContainingIgnoreCase(String title);
+
 }

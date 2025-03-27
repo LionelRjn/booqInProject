@@ -20,6 +20,7 @@ public class WebClientConfig {
                         .defaultCodecs()
                         .maxInMemorySize(16 * 1024 * 1024)).build())
                 .clientConnector(new ReactorClientHttpConnector(
+                        // HTTP redirection (mainly used to download a book cover in Open Library)
                         HttpClient.create().compress(true).followRedirect(true)
                 )).build();
     }

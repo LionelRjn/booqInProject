@@ -24,7 +24,7 @@ public class BookCommentVoteController {
                                                     @RequestParam VoteType voteType,
                                                     @AuthenticationPrincipal User user) {
         if (user == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build(); // envoie un code d'erreur 401
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         var result = voteService.vote(commentId, user, voteType);
         return ResponseEntity.ok(result);

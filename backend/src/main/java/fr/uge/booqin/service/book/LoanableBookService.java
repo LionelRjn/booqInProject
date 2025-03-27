@@ -30,9 +30,19 @@ public class LoanableBookService {
     private final LoanableBookRepository loanableBookRepository;
     private final ReservationRepository reservationRepository;
     private final LoanableBookServiceWithFailure loanableBookServiceWithFailure;
-    private final LoanRepository loanRepository;
-    private final UserRepository userRepository;
+    private final LoanableBookCandidateSelectionStrategy loanableBookCandidateSelectionStrategy;
 
+    /// <summary>
+    /// Retrieves all available loanable books for a specific user and book ID.
+    /// </summary>
+    /// <param name="user">The user requesting the loan. Must not be null.</param>
+    /// <param name="bookId">The ID of the book to find loanable copies of. Must not be null.</param>
+    /// <returns>
+    /// A filtered list of LoanableBook objects that:
+    /// - Are marked as loanable
+    /// - Don't belong to the requesting user
+    /// - Either have no reservation or have an expired reservation
+    /// </returns>
     @Transactional
     public List<LoanableBook> retrieveAllAvailableLoanableBooksForUser(User user, Long bookId) {
         return loanableBookRepository.findAllAvailableLoanableBook(bookId).stream()
@@ -45,41 +55,18 @@ public class LoanableBookService {
     }
 
     /// <summary>
-    /// Selects the best Loanable Book from the provided list based on the owner's borrowing history.
-    /// The owner with the highest number of borrowed books is prioritized to ensure fairness and encourage participation.
+    /// Finds the best loanable book candidate for a specific book using the configured selection strategy.
     /// </summary>
-    /// <param name="loanableBooks">The list of Loanable Books to evaluate.</param>
-    /// <returns>The Loanable Book whose owner has the highest number of borrowed books.</returns>
-    /// <exception cref="IllegalArgumentException">Thrown if the input list is empty or invalid.</exception>
-    private LoanableBook selectLoanableBookByOwnerBorrowingHistory(List<LoanableBook> loanableBooks) {
-        if (loanableBooks.isEmpty()) {
-            return null;
-        }
-        // Initialize with the first book as the default candidate
-        var chosenLoanableBook = loanableBooks.get(0); // Valid since the list size is checked prior to this
-        var chosenOwnerBookBorrowedCount = loanRepository.findAllByBorrowerIdFetchBookAndOwner(chosenLoanableBook.getOwner().getId()).size();
-
-        for (var loanableBook : loanableBooks) {
-            var ownerBookBorrowedCount = loanRepository.findAllByBorrowerIdFetchBookAndOwner(loanableBook.getOwner().getId()).size();
-            if (ownerBookBorrowedCount > chosenOwnerBookBorrowedCount) {
-                chosenOwnerBookBorrowedCount = ownerBookBorrowedCount;
-                chosenLoanableBook = loanableBook;
-            }
-        }
-
-        return chosenLoanableBook;
-    }
-
-    /// <summary>
-    /// Finds the best Loanable Book candidate for the specified Book based on the owner's borrowing history.
-    /// The selection prioritizes owners who have borrowed more books, ensuring fairness and encouraging participation.
-    /// </summary>
-    /// <param name="bookId">The ID of the book for which a loanable candidate is being searched.</param>
-    /// <returns>An Optional containing the best Loanable Book candidate, or empty if no candidates are available.</returns>
+    /// <param name="user">The user requesting the loan. Must not be null.</param>
+    /// <param name="bookId">The ID of the book to find loanable candidates for. Must not be null.</param>
+    /// <returns>
+    /// An Optional containing the best LoanableBook candidate according to the selection strategy,
+    /// or empty if no suitable candidates are available.
+    /// </returns>
     @Transactional
     public Optional<LoanableBook> findBestLoanableBookCandidate(User user, Long bookId) {
         var loanableBooks = retrieveAllAvailableLoanableBooksForUser(user, bookId);
-        return Optional.ofNullable(selectLoanableBookByOwnerBorrowingHistory(loanableBooks));
+        return loanableBookCandidateSelectionStrategy.selection(loanableBooks);
     }
 
     /// Registers a book as loanable for a specific user.

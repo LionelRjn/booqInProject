@@ -45,7 +45,7 @@ public class CollectionFollowService {
     public void unsubscribe(User user, BookCollection followed) {
         CollectionFollow userFollow = collectionFollowRepository.findByUserAndEntity(user.getUsername(), followed);
         if (userFollow != null) {
-            CompositeKeyUser id = new CompositeKeyUser(user.getId(), followed.getId()); // Clé composite
+            CompositeKeyUser id = new CompositeKeyUser(user.getId(), followed.getId());
             collectionFollowRepository.deleteById(id);
             var followingCollections = collectionFollowRepository.findAllFollowingCollections(user.getUsername());
             followingCollections.removeIf(uf -> uf.getEntity().equals(followed));
@@ -57,14 +57,10 @@ public class CollectionFollowService {
         return collectionFollowRepository.existsByUserAndEntity(user, followed);
     }
 
-    @Transactional
+
     public Set<BookCollection> findFollows(User user) {
         return new HashSet<>(collectionFollowRepository.findAllEntityByUser(user.getUsername()));
     }
 
-    @Transactional
-    public List<CollectionFollow> findFollowedCollections(String username) {
-        return collectionFollowRepository.findAllFollowingCollections(username);
-    }
 
 }

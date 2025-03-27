@@ -42,8 +42,14 @@ public class ApplicationSecurityConfig {
                                             "/profile",
                                             "/already-logged",
                                             "/my-collections/**",
-                                            "/loans/**"
+                                            "/books/lend/**",
+                                            "/loans/**",
+                                            "/cart",
+                                            "/cart/**",
+                                            "/payment-status",
+                                            "/payment-form"
                                     )).authenticated();
+                                    authorize.requestMatchers("/api/v1/create-intent/**", "/api/v1/confirm-intent/**").authenticated();
                                     authorize.anyRequest().permitAll();
                                 }
                         )
@@ -53,9 +59,9 @@ public class ApplicationSecurityConfig {
                         )
                         .logout(logout -> logout
                                 .logoutUrl("/logout")
-                                .invalidateHttpSession(true)  // Invalide la session
-                                .clearAuthentication(true)    // Efface l'authentification
-                                .deleteCookies("JSESSIONID", "remember-me", "JWT")  // Supprime le cookie de session et le cookie "remember-me"
+                                .invalidateHttpSession(true)
+                                .clearAuthentication(true)
+                                .deleteCookies("JSESSIONID", "remember-me", "JWT")
                         ).exceptionHandling(exception -> exception
                                 // 403 FORBIDDEN -> .accessDeniedHandler()
                                 .authenticationEntryPoint(protectedRedirection)

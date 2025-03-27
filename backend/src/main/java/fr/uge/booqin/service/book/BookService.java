@@ -32,10 +32,6 @@ public class BookService {
     private final BookServiceWithFailure bookServiceWithFailure;
     private final CategoryService categoryService;
     private final AuthorService authorService;
-    @PersistenceUnit
-    private final EntityManagerFactory emf;
-    @PersistenceContext
-    private final EntityManager em;
     private final LoanableBookService loanableBookService;
     private final UserRepository userRepository;
 
@@ -45,22 +41,17 @@ public class BookService {
     /// @param bookServiceWithFailure The service handling concurrent insertions.
     /// @param categoryService the service for managing book categories.
     /// @param authorService the service for handling book authors.
-    /// @param emf The entity manager factory.
-    /// @param em The entity manager for database interactions.
     public BookService(
             BookRepository bookRepository,
             BookServiceWithFailure bookServiceWithFailure,
             CategoryService categoryService,
             AuthorService authorService,
             LoanableBookService loanableBookService,
-            EntityManagerFactory emf,
-            EntityManager em, UserRepository userRepository) {
+            UserRepository userRepository) {
         this.bookRepository = Objects.requireNonNull(bookRepository);
         this.bookServiceWithFailure = Objects.requireNonNull(bookServiceWithFailure);
         this.categoryService = Objects.requireNonNull(categoryService);
         this.authorService = Objects.requireNonNull(authorService);
-        this.emf = Objects.requireNonNull(emf);
-        this.em = Objects.requireNonNull(em);
         this.loanableBookService = loanableBookService;
         this.userRepository = userRepository;
     }
@@ -200,19 +191,5 @@ public class BookService {
                 continue;
             }
         }
-    }
-
-    /// Checks if a user has the necessary role to delete a book.
-    ///
-    /// @param principal The currently authenticated user.
-    /// @return `true` if the user can delete books, `false` otherwise.
-    public static boolean userCanDeleteBook(Principal principal) {
-        if (principal == null) {
-            return false;
-        }
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .anyMatch(role -> role.equals("ROLE_ADMIN"));
     }
 }

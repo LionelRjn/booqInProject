@@ -4,6 +4,7 @@ import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
+import fr.uge.booqin.hibernate.entity.book.PaymentType;
 import fr.uge.booqin.hibernate.entity.cart.Cart;
 import fr.uge.booqin.hibernate.entity.cart.Reservation;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
@@ -40,7 +41,9 @@ import java.util.Set;
 import java.util.stream.IntStream;
 
 @DataJpaTest
-@Import({BookService.class, BookServiceWithFailure.class, CategoryService.class, AuthorService.class, AuthorServiceWithFailure.class, LoanableBookService.class, LoanableBookServiceWithFailure.class})
+@Import({BookService.class, BookServiceWithFailure.class, CategoryService.class, AuthorService.class,
+        AuthorServiceWithFailure.class, LoanableBookService.class, LoanableBookServiceWithFailure.class,
+        SelectionByOwnerBorrowingHistoryStrategy.class})
 //@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 public class BookServiceTest {
 
@@ -380,7 +383,7 @@ public class BookServiceTest {
         var loanableBook = em.persist(new LoanableBook(bookEm, persistedUser));
         em.persist(new Cart(persistedUser)).getItems().add(loanableBook);
         em.persist(new Reservation(loanableBook, persistedUser));
-        em.persist(new Loan(persistedUser, persistedUser, bookEm, Loan.PaymentType.CREDIT_CARD, null));
+        em.persist(new Loan(persistedUser, persistedUser, bookEm, PaymentType.CREDIT_CARD, null));
         em.persist(new BookVote(persistedUser, bookEm, VoteType.UPVOTE));
         var comment = em.persist(new BookComment(persistedUser, "a", bookEm, null));
         em.persist(new BookCommentVote(persistedUser, comment, VoteType.UPVOTE));

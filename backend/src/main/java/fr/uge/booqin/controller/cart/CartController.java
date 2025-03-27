@@ -30,9 +30,6 @@ public class CartController {
     /// </returns>
     @GetMapping("/cart/add-to-cart/{id}")
     public String addToCart(Model model, @PathVariable("id") Long id, Principal principal, RedirectAttributes redirectAttributes) {
-        if (principal == null) {
-            return "redirect:/login";
-        }
         cartService.addBookToUserCart(principal.getName(), id);
         redirectAttributes.addFlashAttribute("successMessage", "Successfully added to your cart.");
 
@@ -50,9 +47,6 @@ public class CartController {
     /// </returns>
     @GetMapping("/cart/remove/{id}")
     public String removeFromCart(Model model, @PathVariable("id") Long id, Principal principal) {
-        if (principal == null) {
-            return "redirect:/login";
-        }
         cartService.removeBookFromUserCart(principal.getName(), id);
         return "redirect:/cart";
     }
@@ -67,9 +61,6 @@ public class CartController {
     /// </returns>
     @GetMapping("/cart")
     public String getUserCart(Model model, Principal principal) {
-        if (principal == null) {
-            return "redirect:/login";
-        }
         var cart = cartService.getUserCart(principal.getName());
         model.addAttribute("cart", cart);
         return "cart/cart";
