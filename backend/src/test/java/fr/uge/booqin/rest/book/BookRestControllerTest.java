@@ -999,6 +999,18 @@ public class BookRestControllerTest {
 
         verify(loanableBookService).registerLoanableBookForUser(user.getUsername(), 1L, request.quantity());
     }
+
+    @Test
+    public void testAddLoanableBookUnauthorized() throws Exception {
+        var request = new LoanRequestDTO(5);
+
+        mockMvc.perform(post("/api/v1/books/lend/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnauthorized());
+
+        verify(loanableBookService, never()).registerLoanableBookForUser(anyString(), anyLong(), anyInt());
+    }
 // The validator annotations doesn't work :(
 //    @Test
 //    public void testAddLoanableBookInvalidQuantity() throws Exception {
@@ -1078,6 +1090,7 @@ public class BookRestControllerTest {
     public void testRegisterBookByIsbnNeedToBeAuthenticated() throws Exception {
         mockMvc.perform(post("/api/v1/register-book/9781617292545"))
                 .andExpect(status().isUnauthorized());
+        verify(bookService, never()).findByISBN(anyString());
     }
 
     @Test
@@ -1119,5 +1132,6 @@ public class BookRestControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestBody)))
                 .andExpect(status().isUnauthorized());
+        verify(bookService, never()).registerBooksByAuthor(anyString(), anyList());
     }
 }
