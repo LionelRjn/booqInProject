@@ -5,7 +5,19 @@ import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import java.util.List;
 
 public record MyCollectionsResponseDTO(
-            List<BookCollection> userFollowedCollection,
+        List<CollectionDetailsInMyCollectionsDTO> userFollowedCollections,
+        List<CollectionDetailsInMyCollectionsDTO> collections,
+        CollectionDetailsInMyCollectionsDTO likedCollection
+) {
+    public static MyCollectionsResponseDTO from(
+            List<BookCollection> userFollowedCollections,
             List<BookCollection> collections,
             BookCollection likedCollection
-) {}
+    ) {
+        return new MyCollectionsResponseDTO(
+                userFollowedCollections.stream().map(CollectionDetailsInMyCollectionsDTO::from).toList(),
+                collections.stream().map(CollectionDetailsInMyCollectionsDTO::from).toList(),
+                likedCollection != null ? CollectionDetailsInMyCollectionsDTO.from(likedCollection) : null
+        );
+    }
+}

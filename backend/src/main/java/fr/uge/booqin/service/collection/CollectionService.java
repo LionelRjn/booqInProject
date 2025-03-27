@@ -62,7 +62,7 @@ public class CollectionService {
     }
 
     @Transactional
-    public void updateAfterEdit(BookCollection collection){
+    public BookCollection updateAfterEdit(BookCollection collection){
         Objects.requireNonNull(collection);
         var existingCollection = findById(collection.getId())
                 .orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collection.getId()));
@@ -72,10 +72,11 @@ public class CollectionService {
         existingCollection.setVisible(collection.isVisible());
         existingCollection.setLastUpdated(LocalDate.now());
 
-        collectionRepository.save(existingCollection);
+        var c = collectionRepository.save(existingCollection);
         if (existingCollection.isVisible()) {
             collectionObserver.onCollectionUpdated(existingCollection.getId(), existingCollection.getUser().getId());
         }
+        return c;
     }
 
     /// Attempts to remove a collection by its ID, retrying in case of concurrent update failures.
