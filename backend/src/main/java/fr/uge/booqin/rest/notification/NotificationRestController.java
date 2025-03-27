@@ -23,22 +23,14 @@ public class NotificationRestController {
     private final NotificationService notificationService;
     private final UserService userService;
 
-
-
     @GetMapping("/notifications")
     public ResponseEntity<List<NotificationDTO>> getNotifications(Principal principal) {
-        if (principal == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(List.of());
-        }
-
         var user = userService.findByUsername(principal.getName())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found during book follow"));
 
         List<Notification> notifications = notificationService.getNotificationsForUser(user);
         return ResponseEntity.ok(notifications.stream().map(NotificationDTO::from).toList());
     }
-
-
 
     @DeleteMapping("notifications/{id}")
     public ResponseEntity<Void> deleteNotification(@PathVariable Long id) {

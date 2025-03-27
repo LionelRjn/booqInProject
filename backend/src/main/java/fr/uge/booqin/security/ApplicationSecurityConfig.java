@@ -42,6 +42,14 @@ public class ApplicationSecurityConfig {
                                             "/profile",
                                             "/already-logged",
                                             "/my-collections/**",
+                                            "/create-empty-collection",
+                                            "/edit-collection/**",
+                                            "/delete-collection/**",
+                                            "/get-my-collections/**",
+                                            "/add-book-to-collection/**",
+                                            "/delete-book-from-collection/**",
+                                            "/create-new-collection-and-add-a-book-to-it/**",
+                                            "/get-my-follow-collections/**",
                                             "/books/lend/**",
                                             "/loans/**",
                                             "/cart",
@@ -53,9 +61,11 @@ public class ApplicationSecurityConfig {
                                             "/borrowings",
                                             "/borrowings/**",
                                             "/shipping-label/**",
-                                            "/my-subscriptions"
+                                            "/my-subscriptions",
+                                            "/notifications"
                                     )).authenticated();
-                                    authorize.requestMatchers("/api/v1/create-intent/**", "/api/v1/confirm-intent/**").authenticated();
+                                    authorize.requestMatchers("/api/v1/create-intent/**", "/api/v1/confirm-intent/**",
+                                            "api/v1/notifications/**").authenticated();
                                     authorize.anyRequest().permitAll();
                                 }
                         )
