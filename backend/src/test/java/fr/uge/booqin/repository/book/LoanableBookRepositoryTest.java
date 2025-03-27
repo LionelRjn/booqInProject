@@ -2,6 +2,7 @@ package fr.uge.booqin.repository.book;
 
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
+import fr.uge.booqin.hibernate.entity.book.PaymentType;
 import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockUserUtils;
@@ -82,7 +83,7 @@ public class LoanableBookRepositoryTest {
         var lb1 = entityManager.persist(new LoanableBook(book, owner));
         var lb2 = entityManager.persist(new LoanableBook(book, owner));
         var shippingLabel = entityManager.persist(new ShippingLabel(owner, borrower));
-        var loan = entityManager.persist(new Loan(owner, borrower, book, Loan.PaymentType.CREDIT_CARD, shippingLabel));
+        var loan = entityManager.persist(new Loan(owner, borrower, book, PaymentType.CREDIT_CARD, shippingLabel));
         lb2.setCurrentLoan(loan);
         loanableBookRepository.save(lb2);
 
@@ -102,7 +103,7 @@ public class LoanableBookRepositoryTest {
         var lb1 = entityManager.persist(new LoanableBook(book, owner));
         var lb2 = entityManager.persist(new LoanableBook(book, owner));
         var shippingLabel = entityManager.persist(new ShippingLabel(owner, borrower));
-        var loan = entityManager.persist(new Loan(owner, borrower, book, Loan.PaymentType.CREDIT_CARD, shippingLabel));
+        var loan = entityManager.persist(new Loan(owner, borrower, book, PaymentType.CREDIT_CARD, shippingLabel));
         lb2.setCurrentLoan(loan);
         loanableBookRepository.save(lb2);
 
@@ -136,7 +137,7 @@ public class LoanableBookRepositoryTest {
         var lb1 = entityManager.persist(new LoanableBook(book, owner));
         var lb2 = entityManager.persist(new LoanableBook(book, owner));
         var shippingLabel = entityManager.persist(new ShippingLabel(owner, borrower));
-        var loan = entityManager.persist(new Loan(owner, borrower, book, Loan.PaymentType.CREDIT_CARD, shippingLabel));
+        var loan = entityManager.persist(new Loan(owner, borrower, book, PaymentType.CREDIT_CARD, shippingLabel));
         lb2.setCurrentLoan(loan);
         loanableBookRepository.save(lb2);
 

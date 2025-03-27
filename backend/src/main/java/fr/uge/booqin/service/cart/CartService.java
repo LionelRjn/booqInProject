@@ -2,6 +2,7 @@ package fr.uge.booqin.service.cart;
 
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
+import fr.uge.booqin.hibernate.entity.book.PaymentType;
 import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.hibernate.entity.cart.Cart;
 import fr.uge.booqin.hibernate.entity.user.User;
@@ -10,6 +11,7 @@ import fr.uge.booqin.repository.book.LoanRepository;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.book.ShippingLabelRepository;
 import fr.uge.booqin.repository.cart.CartRepository;
+import fr.uge.booqin.repository.cart.PaymentRecordRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.service.book.LoanableBookService;
 import lombok.AllArgsConstructor;
@@ -39,6 +41,7 @@ public class CartService {
     private final LoanRepository loanRepository;
     private final ShippingLabelRepository shippingLabelRepository;
     private final CartNotificationObserver cartNotificationObserver;
+    private final PaymentRecordRepository paymentRecordRepository;
 
     /// <summary>
     /// Adds a book to the cart of a specific user. If the cart does not exist, it creates a new one.
@@ -146,7 +149,7 @@ public class CartService {
     }
 
     private Loan registerItemLoan(User user, LoanableBook loanableBook, ShippingLabel label) {
-        var itemLoan = new Loan(loanableBook.getOwner(), user, loanableBook.getBook(), Loan.PaymentType.CREDIT_CARD, label);
+        var itemLoan = new Loan(loanableBook.getOwner(), user, loanableBook.getBook(), PaymentType.CREDIT_CARD, label);
         return loanRepository.save(itemLoan);
     }
 

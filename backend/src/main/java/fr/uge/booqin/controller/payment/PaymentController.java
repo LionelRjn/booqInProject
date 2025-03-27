@@ -3,7 +3,10 @@ package fr.uge.booqin.controller.payment;
 import com.stripe.Stripe;
 import com.stripe.exception.StripeException;
 import com.stripe.model.PaymentIntent;
+import fr.uge.booqin.hibernate.entity.book.PaymentType;
+import fr.uge.booqin.hibernate.entity.cart.PaymentRecord;
 import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.service.payment.PaymentRecordService;
 import fr.uge.booqin.service.payment.PaymentService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -24,12 +27,14 @@ public class PaymentController {
     private final String stripePublicKey;
     private final String stripePrivateKey;
     private final PaymentService paymentService;
+    private final PaymentRecordService paymentRecordService;
 
 
-    public PaymentController(@Value("${STRIPE_PUBLIC_KEY}") String stripePublicKey, @Value("${STRIPE_PRIVATE_KEY}") String stripePrivateKey, PaymentService paymentService) {
+    public PaymentController(@Value("${STRIPE_PUBLIC_KEY}") String stripePublicKey, @Value("${STRIPE_PRIVATE_KEY}") String stripePrivateKey, PaymentService paymentService, PaymentRecordService paymentRecordService) {
         this.stripePublicKey = stripePublicKey;
         this.stripePrivateKey = stripePrivateKey;
         this.paymentService = paymentService;
+        this.paymentRecordService = paymentRecordService;
     }
 
     /// <summary>
@@ -81,6 +86,8 @@ public class PaymentController {
             }
             model.addAttribute("totalAmount", intent.getAmount() / 100L);
             var paymentConfirmationSuccess = paymentService.attemptToConfirmPayment(principal.getName(), paymentIntentId);
+            paymentRecordService.create(principal.getName(), intent.getAmount(), intent.getCurrency(),
+                    PaymentType.CREDIT_CARD, intent.getId(), paymentConfirmationSuccess ? PaymentRecord.PaymentStatus.COMPLETED: PaymentRecord.PaymentStatus.REFUNDED);
             model.addAttribute("success", paymentConfirmationSuccess);
 
         } catch (StripeException e) {
