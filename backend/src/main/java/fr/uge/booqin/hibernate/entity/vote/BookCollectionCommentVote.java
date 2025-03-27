@@ -27,6 +27,9 @@ public class BookCollectionCommentVote {
 
     private VoteType voteType;
 
+    @Version
+    private Long version;
+
     public BookCollectionCommentVote(User user, BookCollectionComment comment, VoteType type) {
         this.user = Objects.requireNonNull(user);
         this.entity = Objects.requireNonNull(comment);

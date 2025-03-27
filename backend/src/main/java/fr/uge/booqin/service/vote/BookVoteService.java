@@ -11,6 +11,7 @@ import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.repository.vote.BookVoteRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -39,41 +40,16 @@ public class BookVoteService {
 
         if (existingVote.isPresent()) {
             var vote = existingVote.get();
+    private final BookVoteServiceWithFailure bookVoteServiceWithFailure;
 
-            if (vote.getVoteType() == voteType) {
-                // annulation du vote
-                bookVoteRepository.delete(vote);
-                likedCollection.getBooks().remove(book);
-
-                if (voteType == VoteType.UPVOTE) {
-                    book.setUpVotes(book.getUpVotes() - 1);
-                } else if (voteType == VoteType.DOWNVOTE) {
-                    book.setDownVotes(book.getDownVotes() - 1);
-                }
-            } else {
-                // changement du vote
-                vote.setVoteType(voteType);
-                bookVoteRepository.save(vote);
-
-                if (voteType == VoteType.UPVOTE) {
-                    likedCollection.getBooks().add(book);
-                    book.setUpVotes(book.getUpVotes() + 1);
-                    book.setDownVotes(book.getDownVotes() - 1);
-                } else if (voteType == VoteType.DOWNVOTE) {
-                    likedCollection.getBooks().remove(book);
-                    book.setUpVotes(book.getUpVotes() - 1);
-                    book.setDownVotes(book.getDownVotes() + 1);
-                }
-            }
-        } else {
-            // nouveau vote
-            bookVoteRepository.save(new BookVote(user, book, voteType));
-
-            if (voteType == VoteType.UPVOTE) {
-                likedCollection.getBooks().add(book);
-                book.setUpVotes(book.getUpVotes() + 1);
-            } else {
-                book.setDownVotes(book.getDownVotes() + 1);
+    public void vote(String username, Long bookId, VoteType voteType) {
+        var retry=true;
+        while(retry) {
+            retry=false;
+            try {
+                bookVoteServiceWithFailure.vote(username, bookId, voteType);
+            } catch (OptimisticLockingFailureException e){
+                retry=true;
             }
         }
         bookRepository.save(book);
@@ -81,14 +57,6 @@ public class BookVoteService {
         bookNotificationObserver.onVote(user, book);
         userCollectionNotificationObserver.onVote(user, book);
     }
-
-//    public long upvoteCount(Book book){
-//        return bookVoteRepository.countByEntityAndVoteType(book, VoteType.UPVOTE);
-//    }
-//
-//    public long downvoteCount(Book book){
-//        return bookVoteRepository.countByEntityAndVoteType(book, VoteType.DOWNVOTE);
-//    }
 
     @Transactional
     public Optional<VoteType> getUserVote(String username, Long bookId){

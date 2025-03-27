@@ -27,6 +27,9 @@ public class BookVote {
 
     private VoteType voteType;
 
+    @Version
+    private Long version;
+
     public BookVote(User user, Book book, VoteType type) {
         this.user = user;
         this.entity = book;

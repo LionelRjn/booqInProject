@@ -189,11 +189,14 @@ public class CollectionController {
     @PostMapping("/delete-collection/{id}")
     public String deleteCollection(@PathVariable("id") Long id, Principal principal, RedirectAttributes redirectAttributes) {
         var collection = collectionService.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
-        var isCollectionDeletable = CollectionService.isCollectionDeletable(principal, collection);
+//        CollectionController.checkOwnership(collection, principal.getName());
+        var isCollectionDeletable = collectionService.isCollectionDeletable(principal, collection);
         if (!isCollectionDeletable){
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "tu ne peux pas supprimer cette collection");
         }
-        collectionService.delete(id);
+        if (!collectionService.removeCollection(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "collection not found"); //collection.get.notFound
+        }
         redirectAttributes.addFlashAttribute("successMessage", "Collection '" + collection.getTitle() + "' delete successfully!");
         var isAdmin = RoleUtils.isAdmin(principal);
         var isOwner = CollectionService.isOwnerOfCollection(principal, collection);
@@ -290,7 +293,7 @@ public class CollectionController {
         model.addAttribute("collection", collection);
         model.addAttribute("editable", isAdminOrOwner);
         model.addAttribute("isAdmin", isAdmin);
-        model.addAttribute("isCollectionDeletable", CollectionService.isCollectionDeletable(principal, collection));
+        model.addAttribute("isCollectionDeletable", collectionService.isCollectionDeletable(principal, collection));
 
         var comments = bookCollectionCommentService.getCommentsForCollection(id);
         model.addAttribute("comments", comments);

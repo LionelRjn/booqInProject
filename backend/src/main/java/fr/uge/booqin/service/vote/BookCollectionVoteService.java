@@ -11,6 +11,7 @@ import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.repository.vote.BookCollectionVoteRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -21,6 +22,7 @@ public class BookCollectionVoteService {
     private final UserRepository userRepository;
     private final CollectionRepository collectionRepository;
     private final BookCollectionVoteRepository bookCollectionVoteRepository;
+    private final BookCollectionVoteServiceWithFailure bookCollectionVoteServiceWithFailure;
     private final CollectionNotificationObserver collectionNotificationObserver;
     private final UserCollectionNotificationObserver userCollectionNotificationObserver;
 
@@ -51,22 +53,14 @@ public class BookCollectionVoteService {
                 vote.setVoteType(voteType);
                 bookCollectionVoteRepository.save(vote);
 
-                if (voteType == VoteType.UPVOTE) {
-                    collection.setUpVotes(collection.getUpVotes() + 1);
-                    collection.setDownVotes(collection.getDownVotes() - 1);
-                } else if (voteType == VoteType.DOWNVOTE) {
-                    collection.setUpVotes(collection.getUpVotes() - 1);
-                    collection.setDownVotes(collection.getDownVotes() + 1);
-                }
-            }
-        } else {
-            // nouveau vote
-            bookCollectionVoteRepository.save(new BookCollectionVote(user, collection, voteType));
-
-            if (voteType == VoteType.UPVOTE) {
-                collection.setUpVotes(collection.getUpVotes() + 1);
-            } else {
-                collection.setDownVotes(collection.getDownVotes() + 1);
+    public void vote(String username, Long bookId, VoteType voteType) {
+        var retry=true;
+        while(retry) {
+            retry=false;
+            try {
+                bookCollectionVoteServiceWithFailure.vote(username, bookId, voteType);
+            } catch (OptimisticLockingFailureException e){
+                retry=true;
             }
         }
         collectionRepository.save(collection);

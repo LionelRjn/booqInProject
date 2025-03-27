@@ -3,12 +3,14 @@ package fr.uge.booqin.service.collection;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.observer.CollectionNotificationObserver;
+import fr.uge.booqin.repository.book.AuthorRepository;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.utils.RoleUtils;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -25,6 +27,8 @@ public class CollectionService {
     private final BookService bookService;
     private final CollectionNotificationObserver collectionObserver;
     private final UserService userService;
+    private final CollectionServiceWithFailure collectionServiceWithFailure;
+    private final AuthorRepository authorRepository;
 
     /***
      * @param search Search
@@ -74,22 +78,37 @@ public class CollectionService {
         }
     }
 
-    @Transactional
-    public void delete(Long id){
-        Objects.requireNonNull(id);
-
-        var collection = findById(id).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + id));
-        var user = collection.getUser();
-        if (user != null){ // c'est pas une collection globale ou la collection "Liked"
-            Long userId = user.getId();
-            if (collection.isVisible()) {
-                collectionRepository.delete(collection);
-                collectionObserver.onCollectionDeleted( collection, user.getId());
+    /// Attempts to remove a collection by its ID, retrying in case of concurrent update failures.
+    ///
+    ///
+    /// @param id The ID of the collection to remove.
+    /// @return `true` if the collection was deleted, `false` otherwise.
+    public boolean removeCollection(long id) {
+        while (true) {
+            try {
+                return collectionServiceWithFailure.removeCollection(id);
+            } catch (OptimisticLockingFailureException e) {
+                continue;
             }
         }
-        collectionRepository.deleteById(id);
     }
 
+
+  @Transactional
+  public void delete(Long id){
+    Objects.requireNonNull(id);
+
+    var collection = findById(id).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + id));
+    var user = collection.getUser();
+    if (user != null){ // c'est pas une collection globale ou la collection "Liked"
+      Long userId = user.getId();
+      if (collection.isVisible()) {
+        collectionRepository.delete(collection);
+        collectionObserver.onCollectionDeleted( collection, user.getId());
+      }
+    }
+    collectionRepository.deleteById(id);
+  }
     @Transactional
     public void addBookToCollection(long collectionId, long bookId){
         var collection = collectionRepository.findByIdFetchBooksAndUser(collectionId).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collectionId));
@@ -128,10 +147,17 @@ public class CollectionService {
                 (likedCollectionOwner != null && currentUser.equals(likedCollectionOwner.getUsername()));
     }
 
-    public static boolean isCollectionDeletable(Principal principal, BookCollection collection) {
-        // tu es un admin ou un owner et c'est pas la collection privée "Liked"
-        return (RoleUtils.isAdmin(principal) || isOwnerOfCollection(principal, collection))
-                && !collection.isLikedCollection();
+    public boolean isCollectionDeletable(Principal principal, BookCollection collection) {
+        var isAdminOrOwner = RoleUtils.isAdmin(principal) || isOwnerOfCollection(principal, collection);
+
+        var authorName = collection.getTitle().replace(" books", "");
+
+        // vérifie si la collection correspond à une collection globale d'un auteur
+        var isAuthorCollection = authorRepository.findAuthorCollection(authorName)
+                .map(authorCollection -> authorCollection.getId().equals(collection.getId()))
+                .orElse(false);
+
+        return !isAuthorCollection && !collection.isLikedCollection() && isAdminOrOwner;
     }
 
     /***
