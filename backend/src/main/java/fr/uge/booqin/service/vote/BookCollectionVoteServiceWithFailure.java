@@ -9,6 +9,9 @@ import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @AllArgsConstructor
 @Service
 public class BookCollectionVoteServiceWithFailure {
@@ -17,7 +20,7 @@ public class BookCollectionVoteServiceWithFailure {
     private final BookCollectionVoteRepository bookCollectionVoteRepository;
 
     @Transactional
-    public void vote(String username, Long collectionId, VoteType voteType) {
+    public Map<String, Object> vote(String username, Long collectionId, VoteType voteType) {
         var user = userRepository.findByUsernameFetchCollections(username)
                 .orElseThrow(() -> new IllegalStateException("No user with username : " + username));
 
@@ -25,6 +28,8 @@ public class BookCollectionVoteServiceWithFailure {
                 .orElseThrow(() -> new IllegalStateException("No collection with id : " + collectionId));
 
         var existingVote = bookCollectionVoteRepository.findByUserAndEntity(user, collection);
+
+        VoteType userVoteType = null; // par défaut, l'utilisateur n'a pas voté
 
         if (existingVote.isPresent()) {
             var vote = existingVote.get();
@@ -38,6 +43,7 @@ public class BookCollectionVoteServiceWithFailure {
                 } else if (voteType == VoteType.DOWNVOTE) {
                     collection.setDownVotes(collection.getDownVotes() - 1);
                 }
+                userVoteType = null;
             } else {
                 // changement du vote
                 vote.setVoteType(voteType);
@@ -50,6 +56,7 @@ public class BookCollectionVoteServiceWithFailure {
                     collection.setUpVotes(collection.getUpVotes() - 1);
                     collection.setDownVotes(collection.getDownVotes() + 1);
                 }
+                userVoteType = voteType;
             }
         } else {
             // nouveau vote
@@ -60,7 +67,20 @@ public class BookCollectionVoteServiceWithFailure {
             } else {
                 collection.setDownVotes(collection.getDownVotes() + 1);
             }
+            userVoteType = voteType;
         }
         collectionRepository.save(collection);
+
+        var upVotes = collection.getUpVotes();
+        var downVotes = collection.getDownVotes();
+
+        var map = new HashMap<String, Object>();
+        map.put("upVotes", upVotes);
+        map.put("downVotes", downVotes);
+
+        if (userVoteType != null) {
+            map.put("userVote", userVoteType);
+        }
+        return map;
     }
 }

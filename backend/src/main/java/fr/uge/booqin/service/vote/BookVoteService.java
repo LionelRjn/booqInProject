@@ -12,6 +12,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
+import java.util.Map;
 import java.util.Optional;
 
 @AllArgsConstructor
@@ -23,14 +24,12 @@ public class BookVoteService {
     private final CollectionRepository collectionRepository;
     private final BookVoteServiceWithFailure bookVoteServiceWithFailure;
 
-    public void vote(String username, Long bookId, VoteType voteType) {
-        var retry=true;
-        while(retry) {
-            retry=false;
+    public Map<String, Object> vote(String username, Long bookId, VoteType voteType) {
+        while (true) {
             try {
-                bookVoteServiceWithFailure.vote(username, bookId, voteType);
-            } catch (OptimisticLockingFailureException e){
-                retry=true;
+                return bookVoteServiceWithFailure.vote(username, bookId, voteType);
+            } catch (OptimisticLockingFailureException e) {
+                continue;
             }
         }
     }

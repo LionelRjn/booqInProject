@@ -10,6 +10,9 @@ import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @AllArgsConstructor
 @Service
 public class BookVoteServiceWithFailure {
@@ -19,7 +22,7 @@ public class BookVoteServiceWithFailure {
     private final CollectionRepository collectionRepository;
 
     @Transactional
-    public void vote(String username, Long bookId, VoteType voteType) {
+    public Map<String, Object> vote(String username, Long bookId, VoteType voteType) {
         var user = userRepository.findByUsernameFetchCollections(username)
                 .orElseThrow(() -> new IllegalStateException("No user with username : " + username));
 
@@ -29,6 +32,8 @@ public class BookVoteServiceWithFailure {
         var existingVote = bookVoteRepository.findByUserAndEntity(user, book);
         var likedCollection = collectionRepository.findByIdFetchBooks(user.getLikedCollection().getId())
                 .orElseThrow(() -> new IllegalStateException("Liked collection not found"));
+
+        VoteType userVoteType = null; // par défaut, l'utilisateur n'a pas voté
 
         if (existingVote.isPresent()) {
             var vote = existingVote.get();
@@ -43,6 +48,7 @@ public class BookVoteServiceWithFailure {
                 } else if (voteType == VoteType.DOWNVOTE) {
                     book.setDownVotes(book.getDownVotes() - 1);
                 }
+                userVoteType = null;
             } else {
                 // changement du vote
                 vote.setVoteType(voteType);
@@ -57,6 +63,7 @@ public class BookVoteServiceWithFailure {
                     book.setUpVotes(book.getUpVotes() - 1);
                     book.setDownVotes(book.getDownVotes() + 1);
                 }
+                userVoteType = voteType;
             }
         } else {
             // nouveau vote
@@ -68,8 +75,21 @@ public class BookVoteServiceWithFailure {
             } else {
                 book.setDownVotes(book.getDownVotes() + 1);
             }
+            userVoteType = voteType;
         }
         bookRepository.save(book);
         collectionRepository.save(likedCollection);
+
+        var upVotes = book.getUpVotes();
+        var downVotes = book.getDownVotes();
+
+        var map = new HashMap<String, Object>();
+        map.put("upVotes", upVotes);
+        map.put("downVotes", downVotes);
+
+        if (userVoteType != null) {
+            map.put("userVote", userVoteType);
+        }
+        return map;
     }
 }
