@@ -41,13 +41,11 @@ public class UserRestController {
     /// - A `ResponseEntity` with HTTP status `UNAUTHORIZED` if the user is not authenticated.
     /// </returns>
     @GetMapping("/profile")
-    public ResponseEntity<UserProfileDTO> getUserDetails(@AuthenticationPrincipal User user) {
-        if (user != null) {
-            var userProfile = userService.findByUsername(user.getUsername()).orElseThrow(() -> new UsernameNotFoundException("username not found"));
-            var dto = new UserProfileDTO(userProfile.getId(), userProfile.getUsername(), userProfile.getFirstname(), userProfile.getLastname(), userProfile.getEmail(),  userProfile.getAddress());
-            return ResponseEntity.ok(dto);
-        }
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    public ResponseEntity<UserProfileDTO> getUserDetails(Principal principal) {
+        var userProfile = userService.findByUsername(principal.getName()).orElseThrow(() -> new UsernameNotFoundException("username not found"));
+        var dto = new UserProfileDTO(userProfile.getId(), userProfile.getUsername(), userProfile.getFirstname(), userProfile.getLastname(), userProfile.getEmail(),  userProfile.getAddress());
+        return ResponseEntity.ok(dto);
+
     }
 
     /// <summary>
@@ -57,11 +55,8 @@ public class UserRestController {
     /// Thrown with status `HttpStatus.UNAUTHORIZED` if the user is not authenticated.
     /// </exception>
     @GetMapping("/borrowing-requests")
-    public BorrowingRequestsResponseDTO getBorrowingRequests(@AuthenticationPrincipal User user) {
-        if (user == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized");
-        }
-        return new BorrowingRequestsResponseDTO( userService.getBorrowingRequests(user.getUsername()).stream().map(BorrowingRequestsDetailsDTO::from).toList());
+    public BorrowingRequestsResponseDTO getBorrowingRequests(Principal principal) {
+        return new BorrowingRequestsResponseDTO( userService.getBorrowingRequests(principal.getName()).stream().map(BorrowingRequestsDetailsDTO::from).toList());
     }
 
     /// <summary>
@@ -71,19 +66,13 @@ public class UserRestController {
     /// Thrown with status `HttpStatus.UNAUTHORIZED` if the user is not authenticated.
     /// </exception>
     @GetMapping("/borrowings")
-    public BorrowingsResponseDTO getBorrowings(@AuthenticationPrincipal User user) {
-        if (user == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized");
-        }
-        return new BorrowingsResponseDTO( userService.getBorrowings(user.getUsername()).stream().map(BorrowingsDetailsDTO::from).toList());
+    public BorrowingsResponseDTO getBorrowings(Principal principal) {
+        return new BorrowingsResponseDTO( userService.getBorrowings(principal.getName()).stream().map(BorrowingsDetailsDTO::from).toList());
     }
 
     @ResponseStatus(HttpStatus.OK)
     @GetMapping("/borrowings/{id}")
-    public BorrowingResponseDTO getBorrowing(@PathVariable long id, @AuthenticationPrincipal User user) {
-        if (user == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required");
-        }
+    public BorrowingResponseDTO getBorrowing(@PathVariable long id, Principal principal) {
         return BorrowingResponseDTO.from(userService.getUserBorrowing(id));
     }
 

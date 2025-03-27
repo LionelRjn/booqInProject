@@ -48,7 +48,10 @@ public class ApplicationSecurityConfig {
                                             "/cart/**",
                                             "/payment-status",
                                             "/payment-form",
-                                            "/smart-collection"
+                                            "/smart-collection",
+                                            "/borrowing-requests",
+                                            "/borrowings",
+                                            "/borrowings/**"
                                     )).authenticated();
                                     authorize.requestMatchers("/api/v1/create-intent/**", "/api/v1/confirm-intent/**").authenticated();
                                     authorize.anyRequest().permitAll();
