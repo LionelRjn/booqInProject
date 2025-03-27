@@ -42,9 +42,7 @@ public class ApplicationSecurityConfig {
                                             "/profile",
                                             "/already-logged",
                                             "/my-collections/**",
-                                            "/loans/**",
-                                            "search",
-                                            "search-result"
+                                            "/loans/**"
                                     )).authenticated();
                                     authorize.anyRequest().permitAll();
                                 }

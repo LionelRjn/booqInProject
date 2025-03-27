@@ -26,7 +26,6 @@ public class SearchRestController {
     /// </summary>
     /// <exception cref="ResponseStatusException">
     /// - HTTP 400 if search request is invalid
-    /// - HTTP 401 if user is not authenticated
     /// </exception>
     @PostMapping("search")
     public SearchResult search(@Valid @RequestBody Search search, Principal principal) {

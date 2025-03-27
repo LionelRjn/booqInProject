@@ -86,14 +86,6 @@ public class SearchRestControllerTest {
     }
 
     @Test
-    void testSearch_Unauthorized() throws Exception {
-        mockMvc.perform(post("/api/v1/search")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"content\":\"book title\", \"criteria\": 0}"))
-                .andExpect(status().isUnauthorized());
-    }
-
-    @Test
     void testSearch_BadRequest() throws Exception {
         mockMvc.perform(post("/api/v1/search")
                         .with(user(MockUserUtils.withUserRole()))

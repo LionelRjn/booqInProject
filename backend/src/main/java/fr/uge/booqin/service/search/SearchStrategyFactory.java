@@ -14,7 +14,6 @@ public class SearchStrategyFactory {
     private final DefaultSearchStrategy defaultSearchStrategy;
 
     public SearchStrategy getStrategy(Principal principal) {
-        Objects.requireNonNull(principal);
         if (RoleUtils.isAdmin(principal)) {
             return adminSearchStrategy;
         }
