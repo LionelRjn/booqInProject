@@ -6,6 +6,7 @@ import fr.uge.booqin.model.search.SearchCriteria;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.CategoryRepository;
 import fr.uge.booqin.utils.MockBookUtils;
+import fr.uge.booqin.utils.RoleUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -128,7 +129,7 @@ public class BookServiceMockTest {
     @Test
     void shouldReturnFalseWhenPrincipalIsNull() {
         SecurityContextHolder.setContext(securityContext);
-        Assertions.assertFalse(BookService.userCanDeleteBook(null));
+        Assertions.assertFalse(RoleUtils.isAdmin(null));
     }
 
     @Test
@@ -137,7 +138,7 @@ public class BookServiceMockTest {
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.getAuthorities()).thenReturn(List.of());
 
-        Assertions.assertFalse(BookService.userCanDeleteBook(principal));
+        Assertions.assertFalse(RoleUtils.isAdmin(principal));
     }
 
     @Test
@@ -146,7 +147,7 @@ public class BookServiceMockTest {
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) List.of(new SimpleGrantedAuthority("ROLE_USER")));
 
-        Assertions.assertFalse(BookService.userCanDeleteBook(principal));
+        Assertions.assertFalse(RoleUtils.isAdmin(principal));
     }
 
     @Test
@@ -155,7 +156,7 @@ public class BookServiceMockTest {
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
 
-        Assertions.assertTrue(BookService.userCanDeleteBook(principal));
+        Assertions.assertTrue(RoleUtils.isAdmin(principal));
     }
 
     @Test
@@ -164,6 +165,6 @@ public class BookServiceMockTest {
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) List.of(new SimpleGrantedAuthority("ROLE_USER"), new SimpleGrantedAuthority("ROLE_ADMIN")));
 
-        Assertions.assertTrue(BookService.userCanDeleteBook(principal));
+        Assertions.assertTrue(RoleUtils.isAdmin(principal));
     }
 }

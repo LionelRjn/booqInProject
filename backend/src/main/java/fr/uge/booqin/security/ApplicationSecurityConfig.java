@@ -42,6 +42,7 @@ public class ApplicationSecurityConfig {
                                             "/profile",
                                             "/already-logged",
                                             "/my-collections/**",
+                                            "/books/lend/**",
                                             "/loans/**"
                                     )).authenticated();
                                     authorize.anyRequest().permitAll();

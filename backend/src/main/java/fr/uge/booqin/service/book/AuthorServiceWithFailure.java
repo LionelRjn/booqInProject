@@ -17,12 +17,20 @@ import java.util.Objects;
 @Service
 public class AuthorServiceWithFailure {
     private final AuthorRepository authorRepository;
+    @PersistenceUnit
+    private final EntityManagerFactory emf;
+    @PersistenceContext
+    private final EntityManager em;
 
     /// Initializes the service with necessary dependencies.
     ///
     /// @param authorRepository The repository for author management.
-    public AuthorServiceWithFailure(AuthorRepository authorRepository) {
+    /// @param emf The entity manager factory.
+    /// @param em The entity manager for database interactions.
+    public AuthorServiceWithFailure(AuthorRepository authorRepository, EntityManagerFactory emf, EntityManager em) {
         this.authorRepository = Objects.requireNonNull(authorRepository);
+        this.emf = Objects.requireNonNull(emf);
+        this.em = Objects.requireNonNull(em);
     }
 
     /// Inserts a book into an author's collection, ensuring the collection exists.
