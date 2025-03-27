@@ -198,8 +198,8 @@ onUnmounted(() => {
 
   <div v-if="sidebarOpen" @click="toggleSidebar" id="sidebarOverlay" class="z-40 fixed inset-0 bg-black/50"></div>
 
-  <div id="sidebar" class="z-50 fixed top-0 right-0 w-64 h-full bg-gray-800 text-white transform transition-transform ease-in-out duration-300" :class="{ 'translate-x-full': !sidebarOpen, 'translate-x-0': sidebarOpen }">
-    <div class="p-4">
+  <div id="sidebar" class="z-50 fixed top-0 right-0 w-64 h-full bg-gray-800 text-white transform transition-transform ease-in-out duration-300 overflow-y-auto" :class="{ 'translate-x-full': !sidebarOpen, 'translate-x-0': sidebarOpen }">
+    <div class="p-4 min-h-full">
       <ul class="mt-4">
         <li>
           <div class="w-full text-left py-2 px-3 font-semibold">
