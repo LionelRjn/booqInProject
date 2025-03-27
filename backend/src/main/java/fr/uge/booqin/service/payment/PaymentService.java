@@ -34,7 +34,6 @@ public class PaymentService {
         return PaymentIntent.create(params);
     }
 
-    @Transactional
     public boolean attemptToConfirmPayment(String username, String paymentIntentId) throws StripeException {
         if (!cartService.validateUserCart(username)) {
             RefundCreateParams refundCreateParams = RefundCreateParams.builder().setPaymentIntent(paymentIntentId).build();
