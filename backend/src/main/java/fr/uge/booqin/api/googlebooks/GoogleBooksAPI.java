@@ -12,6 +12,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriComponentsBuilder;
+import reactor.core.publisher.Mono;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -129,7 +130,10 @@ public class GoogleBooksAPI implements BookAPIAdapter {
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<SearchQueryInfo>() {})
                 .timeout(TIMEOUT)
-                .onErrorComplete() // possible error : java.util.concurrent.TimeoutException
+                .onErrorResume(e -> {
+                    log.warn("Error while getting a book with google books", e);
+                    return Mono.empty();
+                })
                 .block();
         return convertToSearchResult(infos);
     }

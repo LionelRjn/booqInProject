@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import reactor.core.publisher.Mono;
 
 import java.util.List;
 
@@ -68,20 +69,18 @@ class OpenLibraryBookPage {
     }
 
     static BookPageInfos retrieveByISBN(WebClient webClient, String isbn) {
-        try {
-            var uri = OPEN_LIBRARY_API_ISBN + isbn + ".json";
-            log.info(uri);
-            return webClient.get()
-                    .uri(uri)
-                    .retrieve()
-                    .bodyToMono(new ParameterizedTypeReference<BookPageInfos>() {})
-                    .timeout(TIMEOUT)
-                    .onErrorComplete()
-                    .block();
-        } catch (WebClientResponseException e) {
-            log.warn("Error while getting a book by its ISBN \"{}\" : {}", isbn, e.getMessage());
-            return null;
-        }
+        var uri = OPEN_LIBRARY_API_ISBN + isbn + ".json";
+        log.info(uri);
+        return webClient.get()
+                .uri(uri)
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<BookPageInfos>() {})
+                .timeout(TIMEOUT)
+                .onErrorResume(e -> {
+                    log.warn("Error while getting a book by its ISBN \"{}\" : {}", isbn, e.getMessage());
+                    return Mono.empty();
+                })
+                .block();
     }
 
     static BookPageInfos retrieveBookPageInfos(WebClient webClient, String coverEditionKey) {
@@ -89,17 +88,15 @@ class OpenLibraryBookPage {
             coverEditionKey = "/books/" + coverEditionKey;
         }
         var bookPageURI = OPEN_LIBRARY_BASE_URL + coverEditionKey + ".json";
-        try {
-            return webClient.get()
-                    .uri(bookPageURI)
-                    .retrieve()
-                    .bodyToMono(new ParameterizedTypeReference<BookPageInfos>() {})
-                    .timeout(TIMEOUT)
-                    .onErrorComplete()
-                    .block();
-        } catch (WebClientResponseException e) {
-            log.warn("Error while retrieving book page infos from {}", bookPageURI, e);
-            return null;
-        }
+        return webClient.get()
+                .uri(bookPageURI)
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<BookPageInfos>() {})
+                .timeout(TIMEOUT)
+                .onErrorResume(e -> {
+                    log.warn("Error while retrieving book page infos from {}", bookPageURI, e);
+                    return Mono.empty();
+                })
+                .block();
     }
 }
