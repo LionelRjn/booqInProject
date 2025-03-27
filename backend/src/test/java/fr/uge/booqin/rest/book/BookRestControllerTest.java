@@ -31,10 +31,7 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
@@ -1072,9 +1069,15 @@ public class BookRestControllerTest {
         when(bookService.findByISBN(book.getIsbn13())).thenReturn(Optional.empty());
         when(bookApiService.searchBookByISBN(book.getIsbn13())).thenReturn(Optional.empty());
 
-        mockMvc.perform(post("/register-book/" + book.getIsbn13())
+        mockMvc.perform(post("/api/v1/register-book/" + book.getIsbn13())
                         .with(user("testUser").password("password")))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void testRegisterBookByIsbnNeedToBeAuthenticated() throws Exception {
+        mockMvc.perform(post("/api/v1/register-book/9781617292545"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -1084,13 +1087,37 @@ public class BookRestControllerTest {
                 null, "9781617292545", "A book about Spring Boot", null, Set.of("Programming")
         );
 
-        when(bookService.registerBooksByAuthor("Joshua Bloch", List.of(bookInfos))).thenReturn(List.of(new Book()));
+        var requestBody = Map.of(
+                "author", "Craig Walls",
+                "books", List.of(bookInfos)
+        );
+
+        when(bookService.registerBooksByAuthor("Craig Walls", List.of(bookInfos)))
+                .thenReturn(List.of(new Book()));
 
         mockMvc.perform(post("/api/v1/register-books-by-author")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(List.of(bookInfos)))
+                        .content(objectMapper.writeValueAsString(requestBody))
                         .with(user("testUser").password("password")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.persisted").value(1));
+    }
+
+    @Test
+    public void testRegisterBooksByAuthorNeedToBeAuthenticated() throws Exception {
+        var bookInfos = new BookInfos(
+                "Spring Boot", "Craig Walls", "Manning", 2016, 328,
+                null, "9781617292545", "A book about Spring Boot", null, Set.of("Programming")
+        );
+
+        var requestBody = Map.of(
+                "author", "Craig Walls",
+                "books", List.of(bookInfos)
+        );
+
+        mockMvc.perform(post("/api/v1/register-books-by-author")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestBody)))
+                .andExpect(status().isUnauthorized());
     }
 }

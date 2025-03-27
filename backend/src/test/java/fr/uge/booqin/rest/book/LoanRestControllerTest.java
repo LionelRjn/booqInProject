@@ -36,7 +36,7 @@ import java.util.Optional;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-class LoanRestControllerFullTest {
+public class LoanRestControllerTest {
 
     @MockitoBean
     private LoanableBookService loanableBookService;
@@ -97,7 +97,7 @@ class LoanRestControllerFullTest {
 
         mockMvc.perform(post("/api/v1/loans/update-status/1")
                         .with(user(user)))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -115,6 +115,6 @@ class LoanRestControllerFullTest {
 
         mockMvc.perform(post("/api/v1/loans/delete/1")
                         .with(user(user)))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 }
