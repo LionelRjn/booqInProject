@@ -13,19 +13,20 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class PaymentService {
-    private static final int DELIVERY_AMOUNT = 6;
 
     private final String stripePrivateKey;
     private final CartService cartService;
+    private final AmountCalculationStrategy amountCalculationStrategy;
 
-    public PaymentService(@Value("${STRIPE_PRIVATE_KEY}") String stripePrivateKey, CartService cartService) {
+    public PaymentService(@Value("${STRIPE_PRIVATE_KEY}") String stripePrivateKey, CartService cartService, AmountCalculationStrategy amountCalculationStrategy) {
         this.stripePrivateKey = stripePrivateKey;
         this.cartService = cartService;
+        this.amountCalculationStrategy = amountCalculationStrategy;
     }
 
     public PaymentIntent createPaymentIntent(String username) throws StripeException {
         Stripe.apiKey = stripePrivateKey;
-        long amount = cartService.getUserCart(username).getItems().size() * DELIVERY_AMOUNT * 100L;
+        long amount = amountCalculationStrategy.calculateAmount(username) * 100L; // * 100 because stripe amount is in cents while amount is in euros
         var params = PaymentIntentCreateParams.builder()
                 .setAmount(amount)
                 .setCurrency("EUR")
