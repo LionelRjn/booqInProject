@@ -27,7 +27,7 @@ public class BookCollectionCommentService {
     }
 
     @Transactional
-    public void addComment(Long collectionId, String content, Long parentCommentId, User user) {
+    public BookCollectionComment addComment(Long collectionId, String content, Long parentCommentId, User user) {
         var collection = collectionRepository.findById(collectionId)
                 .orElseThrow(() -> new IllegalStateException("collection not found"));
 
@@ -38,7 +38,7 @@ public class BookCollectionCommentService {
         }
 
         var comment = new BookCollectionComment(user, content, collection, parentComment);
-        bookCollectionCommentRepository.save(comment);
+        return bookCollectionCommentRepository.save(comment);
     }
 
     public boolean removeComment(long id) {

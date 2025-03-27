@@ -29,7 +29,7 @@ public class BookCommentService {
     }
 
     @Transactional
-    public void addComment(Long bookId, String content, Long parentCommentId, User user) {
+    public BookComment addComment(Long bookId, String content, Long parentCommentId, User user) {
         var book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new IllegalStateException("book not found"));
 
@@ -40,7 +40,7 @@ public class BookCommentService {
         }
 
         var comment = new BookComment(user, content, book, parentComment);
-        bookCommentRepository.save(comment);
+        return bookCommentRepository.save(comment);
     }
 
     public boolean removeComment(long id) {
