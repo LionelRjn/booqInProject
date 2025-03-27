@@ -1,9 +1,6 @@
 package fr.uge.booqin.rest.search;
 
-import fr.uge.booqin.service.book.BookService;
-import fr.uge.booqin.service.collection.CollectionService;
-import fr.uge.booqin.service.search.SearchFactory;
-import fr.uge.booqin.service.user.UserService;
+import fr.uge.booqin.service.search.SearchStrategyFactory;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -22,7 +19,7 @@ import java.security.Principal;
 @RequestMapping("/api/v1")
 public class SearchRestController {
 
-    private final SearchFactory searchFactory;
+    private final SearchStrategyFactory searchStrategyFactory;
 
     /// <summary>
     /// Handles POST requests to perform a search operation.
@@ -36,6 +33,6 @@ public class SearchRestController {
         if (search == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search is required");
         }
-        return searchFactory.getStrategy(principal).search(search);
+        return searchStrategyFactory.getStrategy(principal).search(search);
     }
 }

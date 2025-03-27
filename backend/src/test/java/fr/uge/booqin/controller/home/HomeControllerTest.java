@@ -1,26 +1,21 @@
 package fr.uge.booqin.controller.home;
 
 import fr.uge.booqin.model.search.*;
-import fr.uge.booqin.service.book.BookService;
-import fr.uge.booqin.service.collection.CollectionService;
-import fr.uge.booqin.service.search.AdminSearch;
-import fr.uge.booqin.service.search.DefaultSearch;
-import fr.uge.booqin.service.search.SearchFactory;
-import fr.uge.booqin.service.user.UserService;
+import fr.uge.booqin.service.search.AdminSearchStrategy;
+import fr.uge.booqin.service.search.DefaultSearchStrategy;
+import fr.uge.booqin.service.search.SearchStrategyFactory;
 import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockCollectionUtils;
 import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.Collections;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -44,13 +39,13 @@ public class HomeControllerTest {
     private HomeController homeController;
 
     @Mock
-    private SearchFactory searchFactory;
+    private SearchStrategyFactory searchStrategyFactory;
 
     @Mock
-    private AdminSearch adminSearch;
+    private AdminSearchStrategy adminSearchStrategy;
 
     @Mock
-    private DefaultSearch defaultSearch;
+    private DefaultSearchStrategy defaultSearchStrategy;
 
 
     @Test
@@ -75,8 +70,8 @@ public class HomeControllerTest {
         var user2 = MockUserUtils.withUsername("sami");
         var users = Stream.of(user1, user2).map(UserSearchDTO::from).toList();
 
-        when(searchFactory.getStrategy(any())).thenReturn(defaultSearch);
-        when(defaultSearch.search(any())).thenReturn(new SearchResult(books, cols, users));
+        when(searchStrategyFactory.getStrategy(any())).thenReturn(defaultSearchStrategy);
+        when(defaultSearchStrategy.search(any())).thenReturn(new SearchResult(books, cols, users));
 
         mockMvc.perform(post("/search-result")
                         .with(user(MockUserUtils.withUserRole()))
@@ -103,8 +98,8 @@ public class HomeControllerTest {
         var user2 = MockUserUtils.withUsername("sami");
         var users = Stream.of(user1, user2).map(UserSearchDTO::from).toList();
 
-        when(searchFactory.getStrategy(any())).thenReturn(adminSearch);
-        when(adminSearch.search(any())).thenReturn(new SearchResult(books, cols, users));
+        when(searchStrategyFactory.getStrategy(any())).thenReturn(adminSearchStrategy);
+        when(adminSearchStrategy.search(any())).thenReturn(new SearchResult(books, cols, users));
 
         mockMvc.perform(post("/search-result")
                         .with(user(MockUserUtils.withAdminRole()))
@@ -126,8 +121,8 @@ public class HomeControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("home"))
                 .andExpect(model().attributeHasFieldErrors("search", "content"));
-        verifyNoInteractions(searchFactory);
-        verifyNoInteractions(adminSearch);
-        verifyNoInteractions(defaultSearch);
+        verifyNoInteractions(searchStrategyFactory);
+        verifyNoInteractions(adminSearchStrategy);
+        verifyNoInteractions(defaultSearchStrategy);
     }
 }

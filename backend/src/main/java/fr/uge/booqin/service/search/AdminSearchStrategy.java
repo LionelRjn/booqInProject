@@ -18,7 +18,7 @@ import java.util.Objects;
 /// </summary>
 @Service
 @AllArgsConstructor
-public class AdminSearch implements SearchStrategy {
+public class AdminSearchStrategy implements SearchStrategy {
 
     private final BookService bookService;
     private final CollectionService collectionService;

@@ -1,12 +1,7 @@
 package fr.uge.booqin.controller.home;
 
-import fr.uge.booqin.model.search.LazyBase64BookDTO;
 import fr.uge.booqin.model.search.Search;
-import fr.uge.booqin.service.book.AuthorService;
-import fr.uge.booqin.service.book.BookService;
-import fr.uge.booqin.service.collection.CollectionService;
-import fr.uge.booqin.service.search.SearchFactory;
-import fr.uge.booqin.service.user.UserService;
+import fr.uge.booqin.service.search.SearchStrategyFactory;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -17,7 +12,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 
 import java.security.Principal;
-import java.util.List;
 
 /// <summary>
 /// The `HomeController` class is a Spring MVC controller responsible for handling requests
@@ -28,7 +22,7 @@ import java.util.List;
 @AllArgsConstructor
 public class HomeController {
 
-    private final SearchFactory searchFactory;
+    private final SearchStrategyFactory searchStrategyFactory;
 
 
 
@@ -49,7 +43,7 @@ public class HomeController {
         if (result.hasErrors()) {
             return "home";
         }
-        var res =  searchFactory.getStrategy(principal).search(search);
+        var res =  searchStrategyFactory.getStrategy(principal).search(search);
         model.addAttribute("books", res.books());
         model.addAttribute("collections", res.collections());
         model.addAttribute("users", res.users());

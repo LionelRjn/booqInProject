@@ -1,6 +1,5 @@
 package fr.uge.booqin.service.search;
 
-import fr.uge.booqin.hibernate.entity.user.Authority;
 import fr.uge.booqin.model.search.*;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.collection.CollectionService;
@@ -18,7 +17,7 @@ import java.util.Objects;
 /// </summary>
 @Service
 @AllArgsConstructor
-public class DefaultSearch implements SearchStrategy {
+public class DefaultSearchStrategy implements SearchStrategy {
 
     private final BookService bookService;
     private final CollectionService collectionService;

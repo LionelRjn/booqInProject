@@ -1,8 +1,6 @@
 package fr.uge.booqin.service.search;
 
-import fr.uge.booqin.model.search.Search;
-import fr.uge.booqin.model.search.SearchCriteria;
-import fr.uge.booqin.model.search.SearchResult;
+import fr.uge.booqin.model.search.*;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.user.UserService;
@@ -24,7 +22,7 @@ import static org.mockito.Mockito.*;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-class DefaultSearchTest {
+public class AdminSearchStrategyTest {
 
     @Mock
     private BookService bookService;
@@ -36,7 +34,7 @@ class DefaultSearchTest {
     private UserService userService;
 
     @InjectMocks
-    private DefaultSearch defaultSearch;
+    private AdminSearchStrategy adminSearchStrategy;
 
 
     @Test
@@ -44,10 +42,10 @@ class DefaultSearchTest {
         Search search = new Search("java", SearchCriteria.ALL);
 
         when(bookService.search(any())).thenReturn(List.of(MockBookUtils.fromName("Java Programming")));
-        when(collectionService.search(any())).thenReturn(List.of(MockCollectionUtils.publicCollectionWithTitle("Java")));
+        when(collectionService.searchIncludingPrivate(any())).thenReturn(List.of(MockCollectionUtils.publicCollectionWithTitle("Java")));
         when(userService.search(any())).thenReturn(List.of(MockUserUtils.withUsername("Sami")));
 
-        SearchResult result = defaultSearch.search(search);
+        SearchResult result = adminSearchStrategy.search(search);
 
         assertNotNull(result);
         assertEquals(1, result.books().size());
@@ -55,7 +53,7 @@ class DefaultSearchTest {
         assertEquals(1, result.users().size());
 
         verify(bookService, times(1)).search(search);
-        verify(collectionService, times(1)).search(search);
+        verify(collectionService, times(1)).searchIncludingPrivate(search);
         verify(userService, times(1)).search(search);
     }
 
@@ -64,10 +62,10 @@ class DefaultSearchTest {
         Search search = new Search("java", SearchCriteria.ALL);
 
         when(bookService.search(search)).thenReturn(List.of());
-        when(collectionService.search(search)).thenReturn(List.of());
+        when(collectionService.searchIncludingPrivate(search)).thenReturn(List.of());
         when(userService.search(search)).thenReturn(List.of());
 
-        SearchResult result = defaultSearch.search(search);
+        SearchResult result = adminSearchStrategy.search(search);
 
         assertNotNull(result);
         assertTrue(result.books().isEmpty());
@@ -77,6 +75,6 @@ class DefaultSearchTest {
 
     @Test
     void testSearch_NullSearch() {
-        assertThrows(NullPointerException.class, () -> defaultSearch.search(null));
+        assertThrows(NullPointerException.class, () -> adminSearchStrategy.search(null));
     }
 }
