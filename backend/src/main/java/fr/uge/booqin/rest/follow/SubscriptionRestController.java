@@ -38,9 +38,6 @@ public class SubscriptionRestController {
 
     @GetMapping("/my-subscriptions")
     public ResponseEntity<SubscriptionsResponse> mySubscriptions(Principal principal) {
-        if (principal == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-        }
 
         var user = userService.findByUsername(principal.getName())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));

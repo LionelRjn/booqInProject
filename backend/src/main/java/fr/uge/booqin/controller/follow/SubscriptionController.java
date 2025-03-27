@@ -40,9 +40,6 @@ public class SubscriptionController {
    */
   @GetMapping("/my-subscriptions")
   public String mySubscriptions(Model model, Principal principal) {
-    if (principal == null) {
-      return "redirect:/login";
-    }
     var user = userService.findByUsername(principal.getName())
       .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     var userDetailsDTO = UserDetailsDTO.from(user);

@@ -9,6 +9,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import java.security.Principal;
+
 /// <summary>
 /// The `ShippingLabelController` class is a Spring MVC controller responsible for handling
 /// requests related to shipping labels.
@@ -28,10 +30,7 @@ public class ShippingLabelController {
     /// - A redirect to the login page if the user is not authenticated.
     /// </returns>
     @GetMapping("/shipping-label/{id}")
-    public String getShippingLabel(@PathVariable long id, Model model, @AuthenticationPrincipal User user) {
-        if (user == null) {
-            return "redirect:/login";
-        }
+    public String getShippingLabel(@PathVariable long id, Model model) {
         var shippingLabel = shippingLabelService.getShippingLabel(id);
         model.addAttribute("lender", shippingLabel.getLender());
         model.addAttribute("borrower", shippingLabel.getRecipient());

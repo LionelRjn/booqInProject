@@ -51,7 +51,9 @@ public class ApplicationSecurityConfig {
                                             "/smart-collection",
                                             "/borrowing-requests",
                                             "/borrowings",
-                                            "/borrowings/**"
+                                            "/borrowings/**",
+                                            "/shipping-label/**",
+                                            "/my-subscriptions"
                                     )).authenticated();
                                     authorize.requestMatchers("/api/v1/create-intent/**", "/api/v1/confirm-intent/**").authenticated();
                                     authorize.anyRequest().permitAll();

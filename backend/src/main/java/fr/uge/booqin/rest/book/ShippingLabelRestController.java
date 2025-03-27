@@ -9,6 +9,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.security.Principal;
+
 @RestController
 @RequestMapping("/api/v1")
 @AllArgsConstructor()
@@ -18,10 +20,7 @@ public class ShippingLabelRestController {
 
     @ResponseStatus(HttpStatus.OK)
     @GetMapping("/shipping-label/{id}")
-    public ShippingLabelDetailsDTO getShippingLabel(@PathVariable long id, @AuthenticationPrincipal User user) {
-        if (user == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required");
-        }
+    public ShippingLabelDetailsDTO getShippingLabel(@PathVariable long id) {
         return ShippingLabelDetailsDTO.from(shippingLabelService.getShippingLabel(id));
     }
 
