@@ -6,6 +6,7 @@ import fr.uge.booqin.observer.BookNotificationObserver;
 import fr.uge.booqin.observer.CollectionNotificationObserver;
 import fr.uge.booqin.observer.UserBookNotificationObserver;
 import fr.uge.booqin.observer.UserCollectionNotificationObserver;
+import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.repository.vote.BookCollectionVoteRepository;
@@ -26,34 +27,10 @@ public class BookCollectionVoteService {
     private final CollectionNotificationObserver collectionNotificationObserver;
     private final UserCollectionNotificationObserver userCollectionNotificationObserver;
 
-    @Transactional
-    public void createOrUpdateVote(String username, Long collectionId, VoteType voteType) {
-        var user = userRepository.findByUsernameFetchCollections(username)
-                .orElseThrow(() -> new IllegalStateException("No user with username : " + username));
-
-        var collection = collectionRepository.findById(collectionId)
-                .orElseThrow(() -> new IllegalStateException("No collection with id : " + collectionId));
-
-        var existingVote = bookCollectionVoteRepository.findByUserAndEntity(user, collection);
-
-        if (existingVote.isPresent()) {
-            var vote = existingVote.get();
-
-            if (vote.getVoteType() == voteType) {
-                // annulation du vote
-                bookCollectionVoteRepository.delete(vote);
-
-                if (voteType == VoteType.UPVOTE) {
-                    collection.setUpVotes(collection.getUpVotes() - 1);
-                } else if (voteType == VoteType.DOWNVOTE) {
-                    collection.setDownVotes(collection.getDownVotes() - 1);
-                }
-            } else {
-                // changement du vote
-                vote.setVoteType(voteType);
-                bookCollectionVoteRepository.save(vote);
-
     public void vote(String username, Long bookId, VoteType voteType) {
+        var user = userRepository.findByUsername(username).orElseThrow();
+        var collection = collectionRepository.findById(bookId).orElseThrow();
+
         var retry=true;
         while(retry) {
             retry=false;
@@ -63,10 +40,11 @@ public class BookCollectionVoteService {
                 retry=true;
             }
         }
-        collectionRepository.save(collection);
         collectionNotificationObserver.onVote(user,collection);
         userCollectionNotificationObserver.onVote(user,collection);
     }
+
+
 
     @Transactional
     public Optional<VoteType> getUserVote(String username, Long collectionId){

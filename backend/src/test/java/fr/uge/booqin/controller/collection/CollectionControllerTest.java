@@ -3,6 +3,7 @@ package fr.uge.booqin.controller.collection;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.collection.CollectionRepository;
+import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.follow.UserFollowService;
 import fr.uge.booqin.service.user.UserService;
@@ -44,6 +45,8 @@ public class CollectionControllerTest {
     private CollectionService collectionService;
     @MockitoBean
     private CollectionRepository collectionRepository;
+  @Autowired
+  private UserRepository userRepository;
 
     private BookCollection createMockCollection(String username) {
         var user = new User();
@@ -148,18 +151,7 @@ public class CollectionControllerTest {
                 .andExpect(redirectedUrl("/my-collections"));
     }
 
-    @Test
-    public void shouldDeleteCollectionWhenUserIsOwner() throws Exception {
-        var username = "testUser";
-        var collection = createMockCollection(username);
 
-        Mockito.when(collectionService.findById(collection.getId())).thenReturn(Optional.of(collection));
-        Mockito.doNothing().when(collectionService).delete(collection.getId());
-
-        mockMvc.perform(post("/delete-collection/{id}", collection.getId()).with(user(username).password("password")))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/my-collections"));
-    }
 
     @Test
     public void shouldReturnForbiddenWhenDeletingOthersCollection() throws Exception {

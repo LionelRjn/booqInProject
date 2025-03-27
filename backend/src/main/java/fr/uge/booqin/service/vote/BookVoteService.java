@@ -25,24 +25,13 @@ public class BookVoteService {
     private final CollectionRepository collectionRepository;
     private final BookNotificationObserver bookNotificationObserver;
     private final UserBookNotificationObserver userCollectionNotificationObserver;
-
-    @Transactional
-    public void createOrUpdateVote(String username, Long bookId, VoteType voteType) {
-        var user = userRepository.findByUsernameFetchCollections(username)
-                .orElseThrow(() -> new IllegalStateException("No user with username : " + username));
-
-        var book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new IllegalStateException("No book with id : " + bookId));
-
-        var existingVote = bookVoteRepository.findByUserAndEntity(user, book);
-        var likedCollection = collectionRepository.findByIdFetchBooks(user.getLikedCollection().getId())
-                .orElseThrow(() -> new IllegalStateException("Liked collection not found"));
-
-        if (existingVote.isPresent()) {
-            var vote = existingVote.get();
     private final BookVoteServiceWithFailure bookVoteServiceWithFailure;
 
+
+    @Transactional
     public void vote(String username, Long bookId, VoteType voteType) {
+        var user = userRepository.findByUsername(username).orElseThrow();
+        var book = bookRepository.findById(bookId).orElseThrow();
         var retry=true;
         while(retry) {
             retry=false;
@@ -52,11 +41,13 @@ public class BookVoteService {
                 retry=true;
             }
         }
-        bookRepository.save(book);
-        collectionRepository.save(likedCollection);
         bookNotificationObserver.onVote(user, book);
         userCollectionNotificationObserver.onVote(user, book);
     }
+
+
+
+
 
     @Transactional
     public Optional<VoteType> getUserVote(String username, Long bookId){

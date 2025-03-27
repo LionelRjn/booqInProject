@@ -119,6 +119,7 @@ public class CollectionNotificationObserver extends AbstractActivityObserver<Boo
   @Override
   public void onComment(User user, BookCollection collection) {
     String message = MessageFormat.format(commentMessage, user.getUsername(), collection.getTitle());
+    collection = collectionRepository.findByIdFetchFollowers(collection.getId()).orElseThrow(RuntimeException::new);
     for (var follower : collection.getFollowers()) {
       createAndSaveNotification(follower.getUser(), collection, getCommentResourceType(), message);
     }
@@ -127,6 +128,7 @@ public class CollectionNotificationObserver extends AbstractActivityObserver<Boo
   @Override
   public void onVote(User user, BookCollection collection) {
     String message = MessageFormat.format(voteMessage, user.getUsername(), collection.getTitle());
+    collection = collectionRepository.findByIdFetchFollowers(collection.getId()).orElseThrow(RuntimeException::new);
     for (var follower : collection.getFollowers()) {
       createAndSaveNotification(follower.getUser(), collection, getCommentResourceType(), message);
     }
