@@ -1,7 +1,9 @@
 package fr.uge.booqin.controller.payment;
 
 import com.stripe.model.PaymentIntent;
+import fr.uge.booqin.service.payment.PaymentRecordService;
 import fr.uge.booqin.service.payment.PaymentService;
+import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -14,7 +16,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -31,6 +33,9 @@ public class PaymentControllerTest {
 
     @MockitoBean
     PaymentService paymentService;
+
+    @MockitoBean
+    PaymentRecordService paymentRecordService;
 
     // Test for GET /payment-form
     @Test
@@ -58,6 +63,9 @@ public class PaymentControllerTest {
         PaymentIntent paymentIntent = Mockito.mock(PaymentIntent.class);
         when(paymentIntent.getStatus()).thenReturn("succeeded");
         when(paymentIntent.getAmount()).thenReturn(600L);
+        when(paymentIntent.getCurrency()).thenReturn("EUR");
+        when(paymentIntent.getId()).thenReturn(paymentIntentId);
+
 
 
         try (var mock = mockStatic(PaymentIntent.class)) {
@@ -65,7 +73,7 @@ public class PaymentControllerTest {
             when(paymentService.attemptToConfirmPayment(Mockito.anyString(), Mockito.anyString())).thenReturn(true);
 
             mockMvc.perform(get("/payment-status")
-                            .with(user("yann").password("pswd").roles("USER"))
+                            .with(user(MockUserUtils.withUserRole()))
                             .param("payment_intent", paymentIntentId)
                             .param("payment_intent_client_secret", clientSecret))
                     .andExpect(status().isOk())
@@ -81,8 +89,10 @@ public class PaymentControllerTest {
         String clientSecret = "test_client_secret";
 
         PaymentIntent paymentIntent = Mockito.mock(PaymentIntent.class);
-        when(paymentIntent.getStatus()).thenReturn("failed");
+        when(paymentIntent.getStatus()).thenReturn("succeeded");
         when(paymentIntent.getAmount()).thenReturn(600L);
+        when(paymentIntent.getCurrency()).thenReturn("EUR");
+        when(paymentIntent.getId()).thenReturn(paymentIntentId);
 
         try (var mock = mockStatic(PaymentIntent.class)) {
             mock.when(() -> PaymentIntent.retrieve(anyString())).thenReturn(paymentIntent);

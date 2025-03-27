@@ -1,9 +1,6 @@
 package fr.uge.booqin.service.cart;
 
-import fr.uge.booqin.hibernate.entity.book.Book;
-import fr.uge.booqin.hibernate.entity.book.Loan;
-import fr.uge.booqin.hibernate.entity.book.LoanableBook;
-import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
+import fr.uge.booqin.hibernate.entity.book.*;
 import fr.uge.booqin.hibernate.entity.cart.Reservation;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.cart.ReservationRepository;
@@ -109,9 +106,9 @@ class ReservationServiceIntegrationTest {
         User owner2 = em.persist(MockUserUtils.withUsername("Yann"));
         var label1 = em.persist(new ShippingLabel(owner1, owner2));
         var label2 = em.persist(new ShippingLabel(owner1, owner1));
-        em.persist(new Loan(owner1, owner2, book, Loan.PaymentType.CREDIT_CARD, label1));
-        em.persist(new Loan(owner1, owner2, book, Loan.PaymentType.CREDIT_CARD, label1));
-        em.persist(new Loan(owner1, owner1, book, Loan.PaymentType.CREDIT_CARD, label2));
+        em.persist(new Loan(owner1, owner2, book, PaymentType.CREDIT_CARD, label1));
+        em.persist(new Loan(owner1, owner2, book, PaymentType.CREDIT_CARD, label1));
+        em.persist(new Loan(owner1, owner1, book, PaymentType.CREDIT_CARD, label2));
         var loanableBook1 = em.persist(new LoanableBook(book, owner1));
         var loanableBook2 = em.persist(new LoanableBook(book, owner2));
 

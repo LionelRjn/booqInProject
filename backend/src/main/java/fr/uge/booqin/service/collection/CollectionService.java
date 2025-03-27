@@ -15,10 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.security.Principal;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 @AllArgsConstructor
 @Service
@@ -72,8 +69,9 @@ public class CollectionService {
         existingCollection.setLastUpdated(LocalDate.now());
 
         collectionRepository.save(existingCollection);
-        collectionObserver.onCollectionUpdated(existingCollection.getId(), existingCollection.getUser().getId());
-        System.out.println("userrrr = " + existingCollection.getUser().getUsername());
+        if (existingCollection.isVisible()) {
+            collectionObserver.onCollectionUpdated(existingCollection.getId(), existingCollection.getUser().getId());
+        }
     }
 
     @Transactional
@@ -84,7 +82,9 @@ public class CollectionService {
         var user = collection.getUser();
         if (user != null){ // c'est pas une collection globale ou la collection "Liked"
             Long userId = user.getId();
-            collectionObserver.onCollectionDeleted(id, userId);
+            if (collection.isVisible()) {
+                collectionRepository.delete(collection);
+            }
         }
         collectionRepository.deleteById(id);
     }
@@ -95,7 +95,9 @@ public class CollectionService {
         var book = bookService.findByIdFetchCategoriesAndAuthor(bookId).orElseThrow(() -> new IllegalArgumentException("No book with id : " + bookId));
         collection.getBooks().add(book);
         collectionRepository.save(collection);
-        collectionObserver.onBookAddedToCollection(collectionId, bookId, collection.getUser().getId());
+        if (collection.isVisible()) {
+            collectionObserver.onBookAddedToCollection(collectionId, bookId, collection.getUser().getId());
+        }
     }
 
     @Transactional
@@ -129,5 +131,16 @@ public class CollectionService {
         // tu es un admin ou un owner et c'est pas la collection privée "Liked"
         return (RoleUtils.isAdmin(principal) || isOwnerOfCollection(principal, collection))
                 && !collection.isLikedCollection();
+    }
+
+    /***
+     * @param search Search
+     * @return Corresponding collection of BookCollection based on the search criteria and content including private collections
+     */
+    public List<BookCollection> searchIncludingPrivate(Search search) {
+        return switch (search.criteria()) {
+            case COLLECTIONS, ALL -> collectionRepository.findByTitleContainingIgnoreCase(search.content());
+            case BOOKS, CATEGORIES, USERS, AUTHORS -> List.of();
+        };
     }
 }

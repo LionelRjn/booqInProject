@@ -1,6 +1,7 @@
 package fr.uge.booqin.rest.user;
 
 import fr.uge.booqin.hibernate.entity.book.Loan;
+import fr.uge.booqin.hibernate.entity.book.PaymentType;
 import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.hibernate.entity.user.Address;
 import fr.uge.booqin.hibernate.entity.user.Authority;
@@ -12,6 +13,7 @@ import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -53,11 +55,7 @@ public class UserRestControllerTest {
     // Test for GET /api/v1/profile with authenticated user
     @Test
     public void testGetUserDetails_AuthenticatedUser() throws Exception {
-        User fakeUser = new User();
-        fakeUser.setUsername("Yannn");
-        fakeUser.setPassword("azerty");
-        fakeUser.setAuthority(new Authority(Authority.AuthorityLevel.USER));
-        fakeUser.setAddress(new Address(10, "Rue de Paris", 75000, "Paris", Address.Country.FRANCE));
+        var fakeUser = MockUserUtils.withUserRole();
 
         when(userService.findByUsername("Yannn")).thenReturn(Optional.of(fakeUser));
 
@@ -77,10 +75,7 @@ public class UserRestControllerTest {
     @Test
     public void testGetBorrowingRequests_AuthenticatedUser() throws Exception {
 
-        User fakeUser = new User();
-        fakeUser.setUsername("Yannn");
-        fakeUser.setPassword("azerty");
-        fakeUser.setAuthority(new Authority(Authority.AuthorityLevel.USER));
+        User fakeUser = MockUserUtils.withUserRole();
 
         var b1 = (MockBookUtils.buildMockBook("Harry Potter", "Sami", "loremploremp ipsum loremp ipsum loremp ipsum loremp ipsum  ipsum", Set.of()));
         var b2 =( MockBookUtils.buildMockBook("Hunger Games", "Lionel", "Une histoire de fou avec un protagoniste qui s'appelle pas Potter.", Set.of()));
@@ -90,9 +85,9 @@ public class UserRestControllerTest {
         var borrower = (MockUserUtils.withUsername("Yann"));
         var label = new ShippingLabel(owner, borrower);
 
-        var loan1 = ( new Loan(owner, borrower, b1, Loan.PaymentType.CREDIT_CARD, label));
-        var loan2 = ( new Loan(owner, borrower, b2, Loan.PaymentType.CREDIT_CARD, label));
-        var loan3 = ( new Loan(owner, borrower, b3, Loan.PaymentType.CREDIT_CARD, label));
+        var loan1 = ( new Loan(owner, borrower, b1, PaymentType.CREDIT_CARD, label));
+        var loan2 = ( new Loan(owner, borrower, b2, PaymentType.CREDIT_CARD, label));
+        var loan3 = ( new Loan(owner, borrower, b3, PaymentType.CREDIT_CARD, label));
         loan1.setId(1L);
         loan2.setId(2L);
         loan3.setId(3L);
@@ -126,10 +121,7 @@ public class UserRestControllerTest {
     @Test
     public void testGetBorrowings_AuthenticatedUser() throws Exception {
 
-        User fakeUser = new User();
-        fakeUser.setUsername("Yannn");
-        fakeUser.setPassword("azerty");
-        fakeUser.setAuthority(new Authority(Authority.AuthorityLevel.USER));
+        User fakeUser = MockUserUtils.withUserRole();
 
         var b1 = (MockBookUtils.buildMockBook("Harry Potter", "Sami", "loremploremp ipsum loremp ipsum loremp ipsum loremp ipsum  ipsum", Set.of()));
         var b2 =( MockBookUtils.buildMockBook("Hunger Games", "Lionel", "Une histoire de fou avec un protagoniste qui s'appelle pas Potter.", Set.of()));
@@ -139,9 +131,9 @@ public class UserRestControllerTest {
         var borrower = (MockUserUtils.withUsername("Yann"));
         var label = new ShippingLabel(owner, borrower);
 
-        var loan1 = ( new Loan(owner, borrower, b1, Loan.PaymentType.CREDIT_CARD, label));
-        var loan2 = ( new Loan(owner, borrower, b2, Loan.PaymentType.CREDIT_CARD, label));
-        var loan3 = ( new Loan(owner, borrower, b3, Loan.PaymentType.CREDIT_CARD,label));
+        var loan1 = ( new Loan(owner, borrower, b1, PaymentType.CREDIT_CARD, label));
+        var loan2 = ( new Loan(owner, borrower, b2, PaymentType.CREDIT_CARD, label));
+        var loan3 = ( new Loan(owner, borrower, b3, PaymentType.CREDIT_CARD,label));
         loan1.setId(1L);
         loan2.setId(2L);
         loan3.setId(3L);

@@ -75,7 +75,7 @@ public class JwtService {
         var claims = getAllClaims(jwt);
         if (claims == null) {
             System.err.println("Les claims du JWT sont nulles !");
-            return null; // Éviter le NullPointerException
+            return null;
         }
 
         return function.apply(claims);
@@ -85,7 +85,7 @@ public class JwtService {
     public Claims getAllClaims(String jwt) {
         Objects.requireNonNull(jwt);
         try {
-            return Jwts.parser() // ✅ Nouvelle façon de parser un JWT
+            return Jwts.parser()
                     .verifyWith(getKey())
                     .build()
                     .parseSignedClaims(jwt)
@@ -100,7 +100,7 @@ public class JwtService {
         Date expirationDate = getClaim(jwt, Claims::getExpiration);
         if (expirationDate == null) {
             System.err.println("Impossible de récupérer la date d'expiration du JWT !");
-            return true; // Considérer le token comme expiré
+            return true;
         }
         return expirationDate.before(new Date());
     }

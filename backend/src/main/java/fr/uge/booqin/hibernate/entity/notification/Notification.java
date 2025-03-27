@@ -43,7 +43,6 @@ public class Notification {
     private NotificationType type;
     private String content;
     private LocalDateTime createdAt;
-    private boolean read;
 
     public Notification(User user, Long resourceId, ResourceType resourceType,  NotificationType type, String content) {
         this.user = Objects.requireNonNull(user);
@@ -64,7 +63,6 @@ public class Notification {
                 ", type=" + type +
                 ", content='" + content + '\'' +
                 ", createdAt=" + createdAt +
-                ", read=" + read +
                 '}';
     }
 }
