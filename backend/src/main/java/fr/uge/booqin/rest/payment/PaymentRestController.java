@@ -27,9 +27,6 @@ public class PaymentRestController {
 
     @GetMapping("/create-intent")
     public PaymentCreation createIntent(Principal principal) {
-        if (principal == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized");
-        }
         try {
             return new PaymentCreation( paymentService.createPaymentIntent(principal.getName()).getClientSecret());
         } catch (StripeException e) {
@@ -39,9 +36,6 @@ public class PaymentRestController {
 
     @PostMapping("confirm-intent/{id}")
     public void confirmPayment(Principal principal, @PathVariable(name = "id") String paymentIntentId) {
-        if (principal == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized");
-        }
         try {
             var intent = PaymentIntent.retrieve(paymentIntentId);
             if (intent == null || !intent.getStatus().equals("succeeded")) {

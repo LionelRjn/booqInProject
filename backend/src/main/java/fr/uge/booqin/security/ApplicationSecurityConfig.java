@@ -45,8 +45,11 @@ public class ApplicationSecurityConfig {
                                             "/books/lend/**",
                                             "/loans/**",
                                             "/cart",
-                                            "/cart/**"
+                                            "/cart/**",
+                                            "/payment-status",
+                                            "/payment-form"
                                     )).authenticated();
+                                    authorize.requestMatchers("/api/v1/create-intent/**", "/api/v1/confirm-intent/**").authenticated();
                                     authorize.anyRequest().permitAll();
                                 }
                         )

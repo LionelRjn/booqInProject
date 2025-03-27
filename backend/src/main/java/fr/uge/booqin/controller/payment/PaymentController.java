@@ -46,9 +46,6 @@ public class PaymentController {
     /// </returns>
     @GetMapping("/payment-form")
     public String getPaymentForm( Model model, Principal principal) {
-        if (principal == null) {
-            return "redirect:/login";
-        }
         try {
             var intent = paymentService.createPaymentIntent(principal.getName());
             model.addAttribute("client_secret", intent.getClientSecret());
@@ -74,9 +71,6 @@ public class PaymentController {
     @GetMapping("/payment-status")
     public String getPaymentStatus(@RequestParam(name = "payment_intent") String paymentIntentId,
                                    @RequestParam(name = "payment_intent_client_secret") String clientSecret, Model model, Principal principal) {
-        if (principal == null) {
-            return "redirect:/login";
-        }
         Stripe.apiKey = stripePrivateKey;
         try {
             var intent = PaymentIntent.retrieve(paymentIntentId);
