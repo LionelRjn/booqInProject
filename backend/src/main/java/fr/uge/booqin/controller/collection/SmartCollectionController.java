@@ -55,9 +55,6 @@ public class SmartCollectionController {
         if (bindingResult.hasErrors()) {
             return "collection/smart-collection-form";
         }
-        if (principal == null) {
-            return "redirect:/login";
-        }
         var username = principal.getName();
         try {
             var collection = userService.createSmartCollection(username, criteria);
