@@ -60,8 +60,6 @@ public class SmartCollectionRestControllerTest {
     @MockitoBean
     private UserService userService;
 
-    @InjectMocks
-    private SmartCollectionRestController smartCollectionRestController;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 

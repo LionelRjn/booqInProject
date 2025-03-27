@@ -6,6 +6,7 @@ import fr.uge.booqin.hibernate.entity.book.PaymentType;
 import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
+import fr.uge.booqin.repository.cart.ReservationRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static fr.uge.booqin.utils.MockBookUtils.fromName;
 import static fr.uge.booqin.utils.MockUserUtils.withUsername;
@@ -40,6 +42,12 @@ public class LoanableBookServiceTest {
     
     @MockitoBean
     private UserRepository userRepository;
+
+    @MockitoBean
+    private ReservationRepository reservationRepository;
+
+    @MockitoBean
+    private SelectionByOwnerBorrowingHistoryStrategy selectionByOwnerBorrowingHistoryStrategy;
 
     @Autowired
     private LoanableBookService loanableBookService;
@@ -182,5 +190,37 @@ public class LoanableBookServiceTest {
         boolean result = loanableBookService.removeLoanableBook(owner.getUsername(), 1L);
         
         assertTrue(result);
+    }
+
+    @Test
+    void testRetrieveAllAvailableLoanableBooksForUser_Integration() {
+        loanableBook.setStatus(LoanableBook.Status.LOANABLE);
+
+        Long bookId = 1L;
+        when(loanableBookRepository.findAllAvailableLoanableBook(anyLong()))
+                .thenReturn(Set.of(loanableBook));
+        when(reservationRepository.findReservationByBook(any()))
+                .thenReturn(Optional.empty());
+
+        var result = loanableBookService.retrieveAllAvailableLoanableBooksForUser(borrower, bookId);
+
+        assertEquals(1, result.size());
+        assertEquals(loanableBook, result.get(0));
+    }
+
+    @Test
+    void testFindBestLoanableBookCandidate_Integration() {
+        loanableBook.setStatus(LoanableBook.Status.LOANABLE);
+        when(loanableBookRepository.findAllAvailableLoanableBook(anyLong()))
+                .thenReturn(Set.of(loanableBook));
+        when(reservationRepository.findReservationByBook(any()))
+                .thenReturn(Optional.empty());
+        when(selectionByOwnerBorrowingHistoryStrategy.selection(any()))
+                .thenReturn(Optional.of(loanableBook));
+
+        var result = loanableBookService.findBestLoanableBookCandidate(borrower, 1L);
+
+        assertTrue(result.isPresent());
+        assertEquals(loanableBook, result.get());
     }
 }

@@ -6,6 +6,7 @@ import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.cart.ReservationRepository;
 import fr.uge.booqin.service.book.LoanableBookService;
 import fr.uge.booqin.service.book.LoanableBookServiceWithFailure;
+import fr.uge.booqin.service.book.SelectionByOwnerBorrowingHistoryStrategy;
 import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Test;
@@ -22,7 +23,8 @@ import java.util.stream.StreamSupport;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
-@Import({ReservationService.class, LoanableBookService.class, LoanableBookServiceWithFailure.class})
+@Import({ReservationService.class, LoanableBookService.class, LoanableBookServiceWithFailure.class,
+        SelectionByOwnerBorrowingHistoryStrategy.class})
 class ReservationServiceIntegrationTest {
 
     @Autowired
