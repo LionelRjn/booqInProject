@@ -2,6 +2,8 @@ package fr.uge.booqin.service.comment;
 
 import fr.uge.booqin.hibernate.entity.comment.BookCollectionComment;
 import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.observer.CollectionNotificationObserver;
+import fr.uge.booqin.observer.UserCollectionNotificationObserver;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.repository.comment.BookCollectionCommentRepository;
 import jakarta.transaction.Transactional;
@@ -17,6 +19,8 @@ public class BookCollectionCommentService {
     private final BookCollectionCommentRepository bookCollectionCommentRepository;
     private final CollectionRepository collectionRepository;
     private final BookCollectionCommentServiceWithFailure bookCollectionCommentServiceWithFailure;
+    private final UserCollectionNotificationObserver userCollectionActivityNotification;
+    private final CollectionNotificationObserver collectionActivityNotification;
 
     public List<BookCollectionComment> getCommentsForCollection(Long collectionId) {
         return bookCollectionCommentRepository.findByCollectionIdAndParentCommentIsNull(collectionId);
@@ -39,6 +43,8 @@ public class BookCollectionCommentService {
 
         var comment = new BookCollectionComment(user, content, collection, parentComment);
         bookCollectionCommentRepository.save(comment);
+        userCollectionActivityNotification.onComment(user, collection);
+        collectionActivityNotification.onComment(user, collection);
     }
 
     public boolean removeComment(long id) {

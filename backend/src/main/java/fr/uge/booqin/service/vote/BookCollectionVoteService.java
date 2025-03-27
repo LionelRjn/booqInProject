@@ -2,6 +2,10 @@ package fr.uge.booqin.service.vote;
 
 import fr.uge.booqin.hibernate.entity.vote.BookCollectionVote;
 import fr.uge.booqin.hibernate.entity.vote.VoteType;
+import fr.uge.booqin.observer.BookNotificationObserver;
+import fr.uge.booqin.observer.CollectionNotificationObserver;
+import fr.uge.booqin.observer.UserBookNotificationObserver;
+import fr.uge.booqin.observer.UserCollectionNotificationObserver;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.repository.vote.BookCollectionVoteRepository;
@@ -17,6 +21,8 @@ public class BookCollectionVoteService {
     private final UserRepository userRepository;
     private final CollectionRepository collectionRepository;
     private final BookCollectionVoteRepository bookCollectionVoteRepository;
+    private final CollectionNotificationObserver collectionNotificationObserver;
+    private final UserCollectionNotificationObserver userCollectionNotificationObserver;
 
     @Transactional
     public void createOrUpdateVote(String username, Long collectionId, VoteType voteType) {
@@ -64,6 +70,8 @@ public class BookCollectionVoteService {
             }
         }
         collectionRepository.save(collection);
+        collectionNotificationObserver.onVote(user,collection);
+        userCollectionNotificationObserver.onVote(user,collection);
     }
 
     @Transactional

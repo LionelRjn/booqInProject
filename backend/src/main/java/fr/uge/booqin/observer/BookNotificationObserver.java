@@ -1,0 +1,43 @@
+package fr.uge.booqin.observer;
+
+import fr.uge.booqin.hibernate.entity.book.Book;
+import fr.uge.booqin.hibernate.entity.notification.Notification;
+import fr.uge.booqin.hibernate.entity.user.User;
+import fr.uge.booqin.service.follow.UserFollowService;
+import fr.uge.booqin.service.notification.NotificationService;
+import fr.uge.booqin.service.user.UserService;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+@Service
+public class BookNotificationObserver extends AbstractActivityObserver<Book> implements BookObserver {
+
+  public BookNotificationObserver(NotificationService notificationService,
+                                  @Value("${observer.user.comment.notification.message}") String commentMessageTemplate,
+                                  @Value("${observer.user.vote.notification.message}") String voteMessageTemplate,
+                                  UserFollowService userFollowService) {
+    super(notificationService, commentMessageTemplate, voteMessageTemplate, userFollowService);
+  }
+
+  @Override protected String getResourceTitle(Book book) { return book.getTitle(); } // Pas de titre pour l'ID seul
+  @Override protected Long getResourceId(Book book) { return book.getId(); }
+  @Override protected Notification.ResourceType getCommentResourceType() { return Notification.ResourceType.COMMENT; }
+  @Override protected Notification.ResourceType getVoteResourceType() { return Notification.ResourceType.USER; }
+
+  @Override
+  public void onComment(User user, Book book) {
+    String message = String.format("%s %s", commentMessageTemplate, user.getUsername());
+    for (var follower : book.getFollowers()) {
+      createAndSaveNotification(follower.getUser(), book, getCommentResourceType(), message);
+    }
+
+  }
+
+  @Override
+  public void onVote(User user, Book book) {
+    String message = String.format("%s %s", voteMessageTemplate, user.getUsername());
+    for (var follower : book.getFollowers()) {
+      createAndSaveNotification(follower.getUser(), book, getCommentResourceType(), message);
+    }
+  }
+}
