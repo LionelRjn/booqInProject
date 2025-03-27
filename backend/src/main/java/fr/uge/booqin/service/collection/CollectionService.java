@@ -74,7 +74,7 @@ public class CollectionService {
 
         var c = collectionRepository.save(existingCollection);
         if (existingCollection.isVisible()) {
-            collectionObserver.onCollectionUpdated(existingCollection.getId(), existingCollection.getUser().getId());
+            collectionObserver.onCollectionUpdated(existingCollection, existingCollection.getUser().getId());
         }
         return c;
     }
@@ -94,6 +94,22 @@ public class CollectionService {
         }
     }
 
+
+  @Transactional
+  public void delete(Long id){
+    Objects.requireNonNull(id);
+
+    var collection = findById(id).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + id));
+    var user = collection.getUser();
+    if (user != null){ // c'est pas une collection globale ou la collection "Liked"
+      Long userId = user.getId();
+      if (collection.isVisible()) {
+        collectionRepository.delete(collection);
+        collectionObserver.onCollectionDeleted( collection, user.getId());
+      }
+    }
+    collectionRepository.deleteById(id);
+  }
     @Transactional
     public void addBookToCollection(long collectionId, long bookId){
         var collection = collectionRepository.findByIdFetchBooksAndUser(collectionId).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collectionId));
@@ -101,7 +117,7 @@ public class CollectionService {
         collection.getBooks().add(book);
         collectionRepository.save(collection);
         if (collection.isVisible()) {
-            collectionObserver.onBookAddedToCollection(collectionId, bookId, collection.getUser().getId());
+            collectionObserver.onBookAddedToCollection(collection, bookId, collection.getUser().getId());
         }
     }
 

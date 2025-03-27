@@ -16,23 +16,23 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 public class UserFollow {
-    @Id
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "follower_id")
-    private User user;
+  @Id
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "follower_id")
+  private User user;
 
-    @Id
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "followed_id")
-    private User entity;
+  @Id
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "followed_id")
+  private User entity;
 
-    private LocalDateTime followedAt;
+  private LocalDateTime followedAt;
 
-    public UserFollow(User follower, User followed) {
-        this.user = follower;
-        this.entity = followed;
-        this.followedAt = LocalDateTime.now();
-    }
+  public UserFollow(User follower, User followed) {
+    this.user = follower;
+    this.entity = followed;
+    this.followedAt = LocalDateTime.now();
+  }
 
 
 }

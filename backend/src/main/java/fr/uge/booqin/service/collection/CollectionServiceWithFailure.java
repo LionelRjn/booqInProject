@@ -41,7 +41,7 @@ public class CollectionServiceWithFailure {
         if (user != null){ // c'est pas une collection globale ou la collection "Liked"
             Long userId = user.getId();
             if (collection.isVisible()) {
-//                collectionObserver.onCollectionDeleted(id, userId);
+                collectionObserver.onCollectionDeleted(collection, userId);
             }
         }
         em.remove(collection);

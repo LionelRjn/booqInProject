@@ -3,6 +3,8 @@ package fr.uge.booqin.service.vote;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.vote.BookVote;
 import fr.uge.booqin.hibernate.entity.vote.VoteType;
+import fr.uge.booqin.observer.BookNotificationObserver;
+import fr.uge.booqin.observer.UserBookNotificationObserver;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.repository.user.UserRepository;
@@ -22,17 +24,29 @@ public class BookVoteService {
     private final BookRepository bookRepository;
     private final BookVoteRepository bookVoteRepository;
     private final CollectionRepository collectionRepository;
+    private final BookNotificationObserver bookNotificationObserver;
+    private final UserBookNotificationObserver userCollectionNotificationObserver;
     private final BookVoteServiceWithFailure bookVoteServiceWithFailure;
 
+    @Transactional
     public Map<String, Object> vote(String username, Long bookId, VoteType voteType) {
+        var user = userRepository.findByUsername(username).orElseThrow();
+        var book = bookRepository.findById(bookId).orElseThrow();
         while (true) {
             try {
-                return bookVoteServiceWithFailure.vote(username, bookId, voteType);
+                var map = bookVoteServiceWithFailure.vote(username, bookId, voteType);
+                bookNotificationObserver.onVote(user, book);
+                userCollectionNotificationObserver.onVote(user, book);
+                return map;
             } catch (OptimisticLockingFailureException e) {
                 continue;
             }
         }
     }
+
+
+
+
 
     @Transactional
     public Optional<VoteType> getUserVote(String username, Long bookId){

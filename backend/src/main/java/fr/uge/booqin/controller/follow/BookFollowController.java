@@ -19,30 +19,30 @@ import java.security.Principal;
 @Controller
 public class BookFollowController {
 
-    private BookFollowService bookFollowService;
-    private UserService userService;
-    private BookService bookService;
+  private BookFollowService bookFollowService;
+  private UserService userService;
+  private BookService bookService;
 
-    /**
-     * Handles the subscription or unsubscription of a user to a book.
-     * Redirects the user back to the current page or the book's detail page after the action.
-     *
-     * @param bookId             ID of the book to subscribe or unsubscribe to
-     * @param principal          Information about the currently logged-in user
-     * @param request            HTTP request to retrieve the previous page's URL
-     * @return                  Redirection to the previous page or the book's detail page
-     * @throws UsernameNotFoundException If the user is not found in the system
-     */
-    @PostMapping("/subscribeBook")
-    public String subscribe(@RequestParam("bookId") Long bookId, Principal principal, HttpServletRequest request) {
-        if (principal == null) {
-            return "redirect:/login";
-        }
-
-        var user = userService.findByUsername(principal.getName()).orElseThrow(() -> new UsernameNotFoundException("User not found during book follow"));
-        bookFollowService.subscribeOrUnsubscribeToBook(user, bookId);
-
-        String currentUrl = request.getHeader("Referer");
-        return "redirect:" + (currentUrl != null ? currentUrl : "/books/" + bookId);
+  /**
+   * Handles the subscription or unsubscription of a user to a book.
+   * Redirects the user back to the current page or the book's detail page after the action.
+   *
+   * @param bookId    ID of the book to subscribe or unsubscribe to
+   * @param principal Information about the currently logged-in user
+   * @param request   HTTP request to retrieve the previous page's URL
+   * @return Redirection to the previous page or the book's detail page
+   * @throws UsernameNotFoundException If the user is not found in the system
+   */
+  @PostMapping("/subscribeBook")
+  public String subscribe(@RequestParam("bookId") Long bookId, Principal principal, HttpServletRequest request) {
+    if (principal == null) {
+      return "redirect:/login";
     }
+
+    var user = userService.findByUsername(principal.getName()).orElseThrow(() -> new UsernameNotFoundException("User not found during book follow"));
+    bookFollowService.subscribeOrUnsubscribeToBook(user, bookId);
+
+    String currentUrl = request.getHeader("Referer");
+    return "redirect:" + (currentUrl != null ? currentUrl : "/books/" + bookId);
+  }
 }

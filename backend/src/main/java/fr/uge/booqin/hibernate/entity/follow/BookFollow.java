@@ -17,21 +17,21 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 public class BookFollow {
-    @Id
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "follower_id")
-    private User user;
+  @Id
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "follower_id")
+  private User user;
 
-    @Id
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "book_id")
-    private Book entity;
+  @Id
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "book_id")
+  private Book entity;
 
-    private LocalDateTime followedAt;
+  private LocalDateTime followedAt;
 
-    public BookFollow(User user, Book book) {
-        this.user = user;
-        this.entity = book;
-        this.followedAt = LocalDateTime.now();
-    }
+  public BookFollow(User user, Book book) {
+    this.user = user;
+    this.entity = book;
+    this.followedAt = LocalDateTime.now();
+  }
 }

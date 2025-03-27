@@ -22,13 +22,13 @@ import java.util.Set;
 public interface NotificationRepository extends CrudRepository<Notification, Long> {
 
 
-    /**
-     * Retrieves all notifications for a specific user, ordered by the creation date in descending order.
-     *
-     * @param user The user whose notifications are to be retrieved
-     * @return A list of notifications for the given user, ordered by creation date (most recent first)
-     */
-    @Query("SELECT n FROM Notification n JOIN FETCH n.user WHERE n.user = :user ORDER BY n.createdAt DESC")
-    List<Notification> findByUserOrderByCreatedAtDesc(@Param("user") User user);
+  /**
+   * Retrieves all notifications for a specific user, ordered by the creation date in descending order.
+   *
+   * @param user The user whose notifications are to be retrieved
+   * @return A list of notifications for the given user, ordered by creation date (most recent first)
+   */
+  @Query("SELECT n FROM Notification n JOIN FETCH n.user WHERE n.user = :user ORDER BY n.createdAt DESC")
+  List<Notification> findByUserOrderByCreatedAtDesc(@Param("user") User user);
 
 }

@@ -39,4 +39,8 @@ public interface CollectionRepository extends CrudRepository<BookCollection, Lon
 
     List<BookCollection> findByTitleContainingIgnoreCase(String title);
 
+    @Query("SELECT c FROM BookCollection c LEFT JOIN FETCH c.followers WHERE c.id = :id")
+    public Optional<BookCollection> findByIdFetchFollowers(Long id);
+
+
 }

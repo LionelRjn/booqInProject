@@ -4,6 +4,10 @@ import fr.uge.booqin.hibernate.entity.comment.BookComment;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.hibernate.entity.vote.BookCommentVote;
 import fr.uge.booqin.hibernate.entity.vote.VoteType;
+import fr.uge.booqin.observer.BookNotificationObserver;
+import fr.uge.booqin.observer.CollectionNotificationObserver;
+import fr.uge.booqin.observer.UserBookNotificationObserver;
+import fr.uge.booqin.observer.UserCollectionNotificationObserver;
 import fr.uge.booqin.repository.comment.BookCommentRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.repository.vote.BookCommentVoteRepository;
@@ -27,6 +31,7 @@ public class BookCommentVoteService {
     private final BookCommentRepository bookCommentRepository;
     private final UserRepository userRepository;
     private final BookCommentVoteServiceWithFailure bookCommentVoteServiceWithFailure;
+
 
     @Transactional
     public Map<Long, VoteType> getUserVotesForComments(String username, List<BookComment> comments) {

@@ -19,27 +19,27 @@ import java.util.Random;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserValidation {
-    @Id
-    @GeneratedValue( strategy = GenerationType.IDENTITY)
-    private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    private Instant created;
-    private Instant expired;
-    private Instant activated;
-    @Pattern(regexp = "^[0-9]+$", message = "Le code ne peut contenir que des chiffres.")
-    private String code;
-    @OneToOne
-    private User user;
+  private Instant created;
+  private Instant expired;
+  private Instant activated;
+  @Pattern(regexp = "^[0-9]+$", message = "Le code ne peut contenir que des chiffres.")
+  private String code;
+  @OneToOne
+  private User user;
 
-    public UserValidation(User user) {
-        Objects.requireNonNull(user);
-        created = Instant.now();
-        expired = created.plus(20, ChronoUnit.MINUTES);
-        var random = new Random();
-        var randomInt = random.nextInt(999999);
-        code = String.format("%06d", randomInt);
-        this.user = user;
-    }
+  public UserValidation(User user) {
+    Objects.requireNonNull(user);
+    created = Instant.now();
+    expired = created.plus(20, ChronoUnit.MINUTES);
+    var random = new Random();
+    var randomInt = random.nextInt(999999);
+    code = String.format("%06d", randomInt);
+    this.user = user;
+  }
 
 
 }
