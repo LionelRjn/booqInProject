@@ -28,15 +28,15 @@ public class BookCollectionVoteService {
     private final CollectionNotificationObserver collectionNotificationObserver;
     private final UserCollectionNotificationObserver userCollectionNotificationObserver;
 
-    public Map<String, Object> vote(String username, Long bookId, VoteType voteType) {
+    public VoteResult vote(String username, Long bookId, VoteType voteType) {
         var user = userRepository.findByUsername(username).orElseThrow();
         var collection = collectionRepository.findById(bookId).orElseThrow();
         while (true) {
             try {
-                var map = bookCollectionVoteServiceWithFailure.vote(username, bookId, voteType);
+                var result = bookCollectionVoteServiceWithFailure.vote(username, bookId, voteType);
                 collectionNotificationObserver.onVote(user,collection);
                 userCollectionNotificationObserver.onVote(user,collection);
-                return map;
+                return result;
             } catch (OptimisticLockingFailureException e) {
                 continue;
             }

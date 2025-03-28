@@ -22,7 +22,7 @@ public class BookVoteServiceWithFailure {
     private final CollectionRepository collectionRepository;
 
     @Transactional
-    public Map<String, Object> vote(String username, Long bookId, VoteType voteType) {
+    public VoteResult vote(String username, Long bookId, VoteType voteType) {
         var user = userRepository.findByUsernameFetchCollections(username)
                 .orElseThrow(() -> new IllegalStateException("No user with username : " + username));
 
@@ -80,16 +80,6 @@ public class BookVoteServiceWithFailure {
         bookRepository.save(book);
         collectionRepository.save(likedCollection);
 
-        var upVotes = book.getUpVotes();
-        var downVotes = book.getDownVotes();
-
-        var map = new HashMap<String, Object>();
-        map.put("upVotes", upVotes);
-        map.put("downVotes", downVotes);
-
-        if (userVoteType != null) {
-            map.put("userVote", userVoteType);
-        }
-        return map;
+        return new VoteResult(book.getUpVotes(), book.getDownVotes(), userVoteType);
     }
 }

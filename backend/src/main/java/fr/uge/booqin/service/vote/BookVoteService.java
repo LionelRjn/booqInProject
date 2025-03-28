@@ -29,24 +29,20 @@ public class BookVoteService {
     private final BookVoteServiceWithFailure bookVoteServiceWithFailure;
 
     @Transactional
-    public Map<String, Object> vote(String username, Long bookId, VoteType voteType) {
+    public VoteResult vote(String username, Long bookId, VoteType voteType) {
         var user = userRepository.findByUsername(username).orElseThrow();
         var book = bookRepository.findById(bookId).orElseThrow();
         while (true) {
             try {
-                var map = bookVoteServiceWithFailure.vote(username, bookId, voteType);
+                var result = bookVoteServiceWithFailure.vote(username, bookId, voteType);
                 bookNotificationObserver.onVote(user, book);
                 userCollectionNotificationObserver.onVote(user, book);
-                return map;
+                return result;
             } catch (OptimisticLockingFailureException e) {
                 continue;
             }
         }
     }
-
-
-
-
 
     @Transactional
     public Optional<VoteType> getUserVote(String username, Long bookId){

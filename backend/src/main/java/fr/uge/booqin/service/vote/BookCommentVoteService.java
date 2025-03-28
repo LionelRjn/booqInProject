@@ -51,7 +51,7 @@ public class BookCommentVoteService {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
-    public Map<String, Object> vote(Long commentId, User user, VoteType voteType) {
+    public VoteResult vote(Long commentId, User user, VoteType voteType) {
         while (true) {
             try {
                 return bookCommentVoteServiceWithFailure.vote(commentId, user, voteType);
