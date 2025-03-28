@@ -62,7 +62,7 @@ export const SPA_BOOK_DETAILS = (id: string) => `${SPA_URL}/books/${id}`
 export const SPA_HOME = `${SPA_URL}/home`
 export const SPA_LOGIN = `${SPA_URL}/login`
 export const SPA_VALIDATE = `${SPA_URL}/validate`
-export const SPA_COLLECTION_DETAILS = (id: string) => `${SPA_URL}/collections/${id}`
+export const SPA_COLLECTION_DETAILS = (id: string) => `${SPA_URL}/collection/${id}`
 export const SPA_SHIPPING_LABEL_DETAILS = (id: string) => `${SPA_URL}/shipping-label/${id}`
 export const SPA_BORROWING_DETAILS = (id: string) => `${SPA_URL}/borrowings/${id}`
 export const SPA_MY_SUBSCRIPTIONS = `${SPA_URL}/my-subscriptions`

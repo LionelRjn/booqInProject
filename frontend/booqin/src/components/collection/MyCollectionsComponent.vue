@@ -13,7 +13,7 @@ import {
   API_DELETE_COLLECTION,
   API_GET_COLLECTION,
   API_GET_FOLLOWED_COLLECTION,
-  API_UPDATE_COLLECTION
+  API_UPDATE_COLLECTION, SPA_COLLECTION_DETAILS
 } from '@/url';
 
 const router = useRouter();
@@ -205,7 +205,7 @@ const confirmDeleteCollection = async () => {
 
 // Navigate to collection details
 const navigateToCollection = (id: number) => {
-  router.push(API_GET_COLLECTION(id.toString()));
+  router.push(SPA_COLLECTION_DETAILS(id.toString()));
 };
 
 // Navigate to followed collection
