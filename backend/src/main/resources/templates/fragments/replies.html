@@ -11,7 +11,9 @@
         </button>
 
         <p class="font-bold">
-            <span th:text="${reply.user.username}"></span> •
+            <a th:href="@{/users/{id}(id=${reply.user.id})}" class="text-blue-500 hover:underline">
+                <span th:text="${reply.user.username}"></span>
+            </a> •
             <span th:data-created-at="${reply.createdAt}" class="text-gray-500 text-sm relative-time"></span>
         </p>
         <p th:text="${reply.content}"></p>

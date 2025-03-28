@@ -10,7 +10,9 @@
     </button>
 
     <p class="font-bold">
-        <span th:text="${comment.user.username}"></span> •
+        <a th:href="@{/users/{id}(id=${comment.user.id})}" class="text-blue-500 hover:underline">
+            <span th:text="${comment.user.username}"></span>
+        </a> •
         <span th:data-created-at="${comment.createdAt}" class="text-gray-500 text-sm relative-time"></span>
     </p>
     <p th:text="${comment.content}"></p>
