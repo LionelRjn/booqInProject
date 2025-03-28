@@ -29,16 +29,8 @@ public abstract class AbstractActivityObserver<T> {
     protected abstract Notification.ResourceType getCommentResourceType();
     protected abstract Notification.ResourceType getVoteResourceType();
 
-    protected void createAndSaveNotification(User user, T resource,
-                                             Notification.ResourceType resourceType,
-                                             String message) {
-        var notification = new Notification(
-          user,
-          getResourceId(resource),
-          resourceType,
-          Notification.NotificationType.USER_ACTIVITY,
-          message
-        );
+    protected void createAndSaveNotification(User user, T resource, Notification.ResourceType resourceType, String message) {
+        var notification = new Notification(user, getResourceId(resource), resourceType, Notification.NotificationType.USER_ACTIVITY, message);
         notificationService.saveNotification(notification);
     }
 

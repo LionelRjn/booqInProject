@@ -14,7 +14,7 @@ import fr.uge.booqin.repository.cart.CartRepository;
 import fr.uge.booqin.repository.cart.PaymentRecordRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.service.book.LoanableBookService;
-import fr.uge.booqin.service.book.ShippingStatusService;
+import fr.uge.booqin.service.book.LoanStatusService;
 import lombok.AllArgsConstructor;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.retry.annotation.Retryable;
@@ -45,12 +45,13 @@ public class CartService {
     private final ShippingLabelRepository shippingLabelRepository;
     private final CartNotificationObserver cartNotificationObserver;
     private final PaymentRecordRepository paymentRecordRepository;
-    private final ShippingStatusService shippingStatusService;
+    private final LoanStatusService loanStatusService;
 
 
-    @Scheduled(fixedRate = 86400000)
+    @Scheduled(cron = "0 0 0 * * *")
     public void dailyShippingStatusCheck() {
-        shippingStatusService.checkShippingStatusDuration();
+        loanStatusService.checkShippingStatusDuration();
+        loanStatusService.checkLoanedStatusDuration();
     }
 
     /// <summary>
