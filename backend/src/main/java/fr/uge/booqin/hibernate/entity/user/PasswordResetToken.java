@@ -1,14 +1,12 @@
 package fr.uge.booqin.hibernate.entity.user;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.OneToOne;
-
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import java.util.UUID;
+
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Getter

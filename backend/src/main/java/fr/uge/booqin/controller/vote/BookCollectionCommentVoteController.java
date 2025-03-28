@@ -15,12 +15,30 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.Map;
 
+/// Controller handling voting operations on collection comments.
+///
+/// Provides endpoints for:
+/// - Upvoting/downvoting collection comments
+/// - Managing vote state changes
+///
+/// Security: All operations require authenticated users.
 @Controller
 @AllArgsConstructor
 public class BookCollectionCommentVoteController {
 
     private final BookCollectionCommentVoteService voteService;
 
+  /// Processes a vote action on a collection comment.
+  ///
+  /// @param commentId The ID of the comment being voted on
+  /// @param voteType The type of vote (UPVOTE/DOWNVOTE)
+  /// @param user The authenticated user casting the vote
+  /// @return ResponseEntity containing:
+  ///         - 200 OK with vote result data if successful
+  ///         - 401 Unauthorized if user not authenticated
+  /// @apiNote The response body includes:
+  ///         - Updated vote count
+  ///         - Current user's vote status
     @PostMapping("collections/voteComment/{commentId}")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> vote(@PathVariable Long commentId,

@@ -1,6 +1,5 @@
 package fr.uge.booqin.rest.collection;
 
-import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.collection.BookCollectionCreationResultDTO;
 import fr.uge.booqin.model.collection.SmartCollectionCriteria;
 import fr.uge.booqin.service.user.EmptySearchException;
@@ -8,7 +7,6 @@ import fr.uge.booqin.service.user.UserService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;

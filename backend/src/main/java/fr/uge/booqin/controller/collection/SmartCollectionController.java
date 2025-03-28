@@ -1,9 +1,6 @@
 package fr.uge.booqin.controller.collection;
 
 import fr.uge.booqin.model.collection.SmartCollectionCriteria;
-import fr.uge.booqin.model.search.LazyBase64BookDTO;
-import fr.uge.booqin.service.book.BookService;
-import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.user.EmptySearchException;
 import fr.uge.booqin.service.user.UserService;
 import jakarta.validation.Valid;

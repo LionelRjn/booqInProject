@@ -1,23 +1,18 @@
 package fr.uge.booqin.service.vote;
 
 import fr.uge.booqin.hibernate.entity.comment.BookCollectionComment;
-import fr.uge.booqin.hibernate.entity.comment.BookComment;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.hibernate.entity.vote.BookCollectionCommentVote;
-import fr.uge.booqin.hibernate.entity.vote.BookCommentVote;
 import fr.uge.booqin.hibernate.entity.vote.VoteType;
 import fr.uge.booqin.repository.comment.BookCollectionCommentRepository;
-import fr.uge.booqin.repository.comment.BookCommentRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.repository.vote.BookCollectionCommentVoteRepository;
-import fr.uge.booqin.repository.vote.BookCommentVoteRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;

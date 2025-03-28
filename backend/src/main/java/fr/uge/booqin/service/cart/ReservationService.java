@@ -9,7 +9,6 @@ import fr.uge.booqin.service.book.LoanableBookService;
 import fr.uge.booqin.service.book.WaitingListService;
 import lombok.AllArgsConstructor;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
-import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;

@@ -1,8 +1,5 @@
 package fr.uge.booqin.hibernate.entity.cart;
 
-import com.stripe.model.PaymentMethod;
-import fr.uge.booqin.hibernate.entity.book.Loan;
-import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.book.PaymentType;
 import fr.uge.booqin.hibernate.entity.user.User;
 import jakarta.persistence.*;
@@ -11,8 +8,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.Set;
 
 @Entity
 @Table(name = "PaymentRecords")

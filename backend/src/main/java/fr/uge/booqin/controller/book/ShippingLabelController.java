@@ -1,15 +1,11 @@
 package fr.uge.booqin.controller.book;
 
-import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.service.book.ShippingLabelService;
 import lombok.AllArgsConstructor;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-
-import java.security.Principal;
 
 /// <summary>
 /// The `ShippingLabelController` class is a Spring MVC controller responsible for handling

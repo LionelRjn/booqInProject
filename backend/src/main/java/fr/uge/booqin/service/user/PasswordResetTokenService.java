@@ -1,15 +1,13 @@
 package fr.uge.booqin.service.user;
 
 
+import fr.uge.booqin.hibernate.entity.user.PasswordResetToken;
 import fr.uge.booqin.repository.user.PasswordResetTokenRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import lombok.AllArgsConstructor;
-
-import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import fr.uge.booqin.hibernate.entity.user.PasswordResetToken;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 
 import java.util.Objects;
 

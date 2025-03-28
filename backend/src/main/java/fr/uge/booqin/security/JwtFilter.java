@@ -31,7 +31,7 @@ public class JwtFilter extends OncePerRequestFilter {
         if (headerAuthorization != null && headerAuthorization.startsWith("Bearer ")) {
             jwt = headerAuthorization.substring(7);
         } else {
-            jwt = extractJwtFromCookie(request);  // Vérifier aussi dans les cookies
+            jwt = extractJwtFromCookie(request);
         }
 
         if (jwt != null) {

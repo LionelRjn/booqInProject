@@ -5,7 +5,6 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.security.Principal;
-import java.util.Objects;
 
 @Component
 @AllArgsConstructor

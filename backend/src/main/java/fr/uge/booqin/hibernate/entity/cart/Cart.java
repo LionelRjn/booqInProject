@@ -1,6 +1,5 @@
 package fr.uge.booqin.hibernate.entity.cart;
 
-import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.user.User;
 import jakarta.persistence.*;
