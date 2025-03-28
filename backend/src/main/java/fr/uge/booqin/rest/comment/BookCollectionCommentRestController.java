@@ -6,6 +6,8 @@ import fr.uge.booqin.model.comment.CommentRepliesDTO;
 import fr.uge.booqin.service.comment.BookCollectionCommentService;
 import fr.uge.booqin.service.vote.BookCollectionCommentVoteService;
 import fr.uge.booqin.utils.RoleUtils;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,17 +25,18 @@ public class BookCollectionCommentRestController {
     private final BookCollectionCommentService bookCollectionCommentService;
     private final BookCollectionCommentVoteService bookCollectionCommentVoteService;
 
+    public record AddCommentRequest(@NotBlank String content, Long parentCommentId){}
+
     @PostMapping("/{collectionId}/comment")
     public ResponseEntity<CommentDTO> addComment(
             @PathVariable Long collectionId,
-            @RequestParam String content,
-            @RequestParam(required = false) Long parentCommentId,
+            @Valid @RequestBody AddCommentRequest commentRequest,
             @AuthenticationPrincipal User user
     ) {
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        var comment = bookCollectionCommentService.addComment(collectionId, content, parentCommentId, user);
+        var comment = bookCollectionCommentService.addComment(collectionId, commentRequest.content, commentRequest.parentCommentId, user);
         return ResponseEntity.ok(CommentDTO.from(comment));
     }
 

@@ -9,7 +9,7 @@ import {
   API_VOTE_COLLECTION_COMMENT,
   API_SUBSCRIBE_COLLECTION,
   API_DELETE_COLLECTION,
-  API_DELETE_BOOK_FROM_COLLECTION
+  API_DELETE_BOOK_FROM_COLLECTION, SPA_MY_COLLECTIONS
 } from '@/url.ts';
 import type { CollectionDetailsResponseDTO } from '@/models/collection/Collection.ts';
 import { VoteType } from '@/models/collection/Collection.ts';
@@ -213,7 +213,7 @@ const deleteCollection = async () => {
 
     if (response.ok) {
       // Redirect to collections page or home after deletion
-      window.location.href = '/collections';
+      window.location.href = SPA_MY_COLLECTIONS;
     }
   } catch (err) {
     error.value = 'Failed to delete collection';
