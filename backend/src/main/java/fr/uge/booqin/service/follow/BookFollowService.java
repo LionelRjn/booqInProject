@@ -5,6 +5,7 @@ import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.follow.BookFollow;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.follow.BookFollowRepository;
+import fr.uge.booqin.rest.book.BookNotFoundException;
 import fr.uge.booqin.service.book.BookService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -14,6 +15,9 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
+/// <summary>
+/// The `BookFollowService` class provides business logic for managing book follow relationships.
+/// </summary>
 @AllArgsConstructor
 @Service
 public class BookFollowService {
@@ -21,6 +25,9 @@ public class BookFollowService {
     private final BookService bookService;
     private BookFollowRepository bookFollowRepository;
 
+    /// <summary>
+    /// Subscribes a user to a book.
+    /// </summary>
     @Transactional
     public void subscribe(User user, Book entity) {
         var bookFollow = new BookFollow();
@@ -30,9 +37,11 @@ public class BookFollowService {
         bookFollowRepository.save(bookFollow);
         user.setFollowingBooks(bookFollowRepository.findAllFollowingBooks(user.getUsername()));
         user.getFollowingBooks().add(bookFollow);
-
     }
 
+    /// <summary>
+    /// Unsubscribes a user from a book.
+    /// </summary>
     @Transactional
     public void unsubscribe(User user, Book followed) {
         BookFollow bookFollow = bookFollowRepository.findByUserAndEntity(user.getUsername(), followed);
@@ -45,17 +54,27 @@ public class BookFollowService {
         }
     }
 
+    /// <summary>
+    /// Checks if a user is following a specific book.
+    /// </summary>
     public boolean isFollowing(User user, Long bookId) {
         return bookFollowRepository.existsByUserAndEntityId(user, bookId);
     }
 
+    /// <summary>
+    /// Retrieves all books that a user is following.
+    /// </summary>
     public Set<Book> findFollows(User user) {
         return new HashSet<>(bookFollowRepository.findAllEntityByUser(user.getUsername()));
     }
 
+    /// <summary>
+    /// Toggles a user's follow status for a book (follows if not following, unfollows if already following).
+    /// </summary>
+    /// <exception cref="BookNotFoundException">Thrown if the specified book cannot be found.</exception>
     @Transactional
     public boolean subscribeOrUnsubscribeToBook(User user, Long bookId) {
-        var book = bookService.findByIdFetchCategoriesAndAuthor(bookId).orElseThrow(() -> new RuntimeException("Book not found"));
+        var book = bookService.findByIdFetchCategoriesAndAuthor(bookId).orElseThrow(() -> new BookNotFoundException(bookId));
         if (isFollowing(user, bookId)) {
             unsubscribe(user, book);
             return true;
