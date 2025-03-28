@@ -12,6 +12,15 @@ import org.springframework.stereotype.Service;
 import java.text.MessageFormat;
 import java.util.List;
 
+/// Observer for user-collection interaction notifications.
+///
+/// Handles creation and distribution of notifications for:
+/// - Comments on collections
+/// - Votes on collections
+///
+/// Notifications are sent to all followers of the user
+/// who performed the action. Uses message templates configured
+/// in application properties.
 @Service
 public class UserCollectionNotificationObserver extends AbstractActivityObserver<BookCollection> implements UserCollectionNotification {
     
@@ -22,12 +31,31 @@ public class UserCollectionNotificationObserver extends AbstractActivityObserver
         super(notificationService, commentMessageTemplate, voteMessageTemplate, userFollowService);
     }
 
-    @Override protected String getResourceTitle(BookCollection collection) { return collection.getTitle(); }
-    @Override protected Long getResourceId(BookCollection collection) { return collection.getId(); }
-    @Override protected Notification.ResourceType getCommentResourceType() { return Notification.ResourceType.COMMENT; }
-    @Override protected Notification.ResourceType getVoteResourceType() { return Notification.ResourceType.USER; }
+
+    /// Gets the collection title for notifications.
+    /// @param collection The target collection
+    /// @return The collection title
+    @Override  String getResourceTitle(BookCollection collection) { return collection.getTitle(); }
+
+    /// Gets the collection ID for notifications.
+    /// @param collection The target collection
+    /// @return The collection ID
+    @Override  Long getResourceId(BookCollection collection) { return collection.getId(); }
+
+    /// Defines the resource type for comment notifications.
+    /// @return The COMMENT resource type
+    @Override  Notification.ResourceType getCommentResourceType() { return Notification.ResourceType.COMMENT; }
+
+    /// Defines the resource type for vote notifications.
+    /// @return The USER resource type
+    @Override  Notification.ResourceType getVoteResourceType() { return Notification.ResourceType.USER; }
 
 
+
+    /// Handles collection comment events.
+    ///
+    /// @param user The user who commented
+    /// @param collection The commented collection
     @Override
     public void onComment(User user, BookCollection collection) {
         String message = MessageFormat.format(commentMessageTemplate, user.getUsername(), collection.getTitle());
@@ -37,7 +65,11 @@ public class UserCollectionNotificationObserver extends AbstractActivityObserver
         }
 
     }
-    //List<User> followers = userFollowService.findAllUsersByEntity(userId);
+
+    /// Handles collection vote events.
+    ///
+    /// @param user The user who voted
+    /// @param collection The voted collection
     @Override
     public void onVote(User user, BookCollection collection) {
         String message = MessageFormat.format(voteMessageTemplate, user.getUsername(), collection.getTitle());

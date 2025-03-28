@@ -4,13 +4,9 @@ import fr.uge.booqin.hibernate.entity.CompositeKeyUser;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.hibernate.entity.follow.UserFollow;
-import fr.uge.booqin.hibernate.entity.notification.Notification;
 import fr.uge.booqin.hibernate.entity.user.User;
-import fr.uge.booqin.repository.collection.CollectionRepository;
 import fr.uge.booqin.repository.follow.UserFollowRepository;
 import fr.uge.booqin.repository.user.UserRepository;
-import fr.uge.booqin.rest.book.BookNotFoundException;
-import fr.uge.booqin.service.notification.NotificationService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
@@ -19,7 +15,9 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /// <summary>

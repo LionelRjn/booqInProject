@@ -13,6 +13,13 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
+/// <summary>
+/// Service for managing loan statuses and associated notifications.
+/// </summary>
+/// <remarks>
+/// This service periodically checks the status of borrowed books and sends
+/// appropriate notifications when books remain in certain states for too long.
+/// </remarks>
 @Service
 @PropertySource("classpath:messages.properties")
 public class LoanStatusService {
@@ -28,10 +35,12 @@ public class LoanStatusService {
         this.bookReturnReminder = bookReturnReminder;
     }
 
+    /// <summary>
+    /// Checks for books in SHIPPING status for more than one week.
+    /// </summary>
     @Transactional
     public void checkShippingStatusDuration() {
         Instant oneWeekAgo = Instant.now().minus(7, ChronoUnit.DAYS);
-        oneWeekAgo = Instant.now().minus(1, ChronoUnit.MINUTES);
         List<LoanableBook> delayedShippingBooks = loanableBookRepository.findBooksInStatusForMoreThanOneWeek(LoanableBook.Status.SHIPPING,oneWeekAgo);
 
         if (!delayedShippingBooks.isEmpty()) {
@@ -40,10 +49,12 @@ public class LoanStatusService {
         }
     }
 
+    /// <summary>
+    /// Checks for books in LOANED status for more than one week.
+    /// </summary>
     @Transactional
     public void checkLoanedStatusDuration() {
         Instant forWeekAgo = Instant.now().minus(7, ChronoUnit.DAYS);
-        forWeekAgo = Instant.now().minus(1, ChronoUnit.MINUTES);
         List<LoanableBook> delayedShippingBooks = loanableBookRepository.findBooksInStatusForMoreThanOneWeek(LoanableBook.Status.LOANED, forWeekAgo);
 
         if (!delayedShippingBooks.isEmpty()) {
