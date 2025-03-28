@@ -1,6 +1,7 @@
 package fr.uge.booqin.rest.vote;
 
 import fr.uge.booqin.hibernate.entity.vote.VoteType;
+import fr.uge.booqin.model.vote.VoteResponseDTO;
 import fr.uge.booqin.service.vote.BookVoteService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,10 +20,10 @@ public class BookVoteRestController {
 
     private final BookVoteService bookVoteService;
 
-    @PostMapping("/voteBook/{bookId}/{voteType}")
-    public ResponseEntity<Map<String, Object>> voteForBook(
+    @PostMapping("/books/vote-book/{bookId}")
+    public ResponseEntity<VoteResponseDTO> voteForBook(
             @PathVariable Long bookId,
-            @PathVariable VoteType voteType,
+            @RequestParam VoteType voteType,
             @AuthenticationPrincipal User user) {
         
         if (user == null) {
@@ -30,8 +31,8 @@ public class BookVoteRestController {
         }
 
         try {
-            var result = bookVoteService.vote(user.getUsername(), bookId, voteType);
-            return ResponseEntity.ok(result);
+            var voteResult = bookVoteService.vote(user.getUsername(), bookId, voteType);
+            return ResponseEntity.ok(new VoteResponseDTO(voteResult.upVotes(), voteResult.downVotes(), voteResult.userVote()));
         } catch (IllegalStateException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }

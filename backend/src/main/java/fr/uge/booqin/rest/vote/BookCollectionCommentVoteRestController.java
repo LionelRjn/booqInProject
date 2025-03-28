@@ -2,6 +2,7 @@ package fr.uge.booqin.rest.vote;
 
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.hibernate.entity.vote.VoteType;
+import fr.uge.booqin.model.vote.VoteResponseDTO;
 import fr.uge.booqin.service.vote.BookCollectionCommentVoteService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,8 +19,8 @@ public class BookCollectionCommentVoteRestController {
 
     private final BookCollectionCommentVoteService voteService;
 
-    @PostMapping("/collections/voteComment/{commentId}")
-    public ResponseEntity<Map<String, Object>> vote(
+    @PostMapping("/collections/vote-comment/{commentId}")
+    public ResponseEntity<VoteResponseDTO> vote(
             @PathVariable Long commentId,
             @RequestParam VoteType voteType,
             @AuthenticationPrincipal User user) {
@@ -28,7 +29,7 @@ public class BookCollectionCommentVoteRestController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         
-        var result = voteService.vote(commentId, user, voteType);
-        return ResponseEntity.ok(result);
+        var voteResult = voteService.vote(commentId, user, voteType);
+        return ResponseEntity.ok(new VoteResponseDTO(voteResult.upVotes(), voteResult.downVotes(), voteResult.userVote()));
     }
 }
