@@ -31,7 +31,6 @@ class NotificationRepositoryTest {
     @BeforeEach
     void setUp() {
         user1 = entityManager.persist(MockUserUtils.withUsername("Lionel"));
-        
         user2 = entityManager.persist(MockUserUtils.withUsername("Sami"));
         
         createNotifications(user1, 3);
