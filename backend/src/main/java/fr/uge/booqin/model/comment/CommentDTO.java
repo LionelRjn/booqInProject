@@ -13,7 +13,7 @@ public record CommentDTO(
             String username,
             int upVotes,
             int downVotes,
-            List<CommentDTO> replies
+            int repliesCount
 ) {
     // pour BookCollectionComment
     public static CommentDTO from(BookCollectionComment comment) {
@@ -24,7 +24,7 @@ public record CommentDTO(
                 comment.getUser().getUsername(),
                 comment.getUpVotes(),
                 comment.getDownVotes(),
-                comment.getReplies().stream().map(CommentDTO::from).toList()
+                comment.getReplies().size()
         );
     }
 
@@ -37,7 +37,7 @@ public record CommentDTO(
                 comment.getUser().getUsername(),
                 comment.getUpVotes(),
                 comment.getDownVotes(),
-                comment.getReplies().stream().map(CommentDTO::from).toList()
+                comment.getReplies().size()
         );
     }
 }
