@@ -10,9 +10,9 @@ export interface CommentRepliesDTO {
 export interface CommentDTO {
     id: number;
     content: string;
-    createdAt: string; // or Date if you'll parse it
+    createdAt: string;
     username: string;
     upVotes: number;
     downVotes: number;
-    replies: CommentDTO[];
+    repliesCount: number;
 }
