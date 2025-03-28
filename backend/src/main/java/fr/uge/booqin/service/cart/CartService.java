@@ -14,13 +14,16 @@ import fr.uge.booqin.repository.cart.CartRepository;
 import fr.uge.booqin.repository.cart.PaymentRecordRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.service.book.LoanableBookService;
+import fr.uge.booqin.service.book.ShippingStatusService;
 import lombok.AllArgsConstructor;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.retry.annotation.Retryable;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -42,6 +45,13 @@ public class CartService {
     private final ShippingLabelRepository shippingLabelRepository;
     private final CartNotificationObserver cartNotificationObserver;
     private final PaymentRecordRepository paymentRecordRepository;
+    private final ShippingStatusService shippingStatusService;
+
+
+    @Scheduled(fixedRate = 86400000)
+    public void dailyShippingStatusCheck() {
+        shippingStatusService.checkShippingStatusDuration();
+    }
 
     /// <summary>
     /// Adds a book to the cart of a specific user. If the cart does not exist, it creates a new one.
@@ -156,6 +166,7 @@ public class CartService {
     private void markItemAsShipping(Loan loan, LoanableBook loanableBook) {
         // we are still in a transaction (validateUserCart)
         loanableBook.setStatus(LoanableBook.Status.SHIPPING);
+        loanableBook.setStateChangeDateTime(Instant.now());
         loanableBook.setCurrentLoan(loan);
         loanableBookRepository.save(loanableBook);
     }
