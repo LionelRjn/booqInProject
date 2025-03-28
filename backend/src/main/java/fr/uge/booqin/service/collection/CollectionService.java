@@ -42,16 +42,34 @@ public class CollectionService {
         };
     }
 
+    /**
+     * Finds a collection by its ID.
+     *
+     * @param id The collection ID.
+     * @return An optional containing the found collection or empty if not found.
+     */
     public Optional<BookCollection> findById(Long id){
         Objects.requireNonNull(id);
         return collectionRepository.findById(id);
     }
 
+    /**
+     * Finds a collection by ID, including associated books and user information.
+     *
+     * @param id The collection ID.
+     * @return An optional containing the found collection or empty if not found.
+     */
     public Optional<BookCollection> findByIdFetchBooksAndUser(Long id){
         Objects.requireNonNull(id);
         return collectionRepository.findByIdFetchBooksAndUser(id);
     }
 
+    /**
+     * Finds all collections belonging to a user.
+     *
+     * @param username The username.
+     * @return A set of book collections owned by the user.
+     */
     public Set<BookCollection> findAllByUserUsername(String username){
         Objects.requireNonNull(username);
         return collectionRepository.findAllByUserUsername(username);
@@ -62,6 +80,13 @@ public class CollectionService {
         return collectionRepository.findAllByUserUsernameFetchBooks(username);
     }
 
+    /**
+     * Updates a collection after an edit.
+     *
+     * @param collection The updated collection.
+     * @return The updated collection entity.
+     * @throws IllegalArgumentException if the collection does not exist.
+     */
     @Transactional
     public BookCollection updateAfterEdit(BookCollection collection){
         Objects.requireNonNull(collection);
@@ -111,6 +136,13 @@ public class CollectionService {
     }
     collectionRepository.deleteById(id);
   }
+
+    /**
+     * Adds a book to a collection.
+     *
+     * @param collectionId The ID of the collection.
+     * @param bookId The ID of the book.
+     */
     @Transactional
     public void addBookToCollection(long collectionId, long bookId){
         var collection = collectionRepository.findByIdFetchBooksAndUser(collectionId).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collectionId));
@@ -122,6 +154,12 @@ public class CollectionService {
         }
     }
 
+    /**
+     * Removes a book from a collection.
+     *
+     * @param collectionId The ID of the collection.
+     * @param bookId       The ID of the book to remove.
+     */
     @Transactional
     public void removeBookFromCollection(Long collectionId, Long bookId){
         var collection = collectionRepository.findByIdFetchBooksAndUser(collectionId).orElseThrow(() -> new IllegalArgumentException("No collection with id : " + collectionId));
@@ -130,6 +168,13 @@ public class CollectionService {
         collectionRepository.save(collection);
     }
 
+    /**
+     * Creates a new collection and adds a book to it.
+     *
+     * @param username      The username of the owner.
+     * @param newCollection The new collection to create.
+     * @param bookId        The ID of the book to add to the collection.
+     */
     @Transactional
     public void createCollectionAndAddABook(String username, BookCollection newCollection, long bookId){
         var c = collectionRepository.save(newCollection);
@@ -137,6 +182,13 @@ public class CollectionService {
         addBookToCollection(c.getId(), bookId);
     }
 
+    /**
+     * Checks if the given principal is the owner of the collection.
+     *
+     * @param principal The user principal.
+     * @param collection The collection to check ownership for.
+     * @return {@code true} if the user owns the collection, otherwise {@code false}.
+     */
     public static boolean isOwnerOfCollection(Principal principal, BookCollection collection) {
         if (principal == null) {
             return false;
@@ -149,6 +201,13 @@ public class CollectionService {
                 (likedCollectionOwner != null && currentUser.equals(likedCollectionOwner.getUsername()));
     }
 
+    /**
+     * Determines if a collection is deletable by the given principal.
+     *
+     * @param principal  The user principal.
+     * @param collection The collection to check.
+     * @return {@code true} if the collection can be deleted, otherwise {@code false}.
+     */
     public boolean isCollectionDeletable(Principal principal, BookCollection collection) {
         var isAdminOrOwner = RoleUtils.isAdmin(principal) || isOwnerOfCollection(principal, collection);
 
