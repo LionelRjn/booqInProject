@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import {onMounted, ref} from 'vue';
 import CommentItem from './CommentItem.vue';
 import type { CommentDTO, CommentRepliesDTO } from '@/models/comment/Comment.ts';
 import { VoteType } from '@/models/collection/Collection.ts';
+import {API_GET_COLLECTION_COMMENT_REPLIES, API_GET_COMMENT_REPLIES} from "@/url.ts";
 
 const props = defineProps<{
   commentId: number;
@@ -22,7 +23,7 @@ const loadReplies = async () => {
 
   loading.value = true;
   try {
-    const response = await fetch(`/${props.basePath}/comments/${props.commentId}/replies`);
+    const response = await fetch(API_GET_COLLECTION_COMMENT_REPLIES(props.commentId.toString()));
     const data: CommentRepliesDTO = await response.json();
     replies.value = data.replies;
   } catch (error) {
@@ -43,6 +44,10 @@ const deleteComment = (commentId: number) => {
 const replyComment = (parentCommentId: number, content: string) => {
   emit('reply', parentCommentId, content)
 }
+
+onMounted(() => {
+  loadReplies()
+})
 
 </script>
 

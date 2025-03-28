@@ -56,6 +56,7 @@ export const API_VOTE_COLLECTION = (collectionId: string) => `${API_URL}/collect
 // Book Collection Comment Vote endpoints
 export const API_VOTE_COLLECTION_COMMENT = (commentId: string) => `${API_URL}/collections/vote-comment/${commentId}`;
 
+
 export const SPA_URL = "/spa";
 
 export const SPA_BOOK_DETAILS = (id: string) => `${SPA_URL}/books/${id}`

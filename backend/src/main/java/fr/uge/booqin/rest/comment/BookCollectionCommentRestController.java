@@ -42,6 +42,7 @@ public class BookCollectionCommentRestController {
 
     @GetMapping("/comments/{commentId}/replies")
     public ResponseEntity<CommentRepliesDTO> getReplies(@PathVariable Long commentId, Principal principal) {
+        System.out.println("GET REPLIES CALLED");
         var replies = bookCollectionCommentService.getReplies(commentId);
         var isAdmin = RoleUtils.isAdmin(principal);
         var userVoteMap = principal != null 
@@ -49,6 +50,7 @@ public class BookCollectionCommentRestController {
             : null;
 
         var dto = CommentRepliesDTO.fromCollectionComments(replies, "collections", isAdmin, userVoteMap);
+        System.out.println("Returns : " + dto);
         return ResponseEntity.ok(dto);
     }
 
