@@ -7,10 +7,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
 import java.util.Map;
 
+/// <summary>
+/// The `CollectionFollowRestController` class is a REST controller that handles HTTP requests
+/// related to collection following functionality.
+/// </summary>
 @RestController
 @RequestMapping("/api/v1")
 public class CollectionFollowRestController {
@@ -25,17 +30,23 @@ public class CollectionFollowRestController {
         this.collectionService = collectionService;
     }
 
+    /// <summary>
+    /// Handles POST requests to toggle collection subscription status.
+    /// </summary>
+    /// <returns>
+    /// ResponseEntity with:
+    /// - 200 OK and success message for successful operations
+    /// - 401 UNAUTHORIZED for unauthenticated requests
+    /// </returns>
+    /// <exception cref="UsernameNotFoundException">Thrown when authenticated user cannot be found</exception>
+    /// <exception cref="IllegalArgumentException">Thrown when specified collection cannot be found</exception>
     @PostMapping("/subscribeCollection")
     public ResponseEntity<Map<String, String>> subscribe(@RequestParam("collectionId") Long collectionId, Principal principal) {
-        if (principal == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message", "User is not authenticated"));
-        }
-
         var user = userService.findByUsername(principal.getName())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found during collection follow"));
 
         var collection = collectionService.findById(collectionId)
-                .orElseThrow(() -> new RuntimeException("Collection not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Collection not found"));
 
         if (collectionFollowService.isFollowing(user, collection)) {
             collectionFollowService.unsubscribe(user, collection);
