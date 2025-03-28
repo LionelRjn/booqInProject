@@ -1,6 +1,7 @@
 package fr.uge.booqin.rest.book;
 
 import fr.uge.booqin.api.BookApiService;
+import fr.uge.booqin.api.BookInfosSanitizer;
 import fr.uge.booqin.controller.book.BookInfos;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.book.BookDetailsDTO;
@@ -174,6 +175,7 @@ public class BookRestController {
     }
 
     /// Registers a book by its ISBN, using external APIs if not already in the system.
+    /// (used by the Android client)
     ///
     /// @param isbn A valid ISBN (10 or 13 digits, optionally ending with X).
     /// @return `200 OK` with the persisted book's ID in the response body.
@@ -187,12 +189,14 @@ public class BookRestController {
     }
 
     /// Registers a batch of books associated with a given author.
+    /// (used by the Android client)
     ///
     /// @param booksInfosByAuthor The author's name and the list of books to register.
     /// @return `200 OK` with the number of books successfully persisted.
     @PostMapping("/register-books-by-author")
     public ResponseEntity<?> registerBooksByAuthor(@RequestBody BooksInfosByAuthor booksInfosByAuthor) {
-        var persistedBooks = bookService.registerBooksByAuthor(booksInfosByAuthor.author(), booksInfosByAuthor.books());
+        var sanitized = booksInfosByAuthor.books().stream().map(BookInfosSanitizer::sanitize).toList();
+        var persistedBooks = bookService.registerBooksByAuthor(booksInfosByAuthor.author(), sanitized);
         return ResponseEntity.ok(Map.of("persisted", persistedBooks.size()));
     }
 

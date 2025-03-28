@@ -39,7 +39,7 @@ public class BookInfosSanitizer {
     }
 
     public BookInfosSanitizer author(String author) {
-        this.author = Objects.requireNonNull(author);
+        this.author = Objects.requireNonNullElse(author, "Unknown");
         return this;
     }
 
@@ -92,8 +92,8 @@ public class BookInfosSanitizer {
     }
 
     public BookInfosSanitizer categories(Set<String> categories) {
-        if (categories == null) {
-            this.categories = Set.of();
+        if (categories == null || categories.isEmpty()) {
+            this.categories = Set.of("Unknown");
         } else {
             this.categories = categories.stream()
                     .filter(category -> category.length() >= Category.MIN_CATEGORY_NAME_LENGTH
