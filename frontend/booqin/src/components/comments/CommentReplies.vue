@@ -3,7 +3,7 @@ import {onMounted, ref} from 'vue';
 import CommentItem from './CommentItem.vue';
 import type { CommentDTO, CommentRepliesDTO } from '@/models/comment/Comment.ts';
 import { VoteType } from '@/models/collection/Collection.ts';
-import {API_GET_COLLECTION_COMMENT_REPLIES, API_GET_COMMENT_REPLIES} from "@/url.ts";
+import {API_GET_COLLECTION_COMMENT_REPLIES, API_GET_COMMENT_REPLIES, API_URL} from "@/url.ts";
 
 const props = defineProps<{
   commentId: number;
@@ -23,7 +23,7 @@ const loadReplies = async () => {
 
   loading.value = true;
   try {
-    const response = await fetch(API_GET_COLLECTION_COMMENT_REPLIES(props.commentId.toString()));
+    const response = await fetch(API_URL + '/' + props.basePath + "/comments/"+props.commentId.toString() + "/replies");
     const data: CommentRepliesDTO = await response.json();
     replies.value = data.replies;
   } catch (error) {
