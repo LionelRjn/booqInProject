@@ -15,6 +15,8 @@ import java.util.Objects;
 @Setter
 @NoArgsConstructor
 public class Notification {
+
+
   public enum NotificationType {
     COMMENT_RESPONSE,
     LOAN_RESPONSE,
