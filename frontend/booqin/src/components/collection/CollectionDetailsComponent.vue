@@ -284,7 +284,7 @@ onMounted(fetchCollectionDetails);
           :key="book.id"
           class="border p-2 rounded-lg bg-gray-50 relative"
         >
-          <router-link :to="`/books/${book.id}`">
+          <router-link :to="{ path: `/spa/books/${book.id}` }">
             <img
               v-if="book.coverImage"
               :src="book.coverImage"
