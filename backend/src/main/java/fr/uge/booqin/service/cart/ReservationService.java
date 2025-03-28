@@ -2,9 +2,11 @@ package fr.uge.booqin.service.cart;
 
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.cart.Reservation;
+import fr.uge.booqin.hibernate.entity.cart.ReservationStrategy;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.cart.ReservationRepository;
 import fr.uge.booqin.service.book.LoanableBookService;
+import fr.uge.booqin.service.book.WaitingListService;
 import lombok.AllArgsConstructor;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.retry.annotation.Retryable;
@@ -21,17 +23,19 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReservationService {
     private final ReservationRepository reservationRepository;
     private final LoanableBookService loanableBookService;
+    private final WaitingListService waitingListService;
 
     /// <summary>
-    /// Creates a reservation for a book identified by its ID. This method ensures that the book is not already reserved
-    /// and selects the most suitable loanable book based on the owner's borrowing history.
+    /// Creates a reservation for a book identified by its ID with the provided strategy.
+    /// This method ensures that the book is not already reserved and selects the most suitable
+    /// loanable book based on the owner's borrowing history.
     /// </summary>
     /// <exception cref="IllegalArgumentException">Thrown if no loanable books are available for the specified book.</exception>
     @Retryable(retryFor = ObjectOptimisticLockingFailureException.class)
     @Transactional
-    public Reservation createReservationForBook(Long bookId, User user) {
+    public Reservation createReservationForBook(Long bookId, User user, ReservationStrategy strategy) {
         var chosenLoanableBook = loanableBookService.findBestLoanableBookCandidate(user, bookId).orElseThrow(() -> new IllegalArgumentException("Book not for loan at the moment"));
-        var reservation = new Reservation(chosenLoanableBook, user);
+        var reservation = strategy.reserve(chosenLoanableBook, user);
         return reservationRepository.save(reservation);
     }
 
@@ -44,6 +48,11 @@ public class ReservationService {
     @Transactional
     public void cleanupExpiredReservations() {
         var expiredReservations = reservationRepository.findAllExpiredReservations();
+        expiredReservations.forEach(reservation -> {
+            var bookId = reservation.getBook().getBook().getId();
+            var userName = reservation.getUser().getUsername();
+            waitingListService.resetHasBeenNotifiedIfPresent(bookId, userName);
+        });
         reservationRepository.deleteAll(expiredReservations);
     }
 

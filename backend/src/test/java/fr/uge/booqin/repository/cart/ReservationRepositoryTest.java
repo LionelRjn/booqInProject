@@ -3,6 +3,7 @@ package fr.uge.booqin.repository.cart;
 import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.cart.Reservation;
+import fr.uge.booqin.hibernate.entity.cart.ReservationStrategy;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockUserUtils;
@@ -61,7 +62,7 @@ class ReservationRepositoryTest {
         Book book = entityManager.persist( MockBookUtils.fromName("Java Programming"));
         User user = entityManager.persist( MockUserUtils.withUsername("yann"));
         var loanBook = entityManager.persist(new LoanableBook(book, user));
-        Reservation reservation = new Reservation(loanBook, user);
+        Reservation reservation = ReservationStrategy.CART.reserve(loanBook, user);
         reservation.setExpiresAt(LocalDateTime.now().plusDays(1)); // Not expired
         entityManager.persist(reservation);
 
@@ -80,7 +81,7 @@ class ReservationRepositoryTest {
         Book book = entityManager.persist( MockBookUtils.fromName("Java Programming"));
         User user = entityManager.persist( MockUserUtils.withUsername("yann"));
         var loanBook = entityManager.persist(new LoanableBook(book, user));
-        Reservation reservation = new Reservation(loanBook, user);
+        Reservation reservation = ReservationStrategy.CART.reserve(loanBook, user);
         reservation.setExpiresAt(LocalDateTime.now().minusDays(1)); // Expired
         entityManager.persist(reservation);
 

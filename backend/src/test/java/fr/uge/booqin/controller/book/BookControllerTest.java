@@ -8,6 +8,7 @@ import fr.uge.booqin.rest.book.BookNotFoundException;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.book.LoanableBookService;
+import fr.uge.booqin.service.book.WaitingListService;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.user.UserService;
 import net.datafaker.Faker;
@@ -25,6 +26,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.validation.BindingResult;
 
 import java.security.Principal;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -57,6 +59,9 @@ public class BookControllerTest {
 
     @MockitoBean
     private LoanableBookService loanableBookService;
+
+    @MockitoBean
+    private WaitingListService waitingListService;
 
     @MockitoBean
     private Principal principal;
@@ -109,7 +114,7 @@ public class BookControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("book/book-details"))
                 .andExpect(model().attributeExists("book"))
-                .andExpect(model().attribute("book", Matchers.is(BookDetailsDTO.from(book, 0))));
+                .andExpect(model().attribute("book", Matchers.is(BookDetailsDTO.from(book, 0, false))));
     }
 
     @Test
@@ -185,6 +190,7 @@ public class BookControllerTest {
     public void testAddLoanableBook_Success() throws Exception {
         when(principal.getName()).thenReturn("user");
         when(bindingResult.hasErrors()).thenReturn(false);
+        when(waitingListService.registerBooksToWaitingList(anyLong(), anyInt())).thenReturn(List.of());
 
         mockMvc.perform(post("/books/lend/1")
                         .with(user("user").password("password"))
@@ -211,7 +217,8 @@ public class BookControllerTest {
     public void testAddLoanableWhenBookNoFound() throws Exception {
         when(principal.getName()).thenReturn("user");
         // The loanableBookServiceWithFailure method return an empty Set (in case the book is deleted by an admin)
-        doNothing().when(loanableBookService).registerLoanableBookForUser("user", 1L, 2);
+        when(loanableBookService.registerLoanableBookForUser("user", 1L, 2)).thenReturn(Set.of());
+        when(waitingListService.registerBooksToWaitingList(anyLong(), anyInt())).thenReturn(List.of());
 
         mockMvc.perform(post("/books/lend/1")
                         .with(user("user").password("password"))

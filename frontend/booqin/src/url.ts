@@ -26,6 +26,7 @@ export const API_COLLECTION_BORROWED = (page: string, size: string) => `${API_UR
 export const API_LOANS_DELETE = (id: string) => `${API_URL}/loans/delete/${id}`
 export const API_LOANS_UPDATE_STATUS = (id: string) => `${API_URL}/loans/update-status/${id}`
 export const API_LEND_BOOK = (id: string) => `${API_URL}/books/lend/${id}`
+export const API_BOOK_NOTIFY = (id: string) => `${API_URL}/books/notify/toggle/${id}`
 export const API_SUBSCRIBE_COLLECTION = `${API_URL}/subscribeCollection`;
 // Collection endpoints
 export const API_MY_COLLECTIONS = `${API_URL}/my-collections`;
@@ -55,7 +56,6 @@ export const API_VOTE_BOOK_COMMENT = (commentId: string) => `${API_URL}/books/vo
 export const API_VOTE_COLLECTION = (collectionId: string) => `${API_URL}/collections/vote-collection/${collectionId}`;
 // Book Collection Comment Vote endpoints
 export const API_VOTE_COLLECTION_COMMENT = (commentId: string) => `${API_URL}/collections/vote-comment/${commentId}`;
-
 
 export const SPA_URL = "/spa";
 

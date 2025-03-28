@@ -67,7 +67,8 @@ public class ApplicationSecurityConfig {
                                             "/subscribeBook",
                                             "/subscribeCollection",
                                             "/subscribeUser",
-                                            "/subscribe"
+                                            "/subscribe",
+                                            "/books/notify/toggle/**"
                                     )).authenticated();
                                     authorize.requestMatchers("/api/v1/create-intent/**", "/api/v1/confirm-intent/**",
                                             "api/v1/notifications/**").authenticated();

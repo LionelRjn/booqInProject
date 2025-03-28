@@ -5,6 +5,7 @@ import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.cart.Reservation;
+import fr.uge.booqin.hibernate.entity.cart.ReservationStrategy;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.repository.book.BookRepository;
@@ -56,7 +57,7 @@ class ReservationServiceUnitTest {
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> reservationService.createReservationForBook(bookId, MockUserUtils.withUsername("Yann"))
+                () -> reservationService.createReservationForBook(bookId, MockUserUtils.withUsername("Yann"), ReservationStrategy.CART)
         );
         assertEquals("Book not for loan at the moment", exception.getMessage());
         verify(reservationRepository, never()).save(any(Reservation.class));
@@ -74,9 +75,9 @@ class ReservationServiceUnitTest {
         LoanableBook loanableBook = new LoanableBook(book, user);
 
         when(loanableBookService.findBestLoanableBookCandidate(any(), anyLong())).thenReturn(Optional.of(loanableBook));
-        when(reservationRepository.save(any())).thenReturn(new Reservation(loanableBook, user));
+        when(reservationRepository.save(any())).thenReturn(ReservationStrategy.CART.reserve(loanableBook, user));
 
-        Reservation reservation = reservationService.createReservationForBook(bookId, user);
+        Reservation reservation = reservationService.createReservationForBook(bookId, user, ReservationStrategy.CART);
 
         assertNotNull(reservation);
         assertEquals(loanableBook, reservation.getBook());
@@ -93,7 +94,7 @@ class ReservationServiceUnitTest {
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> reservationService.createReservationForBook(bookId, user)
+                () -> reservationService.createReservationForBook(bookId, user, ReservationStrategy.CART)
         );
         assertEquals("Book not for loan at the moment", exception.getMessage());
         verify(reservationRepository, never()).save(any(Reservation.class));

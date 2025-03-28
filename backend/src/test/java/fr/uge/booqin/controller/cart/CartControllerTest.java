@@ -2,6 +2,7 @@ package fr.uge.booqin.controller.cart;
 
 import com.stripe.model.PaymentIntent;
 import fr.uge.booqin.controller.payment.PaymentController;
+import fr.uge.booqin.hibernate.entity.cart.ReservationStrategy;
 import fr.uge.booqin.service.cart.CartService;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -50,7 +51,7 @@ public class CartControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
 
-        verify(cartService, never()).addBookToUserCart(anyString(), anyLong());
+        verify(cartService, never()).addBookToUserCart(anyString(), anyLong(), any());
     }
 
     @Test

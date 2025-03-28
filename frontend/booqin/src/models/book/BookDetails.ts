@@ -13,5 +13,6 @@ export interface BookDetails {
     pagesCount:number,
     cover:string,
     categories:Category[],
-    availableCopies: number
+    availableCopies: number,
+    registeredWaitingList: boolean,
 }

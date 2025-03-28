@@ -5,6 +5,7 @@ import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.book.PaymentType;
 import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.hibernate.entity.cart.Cart;
+import fr.uge.booqin.hibernate.entity.cart.ReservationStrategy;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.observer.CartNotificationObserver;
 import fr.uge.booqin.repository.book.LoanRepository;
@@ -15,6 +16,7 @@ import fr.uge.booqin.repository.cart.PaymentRecordRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.service.book.LoanStatusService;
 import fr.uge.booqin.service.book.LoanableBookService;
+import fr.uge.booqin.service.book.WaitingListService;
 import lombok.AllArgsConstructor;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.retry.annotation.Retryable;
@@ -45,6 +47,7 @@ public class CartService {
     private final ShippingLabelRepository shippingLabelRepository;
     private final CartNotificationObserver cartNotificationObserver;
     private final PaymentRecordRepository paymentRecordRepository;
+    private final WaitingListService waitingListService;
     private final LoanStatusService loanStatusService;
 
 
@@ -65,11 +68,11 @@ public class CartService {
     /// <exception cref="IllegalArgumentException">Thrown if no loanable books are available for the specified book.</exception>
     @Retryable(retryFor = ObjectOptimisticLockingFailureException.class)
     @Transactional
-    public Cart addBookToUserCart(String username, Long bookId) {
+    public Cart addBookToUserCart(String username, Long bookId, ReservationStrategy strategy) {
         Objects.requireNonNull(username);
         Objects.requireNonNull(bookId);
         var cart = getUserCart(username);
-        var reservation = reservationService.createReservationForBook(bookId, cart.getOwner());
+        var reservation = reservationService.createReservationForBook(bookId, cart.getOwner(), strategy);
         cart.getItems().add(reservation.getBook());
         return cartRepository.save(cart);
     }
@@ -89,6 +92,7 @@ public class CartService {
         var cart = getUserCart(username);
         var loanableBook = loanableBookRepository.findById(itemId).orElseThrow(() -> new IllegalArgumentException("No Item found with id " + itemId));
         reservationService.deleteReservationForLoanableBook(loanableBook);
+        waitingListService.resetHasBeenNotifiedIfPresent(loanableBook.getBook().getId(), username);
         cart.getItems().remove(loanableBook);
         return cartRepository.save(cart);
     }
@@ -140,6 +144,7 @@ public class CartService {
         }
         markItemsAsShippingAndRegisterLoan(cart.getOwner(), validatedItems);
         clearUserCart(username);
+        clearUserWaitingLists(validatedItems, username);
         return true;
     }
 
@@ -188,5 +193,9 @@ public class CartService {
         return item.isLoanable() && reservationService.isLoanableBookAvailableForUser(item, user);
     }
 
-
+    private void clearUserWaitingLists(List<LoanableBook> items, String userName) {
+        items.forEach(item -> {
+            waitingListService.unregisterWaitingList(item.getBook().getId(), userName);
+        });
+    }
 }

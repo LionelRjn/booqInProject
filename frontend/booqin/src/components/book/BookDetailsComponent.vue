@@ -6,8 +6,10 @@ import {
   API_ADD_TO_CART,
   API_ADMIN_REMOVE_BOOK,
   API_BOOK_DETAILS,
+  API_BOOK_NOTIFY,
   API_LEND_BOOK,
-  API_SUBSCRIBE_BOOK, SPA_BOOK_DETAILS, SPA_COLLECTION_TO_LEND,
+  API_SUBSCRIBE_BOOK,
+  SPA_COLLECTION_TO_LEND,
   SPA_HOME
 } from "@/url.ts";
 import i18n from "@/i18n.ts";
@@ -143,6 +145,22 @@ const submitLendForm = async () => {
     errorLendMessage.value = await response.text();
   }
 };
+
+// Waiting list
+
+const isRegistered = ref(false);
+
+const submitWaitingListForm = async () => {
+  isRegistered.value = bookResponse.value!.book.registeredWaitingList;
+  const id = bookResponse.value!.book.id;
+  const response = await fetch(API_BOOK_NOTIFY(id.toString()), { method: "POST" });
+  if (response.ok) {
+    bookResponse.value!.book.registeredWaitingList = !bookResponse.value!.book.registeredWaitingList;
+  } else {
+    console.log(response)
+  }
+}
+
 </script>
 
 <template>
@@ -216,6 +234,17 @@ const submitLendForm = async () => {
               {{ $t('book.detailspage.buttons.borrow')}}
             </button>
             <p v-if="error != null" style="color: red"> An error has occurred : {{error}}</p>
+          </div>
+          <div v-else class="w-full">
+            <form @submit.prevent="submitWaitingListForm"
+                  class="w-full mt-4">
+
+              <button
+                  type="submit"
+                  class="w-full text-center block bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
+                {{ bookResponse.book.registeredWaitingList ? $t('book.detailspage.buttons.unnotify') : $t('book.detailspage.buttons.notify') }}
+              </button>
+            </form>
           </div>
 
           <button

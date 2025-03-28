@@ -127,7 +127,7 @@ public class Book {
 
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     @OrderBy("entity, joinedAt")
-    private List<WaitingListEntry> entries = new ArrayList<>();
+    private List<WaitingListEntry> waitingListEntries = new ArrayList<>();
 
     @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL)
     private List<BookFollow> followers = new ArrayList<>();
@@ -226,5 +226,13 @@ public class Book {
 
     public void removeLoanableBook(LoanableBook loanableBook) {
         this.loanableBooks.remove(loanableBook);
+    }
+
+    public void addWaitingListEntry(WaitingListEntry entry) {
+        waitingListEntries.add(entry);
+    }
+
+    public void removeWaitingListEntry(WaitingListEntry entry) {
+        waitingListEntries.remove(entry);
     }
 }

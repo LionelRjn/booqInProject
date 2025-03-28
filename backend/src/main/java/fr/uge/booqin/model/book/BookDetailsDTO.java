@@ -2,7 +2,6 @@ package fr.uge.booqin.model.book;
 
 import fr.uge.booqin.hibernate.entity.book.Book;
 
-import java.util.Base64;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -19,9 +18,11 @@ public record BookDetailsDTO(
         int upVotes,
         int downVotes,
         String cover,
-        Set<CategoryDetailsDTO> categories, int availableCopies) {
+        Set<CategoryDetailsDTO> categories,
+        int availableCopies,
+        boolean registeredWaitingList) {
 
-    public static BookDetailsDTO from(Book book, int availableCopies) {
+    public static BookDetailsDTO from(Book book, int availableCopies, boolean registeredWaitingList) {
         var cover = book.getCoverImageAsBase64();
         return new BookDetailsDTO(
                 book.getId(),
@@ -37,7 +38,8 @@ public record BookDetailsDTO(
                 book.getDownVotes(),
                 cover ,
                 book.getCategories().stream().map(CategoryDetailsDTO::from).collect(Collectors.toSet()),
-                availableCopies
+                availableCopies,
+                registeredWaitingList
         );
     }
 }

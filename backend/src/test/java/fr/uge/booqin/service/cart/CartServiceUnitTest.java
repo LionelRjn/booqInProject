@@ -4,11 +4,13 @@ import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.cart.Cart;
 import fr.uge.booqin.hibernate.entity.cart.Reservation;
+import fr.uge.booqin.hibernate.entity.cart.ReservationStrategy;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.cart.CartRepository;
 import fr.uge.booqin.repository.user.UserRepository;
+import fr.uge.booqin.service.book.WaitingListService;
 import fr.uge.booqin.utils.MockBookUtils;
 import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Test;
@@ -44,6 +46,9 @@ public class CartServiceUnitTest {
     @Mock
     private ReservationService reservationService;
 
+    @Mock
+    private WaitingListService waitingListService;
+
     @InjectMocks
     private CartService cartService;
 
@@ -60,14 +65,14 @@ public class CartServiceUnitTest {
 
         Cart cart = new Cart(user);
         var loanableBook = new LoanableBook(book, user);
-        var reservation = new Reservation(loanableBook, user);
+        var reservation = ReservationStrategy.CART.reserve(loanableBook, user);
         when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
         when(cartRepository.findOwnerCart(user.getId())).thenReturn(Optional.of(cart));
-        when(reservationService.createReservationForBook(Mockito.anyLong(), Mockito.any())).thenReturn(reservation);
+        when(reservationService.createReservationForBook(Mockito.anyLong(), Mockito.any(), Mockito.any())).thenReturn(reservation);
 
-        cartService.addBookToUserCart(username, bookId);
+        cartService.addBookToUserCart(username, bookId, ReservationStrategy.CART);
 
-        verify(reservationService, times(1)).createReservationForBook(bookId, user);
+        verify(reservationService, times(1)).createReservationForBook(bookId, user, ReservationStrategy.CART);
         verify(cartRepository, times(1)).save(cart);
         assertTrue(cart.getItems().contains(loanableBook));
     }
@@ -79,8 +84,8 @@ public class CartServiceUnitTest {
 
         when(userRepository.findByUsername(username)).thenReturn(Optional.empty());
 
-        assertThrows(UsernameNotFoundException.class, () -> cartService.addBookToUserCart(username, bookId));
-        verify(reservationService, never()).createReservationForBook(anyLong(), any());
+        assertThrows(UsernameNotFoundException.class, () -> cartService.addBookToUserCart(username, bookId, ReservationStrategy.CART));
+        verify(reservationService, never()).createReservationForBook(anyLong(), any(), any());
         verify(cartRepository, never()).save(any(Cart.class));
     }
 
@@ -101,6 +106,7 @@ public class CartServiceUnitTest {
         when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
         when(loanableBookRepository.findById(id)).thenReturn(Optional.of(loanableBook));
         when(cartRepository.findOwnerCart(user.getId())).thenReturn(Optional.of(cart));
+        doNothing().when(waitingListService).resetHasBeenNotifiedIfPresent(anyLong(), any());
 
         cartService.removeBookFromUserCart(username, id);
 
