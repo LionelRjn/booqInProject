@@ -15,7 +15,7 @@ public record CollectionDetailsResponseDTO(
             boolean visible,
             int upVotes,
             int downVotes,
-            UserDetailsInCollectionDTO owner,
+            UserDetailsInCollectionDTO user,
             List<BookInCollectionDTO> books,
             boolean editable,
             boolean isAdmin,

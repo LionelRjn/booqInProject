@@ -6,14 +6,18 @@ public record CollectionDetailsInMyCollectionsDTO(
         Long id,
         String title,
         boolean visible,
-        String description
+        String description,
+        UserDetailsInCollectionDTO user
 ) {
     public static CollectionDetailsInMyCollectionsDTO from(BookCollection collection) {
         return new CollectionDetailsInMyCollectionsDTO(
                 collection.getId(),
                 collection.getTitle(),
                 collection.isVisible(),
-                collection.getDescription()
+                collection.getDescription(),
+                collection.getUser() != null
+                        ? new UserDetailsInCollectionDTO(collection.getUser().getId(), collection.getUser().getUsername())
+                        : null
         );
     }
 }

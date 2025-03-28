@@ -26,6 +26,18 @@ export const API_COLLECTION_BORROWED = (page: string, size: string) => `${API_UR
 export const API_LOANS_DELETE = (id: string) => `${API_URL}/loans/delete/${id}`
 export const API_LOANS_UPDATE_STATUS = (id: string) => `${API_URL}/loans/update-status/${id}`
 export const API_LEND_BOOK = (id: string) => `${API_URL}/books/lend/${id}`
+// Collection endpoints
+export const API_MY_COLLECTIONS = `${API_URL}/my-collections`;
+export const API_CREATE_EMPTY_COLLECTION = `${API_URL}/create-empty-collection`;
+export const API_EDIT_COLLECTION = (id: string) => `${API_URL}/edit-collection/${id}`;
+export const API_UPDATE_COLLECTION = `${API_URL}/edit-collection`;
+export const API_CREATE_COLLECTION_AND_ADD_BOOK = (bookId: string) => `${API_URL}/create-new-collection-and-add-a-book-to-it/${bookId}`;
+export const API_DELETE_COLLECTION = (id: string) => `${API_URL}/delete-collection/${id}`;
+export const API_GET_MY_COLLECTIONS_FOR_BOOK = (bookId: string) => `${API_URL}/get-my-collections/${bookId}`;
+export const API_ADD_BOOK_TO_COLLECTION = (collectionId: string, bookId: string) => `${API_URL}/add-book-to-collection/${collectionId}/${bookId}`;
+export const API_DELETE_BOOK_FROM_COLLECTION = (collectionId: string, bookId: string) => `${API_URL}/delete-book-from-collection/${collectionId}/${bookId}`;
+export const API_GET_COLLECTION = (id: string) => `${API_URL}/collection/${id}`;
+export const API_GET_FOLLOWED_COLLECTION = (id: string) => `${API_URL}/get-my-follow-collections/${id}`;
 
 export const SPA_URL = "/spa";
 
@@ -40,3 +52,5 @@ export const SPA_MY_SUBSCRIPTIONS = `${SPA_URL}/my-subscriptions`
 export const SPA_USER_DETAILS= (id: string) => `${SPA_URL}/users/${id}`
 export const SPA_COLLECTION_TO_LEND = `${SPA_URL}/my-collections/to-lend`
 export const SPA_COLLECTION_BORROWED = `${SPA_URL}/my-collections/borrowed`
+export const SPA_MY_COLLECTIONS = `${SPA_URL}/my-collections`;
+export const SPA_GET_COLLECTION = (id: string) => `${SPA_URL}/collection/${id}`;

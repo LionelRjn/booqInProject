@@ -19,6 +19,7 @@ import BorrowingDetailsComponent from "@/components/User/BorrowingDetailsCompone
 import SubscriptionComponent from "@/components/follow/SubscriptionComponent.vue";
 import UserDetailsComponent from "@/components/User/UserDetailsComponent.vue";
 import LoanableBookStatusComponent from "@/components/collection/LoanableBookStatusComponent.vue";
+import MyCollectionsComponent from "@/components/collection/MyCollectionsComponent.vue";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -35,6 +36,7 @@ const router = createRouter({
     { path: '/spa/my-subscriptions', name: 'my-subscriptions', component: SubscriptionComponent},
     { path: '/spa/borrowing-requests', name: 'borrowing-requests', component: BorrowingRequestsComponent},
     { path: '/spa/borrowings', name: 'borrowings', component: BorrowingsComponent},
+    { path: '/spa/my-collections', name: 'my-collections', component: MyCollectionsComponent },
     { path: '/spa/my-collections/to-lend', name: 'to-lend', component: LoanableBookStatusComponent },
     { path: '/spa/my-collections/borrowed', name: 'borrowed', component: LoanableBookStatusComponent },
     { path: '/spa/payment-form', name: 'payment-form', component: PaymentForm},
