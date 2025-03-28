@@ -26,6 +26,7 @@ export const API_COLLECTION_BORROWED = (page: string, size: string) => `${API_UR
 export const API_LOANS_DELETE = (id: string) => `${API_URL}/loans/delete/${id}`
 export const API_LOANS_UPDATE_STATUS = (id: string) => `${API_URL}/loans/update-status/${id}`
 export const API_LEND_BOOK = (id: string) => `${API_URL}/books/lend/${id}`
+export const API_SUBSCRIBE_COLLECTION = `${API_URL}/subscribeCollection`;
 // Collection endpoints
 export const API_MY_COLLECTIONS = `${API_URL}/my-collections`;
 export const API_CREATE_EMPTY_COLLECTION = `${API_URL}/create-empty-collection`;
@@ -38,6 +39,22 @@ export const API_ADD_BOOK_TO_COLLECTION = (collectionId: string, bookId: string)
 export const API_DELETE_BOOK_FROM_COLLECTION = (collectionId: string, bookId: string) => `${API_URL}/delete-book-from-collection/${collectionId}/${bookId}`;
 export const API_GET_COLLECTION = (id: string) => `${API_URL}/collection/${id}`;
 export const API_GET_FOLLOWED_COLLECTION = (id: string) => `${API_URL}/get-my-follow-collections/${id}`;
+// Book Comment endpoints
+export const API_ADD_BOOK_COMMENT = (bookId: string) => `${API_URL}/books/${bookId}/comment`;
+export const API_GET_COMMENT_REPLIES = (commentId: string) => `${API_URL}/books/comments/${commentId}/replies`;
+export const API_ADMIN_REMOVE_BOOK_COMMENT = (bookId: string, commentId: string) => `${API_URL}/books/admin/remove-comment/${bookId}/${commentId}`;
+// Book Collection Comment endpoints
+export const API_ADD_COLLECTION_COMMENT = (collectionId: string) => `${API_URL}/collections/${collectionId}/comment`;
+export const API_GET_COLLECTION_COMMENT_REPLIES = (commentId: string) => `${API_URL}/collections/comments/${commentId}/replies`;
+export const API_ADMIN_REMOVE_COLLECTION_COMMENT = (collectionId: string, commentId: string) => `${API_URL}/collections/admin/remove-comment/${collectionId}/${commentId}`;
+// Book Vote endpoints
+export const API_VOTE_BOOK = (bookId: string) => `${API_URL}/books/vote-book/${bookId}`;
+// Book Comment Vote endpoints
+export const API_VOTE_BOOK_COMMENT = (commentId: string) => `${API_URL}/books/vote-comment/${commentId}`;
+// Book Collection Vote endpoints
+export const API_VOTE_COLLECTION = (collectionId: string) => `${API_URL}/collections/vote-collection/${collectionId}`;
+// Book Collection Comment Vote endpoints
+export const API_VOTE_COLLECTION_COMMENT = (commentId: string) => `${API_URL}/collections/vote-comment/${commentId}`;
 
 export const SPA_URL = "/spa";
 
