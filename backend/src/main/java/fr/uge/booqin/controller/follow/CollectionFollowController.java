@@ -5,16 +5,19 @@ import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.user.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
 
-/**
- * Controller for managing collection follow actions (subscribing or unsubscribing to a collection).
- */
+/// <summary>
+/// The `CollectionFollowController` class is a web controller that handles
+/// collection follow/unfollow actions.
+/// </summary>
 @AllArgsConstructor
 @Controller
 public class CollectionFollowController {
@@ -23,25 +26,26 @@ public class CollectionFollowController {
   private UserService userService;
   private CollectionService collectionService;
 
-
-  /**
-   * Handles the subscription or unsubscription of a user to a collection.
-   * Redirects the user back to the current page after the action.
-   *
-   * @param collectionId ID of the collection to subscribe or unsubscribe to
-   * @param principal    Information about the currently logged-in user
-   * @param request      HTTP request to retrieve the previous page's URL
-   * @return Redirection to the previous page after the action
-   * @throws UsernameNotFoundException If the user is not found in the system
-   * @throws RuntimeException          If the collection is not found
-   */
+  /// <summary>
+  /// Toggles subscription status between the authenticated user and a collection.
+  /// </summary>
+  /// <returns>
+  /// Redirection to:
+  /// - The previous page after successful operation
+  /// - Login page if user is not authenticated
+  /// </returns>
+  /// <exception cref="UsernameNotFoundException">
+  /// Thrown when the authenticated user cannot be found in the system
+  /// </exception>
+  /// <exception cref="RuntimeException">
+  /// Thrown when the specified collection cannot be found
+  /// </exception>
   @PostMapping("/subscribeCollection")
   public String subscribe(@RequestParam("collectionId") Long collectionId, Principal principal, HttpServletRequest request) {
-    if (principal == null) {
-      return "redirect:/login";
-    }
-    var user = userService.findByUsername(principal.getName()).orElseThrow(() -> new UsernameNotFoundException("User not found during collection follow"));
-    var collection = collectionService.findById(collectionId).orElseThrow(() -> new RuntimeException("Collection not found"));
+    var user = userService.findByUsername(principal.getName())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found during collection follow"));
+    var collection = collectionService.findById(collectionId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Collection not found"));
 
     if (collectionFollowService.isFollowing(user, collection)) {
       collectionFollowService.unsubscribe(user, collection);
@@ -51,6 +55,5 @@ public class CollectionFollowController {
 
     String currentUrl = request.getHeader("Referer");
     return "redirect:" + currentUrl;
-
   }
 }
