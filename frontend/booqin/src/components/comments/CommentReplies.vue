@@ -31,6 +31,19 @@ const loadReplies = async () => {
     loading.value = false;
   }
 };
+
+const voteComment = (commentId: number, voteType: VoteType) => {
+  emit('vote', commentId, voteType)
+}
+
+const deleteComment = (commentId: number) => {
+  emit('delete', commentId)
+}
+
+const replyComment = (parentCommentId: number, content: string) => {
+  emit('reply', parentCommentId, content)
+}
+
 </script>
 
 <template>
@@ -44,9 +57,9 @@ const loadReplies = async () => {
       :entity-id="entityId"
       :is-admin="isAdmin"
       :user-vote-map="userVoteMap"
-      @vote="emit('vote', $event[0], $event[1])"
-      @delete="emit('delete', $event)"
-      @reply="emit('reply', $event[0], $event[1])"
+      @vote="voteComment"
+      @delete="deleteComment"
+      @reply="replyComment"
     >
       <template #replies>
         <CommentReplies
@@ -55,9 +68,9 @@ const loadReplies = async () => {
           :entity-id="entityId"
           :is-admin="isAdmin"
           :user-vote-map="userVoteMap"
-          @vote="emit('vote', $event[0], $event[1])"
-          @delete="emit('delete', $event)"
-          @reply="emit('reply', $event[0], $event[1])"
+          @vote="voteComment"
+          @delete="deleteComment"
+          @reply="replyComment"
         />
       </template>
     </CommentItem>

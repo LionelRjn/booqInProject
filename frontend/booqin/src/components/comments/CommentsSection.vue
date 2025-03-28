@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import CommentItem from './CommentItem.vue';
 import type { CommentDTO } from '@/models/comment/Comment.ts';
 import { VoteType } from '@/models/collection/Collection.ts';
+import CommentReplies from "@/components/comments/CommentReplies.vue";
 
 const props = defineProps<{
   entityId: number;
@@ -22,6 +23,19 @@ const submitComment = () => {
     newComment.value = '';
   }
 };
+
+const voteComment = (commentId: number, voteType: VoteType) => {
+  emit('vote', commentId, voteType)
+}
+
+const deleteComment = (commentId: number) => {
+  emit('delete', commentId)
+}
+
+const replyComment = (parentCommentId: number, content: string) => {
+  emit('add-reply', parentCommentId, content)
+}
+
 </script>
 
 <template>
@@ -51,9 +65,9 @@ const submitComment = () => {
         :entity-id="entityId"
         :is-admin="isAdmin"
         :user-vote-map="userVoteMap"
-        @vote="emit('vote', $event[0], $event[1])"
-        @delete="emit('delete', $event)"
-        @reply="emit('add-reply', $event[0], $event[1])"
+        @vote="voteComment"
+        @delete="deleteComment"
+        @reply="replyComment"
       >
         <template #replies>
           <CommentReplies
@@ -62,9 +76,9 @@ const submitComment = () => {
             :entity-id="entityId"
             :is-admin="isAdmin"
             :user-vote-map="userVoteMap"
-            @vote="emit('vote', $event[0], $event[1])"
-            @delete="emit('delete', $event)"
-            @reply="emit('add-reply', $event[0], $event[1])"
+            @vote="voteComment"
+            @delete="deleteComment"
+            @reply="replyComment"
           />
         </template>
       </CommentItem>
