@@ -60,7 +60,7 @@ git clone git@gitlab.com:Scoutman/booqin-mokeddem.git
 - Compile Project using maven
 ```shell
 cd booqin-mokeddem
-mvn clean package
+mvn clean install
 ```
 
 - Start Web Server (port 8080 by default)
