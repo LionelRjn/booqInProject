@@ -34,19 +34,17 @@ const fetchCollectionDetails = async () => {
 const toggleSubscription = async () => {
   if (!collection.value) return;
 
-  try {
-    const response = await fetch(API_SUBSCRIBE_COLLECTION, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ collectionId: collection.value.id })
-    });
+  const collectionId = collection.value.id;
+  const url = `${API_SUBSCRIBE_COLLECTION}?collectionId=${collectionId}`;
 
-    if (response.ok) {
-      collection.value.isFollowing = !collection.value.isFollowing;
-      collection.value.followText = collection.value.isFollowing ? 'Se désabonner' : 'S\'abonner';
-    }
-  } catch (err) {
-    error.value = 'Failed to update subscription';
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+  });
+
+  if (response.ok) {
+    collection.value.isFollowing = !collection.value.isFollowing;
+    collection.value.followText = collection.value.isFollowing ? "Se désabonner" : "S'abonner";
   }
 };
 
