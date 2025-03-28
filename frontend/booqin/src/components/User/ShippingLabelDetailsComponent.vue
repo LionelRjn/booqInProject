@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {useRoute} from "vue-router";
+import {useRoute, useRouter} from "vue-router";
 import {ref, watch} from "vue";
 import type {BookResponseDTO} from "@/models/book/BookResponseDTO.ts";
 import {
@@ -15,13 +15,21 @@ import type {ShippingLabelDetails} from "@/models/book/ShippingLabelDetails.ts";
 
 const route = useRoute();
 const shippingLabelDetails = ref<ShippingLabelDetails | null>(null);
+const router = useRouter()
 
 const fetchShippingLabelDetails = (newId: string) => {
   fetch(API_SHIPPING_LABEL_DETAILS(newId), {
     method: "GET",
     headers: { "Content-Type": "application/json" },
   })
-      .then((resp) => resp.json())
+      .then((resp) => {
+        if (resp.status == 401) {
+          console.log("User not authorized => redirect to login page")
+          router.push('/spa/login')
+        }
+
+        return resp.json()
+      })
       .then((data) => {
         shippingLabelDetails.value = data;
       });

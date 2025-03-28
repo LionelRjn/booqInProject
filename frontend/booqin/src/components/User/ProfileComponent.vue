@@ -24,7 +24,10 @@ const fetchUserDetails = async () => {
       method: "GET",
       headers: { "Content-Type": "application/json" },
     });
-
+    if (response.status == 401) {
+      console.log("User not authorized => redirect to login page")
+      await router.push('/spa/login')
+    }
     if (response.ok) {
       const data = await response.json();
       console.log("Données reçues :", data);

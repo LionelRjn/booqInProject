@@ -5,12 +5,14 @@ import type { UserDetailsDTO } from "@/models/user/UserDetailsDTO.ts";
 import type { BookDetails } from "@/models/book/BookDetails.ts";
 import type { CollectionDTO } from "@/models/collection/CollectionDTO.ts";
 import type { FollowUserDetailsDTO } from "@/models/follow/FollowUserDetailsDTO.ts";
+import {useRouter} from "vue-router";
 
 const user = ref<UserDetailsDTO | null>(null);
 const followedUsers = ref<FollowUserDetailsDTO[]>([]);
 const followedBooks = ref<BookDetails[]>([]);
 const followedCollections = ref<CollectionDTO[]>([]);
 const activeTab = ref("users-section");
+const router = useRouter()
 
 const fetchSubscriptions = async () => {
   console.log("Fetching subscriptions...");
@@ -20,6 +22,10 @@ const fetchSubscriptions = async () => {
       headers: { "Content-Type": "application/json" },
       credentials: "include",
     });
+    if (response.status == 401) {
+      console.log("User not authorized => redirect to login page")
+      await router.push('/spa/login')
+    }
     if (!response.ok) {
       throw new Error("Failed to fetch subscriptions");
     }

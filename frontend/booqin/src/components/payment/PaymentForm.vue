@@ -2,6 +2,7 @@
 import {loadStripe} from '@stripe/stripe-js';
 import {onMounted, ref} from "vue";
 import {API_CREATE_INTENT} from "@/url.ts";
+import {useRouter} from "vue-router";
 
 export interface PaymentCreation {
   clientSecret: string
@@ -9,12 +10,17 @@ export interface PaymentCreation {
 const stripe = ref<any>(null);
 const elements = ref<any>(null);
 const isLoading = ref(false);
+const router = useRouter()
 
 const initializeStripe = async () => {
   const response = await fetch(API_CREATE_INTENT, {
     method: "GET",
     headers: {"Content-Type": "application/json" }
   });
+  if (response.status == 401) {
+    console.log("User not authorized => redirect to login page")
+    await router.push('/spa/login')
+  }
   const resp: PaymentCreation = await response.json();
   const client_secret = resp.clientSecret;
   const stripe_public = import.meta.env.VITE_API_STRIPE_PUBLIC_KEY

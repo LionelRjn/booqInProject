@@ -3,6 +3,7 @@
 import type {BookDetails} from "@/models/book/BookDetails.ts";
 import {onMounted, ref, type Ref} from "vue";
 import {API_GET_CART, API_REMOVE_FROM_CART} from "@/url.ts";
+import {useRouter} from "vue-router";
 
 interface CartDetails {
   id: number,
@@ -13,14 +14,20 @@ onMounted(() => {
   fetchUserCart();
 });
 const cart: Ref<CartDetails, CartDetails> = ref({id : 0, items : []})
-
+const router = useRouter()
 
 const fetchUserCart = () => {
   fetch(API_GET_CART, {
     method: "GET",
     headers: {"Content-Type": "application/json" }
   })
-      .then(resp => resp.json())
+      .then(resp => {
+        if (resp.status == 401) {
+          console.log("User not authorized => redirect to login page")
+          router.push('/spa/login')
+        }
+        return resp.json()
+      })
       .then(data => {
         cart.value = data
       })

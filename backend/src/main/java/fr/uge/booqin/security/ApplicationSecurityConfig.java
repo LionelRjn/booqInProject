@@ -42,14 +42,34 @@ public class ApplicationSecurityConfig {
                                             "/profile",
                                             "/already-logged",
                                             "/my-collections/**",
+                                            "/create-empty-collection",
+                                            "/edit-collection/**",
+                                            "/delete-collection/**",
+                                            "/get-my-collections/**",
+                                            "/add-book-to-collection/**",
+                                            "/delete-book-from-collection/**",
+                                            "/create-new-collection-and-add-a-book-to-it/**",
+                                            "/get-my-follow-collections/**",
                                             "/books/lend/**",
                                             "/loans/**",
                                             "/cart",
                                             "/cart/**",
                                             "/payment-status",
-                                            "/payment-form"
+                                            "/payment-form",
+                                            "/smart-collection",
+                                            "/borrowing-requests",
+                                            "/borrowings",
+                                            "/borrowings/**",
+                                            "/shipping-label/**",
+                                            "/my-subscriptions",
+                                            "/notifications",
+                                            "/subscribeBook",
+                                            "/subscribeCollection",
+                                            "/subscribeUser",
+                                            "/subscribe"
                                     )).authenticated();
-                                    authorize.requestMatchers("/api/v1/create-intent/**", "/api/v1/confirm-intent/**").authenticated();
+                                    authorize.requestMatchers("/api/v1/create-intent/**", "/api/v1/confirm-intent/**",
+                                            "api/v1/notifications/**").authenticated();
                                     authorize.anyRequest().permitAll();
                                 }
                         )

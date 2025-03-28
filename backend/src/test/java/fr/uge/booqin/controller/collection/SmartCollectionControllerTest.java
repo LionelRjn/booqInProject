@@ -9,6 +9,7 @@ import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.user.EmptySearchException;
 import fr.uge.booqin.service.user.UserService;
+import fr.uge.booqin.utils.MockUserUtils;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -45,7 +46,8 @@ public class SmartCollectionControllerTest {
     // Test for GET /smart-collection
     @Test
     public void testSmartCollectionForm() throws Exception {
-        mockMvc.perform(get("/smart-collection"))
+        mockMvc.perform(get("/smart-collection")
+                        .with(user(MockUserUtils.withUserRole())))
                 .andExpect(status().isOk())
                 .andExpect(view().name("collection/smart-collection-form"))
                 .andExpect(model().attributeExists("criteria"));
@@ -78,6 +80,7 @@ public class SmartCollectionControllerTest {
         );
 
         mockMvc.perform(post("/smart-collection")
+                        .with(user(MockUserUtils.withUserRole()))
                         .flashAttr("criteria", criteria))
                 .andExpect(status().isOk())
                 .andExpect(view().name("collection/smart-collection-form"))

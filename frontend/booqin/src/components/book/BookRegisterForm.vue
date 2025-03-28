@@ -95,6 +95,10 @@ const submitForm = async () => {
     const data = await response.json();
     if (!response.ok) {
       switch (response.status) {
+        case 401:
+          console.log("User not authorized => redirect to login page")
+          await router.push('/spa/login');
+          break;
         case 400:
         case 413:
           errors.value = data;

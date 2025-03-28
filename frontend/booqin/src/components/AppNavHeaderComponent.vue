@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref , onMounted, onUnmounted} from 'vue';
 import type {NotificationDTO} from "@/models/notification/NotificationDTO.ts";
+import {useRouter} from "vue-router";
 const sidebarOpen = ref(false);
 const notificationsOpen = ref(false);
 const notifications = ref<NotificationDTO[]>([]);
+const router = useRouter()
 
 const toggleSidebar = () => {
   sidebarOpen.value = !sidebarOpen.value;
@@ -20,6 +22,10 @@ const toggleNotifications = async () => {
           'Content-Type': 'application/json',
         }
       });
+      if (response.status == 401) {
+        console.log("User not authorized => redirect to login page")
+        await router.push('/spa/login')
+      }
       if (!response.ok) {
         throw new Error('Network response was not ok');
       }
@@ -36,6 +42,10 @@ const deleteNotification = async (notificationId: number) => {
     const response = await fetch(`/api/v1/notifications/${notificationId}`, {
       method: 'DELETE',
     });
+    if (response.status == 401) {
+      console.log("User not authorized => redirect to login page")
+      await router.push('/spa/login')
+    }
     if (!response.ok) {
       throw new Error('Failed to delete notification');
     }
@@ -51,6 +61,10 @@ const deleteAllNotifications = async () => {
       method: 'DELETE',
     });
 
+    if (response.status == 401) {
+      console.log("User not authorized => redirect to login page")
+      await router.push('/spa/login')
+    }
     if (!response.ok) {
       throw new Error('Failed to delete all notifications');
     }

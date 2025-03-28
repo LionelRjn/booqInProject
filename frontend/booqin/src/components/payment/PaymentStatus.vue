@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import {onMounted, ref} from "vue";
 import {loadStripe} from "@stripe/stripe-js";
-import {useRoute} from "vue-router";
+import {useRoute, useRouter} from "vue-router";
 import {API_CONFIRM_INTENT} from "@/url.ts";
 
 const route = useRoute();
 const paymentStatus = ref<string | null>(null);
 const totalAmount = ref<number>(0)
+const router = useRouter()
 
 const checkPaymentStatus = async () => {
   const clientSecret = route.query.payment_intent_client_secret as string;
@@ -27,6 +28,10 @@ const checkPaymentStatus = async () => {
       headers: {"Content-Type": "application/json" }
     })
         .then(resp => {
+          if (resp.status == 401) {
+            console.log("User not authorized => redirect to login page")
+            router.push('/spa/login')
+          }
           if (resp.status != 200) {
             paymentStatus.value = "error"
             console.log("Error when notifiying backend : " + resp.status + " : " + resp.body);

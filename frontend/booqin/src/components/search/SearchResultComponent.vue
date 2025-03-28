@@ -1,9 +1,9 @@
 <script setup lang="ts">
 
 import type {SearchResult} from "@/models/search/SearchResult.ts";
-import BookResultListComponent from "@/components/BookResultListComponent.vue";
-import CollectionResultListComponent from "@/components/CollectionResultListComponent.vue";
-import UserResultListComponent from "@/components/UserResultListComponent.vue";
+import BookResultListComponent from "@/components/search/BookResultListComponent.vue";
+import CollectionResultListComponent from "@/components/search/CollectionResultListComponent.vue";
+import UserResultListComponent from "@/components/search/UserResultListComponent.vue";
 import { ref} from "vue";
 
 const props = defineProps<{
