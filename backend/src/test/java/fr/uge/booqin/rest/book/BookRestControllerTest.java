@@ -10,6 +10,7 @@ import fr.uge.booqin.model.book.BooksInfosByAuthor;
 import fr.uge.booqin.model.book.LoanRequestDTO;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.book.LoanableBookService;
+import fr.uge.booqin.service.book.WaitingListService;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.utils.MockBookUtils;
@@ -63,6 +64,9 @@ public class BookRestControllerTest {
 
     @MockitoBean
     private BookApiService bookApiService;
+
+    @MockitoBean
+    private WaitingListService waitingListService;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -990,6 +994,8 @@ public class BookRestControllerTest {
         var request = new LoanRequestDTO(5);
         var jsonRequest = objectMapper.writeValueAsString(request);
         var user = MockUserUtils.withUsername("testUser");
+
+        when(waitingListService.registerBooksToWaitingList(anyLong(), anyInt())).thenReturn(List.of());
 
         mockMvc.perform(post("/api/v1/books/lend/1")
                         .contentType(MediaType.APPLICATION_JSON)

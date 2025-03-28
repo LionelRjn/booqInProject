@@ -1,6 +1,7 @@
 package fr.uge.booqin.rest.cart;
 
 import com.stripe.exception.StripeException;
+import fr.uge.booqin.hibernate.entity.cart.ReservationStrategy;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.cart.CartDetailsDTO;
@@ -42,7 +43,7 @@ public class CartRestController {
     @PostMapping("/cart/add/{id}")
     @ResponseStatus(HttpStatus.CREATED)
     public BookDetailsDTO addBookToUserCart(Principal principal, @PathVariable("id") Long id) {
-        cartService.addBookToUserCart(principal.getName(), id);
+        cartService.addBookToUserCart(principal.getName(), id, ReservationStrategy.CART);
         return bookService.getBookDetails(principal.getName(), id);
     }
 }

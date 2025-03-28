@@ -76,15 +76,14 @@ public class LoanableBookService {
     /// @param quantity The number of copies available for loan.
     /// @throws NullPointerException If `userName` is `null`.
     /// @throws IllegalArgumentException If `quantity` is <= 0.
-    public void registerLoanableBookForUser(String userName, long bookId, int quantity) {
+    public Set<LoanableBook> registerLoanableBookForUser(String userName, long bookId, int quantity) {
         Objects.requireNonNull(userName, "User must not be null");
         if (quantity <= 0) {
             throw new IllegalArgumentException("quantity must be greater than zero");
         }
         while (true) {
             try {
-                loanableBookServiceWithFailure.registerLoanForUser(userName, bookId, quantity);
-                return;
+                return loanableBookServiceWithFailure.registerLoanForUser(userName, bookId, quantity);
             } catch (OptimisticLockingFailureException e) {
                 continue;
             }

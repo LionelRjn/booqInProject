@@ -6,6 +6,7 @@ import fr.uge.booqin.hibernate.entity.cart.ReservationStrategy;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.cart.ReservationRepository;
 import fr.uge.booqin.service.book.LoanableBookService;
+import fr.uge.booqin.service.book.WaitingListService;
 import lombok.AllArgsConstructor;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.retry.annotation.Backoff;
@@ -23,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReservationService {
     private final ReservationRepository reservationRepository;
     private final LoanableBookService loanableBookService;
+    private final WaitingListService waitingListService;
 
     /// <summary>
     /// Creates a reservation for a book identified by its ID with the provided strategy.
@@ -47,6 +49,11 @@ public class ReservationService {
     @Transactional
     public void cleanupExpiredReservations() {
         var expiredReservations = reservationRepository.findAllExpiredReservations();
+        expiredReservations.forEach(reservation -> {
+            var bookId = reservation.getBook().getBook().getId();
+            var userName = reservation.getUser().getUsername();
+            waitingListService.resetHasBeenNotifiedIfPresent(bookId, userName);
+        });
         reservationRepository.deleteAll(expiredReservations);
     }
 

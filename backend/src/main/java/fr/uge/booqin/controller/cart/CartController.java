@@ -1,5 +1,6 @@
 package fr.uge.booqin.controller.cart;
 
+import fr.uge.booqin.hibernate.entity.cart.ReservationStrategy;
 import fr.uge.booqin.service.cart.CartService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -30,9 +31,8 @@ public class CartController {
     /// </returns>
     @GetMapping("/cart/add-to-cart/{id}")
     public String addToCart(Model model, @PathVariable("id") Long id, Principal principal, RedirectAttributes redirectAttributes) {
-        cartService.addBookToUserCart(principal.getName(), id);
+        cartService.addBookToUserCart(principal.getName(), id, ReservationStrategy.CART);
         redirectAttributes.addFlashAttribute("successMessage", "Successfully added to your cart.");
-
         return "redirect:/books/" + id;
     }
 

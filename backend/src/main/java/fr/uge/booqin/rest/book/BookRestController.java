@@ -3,6 +3,7 @@ package fr.uge.booqin.rest.book;
 import fr.uge.booqin.api.BookApiService;
 import fr.uge.booqin.api.BookInfosSanitizer;
 import fr.uge.booqin.controller.book.BookInfos;
+import fr.uge.booqin.hibernate.entity.cart.ReservationStrategy;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.book.BookResponseDTO;
@@ -10,6 +11,8 @@ import fr.uge.booqin.model.book.BooksInfosByAuthor;
 import fr.uge.booqin.model.book.LoanRequestDTO;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.book.LoanableBookService;
+import fr.uge.booqin.service.book.WaitingListService;
+import fr.uge.booqin.service.cart.CartService;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.utils.ImageUtils;
@@ -57,6 +60,8 @@ public class BookRestController {
     private final BookApiService bookApiService;
     private final UserService userService;
     private final LoanableBookService loanableBookService;
+    private final WaitingListService waitingListService;
+    private final CartService cartService;
     private final MessageSource messageSource;
     private final Validator validator;
 
@@ -72,6 +77,8 @@ public class BookRestController {
             BookApiService bookApiService,
             UserService userService,
             LoanableBookService loanableBookService,
+            WaitingListService waitingListService,
+            CartService cartService,
             MessageSource messageSource,
             Validator validator) {
         this.bookService = Objects.requireNonNull(bookService);
@@ -79,6 +86,8 @@ public class BookRestController {
         this.bookApiService = Objects.requireNonNull(bookApiService);
         this.userService = Objects.requireNonNull(userService);
         this.loanableBookService = Objects.requireNonNull(loanableBookService);
+        this.waitingListService = Objects.requireNonNull(waitingListService);
+        this.cartService = Objects.requireNonNull(cartService);
         this.messageSource = Objects.requireNonNull(messageSource);
         this.validator = Objects.requireNonNull(validator);
     }
@@ -101,7 +110,7 @@ public class BookRestController {
             return ResponseEntity.ok( new BookResponseDTO(bookDetails, isFollowing, followText));
         }
         var book = bookService.findByIdFetchCategoriesAndAuthor(id).orElseThrow(() -> new BookNotFoundException(id));
-        return ResponseEntity.ok( new BookResponseDTO(BookDetailsDTO.from(book, 0), isFollowing, followText));
+        return ResponseEntity.ok( new BookResponseDTO(BookDetailsDTO.from(book, 0, false), isFollowing, followText));
     }
 
     /// Validates and extracts the uploaded book cover image.
@@ -232,7 +241,11 @@ public class BookRestController {
         if (!violations.isEmpty()) {
             return ResponseEntity.badRequest().body("loanRequest.range");
         }
-        loanableBookService.registerLoanableBookForUser(user.getUsername(), id, loanRequest.quantity());
+        var loanableBooks = loanableBookService.registerLoanableBookForUser(user.getUsername(), id, loanRequest.quantity());
+        var reservations = waitingListService.registerBooksToWaitingList(id, loanableBooks.size());
+        reservations.forEach(reservation -> {
+            cartService.addBookToUserCart(reservation.userName(), reservation.bookId(), ReservationStrategy.WAITING_LIST);
+        });
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 }

@@ -131,8 +131,7 @@
                         Ajouter au panier
                     </a>
                     <form th:unless="${book.availableCopies() > 0}"
-                          th:with="notifyAction=${registeredWaitingList} ? @{/books/waiting/unregister/{id}(id=${book.id})} : @{/books/waiting/register/{id}(id=${book.id})}"
-                          th:action="${notifyAction}" method="post" class="w-full mt-4">
+                          th:action="@{/books/notify/toggle/{id}(id=${book.id})}" method="post" class="w-full mt-4">
 
                         <button type="submit"
                                 th:with="notifyText=${registeredWaitingList} ? 'book.detailspage.buttons.unnotify' : 'book.detailspage.buttons.notify'"

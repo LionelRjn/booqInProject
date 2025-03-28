@@ -1,5 +1,6 @@
 package fr.uge.booqin.controller.book;
 
+import fr.uge.booqin.hibernate.entity.cart.ReservationStrategy;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 import fr.uge.booqin.model.book.BookDetailsDTO;
 import fr.uge.booqin.model.book.LoanRequestDTO;
@@ -8,6 +9,7 @@ import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.book.LoanableBookService;
 import fr.uge.booqin.service.book.WaitingListService;
+import fr.uge.booqin.service.cart.CartService;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.utils.RoleUtils;
@@ -54,6 +56,7 @@ public class BookController {
     private final BookCommentService bookCommentService;
     private final BookCommentVoteService bookCommentVoteService;
     private final WaitingListService waitingListService;
+    private final CartService cartService;
 
     /// Retrieves a book by its identifier and puts its details into a model.
     ///
@@ -77,14 +80,14 @@ public class BookController {
             model.addAttribute("isFollowing", isFollowing);
             model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
             model.addAttribute("loanRequest", LoanRequestDTO.DEFAULT_QUANTITY);
-            model.addAttribute("registeredWaitingList", waitingListService.isRegisteredInWaitingList(id, principal.getName()));
+            model.addAttribute("registeredWaitingList", waitingListService.isUserRegistered(id, principal.getName()));
             // get the logged-in user's votes (book + comments) (if authenticated)
             model.addAttribute("userVote", bookVoteService.getUserVote(principal.getName(), bookDetails.id()).orElse(null));
             model.addAttribute("userVoteMap", bookCommentVoteService.getUserVotesForComments(principal.getName(), comments));
             return "book/book-details";
         }
         var book = bookService.findByIdFetchCategoriesAndAuthor(id).orElseThrow(() -> new BookNotFoundException(id));
-        model.addAttribute("book", BookDetailsDTO.from(book, 0));
+        model.addAttribute("book", BookDetailsDTO.from(book, 0, false));
         model.addAttribute("authorCollectionId", authorService.findAuthorCollectionId(book.getAuthor().getName()).orElseThrow());
         model.addAttribute("isFollowing", false);
         model.addAttribute("followText","S'abonner");
@@ -150,7 +153,11 @@ public class BookController {
             model.addAttribute("loanRequest", loanRequest);
             return "book/book-details";
         }
-        loanableBookService.registerLoanableBookForUser(principal.getName(), id, loanRequest.quantity());
+        var loanableBooks = loanableBookService.registerLoanableBookForUser(principal.getName(), id, loanRequest.quantity());
+        var reservations = waitingListService.registerBooksToWaitingList(id, loanableBooks.size());
+        reservations.forEach(reservation -> {
+            cartService.addBookToUserCart(reservation.userName(), reservation.bookId(), ReservationStrategy.WAITING_LIST);
+        });
         return "redirect:/my-collections/to-lend";
     }
 }

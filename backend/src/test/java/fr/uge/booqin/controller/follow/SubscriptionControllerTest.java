@@ -90,7 +90,7 @@ public class SubscriptionControllerTest {
                 .andExpect(model().attribute("followedUsers",
                         List.of(FollowUserDetailsDTO.from(followedUser))))
                 .andExpect(model().attribute("followedBooks",
-                        List.of(BookDetailsDTO.from(book, 0))))
+                        List.of(BookDetailsDTO.from(book, 0, false))))
                 .andExpect(model().attribute("followedCollections",
                         List.of(CollectionDTO.from(collection))));
     }

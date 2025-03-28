@@ -13,15 +13,9 @@ import java.security.Principal;
 public class WaitingListController {
     private final WaitingListService waitingListService;
 
-    @PostMapping("/books/waiting/register/{id}")
+    @PostMapping("/books/notify/toggle/{id}")
     public String registerWaitingList(@PathVariable("id") long bookId, Principal principal) {
-        waitingListService.registerWaitingList(bookId, principal.getName());
-        return "redirect:/books/" + bookId;
-    }
-
-    @PostMapping("/books/waiting/unregister/{id}")
-    public String unregisterWaitingList(@PathVariable("id") long bookId, Principal principal) {
-        waitingListService.unregisterWaitingList(bookId, principal.getName());
+        waitingListService.toggleWaitingList(bookId, principal.getName());
         return "redirect:/books/" + bookId;
     }
 }

@@ -34,6 +34,7 @@ public class BookService {
     private final AuthorService authorService;
     private final LoanableBookService loanableBookService;
     private final UserRepository userRepository;
+    private final WaitingListService waitingListService;
 
     /// Initializes the book service with necessary dependencies.
     ///
@@ -47,13 +48,15 @@ public class BookService {
             CategoryService categoryService,
             AuthorService authorService,
             LoanableBookService loanableBookService,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            WaitingListService waitingListService) {
         this.bookRepository = Objects.requireNonNull(bookRepository);
         this.bookServiceWithFailure = Objects.requireNonNull(bookServiceWithFailure);
         this.categoryService = Objects.requireNonNull(categoryService);
         this.authorService = Objects.requireNonNull(authorService);
-        this.loanableBookService = loanableBookService;
-        this.userRepository = userRepository;
+        this.loanableBookService = Objects.requireNonNull(loanableBookService);
+        this.userRepository = Objects.requireNonNull(userRepository);
+        this.waitingListService = Objects.requireNonNull(waitingListService);
     }
 
     /// Finds a book by its ISBN or by its unique combination of title, publisher, author and published year.
@@ -91,7 +94,8 @@ public class BookService {
         var book = findByIdFetchCategoriesAndAuthor(id).orElseThrow(() -> new BookNotFoundException(id));
         var user = userRepository.findByUsername(username).orElseThrow(() -> new IllegalArgumentException("User " + username + " not found !"));
         var availableCopies = loanableBookService.retrieveAllAvailableLoanableBooksForUser(user, id).size();
-        return BookDetailsDTO.from(book, availableCopies);
+        var registeredWaitingList = waitingListService.isUserRegistered(id, username);
+        return BookDetailsDTO.from(book, availableCopies, registeredWaitingList);
     }
 
     /// Persists a new book in the database, ensuring author and categories exist or are created.

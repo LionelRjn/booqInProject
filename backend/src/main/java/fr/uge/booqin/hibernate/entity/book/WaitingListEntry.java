@@ -30,6 +30,9 @@ public class WaitingListEntry {
 
     private boolean hasBeenNotified;
 
+    @Version
+    private Long version;
+
     public WaitingListEntry(User user, Book book) {
         this.user = Objects.requireNonNull(user);
         this.entity = Objects.requireNonNull(book);

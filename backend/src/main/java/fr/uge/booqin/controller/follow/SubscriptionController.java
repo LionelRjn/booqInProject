@@ -52,7 +52,7 @@ public class SubscriptionController {
             .toList();
 
     var followedBooks = bookFollowService.findFollows(user).stream()
-            .map(x -> BookDetailsDTO.from(x, 0))
+            .map(x -> BookDetailsDTO.from(x, 0, false))
             .toList();
 
     var followedCollections = collectionFollowService.findFollows(user).stream()
