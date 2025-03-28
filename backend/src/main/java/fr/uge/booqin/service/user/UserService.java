@@ -182,7 +182,7 @@ public class UserService {
     /// <exception cref="NullPointerException">Thrown if the username or collection is null.</exception>
     /// <exception cref="UsernameNotFoundException">Thrown if no user is found with the provided username.</exception>
     @Transactional
-    public void addCollectionToUser(String username, BookCollection collection){
+    public BookCollection addCollectionToUser(String username, BookCollection collection){
         Objects.requireNonNull(username);
         Objects.requireNonNull(collection);
         var user = userRepository.findByUsernameFetchCollections(username)
@@ -195,6 +195,7 @@ public class UserService {
         if (collection.isVisible()) {
             collectionObserver.onCollectionCreated(collection, user.getId());
         }
+        return collection;
     }
 
     /// <summary>

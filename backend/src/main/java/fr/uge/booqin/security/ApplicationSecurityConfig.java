@@ -56,6 +56,7 @@ public class ApplicationSecurityConfig {
                                             "/cart/**",
                                             "/payment-status",
                                             "/payment-form",
+                                            "/collections/vote-collection/**",
                                             "/smart-collection",
                                             "/borrowing-requests",
                                             "/borrowings",

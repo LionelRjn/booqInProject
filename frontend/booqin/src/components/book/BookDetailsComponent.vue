@@ -14,6 +14,7 @@ import {
 } from "@/url.ts";
 import i18n from "@/i18n.ts";
 import router from "@/router";
+import CommentsSection from "@/components/comments/CommentsSection.vue";
 
 const route = useRoute();
 const bookResponse = ref<BookResponseDTO | null>(null);

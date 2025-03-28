@@ -13,6 +13,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
+import java.util.Map;
 import java.util.Optional;
 
 @AllArgsConstructor
@@ -26,27 +27,21 @@ public class BookVoteService {
     private final UserBookNotificationObserver userCollectionNotificationObserver;
     private final BookVoteServiceWithFailure bookVoteServiceWithFailure;
 
-
     @Transactional
-    public void vote(String username, Long bookId, VoteType voteType) {
+    public VoteResult vote(String username, Long bookId, VoteType voteType) {
         var user = userRepository.findByUsername(username).orElseThrow();
         var book = bookRepository.findById(bookId).orElseThrow();
-        var retry=true;
-        while(retry) {
-            retry=false;
+        while (true) {
             try {
-                bookVoteServiceWithFailure.vote(username, bookId, voteType);
-            } catch (OptimisticLockingFailureException e){
-                retry=true;
+                var result = bookVoteServiceWithFailure.vote(username, bookId, voteType);
+                bookNotificationObserver.onVote(user, book);
+                userCollectionNotificationObserver.onVote(user, book);
+                return result;
+            } catch (OptimisticLockingFailureException e) {
+                continue;
             }
         }
-        bookNotificationObserver.onVote(user, book);
-        userCollectionNotificationObserver.onVote(user, book);
     }
-
-
-
-
 
     @Transactional
     public Optional<VoteType> getUserVote(String username, Long bookId){

@@ -18,11 +18,26 @@
         ✖
     </button>
 
-    <h1 class="text-2xl font-bold" th:text="${collection.title}"></h1>
-    <p class="text-gray-700 mt-2" th:text="${collection.description}"></p>
-    <p class="mt-4 font-semibold">
-        Visibilité : <span th:text="${collection.visible} ? 'Publique' : 'Privée'" class="text-blue-500"></span>
-    </p>
+    <div class="mb-4">
+        <p class="text-2xl font-bold text-gray-700" th:text="${collection.title}"></p>
+
+        <p class="mt-2 text-gray-700 font-semibold">
+            Visibilité : <span th:text="${collection.visible} ? 'Publique' : 'Privée'" class="text-blue-500"></span>
+        </p>
+
+        <p th:if="${collection.user != null}" class="mt-2 text-gray-700 font-semibold">
+            Créateur :
+            <a th:href="@{'/users/' + ${collection.user.id}}"
+               class="text-blue-500 hover:underline"
+               th:text="${collection.user.username}">
+            </a>
+        </p>
+
+        <div th:if="${collection.user != null}">
+            <p class="mt-2 text-gray-700 font-semibold">Description :</p>
+            <p class="text-gray-700" th:text="${collection.description}"></p>
+        </div>
+    </div>
 
     <div th:if="${collection.id != null}" class="mt-4">
         <form th:action="@{/subscribeCollection}" th:if="${followText != 'No Button'}" method="post">

@@ -2,9 +2,8 @@ package fr.uge.booqin.rest.collection;
 
 import fr.uge.booqin.controller.collection.CollectionController;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
-import fr.uge.booqin.model.collection.CollectionDetailsResponseDTO;
-import fr.uge.booqin.model.collection.CollectionsForBookResponseDTO;
-import fr.uge.booqin.model.collection.MyCollectionsResponseDTO;
+
+import fr.uge.booqin.model.collection.*;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.comment.BookCollectionCommentService;
@@ -26,6 +25,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.security.Principal;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 @AllArgsConstructor
 @RestController
@@ -36,7 +36,6 @@ public class CollectionRestController {
     private final CollectionService collectionService;
     private final BookVoteService bookVoteService;
     private final UserFollowService userFollowService;
-    private final AuthorService authorService;
     private final CollectionFollowService collectionFollowService;
     private final BookCollectionVoteService bookCollectionVoteService;
     private final BookCollectionCommentService bookCollectionCommentService;
@@ -48,37 +47,57 @@ public class CollectionRestController {
         var user = userService.findByUsernameFetchCollections(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User with username : " + username + " not found"));
         var userFollowedCollection = userFollowService.findAllFollowedUsersCollections(user);
-        return ResponseEntity.ok(new MyCollectionsResponseDTO(userFollowedCollection, user.getCollections(), user.getLikedCollection()
-        ));
+        return ResponseEntity.ok(MyCollectionsResponseDTO.from(userFollowedCollection, user.getCollections(), user.getLikedCollection()));
     }
 
     @PostMapping("/create-empty-collection")
-    public ResponseEntity<Void> createEmptyCollectionProcess(@Valid @RequestBody BookCollection newCollection, Principal principal) {
+    public ResponseEntity<CollectionDetailsInMyCollectionsDTO> createEmptyCollection(@Valid @RequestBody CollectionInputDTO createDto, Principal principal) {
         var username = principal.getName();
         try {
-            userService.addCollectionToUser(username, newCollection);
+            var newCollection = new BookCollection(createDto.title(), createDto.visible(), createDto.description(), Set.of());
+            var createdCollection = userService.addCollectionToUser(username, newCollection);
+            return ResponseEntity.ok(CollectionDetailsInMyCollectionsDTO.from(createdCollection));
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
-        return ResponseEntity.ok().build();
     }
 
     @GetMapping("/edit-collection/{id}")
-    public ResponseEntity<BookCollection> editCollection(@PathVariable("id") Long id, Principal principal) {
+    public ResponseEntity<CollectionDetailsInMyCollectionsDTO> getCollectionForEdit(@PathVariable("id") Long id, Principal principal) {
         var collection = collectionService.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No collection with id : " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         CollectionController.checkOwnership(collection, principal.getName());
-        return ResponseEntity.ok(collection);
+        return ResponseEntity.ok(CollectionDetailsInMyCollectionsDTO.from(collection));
     }
 
-    @PostMapping("/edit-collection")
-    public ResponseEntity<Void> editCollectionProcess(@Valid @RequestBody BookCollection editCollection) {
+    @PutMapping("/edit-collection")
+    public ResponseEntity<CollectionDetailsInMyCollectionsDTO> updateCollection(@Valid @RequestBody CollectionDetailsInMyCollectionsDTO updateDto, Principal principal) {
         try {
-            collectionService.updateAfterEdit(editCollection);
+            var editCollection = new BookCollection();
+            editCollection.setId(updateDto.id());
+            editCollection.setTitle(updateDto.title());
+            editCollection.setDescription(updateDto.description());
+            editCollection.setVisible(updateDto.visible());
+
+            var updatedCollection = collectionService.updateAfterEdit(editCollection);
+            return ResponseEntity.ok(CollectionDetailsInMyCollectionsDTO.from(updatedCollection));
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
-        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/create-new-collection-and-add-a-book-to-it/{bookId}")
+    public ResponseEntity<?> createCollectionAndAddABook(@Valid @RequestBody CollectionInputDTO createDto,
+                                                         @PathVariable("bookId") long bookId,
+                                                         Principal principal) {
+        var username = principal.getName();
+        try {
+            var newCollection = new BookCollection(createDto.title(), createDto.visible(), createDto.description(), Set.of());
+            collectionService.createCollectionAndAddABook(username, newCollection, bookId);
+            return ResponseEntity.ok().build();
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        }
     }
 
     @PostMapping("/delete-collection/{id}")
@@ -108,9 +127,8 @@ public class CollectionRestController {
 
     @GetMapping("/get-my-collections/{bookId}")
     public ResponseEntity<CollectionsForBookResponseDTO> getMyCollections(@PathVariable long bookId, Principal principal) {
-        var username = principal.getName();
-        var collections = collectionService.findAllByUserUsernameFetchBooks(username);
-        return ResponseEntity.ok(new CollectionsForBookResponseDTO(collections));
+        var collections = collectionService.findAllByUserUsernameFetchBooks(principal.getName());
+        return ResponseEntity.ok(CollectionsForBookResponseDTO.from(collections, bookId));
     }
 
     @PostMapping("/add-book-to-collection/{collectionId}/{bookId}")
@@ -156,7 +174,7 @@ public class CollectionRestController {
             var noButton = isOwner || isPrivate;
             buttonValue = noButton ? "No Button" : buttonValue;
 
-            return ResponseEntity.ok(new CollectionDetailsResponseDTO(
+            return ResponseEntity.ok(CollectionDetailsResponseDTO.from(
                     collection,
                     isAdminOrOwner,
                     isAdmin,
@@ -169,7 +187,7 @@ public class CollectionRestController {
             ));
         }
 
-        return ResponseEntity.ok(new CollectionDetailsResponseDTO(
+        return ResponseEntity.ok(CollectionDetailsResponseDTO.from(
                 collection,
                 isAdminOrOwner,
                 isAdmin,
@@ -182,25 +200,12 @@ public class CollectionRestController {
         ));
     }
 
-    @PostMapping("/create-new-collection-and-add-a-book-to-it/{bookId}")
-    public ResponseEntity<Void> createCollectionAndAddABookProcess(@Valid @RequestBody BookCollection newCollection,
-                                                                   @PathVariable("bookId") long bookId,
-                                                                   Principal principal) {
-        var username = principal.getName();
-        try {
-            collectionService.createCollectionAndAddABook(username, newCollection, bookId);
-        } catch (IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
-        }
-        return ResponseEntity.ok().build();
-    }
-
     @GetMapping("/get-my-follow-collections/{id}")
     public ResponseEntity<CollectionDetailsResponseDTO> getFollowedCollection(@PathVariable long id) {
         var collection = userFollowService.findFollowedCollection(id);
         var comments = bookCollectionCommentService.getCommentsForCollection(id);
 
-        return ResponseEntity.ok(new CollectionDetailsResponseDTO(
+        return ResponseEntity.ok(CollectionDetailsResponseDTO.from(
                 collection,
                 false,
                 false,

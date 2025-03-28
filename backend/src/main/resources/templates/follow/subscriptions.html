@@ -101,7 +101,7 @@
             </span>
 
 
-            <p class="text-gray-600" th:text="'Propriétaire : ' + ${collection.owner}"></p>
+            <p class="text-gray-600" th:if="${collection.owner != null}" th:text="'Propriétaire : ' + ${collection.owner}"></p>
 
 
             <div class="absolute bottom-2 right-2">

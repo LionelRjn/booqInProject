@@ -19,7 +19,7 @@ public class BookCollectionCommentVoteServiceWithFailure {
     private final BookCollectionCommentRepository bookCollectionCommentRepository;
 
     @Transactional
-    public Map<String, Object> vote(Long commentId, User user, VoteType voteType) {
+    public VoteResult vote(Long commentId, User user, VoteType voteType) {
         var comment = bookCollectionCommentRepository.findById(commentId)
                 .orElseThrow(() -> new IllegalStateException("book collection comment not found"));
 
@@ -66,16 +66,6 @@ public class BookCollectionCommentVoteServiceWithFailure {
         }
         bookCollectionCommentRepository.save(comment);
 
-        var upVotes = comment.getUpVotes();
-        var downVotes = comment.getDownVotes();
-
-        var map = new HashMap<String, Object>();
-        map.put("upVotes", upVotes);
-        map.put("downVotes", downVotes);
-
-        if (userVoteType != null) {
-            map.put("userVote", userVoteType);
-        }
-        return map;
+        return new VoteResult(comment.getUpVotes(), comment.getDownVotes(), userVoteType);
     }
 }
