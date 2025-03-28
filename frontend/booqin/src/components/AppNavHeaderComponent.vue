@@ -241,6 +241,11 @@ onUnmounted(() => {
               </RouterLink>
             </li>
             <li>
+              <RouterLink :to="{ name: 'my-collections' }" class="block py-2 px-3 hover:bg-gray-700">
+                {{ $t('home.navbar.button.myCollections') }}
+              </RouterLink>
+            </li>
+            <li>
               <RouterLink :to="{ name: 'to-lend' }" class="block py-2 px-3 hover:bg-gray-700">
                 {{ $t('home.navbar.button.toLend') }}
               </RouterLink>
