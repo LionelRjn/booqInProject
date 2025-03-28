@@ -74,19 +74,15 @@ const voteCollection = async (voteType: VoteType) => {
 const voteComment = async (commentId: number, voteType: VoteType) => {
   if (!collection.value) return;
 
-  try {
-    const response = await fetch(API_VOTE_COLLECTION_COMMENT(commentId.toString()), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ voteType })
-    });
+  const response = await fetch(API_VOTE_COLLECTION_COMMENT(commentId.toString()), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ voteType })
+  });
 
-    if (response.ok) {
-      const data = await response.json();
-      updateCommentVotes(commentId, data.newUpVotes, data.newDownVotes, data.currentUserVote);
-    }
-  } catch (err) {
-    error.value = 'Failed to submit vote';
+  if (response.ok) {
+    const data = await response.json();
+    updateCommentVotes(commentId, data.newUpVotes, data.newDownVotes, data.currentUserVote);
   }
 };
 

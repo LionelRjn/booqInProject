@@ -25,6 +25,14 @@ const submitReply = () => {
   }
 };
 
+const voteComment = (voteType: VoteType) => {
+  emit('vote', props.comment.id, voteType)
+}
+
+const deleteComment = () => {
+  emit('delete', props.comment.id)
+}
+
 const timeAgo = (dateString: string): string => {
   const date = new Date(dateString);
   const now = new Date();
@@ -50,7 +58,7 @@ const timeAgo = (dateString: string): string => {
       <!-- Admin delete button -->
       <button
         v-if="isAdmin"
-        @click="emit('delete', comment.id)"
+        @click="deleteComment"
         class="bg-red-500 text-white rounded-full p-1 text-xs float-right"
       >
         X
@@ -65,7 +73,7 @@ const timeAgo = (dateString: string): string => {
       <div class="flex items-center space-x-2 mt-2">
         <!-- Vote buttons -->
         <button
-          @click="emit('vote', comment.id, VoteType.UPVOTE)"
+          @click="voteComment(VoteType.UPVOTE)"
           :class="[
             'flex items-center',
             userVoteMap[comment.id] === VoteType.UPVOTE ? 'text-blue-600 font-bold' : 'text-gray-500 hover:text-blue-500'
@@ -75,7 +83,7 @@ const timeAgo = (dateString: string): string => {
         </button>
 
         <button
-          @click="emit('vote', comment.id, VoteType.DOWNVOTE)"
+          @click="voteComment(VoteType.DOWNVOTE)"
           :class="[
             'flex items-center',
             userVoteMap[comment.id] === VoteType.DOWNVOTE ? 'text-red-600 font-bold' : 'text-gray-500 hover:text-red-500'
