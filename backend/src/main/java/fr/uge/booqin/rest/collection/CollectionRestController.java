@@ -43,9 +43,6 @@ public class CollectionRestController {
 
     @GetMapping("/my-collections")
     public ResponseEntity<MyCollectionsResponseDTO> myCollections(Principal principal) {
-        if (principal == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
         var username = principal.getName();
         var user = userService.findByUsernameFetchCollections(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User with username : " + username + " not found"));
@@ -67,9 +64,6 @@ public class CollectionRestController {
 
     @GetMapping("/edit-collection/{id}")
     public ResponseEntity<CollectionDetailsInMyCollectionsDTO> getCollectionForEdit(@PathVariable("id") Long id, Principal principal) {
-        if (principal == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
         var collection = collectionService.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         CollectionController.checkOwnership(collection, principal.getName());
@@ -133,10 +127,6 @@ public class CollectionRestController {
 
     @GetMapping("/get-my-collections/{bookId}")
     public ResponseEntity<CollectionsForBookResponseDTO> getMyCollections(@PathVariable long bookId, Principal principal) {
-        if (principal == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-
         var collections = collectionService.findAllByUserUsernameFetchBooks(principal.getName());
         return ResponseEntity.ok(CollectionsForBookResponseDTO.from(collections, bookId));
     }

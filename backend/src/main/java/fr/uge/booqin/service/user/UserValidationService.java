@@ -62,10 +62,19 @@ public class UserValidationService {
         return userValidationRepository.findByCode(validationCode);
     }
 
+    /// <summary>
+    /// Finds all expired validation entries that haven't been activated.
+    /// </summary>
+    /// <param name="now">Current timestamp for expiration comparison</param>
+    /// <returns>List of expired UserValidation entries</returns>
     public List<UserValidation> findExpiredValidations(Instant now) {
         return userValidationRepository.findByExpiredBeforeAndActivatedIsNull(now);
     }
 
+    /// <summary>
+    /// Deletes a validation entry from the system.
+    /// </summary>
+    /// <param name="validation">The validation entry to delete</param>
     public void deleteValidation(UserValidation validation) {
         userValidationRepository.delete(validation);
     }

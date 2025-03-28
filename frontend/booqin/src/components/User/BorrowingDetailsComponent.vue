@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {useRoute} from "vue-router";
+import {useRoute, useRouter} from "vue-router";
 import {ref, watch} from "vue";
 import type {BookResponseDTO} from "@/models/book/BookResponseDTO.ts";
 import {
@@ -16,13 +16,20 @@ import type {BorrowingDetails} from "@/models/user/BorrowingDetails.ts";
 
 const route = useRoute();
 const borrowing = ref<BorrowingDetails | null>(null);
+const router = useRouter()
 
 const fetchBorrowingDetails = (newId: string) => {
   fetch(API_BORROWING_DETAILS(newId), {
     method: "GET",
     headers: { "Content-Type": "application/json" },
   })
-      .then((resp) => resp.json())
+      .then((resp) =>  {
+        if (resp.status == 401) {
+          console.log("User not authorized => redirect to login page")
+          router.push('/spa/login')
+        }
+        return resp.json()
+      })
       .then((data) => {
         borrowing.value = data;
       });

@@ -7,20 +7,13 @@ import fr.uge.booqin.model.search.Search;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.rest.book.BookNotFoundException;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.PersistenceUnit;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.*;
 

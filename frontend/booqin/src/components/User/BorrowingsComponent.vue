@@ -3,19 +3,27 @@
 import {onMounted, ref, type Ref} from "vue";
 import {API_BORROWING_REQUESTS, API_BORROWINGS, SPA_BORROWING_DETAILS, SPA_SHIPPING_LABEL_DETAILS} from "@/url.ts";
 import type {BorrowingsResponse} from "@/models/book/BorrowingsDetails.ts";
+import {useRouter} from "vue-router";
 
 onMounted(() => {
   fetchUserBorrowings();
 });
 const borrowingsResponse: Ref<BorrowingsResponse, BorrowingsResponse> = ref({borrowings : []})
-
+const router = useRouter()
 
 const fetchUserBorrowings = () => {
   fetch(API_BORROWINGS, {
     method: "GET",
     headers: {"Content-Type": "application/json" }
   })
-      .then(resp => resp.json())
+      .then(resp => {
+        if (resp.status == 401) {
+          console.log("User not authorized => redirect to login page")
+          router.push('/spa/login')
+        }
+
+        return resp.json()
+      })
       .then(data => {
         borrowingsResponse.value = data
       })

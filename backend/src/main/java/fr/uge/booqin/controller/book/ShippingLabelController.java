@@ -1,9 +1,7 @@
 package fr.uge.booqin.controller.book;
 
-import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.service.book.ShippingLabelService;
 import lombok.AllArgsConstructor;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,10 +26,7 @@ public class ShippingLabelController {
     /// - A redirect to the login page if the user is not authenticated.
     /// </returns>
     @GetMapping("/shipping-label/{id}")
-    public String getShippingLabel(@PathVariable long id, Model model, @AuthenticationPrincipal User user) {
-        if (user == null) {
-            return "redirect:/login";
-        }
+    public String getShippingLabel(@PathVariable long id, Model model) {
         var shippingLabel = shippingLabelService.getShippingLabel(id);
         model.addAttribute("lender", shippingLabel.getLender());
         model.addAttribute("borrower", shippingLabel.getRecipient());

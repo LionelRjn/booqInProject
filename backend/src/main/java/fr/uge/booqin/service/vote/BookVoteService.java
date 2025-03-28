@@ -1,6 +1,5 @@
 package fr.uge.booqin.service.vote;
 
-import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.vote.BookVote;
 import fr.uge.booqin.hibernate.entity.vote.VoteType;
 import fr.uge.booqin.observer.BookNotificationObserver;

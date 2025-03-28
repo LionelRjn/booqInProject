@@ -4,10 +4,6 @@ import fr.uge.booqin.hibernate.entity.comment.BookComment;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.hibernate.entity.vote.BookCommentVote;
 import fr.uge.booqin.hibernate.entity.vote.VoteType;
-import fr.uge.booqin.observer.BookNotificationObserver;
-import fr.uge.booqin.observer.CollectionNotificationObserver;
-import fr.uge.booqin.observer.UserBookNotificationObserver;
-import fr.uge.booqin.observer.UserCollectionNotificationObserver;
 import fr.uge.booqin.repository.comment.BookCommentRepository;
 import fr.uge.booqin.repository.user.UserRepository;
 import fr.uge.booqin.repository.vote.BookCommentVoteRepository;
@@ -17,7 +13,6 @@ import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;

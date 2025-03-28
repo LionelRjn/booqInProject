@@ -11,61 +11,37 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-/**
- * Repository for managing and querying book follow data in the database.
- * This repository provides various methods to retrieve and manipulate
- * data related to which books a user is following.
- */
+/// <summary>
+/// The `BookFollowRepository` interface manages database operations for book follow relationships.
+/// </summary>
 @Repository
 public interface BookFollowRepository extends CrudRepository<BookFollow, CompositeKeyUser> {
 
-
-  /**
-   * Checks if a user is following a book with a specific entity ID.
-   *
-   * @param follower The user following the book
-   * @param entityId The ID of the book being followed
-   * @return True if the user is following the book with the given entity ID, otherwise false
-   */
+  /// <summary>
+  /// Checks if a user is following a specific book.
+  /// </summary>
   boolean existsByUserAndEntityId(User follower, Long entityId);
 
-
-  /**
-   * Retrieves all books followed by a user, with additional fetch of related entities such as authors and categories.
-   *
-   * @param username The username of the user whose followed books are to be retrieved
-   * @return A list of books followed by the user, with their associated authors and categories
-   */
+  /// <summary>
+  /// Retrieves all books followed by a user with their complete details.
+  /// </summary>
   @Query("SELECT bf.entity FROM BookFollow bf LEFT JOIN FETCH bf.entity.author LEFT JOIN FETCH bf.entity.categories WHERE bf.user.username = :username")
   List<Book> findAllEntityByUser(@Param("username") String username);
 
-
-  /**
-   * Retrieves all BookFollow entries for a specific user, with additional fetch of user and book entity.
-   *
-   * @param username The username of the user whose followed books are to be retrieved
-   * @return A list of BookFollow objects for the given user, with their associated books
-   */
+  /// <summary>
+  /// Retrieves complete BookFollow relationships for a user.
+  /// </summary>
   @Query("SELECT uf FROM BookFollow uf LEFT JOIN FETCH uf.user LEFT JOIN FETCH uf.entity WHERE uf.user.username = :username")
   List<BookFollow> findAllFollowingBooks(@Param("username") String username);
 
-
-  /**
-   * Retrieves a BookFollow entry by user and followed book.
-   *
-   * @param username The username of the user
-   * @param followed The book being followed
-   * @return The BookFollow object representing the user's follow of the given book
-   */
+  /// <summary>
+  /// Finds a specific BookFollow relationship between a user and a book.
+  /// </summary>
   @Query("SELECT uf FROM BookFollow uf WHERE uf.user.username = :username AND uf.entity = :followed")
   BookFollow findByUserAndEntity(@Param("username") String username, @Param("followed") Book followed);
 
-
-  /**
-   * Retrieves all BookFollow entries for a specific book.
-   *
-   * @param book The book whose followers are to be retrieved
-   * @return A list of BookFollow objects for the given book
-   */
+  /// <summary>
+  /// Retrieves all BookFollow relationships for a specific book.
+  /// </summary>
   List<BookFollow> findAllByEntity(Book book);
 }

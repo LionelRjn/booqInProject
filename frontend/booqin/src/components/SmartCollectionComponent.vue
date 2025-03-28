@@ -92,7 +92,13 @@ const onFormSubmit = (e : Event) => {
     headers: {"Content-Type": "application/json" },
     body: JSON.stringify(criteria)
   })
-      .then(resp => resp.json())
+      .then(resp => {
+        if (resp.status == 401) {
+          console.log("User not authorized => redirect to login page")
+          router.push('/spa/login')
+        }
+        return resp.json()
+      })
       .then(data => {
         if (data.success) {
           collectionId.value = data.id;

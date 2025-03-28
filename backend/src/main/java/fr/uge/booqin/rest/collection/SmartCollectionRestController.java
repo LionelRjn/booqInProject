@@ -1,6 +1,5 @@
 package fr.uge.booqin.rest.collection;
 
-import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.collection.BookCollectionCreationResultDTO;
 import fr.uge.booqin.model.collection.SmartCollectionCriteria;
 import fr.uge.booqin.service.user.EmptySearchException;
@@ -8,12 +7,13 @@ import fr.uge.booqin.service.user.UserService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.security.Principal;
 
 /// <summary>
 /// The `SmartCollectionRestController` class is a REST controller responsible for handling HTTP requests
@@ -42,16 +42,13 @@ public class SmartCollectionRestController {
     /// - Thrown with status `HttpStatus.BAD_REQUEST` if the user is not authenticated.
     /// </exception>
     @PostMapping("smart-collection")
-    public BookCollectionCreationResultDTO createSmartCollectionFromCriteria(@Valid @RequestBody SmartCollectionCriteria criteria, @AuthenticationPrincipal User user) {
+    public BookCollectionCreationResultDTO createSmartCollectionFromCriteria(@Valid @RequestBody SmartCollectionCriteria criteria, Principal principal) {
         if (criteria == null || !criteria.isValid()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Valid Criteria is required");
         }
-        if (user == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Authentication is required");
-        }
         BookCollectionCreationResultDTO bookCollectionCreationResultDTO;
         try {
-            var createdCollection = userService.createSmartCollection(user.getUsername(), criteria);
+            var createdCollection = userService.createSmartCollection(principal.getName(), criteria);
             bookCollectionCreationResultDTO = new BookCollectionCreationResultDTO(createdCollection.getId(), createdCollection.getTitle(), true);
         } catch (EmptySearchException e) {
             bookCollectionCreationResultDTO = new BookCollectionCreationResultDTO(null, null, false);

@@ -3,7 +3,6 @@ package fr.uge.booqin.controller.user;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.model.book.BorrowingRequestsDetailsDTO;
 import fr.uge.booqin.model.book.BorrowingsDetailsDTO;
-import fr.uge.booqin.service.book.ShippingLabelService;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.follow.UserFollowService;
 import fr.uge.booqin.service.user.UserService;
@@ -14,7 +13,10 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
@@ -38,14 +40,10 @@ public class UserController {
     /// - A redirect to the login page if the user is not authenticated.
     /// </returns>
     @GetMapping("/profile")
-    public String getUserDetails(@AuthenticationPrincipal User user, Model model) {
-        if (user != null) {
-            var userProfile = userService.findByUsername(user.getUsername()).orElseThrow(() -> new UsernameNotFoundException("username not found"));
-            model.addAttribute("user", userProfile);
-
-            return "user/profile";
-        }
-        return "redirect:/login";
+    public String getUserDetails(Principal principal, Model model) {
+        var userProfile = userService.findByUsername(principal.getName()).orElseThrow(() -> new UsernameNotFoundException("username not found"));
+        model.addAttribute("user", userProfile);
+        return "user/profile";
     }
 
     @PostMapping("/update-profile")
@@ -145,11 +143,8 @@ public class UserController {
     /// - A redirect to the login page if the user is not authenticated.
     /// </returns>
     @GetMapping("/borrowing-requests")
-    public String getBorrowingRequests(@AuthenticationPrincipal User user, Model model) {
-        if (user == null) {
-            return "redirect:/login";
-        }
-        var borrowingRequests = userService.getBorrowingRequests(user.getUsername()).stream().map(BorrowingRequestsDetailsDTO::from).toList();
+    public String getBorrowingRequests(Principal principal, Model model) {
+        var borrowingRequests = userService.getBorrowingRequests(principal.getName()).stream().map(BorrowingRequestsDetailsDTO::from).toList();
         model.addAttribute("borrowingRequests", borrowingRequests);
         return "user/borrowing-requests";
     }
@@ -162,11 +157,8 @@ public class UserController {
     /// - A redirect to the login page if the user is not authenticated.
     /// </returns>
     @GetMapping("/borrowings")
-    public String getBorrowings(@AuthenticationPrincipal User user, Model model) {
-        if (user == null) {
-            return "redirect:/login";
-        }
-        var borrowingRequests = userService.getBorrowings(user.getUsername()).stream().map(BorrowingsDetailsDTO::from).toList();
+    public String getBorrowings(Principal principal, Model model) {
+        var borrowingRequests = userService.getBorrowings(principal.getName()).stream().map(BorrowingsDetailsDTO::from).toList();
         model.addAttribute("borrowings", borrowingRequests);
         return "user/borrowings";
     }
@@ -179,10 +171,7 @@ public class UserController {
     /// - A redirect to the login page if the user is not authenticated.
     /// </returns>
     @GetMapping("/borrowings/{id}")
-    public String getBorrowing(@AuthenticationPrincipal User user, @PathVariable Long id, Model model) {
-        if (user == null) {
-            return "redirect:/login";
-        }
+    public String getBorrowing(@PathVariable Long id, Model model) {
         var borrowing = userService.getUserBorrowing(id);
         model.addAttribute("borrowing", borrowing);
         model.addAttribute("finished", borrowing.getEndDate().isBefore(LocalDateTime.now()));

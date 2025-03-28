@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import SearchBar from "@/components/SearchBar.vue";
-import SearchResultComponent from "@/components/SearchResultComponent.vue";
+import SearchBar from "@/components/search/SearchBar.vue";
+import SearchResultComponent from "@/components/search/SearchResultComponent.vue";
 import {type Ref, ref} from "vue";
 import AppNavHeaderComponent from "@/components/AppNavHeaderComponent.vue";
 import type {SearchResult} from "@/models/search/SearchResult.ts";

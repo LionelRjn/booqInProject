@@ -8,8 +8,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -56,4 +59,7 @@ public interface LoanableBookRepository extends CrudRepository<LoanableBook, Lon
     Page<LoanableBook> findAllByCurrentLoan_Borrower(User borrower, Pageable pageable);
 
     Set<LoanableBook> findAllByBook(Book book);
+
+    @Query("SELECT lb FROM LoanableBook lb WHERE lb.status = :status AND lb.stateChangeDateTime < :oneWeekAgo")
+    List<LoanableBook> findBooksInStatusForMoreThanOneWeek(@Param("status") LoanableBook.Status status , @Param("oneWeekAgo") Instant oneWeekAgo);
 }

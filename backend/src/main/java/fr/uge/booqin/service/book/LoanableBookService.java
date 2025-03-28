@@ -1,17 +1,13 @@
 package fr.uge.booqin.service.book;
 
-import fr.uge.booqin.hibernate.entity.book.Loan;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.user.User;
-import fr.uge.booqin.repository.book.LoanRepository;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
 import fr.uge.booqin.repository.cart.ReservationRepository;
-import fr.uge.booqin.repository.user.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,7 +16,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 
 /// A Service for managing loanable books.
 @Service
@@ -31,6 +26,7 @@ public class LoanableBookService {
     private final ReservationRepository reservationRepository;
     private final LoanableBookServiceWithFailure loanableBookServiceWithFailure;
     private final LoanableBookCandidateSelectionStrategy loanableBookCandidateSelectionStrategy;
+
 
     /// <summary>
     /// Retrieves all available loanable books for a specific user and book ID.

@@ -1,33 +1,43 @@
 <script setup lang="ts">
 import { ref , onMounted, onUnmounted} from 'vue';
 import type {NotificationDTO} from "@/models/notification/NotificationDTO.ts";
+import {useRouter} from "vue-router";
+import {API_LOGOUT, SPA_LOGIN} from "@/url.ts";
 const sidebarOpen = ref(false);
 const notificationsOpen = ref(false);
 const notifications = ref<NotificationDTO[]>([]);
+const router = useRouter()
 
 const toggleSidebar = () => {
   sidebarOpen.value = !sidebarOpen.value;
 };
 
-const toggleNotifications = async () => {
+const fetchNotifications = async () => {
+  try {
+    const response = await fetch('/api/v1/notifications', {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' }
+    });
+
+    if (response.status === 401) {
+      await router.push('/spa/login');
+      return;
+    }
+
+    if (!response.ok) throw new Error('Network response was not ok');
+
+    notifications.value = await response.json();
+  } catch (error) {
+    console.error('Failed to fetch notifications:', error);
+    notifications.value = [];
+  }
+};
+
+const toggleNotifications = () => {
   notificationsOpen.value = !notificationsOpen.value;
 
   if (notificationsOpen.value) {
-    try {
-      const response = await fetch('/api/v1/notifications', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      });
-      if (!response.ok) {
-        throw new Error('Network response was not ok');
-      }
-      notifications.value = await response.json();
-    } catch (error) {
-      console.error('Failed to fetch notifications:', error);
-      notifications.value = [];
-    }
+    fetchNotifications();
   }
 };
 
@@ -36,6 +46,10 @@ const deleteNotification = async (notificationId: number) => {
     const response = await fetch(`/api/v1/notifications/${notificationId}`, {
       method: 'DELETE',
     });
+    if (response.status == 401) {
+      console.log("User not authorized => redirect to login page")
+      await router.push(SPA_LOGIN)
+    }
     if (!response.ok) {
       throw new Error('Failed to delete notification');
     }
@@ -51,6 +65,10 @@ const deleteAllNotifications = async () => {
       method: 'DELETE',
     });
 
+    if (response.status == 401) {
+      console.log("User not authorized => redirect to login page")
+      await router.push('/spa/login')
+    }
     if (!response.ok) {
       throw new Error('Failed to delete all notifications');
     }
@@ -71,13 +89,35 @@ const handleClickOutside = (event: MouseEvent) => {
   }
 };
 
+
+const logout = async () => {
+  try {
+    const response = await fetch(API_LOGOUT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+    });
+
+    if (response.ok) {
+      await router.push(SPA_LOGIN);
+    } else {
+      console.error("Erreur lors de la déconnexion");
+    }
+  } catch (error) {
+    console.error("Erreur de connexion au serveur lors de la déconnexion");
+  }
+};
+
+
+
 onMounted(() => {
   document.addEventListener('click', handleClickOutside);
+  fetchNotifications();
 });
 
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside);
 });
+
 
 
 </script>
@@ -96,6 +136,7 @@ onUnmounted(() => {
           <RouterLink :to="{ name: 'register' }" class="text-gray-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-500">
             {{ $t('home.navbar.button.register') }}
           </RouterLink>
+
 
           <!-- Notification Button -->
           <div class="relative">
@@ -183,9 +224,12 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <RouterLink :to="{ name: 'cart' }" class="text-gray-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-500">
-            {{ $t('home.navbar.button.cart') }}
-          </RouterLink>
+
+          <a @click="logout" class="text-gray-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-500">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 stroke-black dark:stroke-white">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
+            </svg>
+          </a>
 
 
         </div>

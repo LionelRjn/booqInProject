@@ -24,7 +24,7 @@ const navigateToUser = (userId: string | number) => {
     <div class="grid grid-cols-2 md:grid-cols-12 gap-4">
       <div v-for="user in users"
            @click="navigateToUser(user.id)" >
-        <img src="@/assets/user.svg" class="h-fit w-full rounded-lg" alt="UserSearchInfos image"/>
+        <img src="../../assets/user.svg" class="h-fit w-full rounded-lg" alt="UserSearchInfos image"/>
         <p class="mt-2 text-sm text-center text-gray-500 dark:text-gray-400">{{user.username}}</p>
       </div>
     </div>

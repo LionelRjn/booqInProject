@@ -96,7 +96,7 @@ public class SmartCollectionRestControllerTest {
         mockMvc.perform(post("/api/v1/smart-collection")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnauthorized());
     }
 
     // Test for POST /api/v1/smart-collection with unauthenticated user
@@ -110,7 +110,7 @@ public class SmartCollectionRestControllerTest {
         mockMvc.perform(post("/api/v1/smart-collection")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(criteria)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnauthorized());
     }
 
     // Test for POST /api/v1/smart-collection when no books match the criteria

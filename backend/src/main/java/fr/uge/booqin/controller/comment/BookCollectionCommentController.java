@@ -18,12 +18,25 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
 
+/// Controller handling comment operations for book collections.
+///
+/// Manages creation, retrieval, and moderation of comments
+/// and their replies on book collections.
 @Controller
 @AllArgsConstructor
 public class BookCollectionCommentController {
     private final BookCollectionCommentService bookCollectionCommentService;
     private final BookCollectionCommentVoteService bookCollectionCommentVoteService;
 
+
+    /// Adds a new comment or reply to a collection.
+    ///
+    /// @param collectionId Target collection identifier
+    /// @param content Comment text content
+    /// @param parentCommentId Parent comment ID for replies (optional)
+    /// @param user Authenticated user posting the comment
+    /// @return String redirect to collection page
+    /// @throws ResponseStatusException HTTP 401 if user not authenticated
     @PostMapping("/collections/{collectionId}/comment")
     public String addComment(
             @PathVariable Long collectionId,
@@ -39,6 +52,12 @@ public class BookCollectionCommentController {
     }
 
 
+    /// Retrieves all replies for a specific comment.
+    ///
+    /// @param commentId Parent comment identifier
+    /// @param model View model container
+    /// @param principal Current authenticated user
+    /// @return String fragment template with replies list
     @GetMapping("/collections/comments/{commentId}/replies")
     public String getReplies(@PathVariable Long commentId, Model model, Principal principal) {
         var replies = bookCollectionCommentService.getReplies(commentId);
@@ -54,6 +73,14 @@ public class BookCollectionCommentController {
         return "fragments/replies :: repliesList";
     }
 
+    /// Admin-only comment removal endpoint.
+    ///
+    /// @param collectionId Collection identifier for redirect
+    /// @param commentId Comment identifier to remove
+    /// @param model View model container
+    /// @return String redirect to collection page
+    /// @throws ResponseStatusException HTTP 404 if comment not found
+    /// @throws ResponseStatusException HTTP 403 if not admin
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/collections/admin/remove-comment/{collectionId}/{commentId}")
     public String removeComment(@PathVariable Long collectionId, @PathVariable Long commentId, Model model) {

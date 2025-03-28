@@ -1,13 +1,16 @@
 package fr.uge.booqin.controller.book;
 
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import org.hibernate.validator.constraints.Range;
 
 import java.util.Objects;
 import java.util.Set;
 
-import static fr.uge.booqin.hibernate.entity.book.Book.*;
 import static fr.uge.booqin.hibernate.entity.book.Author.MAX_AUTHOR_NAME_LENGTH;
+import static fr.uge.booqin.hibernate.entity.book.Book.*;
 import static fr.uge.booqin.hibernate.entity.book.Category.MAX_CATEGORY_NAME_LENGTH;
 import static fr.uge.booqin.hibernate.entity.book.Category.MIN_CATEGORY_NAME_LENGTH;
 
