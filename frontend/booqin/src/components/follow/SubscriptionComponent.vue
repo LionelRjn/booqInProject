@@ -109,7 +109,7 @@ onMounted(fetchSubscriptions);
         <span class="text-sm font-medium" :class="collection.visible ? 'text-green-500' : 'text-red-500'">
           {{ collection.visible ? 'Publique' : 'Privée' }}
         </span>
-        <p class="text-gray-600">Propriétaire : {{ collection.owner }}</p>
+        <p class="text-gray-600" v-if="collection.owner">Propriétaire : {{ collection.owner }}</p>
         <button @click="unfollow('/api/v1/subscribeCollection', collection.id)" class="absolute top-2 right-2 bg-red-500 text-white rounded-full px-2 py-1">✖</button>
       </div>
       <div v-if="followedCollections.length === 0" class="text-gray-600 text-center col-span-full">Vous ne suivez aucune collection pour le moment.</div>

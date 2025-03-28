@@ -42,7 +42,7 @@ public interface CollectionFollowRepository extends CrudRepository<CollectionFol
         SELECT bc FROM BookCollection bc 
         LEFT JOIN FETCH bc.followers f 
         LEFT JOIN FETCH f.user fu 
-        JOIN FETCH bc.user u 
+        LEFT JOIN FETCH bc.user u 
         JOIN CollectionFollow cf ON cf.entity = bc 
         JOIN cf.user cu 
         WHERE cu.username = :username

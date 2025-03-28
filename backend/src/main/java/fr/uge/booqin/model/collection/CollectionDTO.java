@@ -15,7 +15,7 @@ public record CollectionDTO(
                 bookCollection.getId(),
                 bookCollection.getTitle(),
                 bookCollection.isVisible(),
-                bookCollection.getUser().getUsername()
+                bookCollection.getUser() != null ? bookCollection.getUser().getUsername() : null
         );
     }
 }
