@@ -36,6 +36,17 @@ The site’s unique feature is its book-lending system. Users can mark certain b
 
 ## Run Locally
 
+- Download H2
+
+http://www.h2database.com/html/download.html (`Binary JAR` version)
+
+- Start h2 as a server
+```shell
+java -cp h2-{version}.jar org.h2.tools.Server -ifNotExists &
+```
+
+Replace `{version}` with downloaded H2 version number.
+
 - Download Web Server
 
 https://gitlab.com/Scoutman/booqin-mokeddem
