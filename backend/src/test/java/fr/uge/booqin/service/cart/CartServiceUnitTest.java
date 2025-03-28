@@ -4,6 +4,7 @@ import fr.uge.booqin.hibernate.entity.book.Book;
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.cart.Cart;
 import fr.uge.booqin.hibernate.entity.cart.Reservation;
+import fr.uge.booqin.hibernate.entity.cart.ReservationStrategy;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.book.BookRepository;
 import fr.uge.booqin.repository.book.LoanableBookRepository;
@@ -60,7 +61,7 @@ public class CartServiceUnitTest {
 
         Cart cart = new Cart(user);
         var loanableBook = new LoanableBook(book, user);
-        var reservation = new Reservation(loanableBook, user);
+        var reservation = ReservationStrategy.CART.reserve(loanableBook, user);
         when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
         when(cartRepository.findOwnerCart(user.getId())).thenReturn(Optional.of(cart));
         when(reservationService.createReservationForBook(Mockito.anyLong(), Mockito.any())).thenReturn(reservation);

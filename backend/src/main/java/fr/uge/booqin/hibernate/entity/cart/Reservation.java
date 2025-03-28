@@ -31,9 +31,9 @@ public class Reservation {
     @Version
     private Long version;
 
-    public Reservation(LoanableBook book, User user) {
+    public Reservation(LoanableBook book, User user, LocalDateTime expiresAt) {
         this.book = book;
         this.user = user;
-        this.expiresAt = LocalDateTime.now().plusMinutes(20); // TODO Makes expirationDelay come from .env maybe ?
+        this.expiresAt = expiresAt; ;
     }
 }

@@ -2,6 +2,7 @@ package fr.uge.booqin.service.cart;
 
 import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.cart.Reservation;
+import fr.uge.booqin.hibernate.entity.cart.ReservationStrategy;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.repository.cart.ReservationRepository;
 import fr.uge.booqin.service.book.LoanableBookService;
@@ -32,7 +33,7 @@ public class ReservationService {
     @Transactional
     public Reservation createReservationForBook(Long bookId, User user) {
         var chosenLoanableBook = loanableBookService.findBestLoanableBookCandidate(user, bookId).orElseThrow(() -> new IllegalArgumentException("Book not for loan at the moment"));
-        var reservation = new Reservation(chosenLoanableBook, user);
+        var reservation = ReservationStrategy.CART.reserve(chosenLoanableBook, user);
         return reservationRepository.save(reservation);
     }
 
