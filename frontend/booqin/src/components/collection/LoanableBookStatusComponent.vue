@@ -116,6 +116,10 @@ async function confirmModal() {
   });
 
   modal.value.visible = false;
+  // if deleting the last book in the page, go back to the previous one
+  if (loanableBooks.value.length == 1 && page.value > 0) {
+    page.value--;
+  }
   await fetchBooks(page.value);
 }
 </script>
@@ -179,7 +183,7 @@ async function confirmModal() {
       </div>
 
       <!-- Pagination -->
-      <div v-if="hasNext" class="flex flex-col items-center mt-6">
+      <div class="flex flex-col items-center mt-6">
         <span class="text-sm text-gray-700">
           <span class="mx-1">{{ $t('pagination.showing') }}</span>
           <span class="font-semibold text-gray-900">{{ startItem }}</span>

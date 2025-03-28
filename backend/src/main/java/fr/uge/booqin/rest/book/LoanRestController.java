@@ -34,8 +34,10 @@ public class LoanRestController {
             @AuthenticationPrincipal User user,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        var books = loanableBookService.fetchToLendCollection(user, page, size);
-        return PageDTO.from(books, loanableBook -> LoanableBookDTO.fromEntity(user, loanableBook, LoanableBookDTO.CollectionPage.TO_LEND));
+        var validatedSize = Math.max(10, Math.min(size, 20));
+        var validatedPage = Math.max(0, page);
+        var loanableBooksPage = loanableBookService.fetchToLendCollection(user, validatedPage, validatedSize);
+        return PageDTO.from(loanableBooksPage, loanableBook -> LoanableBookDTO.fromEntity(user, loanableBook, LoanableBookDTO.CollectionPage.TO_LEND));
     }
 
     /// Retrieves paginated books currently borrowed by the authenticated user.
@@ -49,8 +51,10 @@ public class LoanRestController {
             @AuthenticationPrincipal User user,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        var books = loanableBookService.fetchBorrowedCollection(user, page, size);
-        return PageDTO.from(books, loanableBook -> LoanableBookDTO.fromEntity(loanableBook.getOwner(), loanableBook, LoanableBookDTO.CollectionPage.BORROWED));
+        var validatedSize = Math.max(10, Math.min(size, 20));
+        var validatedPage = Math.max(0, page);
+        var loanableBooksPage = loanableBookService.fetchBorrowedCollection(user, validatedPage, validatedSize);
+        return PageDTO.from(loanableBooksPage, loanableBook -> LoanableBookDTO.fromEntity(loanableBook.getOwner(), loanableBook, LoanableBookDTO.CollectionPage.BORROWED));
     }
 
     /// Updates the status of a loanable book.

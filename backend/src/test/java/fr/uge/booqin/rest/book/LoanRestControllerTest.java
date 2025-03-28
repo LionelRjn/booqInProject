@@ -101,7 +101,7 @@ public class LoanRestControllerTest {
     }
 
     @Test
-    public void testDeleteLoanableBook_Success() throws Exception {
+    public void testDeleteLoanableBookSuccess() throws Exception {
         when(loanableBookService.removeLoanableBook(user.getUsername(), 1L)).thenReturn(true);
 
         mockMvc.perform(post("/api/v1/loans/delete/1")
@@ -110,11 +110,75 @@ public class LoanRestControllerTest {
     }
 
     @Test
-    public void testDeleteLoanableBook_Forbidden() throws Exception {
+    public void testDeleteLoanableBookForbidden() throws Exception {
         when(loanableBookService.removeLoanableBook(user.getUsername(), 1L)).thenReturn(false);
 
         mockMvc.perform(post("/api/v1/loans/delete/1")
                         .with(user(user)))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    public void testGetToLendCollectionPageAndSizeValidation() throws Exception {
+        // size < 10 -> validated to 10
+        when(loanableBookService.fetchToLendCollection(user, 0, 10)).thenReturn(bookPage);
+        mockMvc.perform(get("/api/v1/my-collections/to-lend?page=0&size=5")
+                        .with(user(user)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(10));
+
+        // size > 20 -> validated to 20
+        var pageWithSize20 = new PageImpl<>(
+                List.of(loanableBook),
+                PageRequest.of(0, 20),
+                1
+        );
+        when(loanableBookService.fetchToLendCollection(user, 0, 20)).thenReturn(pageWithSize20);
+        mockMvc.perform(get("/api/v1/my-collections/to-lend?page=0&size=100")
+                        .with(user(user)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(20));
+
+        // page < 0 -> validated to 0
+        when(loanableBookService.fetchToLendCollection(user, 0, 10)).thenReturn(bookPage);
+        mockMvc.perform(get("/api/v1/my-collections/to-lend?page=-5&size=10")
+                        .with(user(user)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(10));
+    }
+
+    @Test
+    public void testGetBorrowedCollectionPageAndSizeValidation() throws Exception {
+        // size < 10 -> validated to 10
+        when(loanableBookService.fetchBorrowedCollection(user, 0, 10)).thenReturn(bookPage);
+        mockMvc.perform(get("/api/v1/my-collections/borrowed?page=0&size=5")
+                        .with(user(user)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(10));
+
+        // size > 20 -> validated to 20
+        var pageWithSize20 = new PageImpl<>(
+                List.of(loanableBook),
+                PageRequest.of(0, 20),
+                1
+        );
+        when(loanableBookService.fetchBorrowedCollection(user, 0, 20)).thenReturn(pageWithSize20);
+        mockMvc.perform(get("/api/v1/my-collections/borrowed?page=0&size=100")
+                        .with(user(user)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(20));
+
+        // page < 0 -> validated to 0
+        when(loanableBookService.fetchBorrowedCollection(user, 0, 10)).thenReturn(bookPage);
+        mockMvc.perform(get("/api/v1/my-collections/borrowed?page=-5&size=10")
+                        .with(user(user)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(10));
     }
 }
