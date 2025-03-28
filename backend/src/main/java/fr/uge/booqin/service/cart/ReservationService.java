@@ -25,15 +25,16 @@ public class ReservationService {
     private final LoanableBookService loanableBookService;
 
     /// <summary>
-    /// Creates a reservation for a book identified by its ID. This method ensures that the book is not already reserved
-    /// and selects the most suitable loanable book based on the owner's borrowing history.
+    /// Creates a reservation for a book identified by its ID with the provided strategy.
+    /// This method ensures that the book is not already reserved and selects the most suitable
+    /// loanable book based on the owner's borrowing history.
     /// </summary>
     /// <exception cref="IllegalArgumentException">Thrown if no loanable books are available for the specified book.</exception>
     @Retryable(retryFor = ObjectOptimisticLockingFailureException.class)
     @Transactional
-    public Reservation createReservationForBook(Long bookId, User user) {
+    public Reservation createReservationForBook(Long bookId, User user, ReservationStrategy strategy) {
         var chosenLoanableBook = loanableBookService.findBestLoanableBookCandidate(user, bookId).orElseThrow(() -> new IllegalArgumentException("Book not for loan at the moment"));
-        var reservation = ReservationStrategy.CART.reserve(chosenLoanableBook, user);
+        var reservation = strategy.reserve(chosenLoanableBook, user);
         return reservationRepository.save(reservation);
     }
 

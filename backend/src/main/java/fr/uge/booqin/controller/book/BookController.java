@@ -7,6 +7,7 @@ import fr.uge.booqin.rest.book.BookNotFoundException;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.book.BookService;
 import fr.uge.booqin.service.book.LoanableBookService;
+import fr.uge.booqin.service.book.WaitingListService;
 import fr.uge.booqin.service.follow.BookFollowService;
 import fr.uge.booqin.service.user.UserService;
 import fr.uge.booqin.utils.RoleUtils;
@@ -52,6 +53,7 @@ public class BookController {
     private final BookVoteService bookVoteService;
     private final BookCommentService bookCommentService;
     private final BookCommentVoteService bookCommentVoteService;
+    private final WaitingListService waitingListService;
 
     /// Retrieves a book by its identifier and puts its details into a model.
     ///
@@ -75,6 +77,7 @@ public class BookController {
             model.addAttribute("isFollowing", isFollowing);
             model.addAttribute("followText", isFollowing ? "Se désabonner" : "S'abonner");
             model.addAttribute("loanRequest", LoanRequestDTO.DEFAULT_QUANTITY);
+            model.addAttribute("registeredWaitingList", waitingListService.isRegisteredInWaitingList(id, principal.getName()));
             // get the logged-in user's votes (book + comments) (if authenticated)
             model.addAttribute("userVote", bookVoteService.getUserVote(principal.getName(), bookDetails.id()).orElse(null));
             model.addAttribute("userVoteMap", bookCommentVoteService.getUserVotesForComments(principal.getName(), comments));

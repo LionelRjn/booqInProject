@@ -5,6 +5,7 @@ import fr.uge.booqin.hibernate.entity.book.LoanableBook;
 import fr.uge.booqin.hibernate.entity.book.PaymentType;
 import fr.uge.booqin.hibernate.entity.book.ShippingLabel;
 import fr.uge.booqin.hibernate.entity.cart.Cart;
+import fr.uge.booqin.hibernate.entity.cart.ReservationStrategy;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.observer.CartNotificationObserver;
 import fr.uge.booqin.repository.book.LoanRepository;
@@ -58,7 +59,7 @@ public class CartService {
         Objects.requireNonNull(username);
         Objects.requireNonNull(bookId);
         var cart = getUserCart(username);
-        var reservation = reservationService.createReservationForBook(bookId, cart.getOwner());
+        var reservation = reservationService.createReservationForBook(bookId, cart.getOwner(), ReservationStrategy.CART);
         cart.getItems().add(reservation.getBook());
         return cartRepository.save(cart);
     }

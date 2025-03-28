@@ -57,7 +57,7 @@ class ReservationServiceUnitTest {
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> reservationService.createReservationForBook(bookId, MockUserUtils.withUsername("Yann"))
+                () -> reservationService.createReservationForBook(bookId, MockUserUtils.withUsername("Yann"), ReservationStrategy.CART)
         );
         assertEquals("Book not for loan at the moment", exception.getMessage());
         verify(reservationRepository, never()).save(any(Reservation.class));
@@ -77,7 +77,7 @@ class ReservationServiceUnitTest {
         when(loanableBookService.findBestLoanableBookCandidate(any(), anyLong())).thenReturn(Optional.of(loanableBook));
         when(reservationRepository.save(any())).thenReturn(ReservationStrategy.CART.reserve(loanableBook, user));
 
-        Reservation reservation = reservationService.createReservationForBook(bookId, user);
+        Reservation reservation = reservationService.createReservationForBook(bookId, user, ReservationStrategy.CART);
 
         assertNotNull(reservation);
         assertEquals(loanableBook, reservation.getBook());
@@ -94,7 +94,7 @@ class ReservationServiceUnitTest {
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> reservationService.createReservationForBook(bookId, user)
+                () -> reservationService.createReservationForBook(bookId, user, ReservationStrategy.CART)
         );
         assertEquals("Book not for loan at the moment", exception.getMessage());
         verify(reservationRepository, never()).save(any(Reservation.class));

@@ -130,6 +130,17 @@
                        class="w-full text-center mt-4 inline-block hover:bg-blue-600 bg-blue-500 text-white px-4 py-2 rounded">
                         Ajouter au panier
                     </a>
+                    <form th:unless="${book.availableCopies() > 0}"
+                          th:with="notifyAction=${registeredWaitingList} ? @{/books/waiting/unregister/{id}(id=${book.id})} : @{/books/waiting/register/{id}(id=${book.id})}"
+                          th:action="${notifyAction}" method="post" class="w-full mt-4">
+
+                        <button type="submit"
+                                th:with="notifyText=${registeredWaitingList} ? 'book.detailspage.buttons.unnotify' : 'book.detailspage.buttons.notify'"
+                                th:text="#{${notifyText}}"
+                                class="w-full text-center block bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
+                            Notify
+                        </button>
+                    </form>
                     <div th:if="${loanRequest != null}">
                         <button th:text="#{button.lend.label}"
                                 onclick="toggleLendForm()"

@@ -67,7 +67,7 @@ class ReservationServiceIntegrationTest {
         var loanableBook = em.persist(new LoanableBook(book, owner));
         em.flush();
 
-        Reservation reservation = reservationService.createReservationForBook(book.getId(), borrower);
+        Reservation reservation = reservationService.createReservationForBook(book.getId(), borrower, ReservationStrategy.CART);
 
         assertNotNull(reservation);
         assertEquals(loanableBook, reservation.getBook());
@@ -82,7 +82,7 @@ class ReservationServiceIntegrationTest {
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> reservationService.createReservationForBook(book.getId(), user)
+                () -> reservationService.createReservationForBook(book.getId(), user, ReservationStrategy.CART)
         );
         assertEquals("Book not for loan at the moment", exception.getMessage());
     }
@@ -97,7 +97,7 @@ class ReservationServiceIntegrationTest {
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> reservationService.createReservationForBook(book.getId(), owner)
+                () -> reservationService.createReservationForBook(book.getId(), owner, ReservationStrategy.CART)
         );
         assertEquals("Book not for loan at the moment", exception.getMessage());
     }
@@ -117,7 +117,7 @@ class ReservationServiceIntegrationTest {
 
         em.flush();
 
-        Reservation reservation = reservationService.createReservationForBook(book.getId(), owner1);
+        Reservation reservation = reservationService.createReservationForBook(book.getId(), owner1, ReservationStrategy.CART);
 
         assertNotNull(reservation);
         assertEquals(reservation.getBook(), loanableBook2, "Expect to choose the user with the highest count of borrowings");
