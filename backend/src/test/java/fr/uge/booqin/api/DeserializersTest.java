@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class DeserializersTest {
 
     @Test
-    public void shouldFindYearInAllKindsOfDateFormat() throws NoSuchFieldException, IllegalAccessException {
+    public void shouldExtractYearInAllKindsOfDateFormat() throws NoSuchFieldException, IllegalAccessException {
         var field = Deserializers.PublishedYearDeserializer.class.getDeclaredField("PUBLISHED_YEAR_PATTERN");
         field.setAccessible(true);
         var pattern = (Pattern) field.get(null);
