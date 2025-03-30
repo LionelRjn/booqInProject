@@ -20,4 +20,16 @@ public record CollectionDetailsInMyCollectionsDTO(
                         : null
         );
     }
+
+    public static CollectionDetailsInMyCollectionsDTO fromFollowedUsersCollections(BookCollection collection, Long userId) {
+        return new CollectionDetailsInMyCollectionsDTO(
+                userId,
+                collection.getTitle(),
+                collection.isVisible(),
+                collection.getDescription(),
+                collection.getUser() != null
+                        ? new UserDetailsInCollectionDTO(collection.getUser().getId(), collection.getUser().getUsername())
+                        : null
+        );
+    }
 }

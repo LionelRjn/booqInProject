@@ -22,15 +22,13 @@ public class BookCollectionVoteRestController {
 
     private final BookCollectionVoteService bookCollectionVoteService;
 
-    public record VoteRequest(VoteType voteType){}
-
     @PostMapping("/collections/vote-collection/{collectionId}")
     public ResponseEntity<VoteResponseDTO> voteCollection(
             @PathVariable Long collectionId,
             @Valid @RequestBody VoteRequest voteRequest,
             Principal principal) {
         try {
-            var voteResult = bookCollectionVoteService.vote(principal.getName(), collectionId, voteRequest.voteType);
+            var voteResult = bookCollectionVoteService.vote(principal.getName(), collectionId, voteRequest.voteType());
             return ResponseEntity.ok(new VoteResponseDTO(voteResult.upVotes(), voteResult.downVotes(), voteResult.userVote()));
         } catch (IllegalStateException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());

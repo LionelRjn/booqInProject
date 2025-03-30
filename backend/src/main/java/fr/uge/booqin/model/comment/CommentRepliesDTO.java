@@ -9,21 +9,17 @@ import java.util.Map;
 
 public record CommentRepliesDTO(
             List<CommentDTO> replies,
-            String basePath,
-            boolean isAdmin,
-            Map<Long, VoteType> userVoteMap
+            String basePath
 ) {
     // pour BookCollectionComment
     public static CommentRepliesDTO fromCollectionComments(
             List<BookCollectionComment> comments,
             String basePath,
             boolean isAdmin,
-            Map<Long, VoteType> userVoteMap) {
+            VoteType userVote) {
         return new CommentRepliesDTO(
-                comments.stream().map(CommentDTO::from).toList(),
-                basePath,
-                isAdmin,
-                userVoteMap
+                comments.stream().map(c -> CommentDTO.from(c, isAdmin, userVote)).toList(),
+                basePath
         );
     }
 
@@ -32,12 +28,10 @@ public record CommentRepliesDTO(
             List<BookComment> comments,
             String basePath,
             boolean isAdmin,
-            Map<Long, VoteType> userVoteMap) {
+            VoteType userVote) {
         return new CommentRepliesDTO(
-                comments.stream().map(CommentDTO::from).toList(),
-                basePath,
-                isAdmin,
-                userVoteMap
+                comments.stream().map(c -> CommentDTO.from(c, isAdmin, userVote)).toList(),
+                basePath
         );
     }
 }

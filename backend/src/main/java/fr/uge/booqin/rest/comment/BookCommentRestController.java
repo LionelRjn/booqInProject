@@ -6,6 +6,7 @@ import fr.uge.booqin.model.comment.CommentRepliesDTO;
 import fr.uge.booqin.service.comment.BookCommentService;
 import fr.uge.booqin.service.vote.BookCommentVoteService;
 import fr.uge.booqin.utils.RoleUtils;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,31 +27,29 @@ public class BookCommentRestController {
     @PostMapping("/{bookId}/comment")
     public ResponseEntity<CommentDTO> addComment(
             @PathVariable Long bookId,
-            @RequestParam String content,
-            @RequestParam(required = false) Long parentCommentId,
-            @AuthenticationPrincipal User user
+            @Valid @RequestBody AddCommentRequest commentRequest,
+            @AuthenticationPrincipal User user,
+            Principal principal
     ) {
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        var comment = bookCommentService.addComment(bookId, content, parentCommentId, user);
-        return ResponseEntity.ok(CommentDTO.from(comment));
+        var isAdmin = RoleUtils.isAdmin(principal);
+        var comment = bookCommentService.addComment(bookId, commentRequest.content(), commentRequest.parentCommentId(), user);
+        return ResponseEntity.ok(CommentDTO.from(comment, isAdmin, null));
     }
 
     @GetMapping("/comments/{commentId}/replies")
     public ResponseEntity<CommentRepliesDTO> getReplies(@PathVariable Long commentId, Principal principal) {
         var replies = bookCommentService.getReplies(commentId);
         var isAdmin = RoleUtils.isAdmin(principal);
-        var userVoteMap = principal != null 
-            ? bookCommentVoteService.getUserVotesForComments(principal.getName(), replies) 
-            : null;
-
-        var dto = CommentRepliesDTO.fromBookComments(replies, "books", isAdmin, userVoteMap);
+        var userVote = bookCommentVoteService.getUserVote(principal.getName(), commentId).orElse(null);
+        var dto = CommentRepliesDTO.fromBookComments(replies, "books", isAdmin, userVote);
         return ResponseEntity.ok(dto);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/admin/remove-comment/{bookId}/{commentId}")
+    @PostMapping("/admin/remove-comment/{bookId}/{commentId}")
     public ResponseEntity<Void> removeComment(@PathVariable Long bookId, @PathVariable Long commentId) {
         if (!bookCommentService.removeComment(commentId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Comment not found");

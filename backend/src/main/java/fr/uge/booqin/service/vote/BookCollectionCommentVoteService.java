@@ -3,6 +3,7 @@ package fr.uge.booqin.service.vote;
 import fr.uge.booqin.hibernate.entity.comment.BookCollectionComment;
 import fr.uge.booqin.hibernate.entity.user.User;
 import fr.uge.booqin.hibernate.entity.vote.BookCollectionCommentVote;
+import fr.uge.booqin.hibernate.entity.vote.BookCollectionVote;
 import fr.uge.booqin.hibernate.entity.vote.VoteType;
 import fr.uge.booqin.repository.comment.BookCollectionCommentRepository;
 import fr.uge.booqin.repository.user.UserRepository;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -26,6 +28,16 @@ public class BookCollectionCommentVoteService {
     private final BookCollectionCommentRepository bookCollectionCommentRepository;
     private final UserRepository userRepository;
     private final BookCollectionCommentVoteServiceWithFailure bookCollectionCommentVoteServiceWithFailure;
+
+    @Transactional
+    public Optional<VoteType> getUserVote(String username, Long commentId){
+        var user = userRepository.findByUsername(username).orElse(null);
+        if (user != null) {
+            var userVote = bookCollectionCommentVoteRepository.findByUserAndEntityId(user, commentId);
+            return userVote.map(BookCollectionCommentVote::getVoteType);
+        }
+        return Optional.empty();
+    }
 
     @Transactional
     public Map<Long, VoteType> getUserVotesForComments(String username, List<BookCollectionComment> comments) {

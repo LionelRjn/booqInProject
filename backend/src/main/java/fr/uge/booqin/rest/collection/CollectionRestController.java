@@ -4,6 +4,7 @@ import fr.uge.booqin.controller.collection.CollectionController;
 import fr.uge.booqin.hibernate.entity.collection.BookCollection;
 
 import fr.uge.booqin.model.collection.*;
+import fr.uge.booqin.model.comment.CommentDTO;
 import fr.uge.booqin.service.book.AuthorService;
 import fr.uge.booqin.service.collection.CollectionService;
 import fr.uge.booqin.service.comment.BookCollectionCommentService;
@@ -117,7 +118,7 @@ public class CollectionRestController {
         var isAdmin = RoleUtils.isAdmin(principal);
         var isOwner = CollectionService.isOwnerOfCollection(principal, collection);
 
-        var redirectUrl = (isAdmin && !isOwner) ? "/home" : "/my-collections";
+        var redirectUrl = (isAdmin && !isOwner) ? "home" : "my_collections";
 
         var response = new HashMap<String, String>();
         response.put("redirectUrl", redirectUrl);
@@ -174,28 +175,32 @@ public class CollectionRestController {
             var noButton = isOwner || isPrivate;
             buttonValue = noButton ? "No Button" : buttonValue;
 
+            var commentsDTO = comments.stream()
+                    .map(c -> CommentDTO.from(c, isAdmin, bookCollectionCommentVoteService.getUserVote(user.getUsername(), c.getId()).orElse(null))).toList();
+
             return ResponseEntity.ok(CollectionDetailsResponseDTO.from(
                     collection,
                     isAdminOrOwner,
                     isAdmin,
                     collectionService.isCollectionDeletable(principal, collection),
-                    comments,
+                    commentsDTO,
                     isFollowing,
                     buttonValue,
-                    bookCollectionVoteService.getUserVote(principal.getName(), collection.getId()).orElse(null),
-                    bookCollectionCommentVoteService.getUserVotesForComments(principal.getName(), comments)
+                    bookCollectionVoteService.getUserVote(principal.getName(), collection.getId()).orElse(null)
             ));
         }
+
+        var commentsDTO = comments.stream()
+                .map(c -> CommentDTO.from(c, isAdmin, null)).toList();
 
         return ResponseEntity.ok(CollectionDetailsResponseDTO.from(
                 collection,
                 isAdminOrOwner,
                 isAdmin,
                 collectionService.isCollectionDeletable(principal, collection),
-                comments,
+                commentsDTO,
                 false,
                 "S'abonner",
-                null,
                 null
         ));
     }
@@ -205,15 +210,17 @@ public class CollectionRestController {
         var collection = userFollowService.findFollowedCollection(id);
         var comments = bookCollectionCommentService.getCommentsForCollection(id);
 
-        return ResponseEntity.ok(CollectionDetailsResponseDTO.from(
+        var commentsDTO = comments.stream()
+                .map(c -> CommentDTO.from(c, false, null)).toList();
+
+        return ResponseEntity.ok(CollectionDetailsResponseDTO.fromFollow(
                 collection,
                 false,
                 false,
                 false,
-                comments,
+                commentsDTO,
                 false,
                 "No Button",
-                null,
                 null
         ));
     }

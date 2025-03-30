@@ -15,7 +15,7 @@ public record MyCollectionsResponseDTO(
             BookCollection likedCollection
     ) {
         return new MyCollectionsResponseDTO(
-                userFollowedCollections.stream().map(CollectionDetailsInMyCollectionsDTO::from).toList(),
+                userFollowedCollections.stream().map(c -> CollectionDetailsInMyCollectionsDTO.fromFollowedUsersCollections(c, c.getUser().getId())).toList(),
                 collections.stream().map(CollectionDetailsInMyCollectionsDTO::from).toList(),
                 likedCollection != null ? CollectionDetailsInMyCollectionsDTO.from(likedCollection) : null
         );

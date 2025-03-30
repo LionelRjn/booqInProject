@@ -5,6 +5,7 @@ import fr.uge.booqin.model.comment.CommentDTO;
 import fr.uge.booqin.model.comment.CommentRepliesDTO;
 import fr.uge.booqin.service.comment.BookCollectionCommentService;
 import fr.uge.booqin.service.vote.BookCollectionCommentVoteService;
+import fr.uge.booqin.service.vote.BookCollectionVoteService;
 import fr.uge.booqin.utils.RoleUtils;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -25,19 +26,19 @@ public class BookCollectionCommentRestController {
     private final BookCollectionCommentService bookCollectionCommentService;
     private final BookCollectionCommentVoteService bookCollectionCommentVoteService;
 
-    public record AddCommentRequest(@NotBlank String content, Long parentCommentId){}
-
     @PostMapping("/{collectionId}/comment")
     public ResponseEntity<CommentDTO> addComment(
             @PathVariable Long collectionId,
             @Valid @RequestBody AddCommentRequest commentRequest,
-            @AuthenticationPrincipal User user
+            @AuthenticationPrincipal User user,
+            Principal principal
     ) {
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        var comment = bookCollectionCommentService.addComment(collectionId, commentRequest.content, commentRequest.parentCommentId, user);
-        return ResponseEntity.ok(CommentDTO.from(comment));
+        var isAdmin = RoleUtils.isAdmin(principal);
+        var comment = bookCollectionCommentService.addComment(collectionId, commentRequest.content(), commentRequest.parentCommentId(), user);
+        return ResponseEntity.ok(CommentDTO.from(comment, isAdmin, null));
     }
 
     @GetMapping("/comments/{commentId}/replies")
@@ -45,17 +46,14 @@ public class BookCollectionCommentRestController {
         System.out.println("GET REPLIES CALLED");
         var replies = bookCollectionCommentService.getReplies(commentId);
         var isAdmin = RoleUtils.isAdmin(principal);
-        var userVoteMap = principal != null 
-            ? bookCollectionCommentVoteService.getUserVotesForComments(principal.getName(), replies) 
-            : null;
-
-        var dto = CommentRepliesDTO.fromCollectionComments(replies, "collections", isAdmin, userVoteMap);
+        var userVote = bookCollectionCommentVoteService.getUserVote(principal.getName(), commentId).orElse(null);
+        var dto = CommentRepliesDTO.fromCollectionComments(replies, "collections", isAdmin, userVote);
         System.out.println("Returns : " + dto);
         return ResponseEntity.ok(dto);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/admin/remove-comment/{collectionId}/{commentId}")
+    @PostMapping("/admin/remove-comment/{collectionId}/{commentId}")
     public ResponseEntity<Void> removeComment(@PathVariable Long collectionId, @PathVariable Long commentId) {
         if (!bookCollectionCommentService.removeComment(commentId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Comment not found");

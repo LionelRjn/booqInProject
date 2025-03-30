@@ -22,8 +22,6 @@ public class BookCollectionCommentVoteRestController {
 
     private final BookCollectionCommentVoteService voteService;
 
-    public record VoteRequest(VoteType voteType){}
-
     @PostMapping("/collections/vote-comment/{commentId}")
     public ResponseEntity<VoteResponseDTO> vote(
             @PathVariable Long commentId,
@@ -34,7 +32,7 @@ public class BookCollectionCommentVoteRestController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         
-        var voteResult = voteService.vote(commentId, user, voteRequest.voteType);
+        var voteResult = voteService.vote(commentId, user, voteRequest.voteType());
         return ResponseEntity.ok(new VoteResponseDTO(voteResult.upVotes(), voteResult.downVotes(), voteResult.userVote()));
     }
 }
