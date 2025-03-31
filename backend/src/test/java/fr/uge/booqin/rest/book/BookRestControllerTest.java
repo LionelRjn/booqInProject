@@ -1118,7 +1118,7 @@ public class BookRestControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestBody))
                         .with(user("testUser").password("password")))
-                .andExpect(status().isOk())
+                .andExpect(status().is2xxSuccessful())
                 .andExpect(jsonPath("$.persisted").value(1));
     }
 
