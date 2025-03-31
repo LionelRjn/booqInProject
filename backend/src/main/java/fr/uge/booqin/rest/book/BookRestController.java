@@ -204,7 +204,7 @@ public class BookRestController {
     public ResponseEntity<?> registerBooksByAuthor(@RequestBody BooksInfosByAuthor booksInfosByAuthor) {
         var sanitized = booksInfosByAuthor.books().stream().map(BookInfosSanitizer::sanitize).toList();
         var persistedBooks = bookService.registerBooksByAuthor(booksInfosByAuthor.author(), sanitized);
-        return ResponseEntity.ok(Map.of("persisted", persistedBooks.size()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("persisted", persistedBooks.size()));
     }
 
     /// Deletes a book by its ID, accessible only to administrators.
